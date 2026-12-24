@@ -31,7 +31,13 @@ Asetukset, Laitteet ja palvelut, Lisää integraatio, Sähkötaulu.
 - **Cozify HAN** löytyy yleensä itsestään. Muuten anna sen osoite. Pääsulakkeen koko luetaan lukijasta.
 - **Muu mittari:** valitse sensorit, jotka mittarilla on. Vain teho on pakollinen. Valitse myös, mittaako se koko taloa, tuotantoa vai yhtä laitetta tai ryhmää.
 
-Pääsulakkeen ja tunnin tehorajan voi muuttaa integraation asetuksista.
+Integraation asetuksista voi muuttaa pääsulakkeen, tunnin tehorajan ja hinnan.
+
+### Sähkön hinta
+
+Cozify HANin oma hinta on käytössä heti. Muille mittareille valitaan asetuksista hintasensori, esimerkiksi Nord Pool. Yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh.
+
+Kenttään **Siirto, vero ja marginaali** laitetaan se, mitä jokaisesta kilowattitunnista maksetaan hinnan päälle. Kuukausimaksut eivät ole kuitissa mukana.
 
 ## Kortit
 
@@ -43,6 +49,10 @@ Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
 | Mahtuuko vielä? | `custom:sahkotaulu-fit-card` |
 | Mihin sähkö menee? | `custom:sahkotaulu-flow-card` |
 | Onko sähkö kunnossa? | `custom:sahkotaulu-voltage-card` |
+| Milloin kannattaa? | `custom:sahkotaulu-clock-card` |
+| Tuleeko kallis tunti? | `custom:sahkotaulu-peak-card` |
+| Päivän sähkökuitti | `custom:sahkotaulu-receipt-card` |
+| Mitä talo syö yöllä? | `custom:sahkotaulu-base-card` |
 
 ```yaml
 type: custom:sahkotaulu-fit-card
@@ -55,7 +65,9 @@ loads:
     phases: L1
 ```
 
-Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1. Kortit eivät korvaa sulaketta tai muuta suojalaitetta.
+Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1. Kuitti ja vuorokausikello käyttävät Home Assistantin tilastoja, joten ne täyttyvät asennuksesta alkaen. Pohjakuorma tarvitsee vähintään yhden yön.
+
+Kortit eivät korvaa sulaketta tai muuta suojalaitetta.
 
 ## Sensorit
 
@@ -64,6 +76,7 @@ Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1. Korti
 - Vapaa virta vaiheittain ja tiukimman vaiheen mukaan
 - Tunnin ennuste: tunnin keskiteho, jos nykyinen kulutus jatkuu
 - Kuukauden korkein tunti, vain alusta loppuun mitatuista tunneista
+- Sähkön hinta nyt ja tiedossa olevat hinnat
 - Pääsulake ylittyy
 
 Sensori puuttuu, jos mittari ei anna sen tietoa.

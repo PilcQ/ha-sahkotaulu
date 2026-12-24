@@ -13,6 +13,17 @@
       ok: "Kaikki vaiheet ovat sallitulla alueella.", out: "{p} on alueen 207–253 V ulkopuolella.",
       skew: "Vaiheiden jännitteet eroavat toisistaan {a} V. Jos ero jatkuu tai valot välkkyvät, ota yhteys sähköasentajaan.",
       device: "Mittari", title: "Otsikko", entities: "Ryhmät ja laitteet", loads: "Laitteet", name: "Nimi", power: "Teho", phases: "Vaiheet", entity: "Kytkin tai tehosensori", three: "Kolme vaihetta",
+      clock: "Milloin kannattaa?", peak: "Tuleeko kallis tunti?", receipt: "Päivän sähkökuitti", base: "Mitä talo syö yöllä?",
+      clockD: "Vuorokauden kulutus, hinta ja halvin hetki kellotaululla", peakD: "Ennuste, ylittääkö tämä tunti tehorajan",
+      receiptD: "Päivän sähkön hinta laitteittain", baseD: "Jatkuva pohjakuorma ja sen hinta vuodessa",
+      cheapest: "halvin aika", tomorrow: "huomenna", now: "nyt", hour: "Klo {a}", used: "{a} kWh", hours: "Halvimman jakson pituus tunteina",
+      clockNote: "Palkki on kulutus. Sisäkehä on hinta: mitä vahvempi väri, sitä kalliimpi.", clockNoPrice: "Palkki on kulutus. Hintaa ei ole.",
+      stays: "Pysyy {a} kW:n rajan alla.", exceeds: "Ylittää {a} kW:n rajan. Siirrä jokin kuorma seuraavaan tuntiin.", limitMark: "raja {a} kW",
+      peakNote: "Tumma osa on jo kulunut tänä tuntina. Haalea on ennuste, jos nykyinen teho jatkuu.", monthPeak: "Kuukauden korkein tunti", noPeak: "Ei vielä kokonaista tuntia",
+      today: "Tänään", yesterday: "Eilen", total: "Yhteensä", rest: "Muu kulutus", noDay: "Tältä päivältä ei ole vielä tietoa.",
+      partPrice: "Osalta päivää puuttuu hinta, joten summa on todellista pienempi.", ownPower: "Laitteet käyttivät myös omaa tuotantoa, joten niille ei lasketa hintaa.", noPrice: "Hintaa ei ole. Valitse hintasensori integraation asetuksista.",
+      baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön pienin tuntiteho, {a} yötä. Luku on niiden mediaani.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
+      loading: "Haetaan historiaa…", failed: "Historiaa ei saatu haettua.",
       sauna: "Kiuas", car: "Auton lataus", water: "Lämminvesivaraaja", oven: "Uuni",
     },
     en: {
@@ -27,6 +38,17 @@
       ok: "All phases are within the allowed range.", out: "{p} is outside the range 207–253 V.",
       skew: "The phase voltages differ by {a} V. If this goes on or lights flicker, contact an electrician.",
       device: "Meter", title: "Title", entities: "Circuits and appliances", loads: "Appliances", name: "Name", power: "Power", phases: "Phases", entity: "Switch or power sensor", three: "Three phases",
+      clock: "When is it cheap?", peak: "Is an expensive hour coming?", receipt: "Electricity receipt", base: "What runs at night?",
+      clockD: "The day's use, price and cheapest time on a clock face", peakD: "Forecast whether this hour exceeds the power limit",
+      receiptD: "The day's electricity cost by appliance", baseD: "Constant base load and its yearly cost",
+      cheapest: "cheapest time", tomorrow: "tomorrow", now: "now", hour: "At {a}", used: "{a} kWh", hours: "Length of the cheapest period in hours",
+      clockNote: "The bar is consumption. The inner ring is price: the stronger the colour, the more expensive.", clockNoPrice: "The bar is consumption. There is no price.",
+      stays: "Stays under the {a} kW limit.", exceeds: "Exceeds the {a} kW limit. Move a load to the next hour.", limitMark: "limit {a} kW",
+      peakNote: "The dark part is already used this hour. The pale part is the forecast if the present power goes on.", monthPeak: "Highest hour of the month", noPeak: "No full hour yet",
+      today: "Today", yesterday: "Yesterday", total: "Total", rest: "Other use", noDay: "There is no data for this day yet.",
+      partPrice: "The price is missing for part of the day, so the real sum is higher.", ownPower: "Appliances also used your own production, so no cost is shown for them.", noPrice: "There is no price. Choose a price sensor in the integration's options.",
+      baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the lowest hourly power of a night, {a} nights. The figure is their median.", baseWait: "At least one measured night is needed.",
+      loading: "Loading history…", failed: "Could not load the history.",
       sauna: "Sauna heater", car: "Car charging", water: "Water heater", oven: "Oven",
     },
   };
@@ -59,6 +81,11 @@
     .v{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;width:100%;font-variant-numeric:tabular-nums}
     .v>span:nth-child(2){height:10px;border-radius:5px;background:var(--soft);position:relative}.v i{position:absolute;width:12px;height:12px;border-radius:50%;top:-3px;margin-left:-9px;border:3px solid var(--card-background-color,#fff);transition:left .4s}
     svg{display:block;width:100%}svg text{fill:var(--primary-text-color);font-size:14px;font-family:inherit}svg .d{fill:var(--secondary-text-color)}
+    .big{font-size:30px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
+    .bar{height:22px;background:var(--soft);border-radius:4px;position:relative;margin:16px 0 34px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--l1)}.bar i+i{opacity:.38}.bar u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--primary-text-color)}.bar u span{position:absolute;top:35px;right:0;transform:translateX(50%);white-space:nowrap;font-size:13px;color:var(--secondary-text-color)}
+    .tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--soft)}.tabs [aria-pressed=true]{background:var(--primary-text-color);color:var(--card-background-color,#fff)}
+    .head{margin:0 0 8px;min-height:2.8em}.head b{font-size:20px;font-weight:600}.sum{font-weight:600;border-top:2px solid var(--primary-text-color)}.dial{max-width:340px;margin:0 auto}.dial [data-h]{cursor:pointer;outline:0}.dial [data-h]:focus-visible .hit{stroke:var(--primary-color);stroke-width:2}
+    .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:72px;align-items:end;margin-top:14px}.nights i{background:var(--l1);border-radius:3px 3px 0 0;min-height:2px;opacity:.6}
     @container (max-width:240px){.row{grid-template-columns:minmax(0,1fr);gap:2px;overflow-wrap:anywhere}.row span:last-child{text-align:left}}
     @container (max-width:360px){.top{grid-template-columns:minmax(0,1fr)}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}`;
@@ -83,10 +110,13 @@
       super();
       this.attachShadow({ mode: "open" });
       this.shadowRoot.addEventListener("click", (ev) => {
+        const act = ev.target.closest?.("[data-h]");
+        if (act) return this.act(act.dataset.h);
         const id = ev.target.closest?.("[data-e]")?.dataset.e;
         if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
       });
     }
+    act() {}
     static getStubConfig(hass) {
       const device = mainMeter(hass);
       return device ? { device } : {};
@@ -116,8 +146,8 @@
       if (!this._config) return;
       const device = this._config.device || mainMeter(hass);
       this.e = device ? entitiesOf(hass, device) : {};
-      const ids = [...Object.values(this.e), ...this.extra()];
-      const seen = [device, hass.locale, hass.themes?.darkMode, ...ids, ...ids.map((id) => hass.states[id])];
+      const ids = this.watch();
+      const seen = [Math.floor(Date.now() / 300000), device, hass.locale, hass.themes?.darkMode, ...ids, ...ids.map((id) => hass.states[id])];
       if (this._seen?.length === seen.length && seen.every((v, i) => v === this._seen[i])) return;
       this._seen = seen;
       this.classList.toggle("dark", !!hass.themes?.darkMode);
@@ -125,13 +155,89 @@
     }
     get hass() { return this._hass; }
     extra() { return []; }
+    watch() { return [...Object.values(this.e), ...this.extra()]; }
     t(key, v = {}) { return TEXT[lang(this._hass)][key].replace(/\{(\w)\}/g, (_, k) => v[k]); }
-    fmt(value, digits = 1) {
+    tag() {
       const l = this._hass.locale || {};
       const by = { comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH", system: undefined };
-      const tag = l.number_format in by ? by[l.number_format] : l.language;
-      return new Intl.NumberFormat(tag, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: l.number_format !== "none" }).format(value);
+      return l.number_format in by ? by[l.number_format] : l.language;
     }
+    fmt(value, digits = 1) {
+      return new Intl.NumberFormat(this.tag(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: this._hass.locale?.number_format !== "none" }).format(value);
+    }
+    currency() { return String(this._hass.states[this.e.price]?.attributes.unit_of_measurement || "EUR/").split("/")[0]; }
+    money(value, digits = 2) {
+      return new Intl.NumberFormat(this.tag(), { style: "currency", currency: this.currency(), minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+    }
+    perKwh(value) {
+      const minor = { EUR: "c", SEK: "öre", NOK: "øre", DKK: "øre" }[this.currency()];
+      return minor ? `${this.fmt(value * 100)} ${minor}/kWh` : `${this.fmt(value, 3)} ${this.currency()}/kWh`;
+    }
+    zone() { return this._hass.locale?.time_zone === "local" ? undefined : this._hass.config.time_zone; }
+    local(ms) {
+      this._dtf ??= {};
+      const zone = this.zone();
+      const f = (this._dtf[zone] ??= new Intl.DateTimeFormat("en-GB", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }));
+      return Object.fromEntries(f.formatToParts(ms).map((p) => [p.type, Number(p.value)]));
+    }
+    /** Midnight of the user's day, so many days from today. */
+    midnight(days = 0) {
+      const n = this.local(Date.now()), want = Date.UTC(n.year, n.month - 1, n.day + days);
+      let ms = want;
+      for (let i = 0; i < 2; i++) {
+        const p = this.local(ms);
+        ms += want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+      }
+      return ms;
+    }
+    clockText(hour) {
+      const l = this._hass.locale || {}, h12 = { 12: true, 24: false }[l.time_format];
+      return new Intl.DateTimeFormat(l.time_format === "system" ? undefined : l.language, { hour: "numeric", minute: "2-digit", timeZone: "UTC", ...(h12 === undefined ? {} : { hour12: h12 }) }).format(Date.UTC(2026, 0, 1, hour % 24));
+    }
+    dateText(ms) {
+      const p = this.local(ms), l = this._hass.locale || {}, two = (n) => String(n).padStart(2, "0");
+      if (l.date_format === "DMY") return `${p.day}/${p.month}`;
+      if (l.date_format === "MDY") return `${p.month}/${p.day}`;
+      if (l.date_format === "YMD") return `${p.year}-${two(p.month)}-${two(p.day)}`;
+      return new Intl.DateTimeFormat(l.date_format === "system" ? undefined : l.language, { day: "numeric", month: "numeric", timeZone: this.zone() }).format(ms);
+    }
+    /** Statistics, asked again every five minutes. Undefined while loading, null after an error. */
+    stats(name, start, end, period, ids, types) {
+      const key = JSON.stringify([start, end, period, ids]), age = Math.floor(Date.now() / 300000);
+      this._stats ??= {};
+      let slot = this._stats[name];
+      if (slot?.key !== key) slot = this._stats[name] = { key };
+      if (slot.age !== age) {
+        slot.age = age;
+        const done = (data) => {
+          if (this._stats[name] !== slot) return;
+          slot.data = data ?? slot.data ?? null;
+          this.paint();
+        };
+        this._hass.callWS({
+          type: "recorder/statistics_during_period", start_time: new Date(start).toISOString(), ...(end ? { end_time: new Date(end).toISOString() } : {}),
+          period, statistic_ids: ids, types, units: { energy: "kWh", power: "W" },
+        }).then(done, () => done(null));
+      }
+      return slot.data;
+    }
+    slots() { return this._hass.states[this.e.price]?.attributes.slots || []; }
+    /** Bought energy and price of a day in five-minute steps, and the energy of other sensors. */
+    day(offset, others = []) {
+      const main = this.e.energy_import || this.e.power_import;
+      const start = this.midnight(offset), end = offset < 0 ? this.midnight(offset + 1) : null;
+      const data = this.stats("day", start, end, "5minute", [main, this.e.price, ...others].filter(Boolean), ["change", "mean"]);
+      if (!data) return data;
+      const prices = new Map((data[this.e.price] || []).map((r) => [r.start, r.mean])), slots = this.slots();
+      const priceAt = (t) => {
+        if (prices.has(t)) return prices.get(t);
+        for (let i = slots.length - 1; i >= 0; i--) if (slots[i][0] <= t) return t < (slots[i + 1]?.[0] ?? slots[i][0] + 3600000) ? slots[i][1] : null;
+        return null;
+      };
+      const rows = (id) => (data[id] || []).map((r) => ({ t: r.start, kwh: id === this.e.power_import ? r.mean / 12000 : Math.max(0, r.change || 0), price: priceAt(r.start) }));
+      return { main: rows(main), others: Object.fromEntries(others.map((id) => [id, rows(id)])) };
+    }
+    waiting(data) { return `<p class="dim">${this.t(data === null ? "failed" : "loading")}</p>`; }
     /** Number of an entity, or null. Power is always in watts. */
     num(id) {
       const s = id && this._hass.states[id];
@@ -311,12 +417,156 @@
     }
   }
 
+  const total = (rows) => {
+    let kwh = 0, cost = 0, priced = 0;
+    for (const r of rows) {
+      kwh += r.kwh;
+      if (r.price !== null && r.price !== undefined) { cost += r.kwh * r.price; priced += r.kwh; }
+    }
+    return { kwh, cost, priced };
+  };
+
+  class Clock extends Base {
+    static key = "clock";
+    static schema() { return [{ name: "hours", selector: { number: { min: 1, max: 12, mode: "box" } } }]; }
+    getGridOptions() { return { columns: 6, min_columns: 6 }; }
+    watch() { return [this.e.price].filter(Boolean); }
+    act(hour) {
+      this._pick = this._pick === hour ? null : hour;
+      this.paint();
+      this.shadowRoot.querySelector(`[data-h="${hour}"]`)?.focus({ preventScroll: true });
+    }
+    cheapest() {
+      const byHour = new Map(), now = Date.now();
+      for (const [t, p] of this.slots()) {
+        const h = Math.floor(t / 3600000) * 3600000;
+        if (h + 3600000 > now) byHour.set(h, [...(byHour.get(h) || []), p]);
+      }
+      const hours = [...byHour].sort((a, b) => a[0] - b[0]).map(([t, p]) => [t, p.reduce((a, b) => a + b) / p.length]);
+      const n = Math.min(12, Math.max(1, Math.round(this._config.hours) || 3));
+      if (hours.length <= n || hours.every((h) => h[1] === hours[0][1])) return null;
+      let best = null;
+      for (let i = 0; i + n <= hours.length; i++) {
+        if (hours[i + n - 1][0] - hours[i][0] !== (n - 1) * 3600000) continue;
+        const sum = hours.slice(i, i + n).reduce((a, h) => a + h[1], 0);
+        if (!best || sum < best.sum) best = { sum, start: hours[i][0], n };
+      }
+      return best;
+    }
+    body() {
+      const data = this.day(0);
+      if (!data) return this.waiting(data);
+      const hours = Array.from({ length: 24 }, () => ({ kwh: 0, seen: false, prices: [] })), now = this.local(Date.now());
+      for (const r of data.main) {
+        const h = hours[this.local(r.t).hour];
+        h.kwh += r.kwh; h.seen = true;
+        if (r.price !== null) h.prices.push(r.price);
+      }
+      const end = this.midnight(1);
+      for (const [t, p] of this.slots()) {
+        const h = hours[this.local(t).hour];
+        if (t < end && (!h.seen || this.local(t).hour > now.hour)) h.prices.push(p);
+      }
+      for (const h of hours) h.price = h.prices.length ? h.prices.reduce((a, b) => a + b) / h.prices.length : null;
+      const known = hours.map((h) => h.price).filter((p) => p !== null), low = Math.min(...known), high = Math.max(...known);
+      const most = Math.max(0.1, ...hours.map((h) => h.kwh));
+      const at = (r, h) => { const a = ((h / 24) * 360 - 90) * (Math.PI / 180); return `${(150 + r * Math.cos(a)).toFixed(2)} ${(150 + r * Math.sin(a)).toFixed(2)}`; };
+      const arc = (r1, r2, a, b) => { const big = b - a > 12 ? 1 : 0; return `M${at(r1, a)}L${at(r2, a)}A${r2} ${r2} 0 ${big} 1 ${at(r2, b)}L${at(r1, b)}A${r1} ${r1} 0 ${big} 0 ${at(r1, a)}Z`; };
+      const pick = this._pick === undefined || this._pick === null ? null : Number(this._pick), best = this.cheapest();
+      const lines = (i) => [this.t("hour", { a: this.clockText(i) }), ...(hours[i].seen ? [this.t("used", { a: this.fmt(hours[i].kwh) })] : []), ...(hours[i].price !== null ? [this.perKwh(hours[i].price)] : [])];
+      const dial = hours.map((h, i) => {
+        const shade = h.price === null ? 0 : high > low ? 0.18 + 0.82 * ((h.price - low) / (high - low)) : 0.5;
+        return `<g data-h="${i}" tabindex="0" role="button" aria-label="${esc(lines(i).join(", "))}"><path class="hit" d="${arc(34, 134, i, i + 1)}" fill="transparent"/>${h.price === null ? "" : `<path d="${arc(36, 52, i + 0.05, i + 0.95)}" style="fill:var(--l2)" fill-opacity="${shade.toFixed(2)}"/>`}${h.kwh > 0 ? `<path d="${arc(56, 56 + (76 * h.kwh) / most, i + 0.08, i + 0.92)}" style="fill:var(--l1)" fill-opacity="${pick === null || pick === i ? 1 : 0.4}"/>` : ""}</g>`;
+      }).join("");
+      let head = "", mark = "";
+      if (pick !== null) head = `<b>${esc(lines(pick)[0])}</b><br>${esc(lines(pick).slice(1).join(", "))}`;
+      else if (best) {
+        const from = this.local(best.start).hour;
+        mark = `<path d="${arc(26, 32, from, from + best.n)}" style="fill:var(--primary-text-color)"/>`;
+        head = `<b>${esc(this.clockText(from))}–${esc(this.clockText(from + best.n))}</b><br>${this.t("cheapest")}${best.start >= end ? `, ${this.t("tomorrow")}` : ""}`;
+      } else if (this.num(this.e.price) !== null) head = `<b>${esc(this.perKwh(this.num(this.e.price)))}</b><br>${this.t("now")}`;
+      const hand = now.hour + now.minute / 60;
+      const marks = [[0, 150, 13], [6, 288, 156], [12, 150, 298], [18, 12, 156]].map(([h, x, y]) => `<text class="d" x="${x}" y="${y}" text-anchor="middle" style="font-size:19px">${h}</text>`).join("");
+      return `${head ? `<p class="head" aria-live="polite">${head}</p>` : ""}<svg class="dial" viewBox="0 0 300 300">${dial}${mark}<path d="M${at(34, hand)}L${at(134, hand)}" style="stroke:var(--primary-text-color);stroke-width:1.5;pointer-events:none"/>${marks}</svg><p class="dim">${this.t(known.length ? "clockNote" : "clockNoPrice")}</p>`;
+    }
+    after() {
+      this.shadowRoot.querySelectorAll("[data-h]").forEach((g) => g.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); this.act(g.dataset.h); }
+      }));
+    }
+  }
+
+  class Peak extends Base {
+    static key = "peak";
+    getGridOptions() { return { columns: 6, min_columns: 6 }; }
+    watch() { return [this.e.hour_forecast, this.e.month_peak].filter(Boolean); }
+    body() {
+      const f = this.num(this.e.hour_forecast), a = this._hass.states[this.e.hour_forecast]?.attributes || {}, limit = Number(a.limit);
+      if (f === null || !(limit > 0)) return `<p>${this.t("noData")}</p>`;
+      const peak = this.num(this.e.month_peak), when = Date.parse(this._hass.states[this.e.month_peak]?.attributes.hour_start), over = f > limit;
+      const top = Math.max(limit * 1.25, f), used = ((a.average_so_far ?? f) * (Date.now() % 3600000)) / 3600000, w = (v) => Math.min(100, (v / top) * 100), lim = this.fmt(limit / 1000, limit % 1000 ? 1 : 0);
+      const start = Number.isFinite(when) ? this.local(when).hour : 0;
+      return `<button class="big ${over ? "bad" : ""}" data-e="${esc(this.e.hour_forecast)}">${this.fmt(f / 1000)} kW</button><p class="${over ? "bad" : ""}" style="margin-top:4px">${this.t(over ? "exceeds" : "stays", { a: lim })}</p><div class="bar"><i style="width:${w(Math.min(used, f))}%"></i><i style="width:${w(f)}%"></i><u style="left:${w(limit)}%"><span>${this.t("limitMark", { a: lim })}</span></u></div><button class="row" data-e="${esc(this.e.month_peak)}" style="border-top:1px solid var(--divider-color)"><span>${this.t("monthPeak")}${peak !== null && Number.isFinite(when) ? `<br><span class="dim">${esc(this.dateText(when))} ${esc(this.clockText(start))}–${esc(this.clockText(start + 1))}</span>` : ""}</span><span>${peak === null ? this.t("noPeak") : `${this.fmt(peak / 1000)} kW`}</span></button><p class="dim">${this.t("peakNote")}</p>`;
+    }
+  }
+
+  class Receipt extends Base {
+    static key = "receipt";
+    static schema() { return [{ name: "entities", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "energy" } } } }]; }
+    getGridOptions() { return { columns: 6, min_columns: 6 }; }
+    watch() { return []; }
+    act(offset) { this._offset = Number(offset); this.paint(); }
+    body() {
+      const offset = this._offset || 0, ids = (this._config.entities || []).filter((id) => id !== this.e.energy_import);
+      const tabs = `<div class="tabs">${[[0, "today"], [-1, "yesterday"]].map(([o, k]) => `<button data-h="${o}" aria-pressed="${o === offset}">${this.t(k)}</button>`).join("")}</div>`;
+      const data = this.day(offset, ids);
+      if (!data) return tabs + this.waiting(data);
+      const all = total(data.main);
+      if (!data.main.length) return `${tabs}<p class="dim">${this.t("noDay")}</p>`;
+      const items = ids.map((id) => ({ n: this.nameOf(id), ...total(data.others[id]) })).filter((i) => i.kwh >= 0.005).sort((a, b) => b.kwh - a.kwh);
+      const sum = items.reduce((a, i) => a + i.kwh, 0), own = sum > all.kwh * 1.02 + 0.05, hasPrice = all.priced > 0;
+      if (items.length && !own && all.kwh - sum >= 0.005) items.push({ n: this.t("rest"), kwh: all.kwh - sum, cost: Math.max(0, all.cost - items.reduce((a, i) => a + i.cost, 0)) });
+      const rows = items.map((i) => `<div class="row"><span>${esc(i.n)}<br><span class="dim">${this.fmt(i.kwh)} kWh</span></span><span>${hasPrice && !own ? this.money(i.cost) : ""}</span></div>`).join("");
+      const note = !hasPrice ? "noPrice" : all.priced < all.kwh * 0.99 ? "partPrice" : own ? "ownPower" : ids.length ? "" : "pickLoads";
+      return `${tabs}${rows}<div class="row sum"><span>${this.t("total")} ${this.fmt(all.kwh)} kWh</span><span>${hasPrice ? this.money(all.cost) : ""}</span></div>${note ? `<p class="dim">${this.t(note)}</p>` : ""}`;
+    }
+  }
+
+  class BaseLoad extends Base {
+    static key = "base";
+    getGridOptions() { return { columns: 6, min_columns: 6 }; }
+    watch() { return []; }
+    body() {
+      const data = this.stats("base", this.midnight(-13), null, "hour", [this.e.power_import, this.e.price].filter(Boolean), ["mean"]);
+      if (!data) return this.waiting(data);
+      const nights = new Map();
+      for (const r of data[this.e.power_import] || []) {
+        const p = this.local(r.start);
+        if (p.hour >= 6 || r.mean === null) continue;
+        const key = `${p.year}-${p.month}-${p.day}`, n = nights.get(key) || { t: r.start, all: [] };
+        n.all.push(r.mean);
+        nights.set(key, n);
+      }
+      const list = [...nights.values()].filter((n) => n.all.length >= 4).map((n) => ({ t: n.t, w: Math.min(...n.all) }));
+      if (!list.length) return `<p class="dim">${this.t("baseWait")}</p>`;
+      const sorted = list.map((n) => n.w).sort((a, b) => a - b), m = sorted.length >> 1, w = sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
+      const prices = (data[this.e.price] || []).map((r) => r.mean).filter((p) => p !== null), price = prices.length ? prices.reduce((a, b) => a + b) / prices.length : this.num(this.e.price);
+      const year = w * 8.76, top = Math.max(1, ...sorted);
+      const text = price === null ? this.t("baseYear", { a: this.fmt(year, 0) }) : this.t("baseCost", { a: this.fmt(year, 0), b: this.money(year * price, 0), c: this.money(876 * price, 0) });
+      return `<button class="big" data-e="${esc(this.e.power_import)}">${this.fmt(w, 0)} W</button><p style="margin-top:4px">${text}</p><div class="nights">${list.map((n) => `<i style="height:${(n.w / top) * 100}%" title="${esc(this.dateText(n.t))}: ${this.fmt(n.w, 0)} W"></i>`).join("")}</div><p class="dim">${this.t("baseNote", { a: list.length })}</p>`;
+    }
+  }
+
   window.customCards = window.customCards || [];
   for (const [tag, cls, key, trait] of [
     ["sahkotaulu-card", Board, "board", "power_import"],
     ["sahkotaulu-fit-card", Fit, "fit", "free_current"],
     ["sahkotaulu-flow-card", Flow, "flow", "power_import"],
     ["sahkotaulu-voltage-card", Volt, "volt", "voltage_l1"],
+    ["sahkotaulu-clock-card", Clock, "clock", "power_import"],
+    ["sahkotaulu-peak-card", Peak, "peak", "hour_forecast"],
+    ["sahkotaulu-receipt-card", Receipt, "receipt", "power_import"],
+    ["sahkotaulu-base-card", BaseLoad, "base", "power_import"],
   ]) {
     if (customElements.get(tag)) continue;
     customElements.define(tag, cls);
