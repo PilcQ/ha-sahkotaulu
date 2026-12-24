@@ -1,0 +1,62 @@
+blueprint:
+  name: "Sähkötaulu: tehohuippu tulossa"
+  description: >-
+    Toimii, kun tunnin keskiteho on ylittämässä rajan. Tunnin alku jätetään väliin, koska ennuste on silloin epätarkka.
+    / Acts when the hourly average power is about to exceed the limit. Skips the start of the hour.
+  domain: automation
+  author: PilcQ
+  source_url: https://github.com/PilcQ/ha-sahkotaulu/blob/main/blueprints/automation/sahkotaulu/tehohuippu_tulossa.yaml
+  homeassistant:
+    min_version: "2026.10.0"
+  input:
+    forecast:
+      name: Tunnin ennuste / Hour forecast
+      description: Sähkötaulun sensori Tunnin ennuste. / The Hour forecast sensor of Sähkötaulu.
+      selector:
+        entity:
+          filter:
+            - integration: sahkotaulu
+              domain: sensor
+              device_class: power
+    limit:
+      name: Raja / Limit
+      description: Tunnin keskiteho, jota ei haluta ylittää. / Hourly average not to exceed.
+      default: 8000
+      selector:
+        number:
+          min: 500
+          max: 100000
+          step: 100
+          unit_of_measurement: W
+    skip:
+      name: Ohita tunnin alusta / Skip from the start of the hour
+      description: Minuutit, joiden aikana ei vielä toimita. / Minutes without action.
+      default: 10
+      selector:
+        number:
+          min: 0
+          max: 50
+          unit_of_measurement: min
+    actions:
+      name: Toiminnot / Actions
+      description: Esimerkiksi ilmoitus tai lämmityksen tauko. / For example a notification.
+      selector:
+        action:
+mode: single
+max_exceeded: silent
+variables:
+  forecast: !input forecast
+  limit: !input limit
+  skip: !input skip
+triggers:
+  - trigger: time_pattern
+    minutes: "/5"
+conditions:
+  - condition: template
+    value_template: >-
+      {{ now().minute >= skip | int and has_value(forecast) and states(forecast) | float(0) > limit | float }}
+  - condition: template
+    value_template: >-
+      {{ this.attributes.last_triggered is none
+         or as_local(this.attributes.last_triggered) < now().replace(minute=0, second=0, microsecond=0) }}
+actions: !input actions

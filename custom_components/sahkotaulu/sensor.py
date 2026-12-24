@@ -1,0 +1,273 @@
+"""Sensors of a meter."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+
+from homeassistant.components.sensor import (
+    RestoreSensor,
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
+from homeassistant.const import UnitOfElectricCurrent, UnitOfElectricPotential, UnitOfEnergy, UnitOfPower
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
+
+from .const import (
+    CONF_CURRENT_PHASES,
+    CONF_ENERGY_EXPORT,
+    CONF_ENERGY_IMPORT,
+    CONF_POWER_PHASES,
+    CONF_ROLE,
+    CONF_SOURCE,
+    CONF_VOLTAGE_PHASES,
+    ROLE_MAIN,
+    ROLE_PRODUCTION,
+    SOURCE_COZIFY,
+)
+from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator, Snapshot
+from .entity import SahkotauluEntity
+from .price import PriceCoordinator
+
+PARALLEL_UPDATES = 0
+
+
+@dataclass(frozen=True, kw_only=True)
+class Description(SensorEntityDescription):
+    """A sensor and where its value is."""
+
+    value: Callable[[Snapshot], float | None]
+
+
+def _power(key: str, value: Callable[[Snapshot], float | None]) -> Description:
+    return Description(
+        key=key,
+        value=value,
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        suggested_display_precision=0,
+    )
+
+
+def _amps(key: str, value: Callable[[Snapshot], float | None]) -> Description:
+    return Description(
+        key=key,
+        value=value,
+        device_class=SensorDeviceClass.CURRENT,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        suggested_display_precision=1,
+    )
+
+
+def _energy(key: str, value: Callable[[Snapshot], float | None]) -> Description:
+    return Description(
+        key=key,
+        value=value,
+        device_class=SensorDeviceClass.ENERGY,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        suggested_display_precision=1,
+    )
+
+
+def _volts(key: str, value: Callable[[Snapshot], float | None]) -> Description:
+    return Description(
+        key=key,
+        value=value,
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        suggested_display_precision=1,
+    )
+
+
+def _tightest(snapshot: Snapshot) -> float | None:
+    # One missing phase may be the tightest one, so the answer needs all three
+    if any(value is None for value in snapshot.free):
+        return None
+    return min(value for value in snapshot.free if value is not None)
+
+
+def descriptions(data: dict[str, Any]) -> list[Description]:
+    """Sensors that this meter can fill. A missing ability makes no entity."""
+    role = data[CONF_ROLE]
+    cozify = data[CONF_SOURCE] == SOURCE_COZIFY
+
+    def has(*keys: str) -> bool:
+        return cozify or all(data.get(key) for key in keys)
+
+    if role != ROLE_MAIN:
+        key = "power_production" if role == ROLE_PRODUCTION else "power_consumption"
+        result = [_power(key, lambda s: s.reading.power)]
+        if has(CONF_ENERGY_IMPORT):
+            result.append(_energy(key.replace("power", "energy"), lambda s: s.reading.energy_import))
+    else:
+        result = [
+            _power("power_import", lambda s: s.reading.power_import),
+            _power("power_export", lambda s: s.reading.power_export),
+            _power("hour_forecast", lambda s: s.hour_forecast),
+        ]
+        if has(CONF_ENERGY_IMPORT):
+            result.append(_energy("energy_import", lambda s: s.reading.energy_import))
+        if has(CONF_ENERGY_EXPORT):
+            result.append(_energy("energy_export", lambda s: s.reading.energy_export))
+        if has(*CONF_CURRENT_PHASES):
+            result.append(_amps("free_current", _tightest))
+    for n in range(3):
+        if has(CONF_POWER_PHASES[n]):
+            result.append(_power(f"power_l{n + 1}", lambda s, n=n: s.reading.phase_power[n]))
+        if has(CONF_CURRENT_PHASES[n]):
+            result.append(_amps(f"current_l{n + 1}", lambda s, n=n: s.reading.current[n]))
+            if role == ROLE_MAIN:
+                result.append(_amps(f"free_current_l{n + 1}", lambda s, n=n: s.free[n]))
+        if has(CONF_VOLTAGE_PHASES[n]):
+            result.append(_volts(f"voltage_l{n + 1}", lambda s, n=n: s.reading.voltage[n]))
+    return result
+
+
+async def async_setup_entry(
+    hass: HomeAssistant, entry: SahkotauluConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
+) -> None:
+    """Add the sensors."""
+    coordinator = entry.runtime_data
+    entities: list[SensorEntity] = [
+        (ForecastSensor if description.key == "hour_forecast" else MeterSensor)(coordinator, description)
+        for description in descriptions(dict(entry.data))
+    ]
+    if entry.data[CONF_ROLE] == ROLE_MAIN:
+        entities.append(MonthPeakSensor(coordinator))
+        if coordinator.prices:
+            entities.append(PriceSensor(coordinator, coordinator.prices))
+    async_add_entities(entities)
+
+
+class MeterSensor(SahkotauluEntity, SensorEntity):
+    """One value of the meter."""
+
+    entity_description: Description
+    _unrecorded_attributes = frozenset({"average_so_far"})
+
+    def __init__(self, coordinator: SahkotauluCoordinator, description: Description) -> None:
+        """Remember which value."""
+        super().__init__(coordinator, description.key)
+        self.entity_description = description
+        if description.key == "free_current":
+            self._attr_extra_state_attributes = {"main_fuse": coordinator.fuse}
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the value, or None when the meter did not give it."""
+        return self.entity_description.value(self.coordinator.data)
+
+
+class ForecastSensor(MeterSensor):
+    """Where the hourly average is heading."""
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the limit and the average of the hour so far."""
+        average = self.coordinator.data.hour_average
+        return {
+            "limit": self.coordinator.hour_limit * 1000,
+            "average_so_far": None if average is None else round(average, 1),
+        }
+
+
+class PriceSensor(SahkotauluEntity, SensorEntity):
+    """Price of bought electricity now."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 4
+    _unrecorded_attributes = frozenset({"slots"})
+
+    def __init__(self, coordinator: SahkotauluCoordinator, prices: PriceCoordinator) -> None:
+        """Follow the prices instead of the meter."""
+        super().__init__(coordinator, "price")
+        self._prices = prices
+        currency = prices.data.currency if prices.data else coordinator.hass.config.currency
+        self._attr_native_unit_of_measurement = f"{currency}/{UnitOfEnergy.KILO_WATT_HOUR}"
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the prices."""
+        await super().async_added_to_hass()
+        self.async_on_remove(self._prices.async_add_listener(self.async_write_ha_state))
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Ignore meter readings: the price does not come from them."""
+
+    @property
+    def available(self) -> bool:
+        """Slots already known stay valid when a fetch fails."""
+        return self._prices.price is not None and (self._prices.last_update_success or bool(self._prices.slots))
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the price with the extra."""
+        return self._prices.price
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the known price slots."""
+        return {"slots": self._prices.slots}
+
+
+class MonthPeakSensor(SahkotauluEntity, RestoreSensor):
+    """The highest hourly average of the month, from hours measured from start to end."""
+
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, coordinator: SahkotauluCoordinator) -> None:
+        """Start without a peak."""
+        super().__init__(coordinator, "month_peak")
+        self._peak: float | None = None
+        self._when: datetime | None = None
+
+    async def async_added_to_hass(self) -> None:
+        """Bring back this month's peak after a restart."""
+        await super().async_added_to_hass()
+        state, data = await self.async_get_last_state(), await self.async_get_last_sensor_data()
+        when = dt_util.parse_datetime(str(state.attributes.get("hour_start"))) if state else None
+        if when and data and isinstance(data.native_value, int | float) and self._this_month(when):
+            self._peak, self._when = float(data.native_value), when
+        self._take()
+
+    @staticmethod
+    def _this_month(when: datetime) -> bool:
+        local, now = dt_util.as_local(when), dt_util.now()
+        return (local.year, local.month) == (now.year, now.month)
+
+    def _take(self) -> None:
+        if self._when and not self._this_month(self._when):
+            self._peak = self._when = None
+        for start, watts in self.coordinator.data.finished_hours:
+            when = dt_util.utc_from_timestamp(start)
+            if self._this_month(when) and (self._peak is None or watts > self._peak):
+                self._peak, self._when = round(watts, 1), when
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        if self.coordinator.last_update_success:
+            self._take()
+        super()._handle_coordinator_update()
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the peak in watts."""
+        return self._peak
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return when the peak hour began."""
+        return {"hour_start": self._when.isoformat() if self._when else None}

@@ -1,0 +1,229 @@
+"""Adding a meter in the user interface."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+import probatio
+from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.const import CONF_HOST, CONF_NAME
+from homeassistant.core import callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    EntitySelector,
+    EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    TextSelector,
+)
+from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
+
+from .const import (
+    CONF_CURRENT_PHASES,
+    CONF_ENERGY_EXPORT,
+    CONF_ENERGY_IMPORT,
+    CONF_FUSE,
+    CONF_HOUR_LIMIT,
+    CONF_POWER,
+    CONF_POWER_EXPORT,
+    CONF_POWER_PHASES,
+    CONF_PRICE_ENTITY,
+    CONF_PRICE_EXTRA,
+    CONF_ROLE,
+    CONF_SOURCE,
+    CONF_VOLTAGE_PHASES,
+    DEFAULT_FUSE,
+    DEFAULT_HOUR_LIMIT,
+    DOMAIN,
+    ROLE_MAIN,
+    ROLES,
+    SOURCE_COZIFY,
+    SOURCE_ENTITIES,
+)
+from .coordinator import SahkotauluConfigEntry
+from .sources import SourceError
+from .sources.cozify import CozifyHan
+
+HOST_SCHEMA = probatio.Schema({probatio.Required(CONF_HOST): TextSelector()})
+
+
+def _sensor(device_class: str) -> EntitySelector:
+    return EntitySelector(EntitySelectorConfig(domain="sensor", device_class=device_class))
+
+
+def _entities_schema(with_name: bool) -> probatio.Schema:
+    fields: dict[Any, Any] = {probatio.Required(CONF_NAME): TextSelector()} if with_name else {}
+    if with_name:
+        fields[probatio.Required(CONF_ROLE, default=ROLE_MAIN)] = SelectSelector(
+            SelectSelectorConfig(options=ROLES, translation_key=CONF_ROLE)
+        )
+    fields[probatio.Required(CONF_POWER)] = _sensor("power")
+    fields[probatio.Optional(CONF_POWER_EXPORT)] = _sensor("power")
+    for keys, device_class in (
+        (CONF_POWER_PHASES, "power"),
+        (CONF_CURRENT_PHASES, "current"),
+        (CONF_VOLTAGE_PHASES, "voltage"),
+        ((CONF_ENERGY_IMPORT, CONF_ENERGY_EXPORT), "energy"),
+    ):
+        for key in keys:
+            fields[probatio.Optional(key)] = _sensor(device_class)
+    return probatio.Schema(fields)
+
+
+def _host(value: str) -> str:
+    """Accept an address copied from the browser."""
+    return value.strip().removeprefix("http://").removeprefix("https://").split("/")[0]
+
+
+class SahkotauluConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Add a Cozify HAN or any meter that Home Assistant already has."""
+
+    VERSION = 1
+
+    def __init__(self) -> None:
+        """Start with nothing found."""
+        self._host = ""
+        self._title = ""
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: SahkotauluConfigEntry) -> OptionsFlow:
+        """Return the options."""
+        return SahkotauluOptionsFlow()
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask what kind of meter it is."""
+        return self.async_show_menu(step_id="user", menu_options=[SOURCE_COZIFY, SOURCE_ENTITIES])
+
+    async def _identify(self, host: str) -> tuple[str, CozifyHan]:
+        client = CozifyHan(async_get_clientsession(self.hass), host)
+        return await client.async_identify(), client
+
+    async def _create_cozify(self, host: str, client: CozifyHan) -> ConfigFlowResult:
+        try:
+            fuse = await client.async_main_fuse()
+        except SourceError:
+            fuse = None
+        return self.async_create_entry(
+            title=client.name,
+            data={CONF_SOURCE: SOURCE_COZIFY, CONF_ROLE: ROLE_MAIN, CONF_HOST: host},
+            options={CONF_FUSE: fuse or DEFAULT_FUSE, CONF_HOUR_LIMIT: DEFAULT_HOUR_LIMIT},
+        )
+
+    async def async_step_cozify_han(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Add a Cozify HAN by its address."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            host = _host(user_input[CONF_HOST])
+            try:
+                uuid, client = await self._identify(host)
+            except SourceError:
+                errors["base"] = "cannot_connect"
+            else:
+                await self.async_set_unique_id(uuid, raise_on_progress=False)
+                self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+                return await self._create_cozify(host, client)
+        return self.async_show_form(
+            step_id=SOURCE_COZIFY,
+            data_schema=self.add_suggested_values_to_schema(HOST_SCHEMA, user_input),
+            errors=errors,
+        )
+
+    async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
+        """Handle a reader found on the network."""
+        self._host = discovery_info.host
+        try:
+            uuid, client = await self._identify(self._host)
+        except SourceError:
+            return self.async_abort(reason="cannot_connect")
+        await self.async_set_unique_id(uuid)
+        self._abort_if_unique_id_configured(updates={CONF_HOST: self._host})
+        self._title = client.name
+        self.context["title_placeholders"] = {"name": client.name}
+        return await self.async_step_discovery_confirm()
+
+    async def async_step_discovery_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask before adding the reader that was found."""
+        if user_input is not None:
+            try:
+                _, client = await self._identify(self._host)
+            except SourceError:
+                return self.async_abort(reason="cannot_connect")
+            return await self._create_cozify(self._host, client)
+        self._set_confirm_only()
+        return self.async_show_form(step_id="discovery_confirm", description_placeholders={"name": self._title})
+
+    async def async_step_entities(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Build a meter from sensors."""
+        if user_input is not None:
+            name = user_input.pop(CONF_NAME)
+            return self.async_create_entry(
+                title=name,
+                data={CONF_SOURCE: SOURCE_ENTITIES, **user_input},
+                options={CONF_FUSE: DEFAULT_FUSE, CONF_HOUR_LIMIT: DEFAULT_HOUR_LIMIT},
+            )
+        return self.async_show_form(step_id=SOURCE_ENTITIES, data_schema=_entities_schema(True))
+
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Change the address or the sensors and keep the entities."""
+        entry = self._get_reconfigure_entry()
+        cozify = entry.data[CONF_SOURCE] == SOURCE_COZIFY
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            data: Mapping[str, Any] = {
+                CONF_SOURCE: entry.data[CONF_SOURCE],
+                CONF_ROLE: entry.data[CONF_ROLE],
+                **user_input,
+            }
+            if cozify:
+                host = _host(user_input[CONF_HOST])
+                data = {**data, CONF_HOST: host}
+                try:
+                    uuid, _ = await self._identify(host)
+                except SourceError:
+                    errors["base"] = "cannot_connect"
+                else:
+                    await self.async_set_unique_id(uuid, raise_on_progress=False)
+                    self._abort_if_unique_id_mismatch(reason="another_reader")
+            if not errors:
+                # The entry's update listener reloads it
+                self.hass.config_entries.async_update_entry(entry, data=data)
+                return self.async_abort(reason="reconfigure_successful")
+        schema = HOST_SCHEMA if cozify else _entities_schema(False)
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input or entry.data),
+            errors=errors,
+        )
+
+
+class SahkotauluOptionsFlow(OptionsFlow):
+    """Main fuse and hourly power limit."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Show the options."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        schema = probatio.Schema(
+            {
+                probatio.Optional(CONF_PRICE_ENTITY): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                probatio.Optional(CONF_PRICE_EXTRA, default=0): NumberSelector(
+                    NumberSelectorConfig(
+                        min=0, max=100, step=0.001, unit_of_measurement="c/kWh", mode=NumberSelectorMode.BOX
+                    )
+                ),
+                probatio.Required(CONF_FUSE, default=DEFAULT_FUSE): NumberSelector(
+                    NumberSelectorConfig(min=6, max=250, step=1, unit_of_measurement="A", mode=NumberSelectorMode.BOX)
+                ),
+                probatio.Required(CONF_HOUR_LIMIT, default=DEFAULT_HOUR_LIMIT): NumberSelector(
+                    NumberSelectorConfig(min=1, max=100, step=0.5, unit_of_measurement="kW", mode=NumberSelectorMode.BOX)
+                ),
+            }
+        )
+        return self.async_show_form(
+            step_id="init", data_schema=self.add_suggested_values_to_schema(schema, self.config_entry.options)
+        )

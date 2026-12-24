@@ -1,0 +1,219 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Which meter do you want to add?",
+        "menu_options": {
+          "cozify_han": "Cozify HAN",
+          "entities": "Another meter that is already in Home Assistant"
+        }
+      },
+      "cozify_han": {
+        "title": "Cozify HAN",
+        "data": {
+          "host": "Address"
+        },
+        "data_description": {
+          "host": "IP address or name of the reader in your home network, for example 192.168.1.50."
+        }
+      },
+      "discovery_confirm": {
+        "title": "Reader found",
+        "description": "Add {name}?"
+      },
+      "entities": {
+        "title": "Another meter",
+        "description": "Choose the sensors the meter has. The cards show only what there is data for.",
+        "data": {
+          "name": "Name",
+          "role": "What it measures",
+          "power": "Power",
+          "power_export": "Sold power",
+          "power_l1": "Power L1",
+          "power_l2": "Power L2",
+          "power_l3": "Power L3",
+          "current_l1": "Current L1",
+          "current_l2": "Current L2",
+          "current_l3": "Current L3",
+          "voltage_l1": "Voltage L1",
+          "voltage_l2": "Voltage L2",
+          "voltage_l3": "Voltage L3",
+          "energy_import": "Bought or measured energy",
+          "energy_export": "Sold energy"
+        },
+        "data_description": {
+          "name": "Shown as the name of the device.",
+          "role": "There is usually one main meter. Solar panels are production and a circuit meter is consumption.",
+          "power": "Total power. If the same sensor shows selling as negative, leave Sold power empty.",
+          "power_export": "A separate sensor for power sold to the grid, if the meter has one.",
+          "power_l1": "Power of the phase. Optional.",
+          "power_l2": "Power of the phase. Optional.",
+          "power_l3": "Power of the phase. Optional.",
+          "current_l1": "Current of the phase. All three are needed to work out the free current.",
+          "current_l2": "Current of the phase. All three are needed to work out the free current.",
+          "current_l3": "Current of the phase. All three are needed to work out the free current.",
+          "voltage_l1": "Voltage of the phase. Optional.",
+          "voltage_l2": "Voltage of the phase. Optional.",
+          "voltage_l3": "Voltage of the phase. Optional.",
+          "energy_import": "A growing kWh reading.",
+          "energy_export": "A growing kWh reading of energy sold to the grid."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the meter",
+        "data": {
+          "host": "Address",
+          "power": "Power",
+          "power_export": "Sold power",
+          "power_l1": "Power L1",
+          "power_l2": "Power L2",
+          "power_l3": "Power L3",
+          "current_l1": "Current L1",
+          "current_l2": "Current L2",
+          "current_l3": "Current L3",
+          "voltage_l1": "Voltage L1",
+          "voltage_l2": "Voltage L2",
+          "voltage_l3": "Voltage L3",
+          "energy_import": "Bought or measured energy",
+          "energy_export": "Sold energy"
+        },
+        "data_description": {
+          "host": "IP address or name of the reader in your home network, for example 192.168.1.50.",
+          "power": "Total power. If the same sensor shows selling as negative, leave Sold power empty.",
+          "power_export": "A separate sensor for power sold to the grid, if the meter has one.",
+          "power_l1": "Power of the phase. Optional.",
+          "power_l2": "Power of the phase. Optional.",
+          "power_l3": "Power of the phase. Optional.",
+          "current_l1": "Current of the phase. All three are needed to work out the free current.",
+          "current_l2": "Current of the phase. All three are needed to work out the free current.",
+          "current_l3": "Current of the phase. All three are needed to work out the free current.",
+          "voltage_l1": "Voltage of the phase. Optional.",
+          "voltage_l2": "Voltage of the phase. Optional.",
+          "voltage_l3": "Voltage of the phase. Optional.",
+          "energy_import": "A growing kWh reading.",
+          "energy_export": "A growing kWh reading of energy sold to the grid."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the reader. Check the address and that the reader is on the same network."
+    },
+    "abort": {
+      "already_configured": "This reader is already added.",
+      "already_in_progress": "Adding is already in progress.",
+      "cannot_connect": "Could not reach the reader.",
+      "another_reader": "A different reader is at this address.",
+      "reconfigure_successful": "The meter was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "price_entity": "Price sensor",
+          "price_extra": "Transfer, tax and margin",
+          "main_fuse": "Main fuse",
+          "hour_limit": "Hourly power limit"
+        },
+        "data_description": {
+          "price_entity": "Optional. If empty, the price comes from the Cozify HAN. The unit can be for example c/kWh or EUR/kWh.",
+          "price_extra": "Added to every price. Enter cents including tax, so the receipt shows the real price per kilowatt-hour. Monthly fees are not included.",
+          "main_fuse": "Size of the main fuse per phase. It is marked in the switchboard and in the electricity contract.",
+          "hour_limit": "The hourly average power you want to stay under."
+        }
+      }
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "main": "Whole home, main meter",
+        "production": "Production, for example solar panels",
+        "consumption": "One appliance or circuit"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "power_l1": {
+        "name": "Power L1"
+      },
+      "power_l2": {
+        "name": "Power L2"
+      },
+      "power_l3": {
+        "name": "Power L3"
+      },
+      "current_l1": {
+        "name": "Current L1"
+      },
+      "current_l2": {
+        "name": "Current L2"
+      },
+      "current_l3": {
+        "name": "Current L3"
+      },
+      "voltage_l1": {
+        "name": "Voltage L1"
+      },
+      "voltage_l2": {
+        "name": "Voltage L2"
+      },
+      "voltage_l3": {
+        "name": "Voltage L3"
+      },
+      "free_current_l1": {
+        "name": "Free current L1"
+      },
+      "free_current_l2": {
+        "name": "Free current L2"
+      },
+      "free_current_l3": {
+        "name": "Free current L3"
+      },
+      "power_import": {
+        "name": "Bought power"
+      },
+      "power_export": {
+        "name": "Sold power"
+      },
+      "power_production": {
+        "name": "Production"
+      },
+      "power_consumption": {
+        "name": "Consumption"
+      },
+      "energy_import": {
+        "name": "Bought energy"
+      },
+      "energy_export": {
+        "name": "Sold energy"
+      },
+      "energy_production": {
+        "name": "Produced energy"
+      },
+      "energy_consumption": {
+        "name": "Consumed energy"
+      },
+      "free_current": {
+        "name": "Free current"
+      },
+      "hour_forecast": {
+        "name": "Hour forecast"
+      },
+      "price": {
+        "name": "Electricity price"
+      },
+      "month_peak": {
+        "name": "Highest hour of the month"
+      }
+    },
+    "binary_sensor": {
+      "fuse_overload": {
+        "name": "Main fuse exceeded"
+      }
+    }
+  }
+}

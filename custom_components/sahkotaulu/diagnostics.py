@@ -1,0 +1,25 @@
+"""Diagnostics without anything that identifies the home."""
+
+from __future__ import annotations
+
+from dataclasses import asdict
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+
+from .const import CONF_ROLE, CONF_SOURCE
+from .coordinator import SahkotauluConfigEntry
+
+
+async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: SahkotauluConfigEntry) -> dict[str, Any]:
+    """Return the state of the meter. Address, ids and entity names are left out."""
+    coordinator = entry.runtime_data
+    return {
+        "source": entry.data[CONF_SOURCE],
+        "role": entry.data[CONF_ROLE],
+        "options": dict(entry.options),
+        "firmware": coordinator.source.sw_version,
+        "available": coordinator.last_update_success,
+        "reading": asdict(coordinator.data.reading),
+        "hour_measured_seconds": round(coordinator.hours.measured),
+    }

@@ -1,0 +1,219 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Mikä mittari lisätään?",
+        "menu_options": {
+          "cozify_han": "Cozify HAN",
+          "entities": "Muu mittari, joka on jo Home Assistantissa"
+        }
+      },
+      "cozify_han": {
+        "title": "Cozify HAN",
+        "data": {
+          "host": "Osoite"
+        },
+        "data_description": {
+          "host": "Lukijan IP-osoite tai nimi kotiverkossa, esimerkiksi 192.168.1.50."
+        }
+      },
+      "discovery_confirm": {
+        "title": "Lukija löytyi",
+        "description": "Lisätäänkö {name}?"
+      },
+      "entities": {
+        "title": "Muu mittari",
+        "description": "Valitse sensorit, jotka mittarilla on. Kortit näyttävät vain sen, mihin on tietoa.",
+        "data": {
+          "name": "Nimi",
+          "role": "Mitä mitataan",
+          "power": "Teho",
+          "power_export": "Myyty teho",
+          "power_l1": "Teho L1",
+          "power_l2": "Teho L2",
+          "power_l3": "Teho L3",
+          "current_l1": "Virta L1",
+          "current_l2": "Virta L2",
+          "current_l3": "Virta L3",
+          "voltage_l1": "Jännite L1",
+          "voltage_l2": "Jännite L2",
+          "voltage_l3": "Jännite L3",
+          "energy_import": "Ostettu tai mitattu energia",
+          "energy_export": "Myyty energia"
+        },
+        "data_description": {
+          "name": "Näkyy laitteen nimenä.",
+          "role": "Päämittareita on yleensä yksi. Aurinkopaneelit ovat tuotantoa ja ryhmämittari kulutusta.",
+          "power": "Kokonaisteho. Jos sama sensori näyttää myynnin miinuksena, jätä Myyty teho tyhjäksi.",
+          "power_export": "Oma sensori verkkoon myydylle teholle, jos mittarissa on sellainen.",
+          "power_l1": "Vaiheen teho. Vapaaehtoinen.",
+          "power_l2": "Vaiheen teho. Vapaaehtoinen.",
+          "power_l3": "Vaiheen teho. Vapaaehtoinen.",
+          "current_l1": "Vaiheen virta. Kaikki kolme tarvitaan vapaan virran laskemiseen.",
+          "current_l2": "Vaiheen virta. Kaikki kolme tarvitaan vapaan virran laskemiseen.",
+          "current_l3": "Vaiheen virta. Kaikki kolme tarvitaan vapaan virran laskemiseen.",
+          "voltage_l1": "Vaiheen jännite. Vapaaehtoinen.",
+          "voltage_l2": "Vaiheen jännite. Vapaaehtoinen.",
+          "voltage_l3": "Vaiheen jännite. Vapaaehtoinen.",
+          "energy_import": "Kasvava kWh-lukema.",
+          "energy_export": "Kasvava kWh-lukema verkkoon myydystä energiasta."
+        }
+      },
+      "reconfigure": {
+        "title": "Muuta mittaria",
+        "data": {
+          "host": "Osoite",
+          "power": "Teho",
+          "power_export": "Myyty teho",
+          "power_l1": "Teho L1",
+          "power_l2": "Teho L2",
+          "power_l3": "Teho L3",
+          "current_l1": "Virta L1",
+          "current_l2": "Virta L2",
+          "current_l3": "Virta L3",
+          "voltage_l1": "Jännite L1",
+          "voltage_l2": "Jännite L2",
+          "voltage_l3": "Jännite L3",
+          "energy_import": "Ostettu tai mitattu energia",
+          "energy_export": "Myyty energia"
+        },
+        "data_description": {
+          "host": "Lukijan IP-osoite tai nimi kotiverkossa, esimerkiksi 192.168.1.50.",
+          "power": "Kokonaisteho. Jos sama sensori näyttää myynnin miinuksena, jätä Myyty teho tyhjäksi.",
+          "power_export": "Oma sensori verkkoon myydylle teholle, jos mittarissa on sellainen.",
+          "power_l1": "Vaiheen teho. Vapaaehtoinen.",
+          "power_l2": "Vaiheen teho. Vapaaehtoinen.",
+          "power_l3": "Vaiheen teho. Vapaaehtoinen.",
+          "current_l1": "Vaiheen virta. Kaikki kolme tarvitaan vapaan virran laskemiseen.",
+          "current_l2": "Vaiheen virta. Kaikki kolme tarvitaan vapaan virran laskemiseen.",
+          "current_l3": "Vaiheen virta. Kaikki kolme tarvitaan vapaan virran laskemiseen.",
+          "voltage_l1": "Vaiheen jännite. Vapaaehtoinen.",
+          "voltage_l2": "Vaiheen jännite. Vapaaehtoinen.",
+          "voltage_l3": "Vaiheen jännite. Vapaaehtoinen.",
+          "energy_import": "Kasvava kWh-lukema.",
+          "energy_export": "Kasvava kWh-lukema verkkoon myydystä energiasta."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Lukijaan ei saatu yhteyttä. Tarkista osoite ja että lukija on samassa verkossa."
+    },
+    "abort": {
+      "already_configured": "Tämä lukija on jo lisätty.",
+      "already_in_progress": "Lisääminen on jo kesken.",
+      "cannot_connect": "Lukijaan ei saatu yhteyttä.",
+      "another_reader": "Osoitteessa on eri lukija.",
+      "reconfigure_successful": "Mittari päivitettiin."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Asetukset",
+        "data": {
+          "price_entity": "Hintasensori",
+          "price_extra": "Siirto, vero ja marginaali",
+          "main_fuse": "Pääsulake",
+          "hour_limit": "Tunnin tehoraja"
+        },
+        "data_description": {
+          "price_entity": "Vapaaehtoinen. Jos kenttä on tyhjä, hinta tulee Cozify HANilta. Sensorin yksikkö voi olla esimerkiksi c/kWh tai EUR/kWh.",
+          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, jotta kuitti näyttää todellisen kilowattituntihinnan. Kuukausimaksut eivät ole mukana.",
+          "main_fuse": "Yhden vaiheen pääsulakkeen koko. Merkintä on sähkökeskuksessa ja sähkösopimuksessa.",
+          "hour_limit": "Tunnin keskiteho, jonka alla haluat pysyä."
+        }
+      }
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "main": "Koko talo, päämittari",
+        "production": "Tuotanto, esimerkiksi aurinkopaneelit",
+        "consumption": "Yksi laite tai ryhmä"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "power_l1": {
+        "name": "Teho L1"
+      },
+      "power_l2": {
+        "name": "Teho L2"
+      },
+      "power_l3": {
+        "name": "Teho L3"
+      },
+      "current_l1": {
+        "name": "Virta L1"
+      },
+      "current_l2": {
+        "name": "Virta L2"
+      },
+      "current_l3": {
+        "name": "Virta L3"
+      },
+      "voltage_l1": {
+        "name": "Jännite L1"
+      },
+      "voltage_l2": {
+        "name": "Jännite L2"
+      },
+      "voltage_l3": {
+        "name": "Jännite L3"
+      },
+      "free_current_l1": {
+        "name": "Vapaa virta L1"
+      },
+      "free_current_l2": {
+        "name": "Vapaa virta L2"
+      },
+      "free_current_l3": {
+        "name": "Vapaa virta L3"
+      },
+      "power_import": {
+        "name": "Ostoteho"
+      },
+      "power_export": {
+        "name": "Myyntiteho"
+      },
+      "power_production": {
+        "name": "Tuotanto"
+      },
+      "power_consumption": {
+        "name": "Kulutus"
+      },
+      "energy_import": {
+        "name": "Ostettu energia"
+      },
+      "energy_export": {
+        "name": "Myyty energia"
+      },
+      "energy_production": {
+        "name": "Tuotettu energia"
+      },
+      "energy_consumption": {
+        "name": "Kulutettu energia"
+      },
+      "free_current": {
+        "name": "Vapaa virta"
+      },
+      "hour_forecast": {
+        "name": "Tunnin ennuste"
+      },
+      "price": {
+        "name": "Sähkön hinta"
+      },
+      "month_peak": {
+        "name": "Kuukauden korkein tunti"
+      }
+    },
+    "binary_sensor": {
+      "fuse_overload": {
+        "name": "Pääsulake ylittyy"
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+# Sähkötaulu
+
+[![Validate](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/validate.yml/badge.svg)](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/validate.yml)
+[![Tests](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/tests.yml)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5)](https://www.home-assistant.io/)
+[![Release](https://img.shields.io/github/v/release/PilcQ/ha-sahkotaulu)](https://github.com/PilcQ/ha-sahkotaulu/releases)
+[![License](https://img.shields.io/github/license/PilcQ/ha-sahkotaulu)](LICENSE)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
+[![Installations](https://img.shields.io/github/downloads/PilcQ/ha-sahkotaulu/total?label=installations)](https://github.com/PilcQ/ha-sahkotaulu/releases)
+[![Last commit](https://img.shields.io/github/last-commit/PilcQ/ha-sahkotaulu)](https://github.com/PilcQ/ha-sahkotaulu/commits)
+[![Issues](https://img.shields.io/github/issues/PilcQ/ha-sahkotaulu)](https://github.com/PilcQ/ha-sahkotaulu/issues)
+[![Stars](https://img.shields.io/github/stars/PilcQ/ha-sahkotaulu)](https://github.com/PilcQ/ha-sahkotaulu/stargazers)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
+
+Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtuu päälle. Se lukee Cozify HANia suoraan kotiverkosta tai kokoaa minkä tahansa muun mittarin Home Assistantin sensoreista.
+
+*In English: a switchboard for Home Assistant. Reads a Cozify HAN locally, or any other meter through its sensors. The user interface is in Finnish and English.*
+
+![Kortit](docs/kortit.png)
+
+## Asennus
+
+**Marketplace:** avaa Asetukset, Marketplace, ja lisää mukautettu repositorio `https://github.com/PilcQ/ha-sahkotaulu` tyypillä Integration. Asenna Sähkötaulu ja käynnistä Home Assistant uudelleen.
+
+**Käsin:** lataa `sahkotaulu.zip` [julkaisuista](https://github.com/PilcQ/ha-sahkotaulu/releases), pura se kansioon `/config/custom_components/sahkotaulu/` ja käynnistä Home Assistant uudelleen.
+
+## Käyttöönotto
+
+Asetukset, Laitteet ja palvelut, Lisää integraatio, Sähkötaulu.
+
+- **Cozify HAN** löytyy yleensä itsestään. Muuten anna sen osoite. Pääsulakkeen koko luetaan lukijasta.
+- **Muu mittari:** valitse sensorit, jotka mittarilla on. Vain teho on pakollinen. Valitse myös, mittaako se koko taloa, tuotantoa vai yhtä laitetta tai ryhmää.
+
+Pääsulakkeen ja tunnin tehorajan voi muuttaa integraation asetuksista.
+
+## Kortit
+
+Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
+
+| Kortti | Tyyppi |
+|---|---|
+| Sähkötaulu | `custom:sahkotaulu-card` |
+| Mahtuuko vielä? | `custom:sahkotaulu-fit-card` |
+| Mihin sähkö menee? | `custom:sahkotaulu-flow-card` |
+| Onko sähkö kunnossa? | `custom:sahkotaulu-voltage-card` |
+
+```yaml
+type: custom:sahkotaulu-fit-card
+loads:
+  - name: Kiuas
+    power: 6000
+    phases: "3"
+  - name: Auton lataus
+    power: 3680
+    phases: L1
+```
+
+Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1. Kortit eivät korvaa sulaketta tai muuta suojalaitetta.
+
+## Sensorit
+
+- Osto- ja myyntiteho sekä teho, virta ja jännite vaiheittain
+- Ostettu ja myyty energia Energia-näkymään
+- Vapaa virta vaiheittain ja tiukimman vaiheen mukaan
+- Tunnin ennuste: tunnin keskiteho, jos nykyinen kulutus jatkuu
+- Kuukauden korkein tunti, vain alusta loppuun mitatuista tunneista
+- Pääsulake ylittyy
+
+Sensori puuttuu, jos mittari ei anna sen tietoa.
+
+## Automaatiot
+
+**Vapaa virta vähissä** ([tiedosto](blueprints/automation/sahkotaulu/vapaa_virta_vahissa.yaml))
+
+[![Tuo blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-sahkotaulu%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsahkotaulu%2Fvapaa_virta_vahissa.yaml)
+
+**Tehohuippu tulossa** ([tiedosto](blueprints/automation/sahkotaulu/tehohuippu_tulossa.yaml))
+
+[![Tuo blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-sahkotaulu%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsahkotaulu%2Ftehohuippu_tulossa.yaml)
+
+Paina painiketta, tuo blueprint, luo siitä automaatio ja valitse sensori ja toiminnot.
+
+## Tietolähde
+
+Cozify HANin paikallinen [rajapinta](https://cozify.github.io/docs/files/han-1.0.html). Tiedot eivät lähde kotiverkosta. Integraatio vain lukee eikä muuta lukijan asetuksia. Tämä ei ole Cozifyn tuote.
+
+## Vianetsintä
+
+- **Lukijaan ei saada yhteyttä:** avaa selaimessa `http://LUKIJAN-OSOITE/han`. Jos osoite on vaihtunut, valitse integraation valikosta Määritä uudelleen.
+- **Kortti ei näy:** päivitä sivu näppäimillä Ctrl+F5.
+- Liitä vikailmoitukseen integraation vianmääritystiedot. Niissä ei ole osoitteita tai tunnisteita.
+
+## Poistaminen
+
+Poista mittarit kohdasta Laitteet ja palvelut, poista Sähkötaulu Marketplacesta ja käynnistä Home Assistant uudelleen.
+
+## Tuki
+
+Viat ja toiveet: [GitHub Issues](https://github.com/PilcQ/ha-sahkotaulu/issues).
+
+Jos Sähkötaulusta on sinulle iloa, voit tarjota kahvin: [buymeacoffee.com/pilcq](https://buymeacoffee.com/pilcq)
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
