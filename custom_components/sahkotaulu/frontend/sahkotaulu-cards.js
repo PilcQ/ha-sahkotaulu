@@ -114,7 +114,7 @@
     .rail ha-state-icon{grid-row:1/3}.rail ha-state-icon,.item ha-state-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;--tile:var(--state-inactive-color,#9e9e9e);color:var(--tile);background:color-mix(in srgb,var(--tile) 20%,transparent)}.on ha-state-icon{--tile:var(--state-active-color,#ffc107)!important}.rail b{font-weight:500}.rail span{font-size:var(--ha-font-size-s,12px)}
     .loads{display:grid;margin-top:20px}.loads button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;padding:6px 0;line-height:1.35}.loads button[disabled]{cursor:default}.loads .dim{display:block}.loads button>span:last-child{text-align:right;color:var(--secondary-text-color)}.loads button>span.bad:last-child{color:var(--bad)}
     .tick{width:20px;height:20px;border-radius:4px;border:2px solid var(--secondary-text-color);box-sizing:border-box;display:grid;place-items:center}[aria-pressed=true] .tick{background:var(--accent);border-color:var(--accent)}[aria-pressed=true] .tick::after{content:"";width:5px;height:9px;border:solid var(--text-primary-color,#fff);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}[disabled] .tick{border-style:dotted}
-    ha-button{display:block;width:100%;margin-top:8px}ha-button:not(:defined){box-sizing:border-box;min-height:40px;padding:9px 16px;text-align:center;border-radius:9999px;background:var(--soft);font-weight:500;cursor:pointer}ha-button.go:not(:defined){background:var(--accent);color:var(--text-primary-color,#fff)}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 8px}
+    ha-button{display:block;width:100%;min-height:40px;margin-top:8px}ha-button:not(:defined){box-sizing:border-box;min-height:40px;padding:9px 16px;text-align:center;border-radius:9999px;background:var(--soft);font-weight:500;cursor:pointer}ha-button.go:not(:defined){background:var(--accent);color:var(--text-primary-color,#fff)}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 8px}
     .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{min-height:40px;padding:0 14px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color)}
     input{font:inherit;color:inherit;width:100%;box-sizing:border-box;height:48px;font-size:16px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color);background:var(--soft);padding:0 14px}input:focus{outline:2px solid var(--accent);outline-offset:-1px}
     .ask{border-bottom:1px solid var(--divider-color);padding-bottom:16px;margin-bottom:8px}.ask .big{margin-top:8px}.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;line-height:1.35}.item>span:last-child{text-align:right}.item .off{color:var(--secondary-text-color)}.lane{padding:10px 0 12px;width:100%;display:block}.lane .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;line-height:1.35;overflow-wrap:anywhere}.lane .top>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.track{display:block;position:relative;height:14px;margin-top:8px;border-radius:4px;overflow:hidden;background:var(--soft)}.track i{position:absolute;top:0;bottom:0;min-width:3px;background:var(--c)}.hours{display:grid;grid-template-columns:repeat(4,1fr);font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color);margin-top:4px}
@@ -309,7 +309,13 @@
       let body;
       if (!Object.keys(this.e).length) body = `<p>${this.t("noMeter")}</p>`;
       else body = this.body();
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>${alarm ? "" : `<h2>${esc(title)}</h2>`}${body}</ha-card>`;
+      // A new ha-card is empty until its own first update. Keep the old one, or the page jumps when the card shrinks for a moment
+      let card = this.shadowRoot.querySelector("ha-card");
+      if (!card) {
+        this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card></ha-card>`;
+        card = this.shadowRoot.querySelector("ha-card");
+      }
+      card.innerHTML = `${alarm ? "" : `<h2>${esc(title)}</h2>`}${body}`;
       for (const icon of this.shadowRoot.querySelectorAll("ha-state-icon")) {
         icon.hass = this._hass;
         icon.stateObj = this._hass.states[icon.dataset.i];
@@ -454,7 +460,7 @@
     disconnectedCallback() { this._ro?.disconnect(); }
     device(id) { return this._hass.devices?.[this._hass.entities[id]?.device_id]; }
     label(id) { const d = this.device(id); return d ? d.name_by_user || d.name : this.nameOf(id); }
-    body() { return this.unavailable() ? `<p>${this.t("noData")}</p>` : `<svg role="img" aria-label="${esc(this.t("flowD"))}"></svg><p class="dim" hidden>${this.t("idle")}</p>`; }
+    body() { return this.unavailable() ? `<p>${this.t("noData")}</p>` : `<svg role="img" aria-label="${esc(this.t("flowD"))}" height="${this._h || 0}"></svg><p class="dim" hidden>${this.t("idle")}</p>`; }
     after() {
       const svg = this.shadowRoot.querySelector("svg");
       if (!svg) return;
@@ -507,6 +513,7 @@
         h += `<g ${o.id ? `data-e="${esc(o.id)}"` : ""}><title>${esc(o.n)}: ${kw(o.v)}</title><rect x="${x1}" y="${o.y}" width="8" height="${Math.max(2, o.v * k)}" rx="2" style="fill:${o.c || "var(--state-inactive-color,#9e9e9e)"}"/><text x="${x1 + 16}" y="${mid - 3}">${esc(cut(o.n, wide - 16))}</text><text class="d" x="${x1 + 16}" y="${mid + 14}">${o.about ? this.t("about", { a: `${this.fmt(o.v / 1000)} kW` }) : kw(o.v)}</text></g>`;
       }
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      this._h = H;
       svg.style.height = `${H}px`;
       svg.innerHTML = h;
     }
