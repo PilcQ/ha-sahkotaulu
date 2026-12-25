@@ -352,7 +352,12 @@ class AppliancePower(ApplianceSensor):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Tell also whether it runs, because a thermostat may keep the power at zero for a while."""
-        return {**super().extra_state_attributes, "running": self._load.since is not None}
+        needs = self._load.needs
+        return {
+            **super().extra_state_attributes,
+            "running": self._load.since is not None,
+            "phase_watts": needs and [round(w) for w in needs],
+        }
 
 
 class ApplianceEnergy(ApplianceSensor):

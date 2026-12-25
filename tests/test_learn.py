@@ -517,3 +517,14 @@ def test_other_load_pauses_while_the_known_one_stays_on():
         assert sauna.since is not None
     (other,) = home.learner.findings
     assert len(other.runs) == 2
+
+
+def test_what_an_appliance_needs_of_each_phase():
+    """The highest power counts, and a part whose phase is not known leaves the need open."""
+    assert Load(SAUNA).needs == SAUNA
+    assert Load((1000.0, 1000.0, 1000.0), drop=(1200.0, 1200.0, 1200.0)).needs == (1200.0, 1200.0, 1200.0)
+    assert Load((3000.0, 40.0, -30.0)).needs == (3000.0, 0.0, 0.0)
+    cooker = Load((0.0, 0.0, 0.0), parts=[Load((1000.0, 0.0, 0.0)), Load((500.0, 1500.0, 0.0))])
+    assert cooker.needs == (1500.0, 1500.0, 0.0)
+    cooker.parts.append(Load((0.0, 0.0, 0.0), entity="light.hall"))
+    assert cooker.needs is None

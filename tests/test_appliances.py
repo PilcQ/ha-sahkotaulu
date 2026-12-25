@@ -144,6 +144,7 @@ async def test_group_of_lights_and_sensors(hass, entry, device, hass_ws_client):
     assert [part["now"] for part in row["parts"]] == [pytest.approx(10), pytest.approx(100), None]
     state = hass.states.get(row["power"])
     assert (float(state.state), state.attributes["running"], state.attributes["estimated"]) == (110, True, True)
+    assert state.attributes["phase_watts"] is None  # nobody knows the phase of a light
 
     assert (await act(client, device, "forget", load_id=row["parts"][2]["id"]))["success"]
     assert (await act(client, device, "rename", load_id=row["parts"][0]["id"], name="Eteinen"))["success"]

@@ -12,7 +12,7 @@
       grid: "Verkko", other: "Muu kulutus", sale: "Myynti", idle: "Ei kulutusta juuri nyt.",
       ok: "Kaikki vaiheet ovat sallitulla alueella.", out: "{p} on alueen 207–253 V ulkopuolella.",
       skew: "Vaiheiden jännitteet eroavat toisistaan {a} V. Jos valot kirkastuvat tai himmenevät itsestään, soita verkkoyhtiön vikapalveluun.",
-      device: "Mittari", title: "Otsikko", entities: "Ryhmät ja laitteet", loads: "Laitteet", name: "Nimi", power: "Teho", phases: "Vaiheet", entity: "Kytkin tai tehosensori", three: "Kolme vaihetta",
+      device: "Mittari", title: "Otsikko", entities: "Ryhmät ja laitteet", loads: "Laitteet", taught: "Näytä opetetut laitteet", name: "Nimi", power: "Teho", phases: "Vaiheet", entity: "Kytkin tai tehosensori", three: "Kolme vaihetta",
       appl: "Laitteet", applD: "Opeta sähköä käyttävät laitteet ja vastaa, kun uusi löytyy", noLearn: "Tämä mittari ei anna vaiheiden tehoja, joten laitteita ei voi tunnistaa.",
       nothing: "Laitteita ei vielä tunneta.", nothingHow: "Mittari näkee vain koko talon. Opeta ensin laite, joka kuluttaa paljon, esimerkiksi kiuas. Sähkötaulu kysyy myöhemmin kuormista, jotka toistuvat.", nothingShort: "Laitteita ei vielä tunneta. Opeta ne Laitteet-kortissa.",
       teach: "Opeta laite", which: "Mikä laite?", ownName: "Muu nimi", go: "Jatka", back: "Peruuta", offFirst: "Varmista, että laite on nyt pois päältä.", turnOn: "{a}: käynnistä nyt", waitStep: "Sähkötaulu odottaa tehon hyppyä. Älä käynnistä muuta samaan aikaan.", noStep: "Hyppyä ei näkynyt", noStepWhy: "Laite on ehkä liian pieni, tai sen teho nousee hitaasti kuten invertterilämpöpumpulla. Silloin se tarvitsee oman mittarin.",
@@ -55,7 +55,7 @@
       grid: "Grid", other: "Other use", sale: "Sold", idle: "No consumption right now.",
       ok: "All phases are within the allowed range.", out: "{p} is outside the range 207–253 V.",
       skew: "The phase voltages differ by {a} V. If lights brighten or dim by themselves, call the fault service of your grid company.",
-      device: "Meter", title: "Title", entities: "Circuits and appliances", loads: "Appliances", name: "Name", power: "Power", phases: "Phases", entity: "Switch or power sensor", three: "Three phases",
+      device: "Meter", title: "Title", entities: "Circuits and appliances", loads: "Appliances", taught: "Show taught appliances", name: "Name", power: "Power", phases: "Phases", entity: "Switch or power sensor", three: "Three phases",
       appl: "Appliances", applD: "Teach the appliances that use power and answer when a new one is found", noLearn: "This meter gives no phase powers, so appliances cannot be recognised.",
       nothing: "No appliances are known yet.", nothingHow: "The meter sees only the whole home. First teach an appliance that uses a lot, such as a sauna heater. Later Sähkötaulu asks about loads that repeat.", nothingShort: "No appliances are known yet. Teach them in the Appliances card.",
       teach: "Teach an appliance", which: "Which appliance?", ownName: "Another name", go: "Continue", back: "Cancel", offFirst: "Make sure the appliance is off now.", turnOn: "{a}: switch it on now", waitStep: "Sähkötaulu is waiting for the power to jump. Do not switch anything else on.", noStep: "No jump was seen", noStepWhy: "The appliance may be too small, or its power rises slowly like that of an inverter heat pump. It then needs its own meter.",
@@ -371,20 +371,43 @@
 
   class Fit extends Base {
     static key = "fit";
-    static getStubConfig(hass) {
-      const t = TEXT[lang(hass)];
-      return { ...super.getStubConfig(hass), loads: [
-        { name: t.sauna, power: 6000, phases: "3" }, { name: t.car, power: 3680, phases: "L1" }, { name: t.water, power: 3000, phases: "3" }] };
-    }
+    static examples(t) { return [{ name: t.sauna, power: 6000, phases: "3" }, { name: t.car, power: 3680, phases: "L1" }, { name: t.water, power: 3000, phases: "3" }]; }
+    static getStubConfig(hass) { return { ...super.getStubConfig(hass), loads: this.examples(TEXT[lang(hass)]) }; }
     static schema(t) {
-      return [{ name: "loads", selector: { object: { multiple: true, label_field: "name", fields: {
+      return [{ name: "taught", default: true, selector: { boolean: {} } }, { name: "loads", selector: { object: { multiple: true, label_field: "name", fields: {
         name: { label: t("name"), required: true, selector: { text: {} } },
         power: { label: t("power"), required: true, selector: { number: { min: 1, max: 50000, mode: "box", unit_of_measurement: "W" } } },
         phases: { label: t("phases"), selector: { select: { options: [{ value: "3", label: t("three") }, ...PHASES, ...["L1+L2", "L1+L3", "L2+L3"].map((v) => ({ value: v, label: v.replace("+", ` ${t("and")} `) }))] } } },
         entity: { label: t("entity"), selector: { entity: { filter: [{ domain: "switch" }, { domain: "sensor", device_class: "power" }] } } },
       } } } }];
     }
-    extra() { return (this._config.loads || []).map((l) => l.entity).filter(Boolean); }
+    extra() { return [...(this._config.loads || []).map((l) => l.entity).filter(Boolean), ...this.taught()]; }
+    needs(id) {
+      const w = this._hass.states[id]?.attributes.phase_watts;
+      return Array.isArray(w) && w.some((v) => v > 0) ? w : null;
+    }
+    /** Appliances taught to this meter whose phases are known, the biggest first. */
+    taught() {
+      if (this._config.taught === false) return [];
+      const device = this._config.device || mainMeter(this._hass), sum = (id) => this.needs(id).reduce((a, w) => a + w);
+      return ofKind(this._hass, "appliance_power").filter((id) => this._hass.entities[id].device_id === device && this.needs(id)).sort((a, b) => sum(b) - sum(a));
+    }
+    /** Taught appliances with their measured power, then those of the settings. The examples step aside. */
+    rows() {
+      const taught = this.taught(), own = this._config.loads || [], used = new Set(own.map((l) => l.entity)), names = new Set(taught.map((id) => this.nameOf(id).toLowerCase()));
+      const examples = Object.values(TEXT).flatMap((t) => this.constructor.examples(t));
+      const alike = (l) => taught.some((id) => Math.abs(this.needs(id).reduce((a, w) => a + w) / l.power - 1) < 0.15);
+      const example = (l) => examples.some((x) => x.name === l.name && ((x.power === Number(l.power) && x.phases === l.phases) || alike(l)));
+      return [
+        ...taught.filter((id) => !used.has(id)).map((id) => ({ name: this.nameOf(id), entity: id, key: id })),
+        ...own.map((l, i) => ({ ...l, key: String(i) })).filter((l) => l.entity || !taught.length || !(example(l) || names.has(String(l.name).toLowerCase()))),
+      ].map((l) => {
+        const watts = this.needs(l.entity);
+        if (watts) return { ...l, watts, power: watts.reduce((a, w) => a + w), used: [0, 1, 2].filter((n) => watts[n] > 0) };
+        const wanted = PHASES.filter((p) => String(l.phases || "3").includes(p)), on = (wanted.length ? wanted : PHASES).map((p) => PHASES.indexOf(p));
+        return { ...l, used: on, watts: PHASES.map((_, n) => (on.includes(n) ? Number(l.power) / on.length : 0)) };
+      });
+    }
     act(index) {
       this._sel ??= new Set();
       if (!this._sel.delete(index)) this._sel.add(index);
@@ -392,37 +415,37 @@
       this.shadowRoot.querySelector(`[data-h="${index}"]`)?.focus({ preventScroll: true });
     }
     setConfig(config) { this._sel = null; super.setConfig(config); }
-    /** Highest power of the last half an hour: a thermostat may be pausing right now. */
+    /** Highest power of the last half an hour: a thermostat may be pausing right now. A kettle that ran once is not. */
     recent() {
       const ids = this.extra().filter((id) => id.startsWith("sensor.")), step = 300000;
       if (!ids.length) return {};
       const data = this.stats("recent", Math.floor(Date.now() / step) * step - 6 * step, null, "5minute", ids, ["max"]);
-      if (data) this._recent = Object.fromEntries(Object.entries(data).map(([id, rows]) => [id, Math.max(0, ...rows.map((r) => r.max || 0))]));
+      if (data) this._recent = Object.fromEntries(Object.entries(data).map(([id, rows]) => [id, this.needs(id) && rows.filter((r) => r.max > 50).length < 3 ? 0 : Math.max(0, ...rows.map((r) => r.max || 0))]));
       return this._recent || {};
     }
     body() {
       const fuse = this.fuse();
       if (!this.e.free_current || !fuse) return `<p class="dim">${this.t("noPhases")}</p>`;
       const free = this.three("free_current"), recent = this.recent();
-      if (!(this._config.loads || []).length) return `<p class="dim">${this.t("pickLoads")}</p>`;
-      const loads = this._config.loads.map((l, i) => {
-        const wanted = PHASES.filter((p) => String(l.phases || "3").includes(p)), used = (wanted.length ? wanted : PHASES).map((p) => PHASES.indexOf(p));
-        const need = Number(l.power) / used.length / VOLT, sensor = l.entity?.startsWith("sensor.");
+      const list = this.rows();
+      if (!list.length) return `<p class="dim">${this.t("pickLoads")}</p>`;
+      const loads = list.map((l) => {
+        const need = l.watts.map((w) => w / VOLT), sensor = l.entity?.startsWith("sensor.");
         const watts = sensor ? this.num(l.entity) : null, on = sensor ? watts > 50 : this._hass.states[l.entity]?.state === "on";
-        return { l, i: String(i), used, need, watts, on, paused: sensor && !on && recent[l.entity] > 50, picked: !!this._sel?.has(String(i)) };
+        return { l, i: l.key, used: l.used, need, big: l.power > 0, watts, on, paused: sensor && !on && recent[l.entity] > 50, picked: !!this._sel?.has(l.key) };
       });
       const now = free.map((f) => (f === null ? null : fuse - f));
       // An appliance that is on may be pausing: keep room for its whole power
       const pool = now.map((a) => a ?? 0), held = [0, 0, 0];
       for (const x of loads.filter((x) => x.on || x.paused).sort((a, b) => (b.watts !== null) - (a.watts !== null)))
         for (const n of x.used) {
-          const drawn = Math.min(pool[n], x.need, x.watts === null ? Infinity : x.watts / x.used.length / VOLT);
+          const drawn = Math.min(pool[n], x.need[n], x.watts === null || !x.big ? Infinity : (x.watts / x.l.power) * x.need[n]);
           pool[n] -= drawn;
-          held[n] += x.need > 0 ? x.need - drawn : 0;
+          held[n] += x.big ? x.need[n] - drawn : 0;
         }
       const base = now.map((a, n) => (a === null ? null : a + held[n])), add = [0, 0, 0];
-      const picked = loads.filter((x) => x.picked && !x.on && !x.paused && x.need > 0);
-      for (const x of picked) for (const n of x.used) add[n] += x.need;
+      const picked = loads.filter((x) => x.picked && !x.on && !x.paused && x.big);
+      for (const x of picked) for (const n of x.used) add[n] += x.need[n];
       const slim = Math.max(2, fuse * 0.1), unsure = this.basis() === "production_hidden";
       const judge = (more, used) => {
         if (used.some((n) => base[n] === null)) return null;
@@ -436,10 +459,10 @@
       else { head = this.t(all.key); sub = this.t(all.left < 0 ? (picked.length ? "exceedsBy" : "fullNow") : "leaves", { p: all.p, a: this.fmt(Math.abs(all.left)) }); }
       const rows = loads.map((x) => {
         const busy = x.on || x.paused, more = [...add];
-        if (!x.picked) for (const n of x.used) more[n] += x.need;
-        const v = x.need > 0 ? judge(more, x.used) : null;
+        if (!x.picked) for (const n of x.used) more[n] += x.need[n];
+        const v = x.big ? judge(more, x.used) : null;
         const text = x.on ? this.t("on") : x.paused ? this.t("paused") : x.picked ? "" : this.t(v ? v.key : "unknown");
-        return `<button ${busy ? "disabled" : `data-h="${x.i}" aria-pressed="${x.picked}"`}><span class="tick"></span><span>${esc(x.l.name)}<span class="dim">${this.fmt(Number(x.l.power) / 1000 || 0)} kW, ${x.used.length === 3 ? this.t("three").toLowerCase() : this.names(x.used.map((n) => PHASES[n]))}</span></span><span class="${!busy && !x.picked && v?.left < 0 ? "bad" : ""}">${text}</span></button>`;
+        return `<button ${busy ? "disabled" : `data-h="${esc(x.i)}" aria-pressed="${x.picked}"`}><span class="tick"></span><span>${esc(x.l.name)}<span class="dim">${this.fmt(Number(x.l.power) / 1000 || 0)} kW, ${x.used.length === 3 ? this.t("three").toLowerCase() : this.names(x.used.map((n) => PHASES[n]))}</span></span><span class="${!busy && !x.picked && v?.left < 0 ? "bad" : ""}">${text}</span></button>`;
       }).join("");
       const basis = { production_hidden: "hidden", without_production: "sunStops" }[this.basis()];
       return `<div aria-live="polite"><b class="big ${all?.left < 0 ? "bad" : ""}">${head}</b><p style="margin:4px 0 18px">${sub}</p></div><div class="phases cmp">${base.map((a, n) => this.strip(n, a, add[n], fuse, "div")).join("")}</div><div class="loads">${rows}</div><p class="dim">${basis ? `${this.t(basis)} ` : ""}${this.t("groupFuse")}</p>`;

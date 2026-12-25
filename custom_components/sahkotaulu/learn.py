@@ -175,6 +175,18 @@ class Load:
         return (sum(self.watts) + sum(self.drop)) / 2 if self.drop else sum(self.watts)
 
     @property
+    def needs(self) -> Watts | None:
+        """The most that each phase carries when all of it is on, or None when a part's phase is not known."""
+        if any(part.entity is not None for part in self.parts):
+            return None
+        whole = [self.watts, self.drop or self.watts]
+        if self.parts:
+            tops = [part.needs or part.watts for part in self.parts]
+            whole = [(sum(w[0] for w in tops), sum(w[1] for w in tops), sum(w[2] for w in tops))]
+        a, b, c = clean((max(w[0] for w in whole), max(w[1] for w in whole), max(w[2] for w in whole)))
+        return (max(a, 0.0), max(b, 0.0), max(c, 0.0))
+
+    @property
     def leaves(self) -> list[Load]:
         """What can be recognised from a jump: the parts without an entity, or the appliance itself."""
         return [part for part in self.parts if part.entity is None] if self.parts else [self]
