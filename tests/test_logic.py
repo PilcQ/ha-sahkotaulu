@@ -2,8 +2,9 @@
 
 import pytest
 
+from custom_components.sahkotaulu.guard import NeutralWatch, OverloadWatch
 from custom_components.sahkotaulu.hour import HourTracker
-from custom_components.sahkotaulu.models import Reading
+from custom_components.sahkotaulu.models import Reading, production_current
 from custom_components.sahkotaulu.sources import SourceError
 from custom_components.sahkotaulu.sources.cozify import EventParser, parse_history, parse_meter
 
@@ -35,9 +36,58 @@ def test_missing_phases_stay_unknown():
     assert r.power == 500 and r.current == (None, None, None) and r.voltage == (None, None, None)
 
 
-def test_free_current_ignores_production():
+def test_free_current_allows_for_production_stopping():
+    # L1: the home takes 20 A and the panels make 22 A, so 2 A is sold
+    r = Reading(phase_power=(-460, 1150, 1150), current=(2, 5, 5))
+    assert r.free_current(25, (22, 0, 0)) == ((5, 20, 20), "without_production")
+    # L1: 24 A of load, 20 A from the panels
+    r = Reading(phase_power=(920, 1150, 1150), current=(4, 5, 5))
+    assert r.free_current(25, (20, 0, 0))[0] == (1, 20, 20)
+    assert r.free_current(25, (30, 0, 0))[0][0] == -9
+    assert r.free_current(25) == ((21, 20, 20), "grid")
+
+
+def test_free_current_admits_hidden_load():
     r = Reading(phase_power=(-900, 100, None), current=(4, 0.5, None))
-    assert r.free_current(25) == (25, 24.5, None)
+    assert r.free_current(25, None) == ((25, 24.5, None), "production_hidden")
+    assert r.free_current(25, (1, 1, 1))[1] == "production_hidden"  # sells more than is made
+
+
+def test_production_current():
+    three = Reading(power=6900, phase_power=(2300, 2300, 2300))
+    assert production_current([three]) == pytest.approx((10, 10, 10))
+    one = Reading(power=2300, phase_power=(None, 2300, None))
+    assert production_current([three, one]) == pytest.approx((10, 20, 10))
+    assert production_current([Reading(power=-2300, current=(10, None, None))]) == (10, 0, 0)
+    assert production_current([Reading(power=3)]) == (0, 0, 0)  # night
+    assert production_current([Reading(power=4000)]) is None  # phases not known
+    assert production_current([Reading(power=6900, phase_power=(2300, None, None))]) is None
+    assert production_current([three, None]) is None
+
+
+def test_overload_must_last():
+    w = OverloadWatch()
+    assert w.add(0, (30, 1, 1), 25) is False and w.add(50, (30, 1, 1), 25) is False
+    assert w.add(55, (20, 1, 1), 25) is False and w.add(100, (30, 1, 1), 25) is False
+    assert w.add(160, (30, None, 1), 25) is True
+    assert w.add(170, (3, None, 1), 25) is None
+    w.add(200, (30, 1, 1), 25)
+    assert w.add(400, (30, 1, 1), 25) is False  # nothing is known about the break
+
+
+def test_neutral_fault_needs_two_readings():
+    bad, good = (262, 198, 231), (230, 231, 229)
+    w = NeutralWatch()
+    assert w.add(0, 1, bad) is False
+    assert w.add(30, 1, bad) is False  # the same reading fetched again
+    assert w.add(31, 2, bad) is True
+    assert w.add(40, 3, good) is True  # the voltages of a loose neutral swing
+    assert w.add(95, 4, good) is False
+    w = NeutralWatch()
+    w.add(0, 1, bad)
+    w.add(10, 2, good)
+    assert w.add(20, 3, bad) is False
+    assert w.add(30, 4, (256, 254, 255)) is False and w.add(40, 5, (None, 230, 230)) is None
 
 
 def test_history_is_kilowatts_and_skips_unsure():

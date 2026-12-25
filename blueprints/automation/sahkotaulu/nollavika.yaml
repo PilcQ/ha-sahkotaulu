@@ -1,0 +1,36 @@
+blueprint:
+  name: "Sähkötaulu: mahdollinen nollavika"
+  description: >-
+    Varoittaa heti, kun yhden vaiheen jännite on liian korkea ja toisen liian matala. Nollavika on hengenvaarallinen.
+    Tämä ei korvaa mittarin tai verkkoyhtiön omaa valvontaa.
+    / Warns at once when one phase is too high and another too low. This does not replace the grid company's monitoring.
+  domain: automation
+  author: PilcQ
+  source_url: https://github.com/PilcQ/ha-sahkotaulu/blob/main/blueprints/automation/sahkotaulu/nollavika.yaml
+  homeassistant:
+    min_version: "2026.10.0"
+  input:
+    fault:
+      name: Mahdollinen nollavika / Possible neutral fault
+      description: Sähkötaulun sensori Mahdollinen nollavika. / The Possible neutral fault sensor of Sähkötaulu.
+      selector:
+        entity:
+          filter:
+            - integration: sahkotaulu
+              domain: binary_sensor
+              device_class: safety
+    actions:
+      name: Toiminnot / Actions
+      description: >-
+        Esimerkiksi kriittinen ilmoitus kaikkiin puhelimiin ja vikapalvelun numero sen tekstiin.
+        / For example a critical notification with the fault service number.
+      selector:
+        action:
+mode: single
+max_exceeded: silent
+triggers:
+  # The sensor itself needs two bad readings, so a change from unavailable to on is a real finding as well
+  - trigger: state
+    entity_id: !input fault
+    to: "on"
+actions: !input actions

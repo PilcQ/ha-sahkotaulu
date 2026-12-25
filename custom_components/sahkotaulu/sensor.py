@@ -139,8 +139,7 @@ async def async_setup_entry(
     """Add the sensors."""
     coordinator = entry.runtime_data
     entities: list[SensorEntity] = [
-        (ForecastSensor if description.key == "hour_forecast" else MeterSensor)(coordinator, description)
-        for description in descriptions(dict(entry.data))
+        SPECIAL.get(description.key, MeterSensor)(coordinator, description) for description in descriptions(dict(entry.data))
     ]
     if entry.data[CONF_ROLE] == ROLE_MAIN:
         entities.append(MonthPeakSensor(coordinator))
@@ -159,13 +158,20 @@ class MeterSensor(SahkotauluEntity, SensorEntity):
         """Remember which value."""
         super().__init__(coordinator, description.key)
         self.entity_description = description
-        if description.key == "free_current":
-            self._attr_extra_state_attributes = {"main_fuse": coordinator.fuse}
 
     @property
     def native_value(self) -> float | None:
         """Return the value, or None when the meter did not give it."""
         return self.entity_description.value(self.coordinator.data)
+
+
+class FreeCurrentSensor(MeterSensor):
+    """Free current of the tightest phase."""
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the fuse and whether own production is taken into account."""
+        return {"main_fuse": self.coordinator.fuse, "basis": self.coordinator.data.free_basis}
 
 
 class ForecastSensor(MeterSensor):
@@ -179,6 +185,9 @@ class ForecastSensor(MeterSensor):
             "limit": self.coordinator.hour_limit * 1000,
             "average_so_far": None if average is None else round(average, 1),
         }
+
+
+SPECIAL: dict[str, type[MeterSensor]] = {"free_current": FreeCurrentSensor, "hour_forecast": ForecastSensor}
 
 
 class PriceSensor(SahkotauluEntity, SensorEntity):

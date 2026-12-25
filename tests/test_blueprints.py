@@ -61,3 +61,15 @@ async def test_peak_coming(hass, blueprints, freezer):
     assert await at("10:30:00.6", "9000") == 1  # once an hour
     assert await at("11:15:00.6", "9000") == 2
     await hass.services.async_call("automation", "turn_off", {"entity_id": "all"}, blocking=True)
+
+
+async def test_neutral_fault(hass, blueprints):
+    hass.states.async_set("binary_sensor.n", "off")
+    calls = await start(hass, "nollavika", {"fault": "binary_sensor.n"})
+    for value in ("unavailable", "off", "unknown", "off"):
+        hass.states.async_set("binary_sensor.n", value)
+        await hass.async_block_till_done()
+    assert not calls
+    hass.states.async_set("binary_sensor.n", "on")
+    await hass.async_block_till_done()
+    assert len(calls) == 1

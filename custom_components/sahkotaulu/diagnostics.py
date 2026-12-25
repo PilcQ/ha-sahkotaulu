@@ -21,5 +21,6 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Sahkota
         "firmware": coordinator.source.sw_version,
         "available": coordinator.last_update_success,
         "reading": asdict(coordinator.data.reading),
+        "free_basis": coordinator.data.free_basis,
         "hour_measured_seconds": round(coordinator.hours.measured),
     }

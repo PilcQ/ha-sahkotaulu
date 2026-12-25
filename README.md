@@ -54,20 +54,36 @@ Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
 | Päivän sähkökuitti | `custom:sahkotaulu-receipt-card` |
 | Mitä talo syö yöllä? | `custom:sahkotaulu-base-card` |
 
+Sähkötaulu-kortissa yksi ruutu on yksi ampeeri, suurilla pääsulakkeilla useampi. Kortti näyttää, ottaako laite sähköä, mutta ei tiedä sulakkeen tai kytkimen asentoa. **Lepäävä laite voi olla jännitteinen.**
+
+Mahtuuko vielä -kortissa valitaan laitteet, jotka halutaan päälle yhtä aikaa. Jos laitteelle annetaan tehosensori, tila varataan myös silloin, kun termostaatti pitää taukoa.
+
 ```yaml
 type: custom:sahkotaulu-fit-card
 loads:
   - name: Kiuas
     power: 6000
     phases: "3"
+    entity: sensor.kiuas_teho
+  - name: Keittotaso
+    power: 3600
+    phases: L1+L2
   - name: Auton lataus
     power: 3680
     phases: L1
 ```
 
-Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1. Kuitti ja vuorokausikello käyttävät Home Assistantin tilastoja, joten ne täyttyvät asennuksesta alkaen. Pohjakuorma tarvitsee vähintään yhden yön.
+Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1, ja se laskee vain pääsulakkeen. Kuitti ja vuorokausikello käyttävät Home Assistantin tilastoja, joten ne täyttyvät asennuksesta alkaen. Pohjakuorma tarvitsee vähintään yhden yön.
 
-Kortit eivät korvaa sulaketta tai muuta suojalaitetta.
+### Oma tuotanto
+
+Paneelit peittävät kuormaa mittarilta: kun aurinko menee pilveen, verkko kantaa kaiken. Lisää siksi tuotanto omaksi mittarikseen roolilla Tuotanto ja anna sen tehot tai virrat vaiheittain. Silloin vapaa virta varautuu tuotannon loppumiseen. Jos vaiheita ei tiedetä, kortti kertoo, että luku on enimmäisarvo. Akkua ei vielä tueta.
+
+### Mahdollinen nollavika
+
+Jos yhden vaiheen jännite on yli 253 V ja toisen alle 207 V kahdessa lukemassa, jännitekortti näyttää toimintaohjeet. Lisää kortin asetuksiin verkkoyhtiösi vikapalvelun numero. Raja on tämän integraation oma arvio.
+
+Kortit eivät korvaa sulaketta, suojalaitetta tai verkkoyhtiön valvontaa.
 
 ## Sensorit
 
@@ -77,7 +93,8 @@ Kortit eivät korvaa sulaketta tai muuta suojalaitetta.
 - Tunnin ennuste: tunnin keskiteho, jos nykyinen kulutus jatkuu
 - Kuukauden korkein tunti, vain alusta loppuun mitatuista tunneista
 - Sähkön hinta nyt ja tiedossa olevat hinnat
-- Pääsulake ylittyy
+- Ylikuorma pääsulakkeella, kun vaihe on ollut rajan yli minuutin
+- Mahdollinen nollavika
 
 Sensori puuttuu, jos mittari ei anna sen tietoa.
 
@@ -86,6 +103,10 @@ Sensori puuttuu, jos mittari ei anna sen tietoa.
 **Vapaa virta vähissä** ([tiedosto](blueprints/automation/sahkotaulu/vapaa_virta_vahissa.yaml))
 
 [![Tuo blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-sahkotaulu%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsahkotaulu%2Fvapaa_virta_vahissa.yaml)
+
+**Mahdollinen nollavika** ([tiedosto](blueprints/automation/sahkotaulu/nollavika.yaml))
+
+[![Tuo blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-sahkotaulu%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsahkotaulu%2Fnollavika.yaml)
 
 **Tehohuippu tulossa** ([tiedosto](blueprints/automation/sahkotaulu/tehohuippu_tulossa.yaml))
 

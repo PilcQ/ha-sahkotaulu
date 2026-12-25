@@ -55,13 +55,17 @@ async def test_unavailable_and_back(hass, reader, entry):
     assert state(hass, "power_import").state == STATE_UNAVAILABLE
 
 
-async def test_live_reading_updates(hass, reader, entry):
+async def test_live_reading_updates(hass, reader, entry, freezer):
     async def listen(self, on_reading):
-        on_reading(self._accept(METER | {"ts": 1, "i": [30, 1, 1]}))
+        for seconds in (0, 30, 61):
+            freezer.move_to(start + timedelta(seconds=seconds))
+            on_reading(self._accept(METER | {"ts": seconds + 1, "i": [30, 1, 1], "u": [260, 200, 230]}))
 
+    start = dt_util.utcnow()
     with patch.object(CozifyHan, "async_listen", listen):
         await setup(hass, entry)
         await hass.async_block_till_done(wait_background_tasks=True)
+    assert state(hass, "neutral_fault", "binary_sensor").state == "on"
     assert state(hass, "fuse_overload", "binary_sensor").state == "on"
     assert float(state(hass, "free_current").state) == -5
 
@@ -224,6 +228,25 @@ async def test_solar(hass):
     await setup(hass, entry)
     assert float(state(hass, "power_production", uid=entry.entry_id).state) == 4200
     assert state(hass, "power_import", uid=entry.entry_id) is None
+
+
+async def test_free_current_counts_known_production(hass, reader, entry):
+    for n, watts in enumerate(("2300", "0", "0"), 1):
+        hass.states.async_set(f"sensor.sun{n}", watts, {"unit_of_measurement": "W"})
+    phases = {f"power_l{n}": f"sensor.sun{n}" for n in (1, 2, 3)}
+    sun = MockConfigEntry(
+        domain=DOMAIN, title="Aurinko", data={"source": "entities", "role": "production", "power": "sensor.sun1"} | phases
+    )
+    sun.add_to_hass(hass)
+    await setup(hass, sun)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert float(state(hass, "free_current_l1").state) == pytest.approx(25 - METER["i"][0] - 10)
+    assert state(hass, "free_current").attributes["basis"] == "without_production"
+    assert await hass.config_entries.async_unload(sun.entry_id)
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert state(hass, "free_current").attributes["basis"] == "production_hidden"
 
 
 async def test_diagnostics_hide_the_home(hass, reader, entry):

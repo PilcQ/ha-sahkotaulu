@@ -57,6 +57,7 @@ def parse_meter(data: Any) -> Reading:
         voltage=_three(data.get("u")),
         energy_import=_number(data.get("ic")),
         energy_export=_number(data.get("ec")),
+        stamp=_number(data.get("ts")),
     )
 
 

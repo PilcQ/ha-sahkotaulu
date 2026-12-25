@@ -212,7 +212,10 @@
     },
     "binary_sensor": {
       "fuse_overload": {
-        "name": "Main fuse exceeded"
+        "name": "Main fuse overload"
+      },
+      "neutral_fault": {
+        "name": "Possible neutral fault"
       }
     }
   }

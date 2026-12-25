@@ -212,7 +212,10 @@
     },
     "binary_sensor": {
       "fuse_overload": {
-        "name": "Pääsulake ylittyy"
+        "name": "Ylikuorma pääsulakkeella"
+      },
+      "neutral_fault": {
+        "name": "Mahdollinen nollavika"
       }
     }
   }

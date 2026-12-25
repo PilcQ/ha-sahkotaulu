@@ -7,17 +7,28 @@ import time
 from dataclasses import dataclass
 from datetime import timedelta
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import CONF_FUSE, CONF_HOUR_LIMIT, DEFAULT_FUSE, DEFAULT_HOUR_LIMIT, DOMAIN
+from .const import (
+    CONF_FUSE,
+    CONF_HOUR_LIMIT,
+    CONF_ROLE,
+    DEFAULT_FUSE,
+    DEFAULT_HOUR_LIMIT,
+    DOMAIN,
+    ROLE_MAIN,
+    ROLE_PRODUCTION,
+)
+from .guard import NeutralWatch, OverloadWatch
 from .hour import HourTracker
-from .models import Phases, Reading
+from .models import BASIS_GRID, NO_PHASES, Phases, Reading, production_current
 from .price import PriceCoordinator
 from .sources import Source, SourceError
 
 _LOGGER = logging.getLogger(__name__)
+SOLD_BEFORE = 1.0  # kWh sold so far that shows a home with production
 POLL = timedelta(seconds=30)  # only runs when the live readings pause
 
 type SahkotauluConfigEntry = ConfigEntry[SahkotauluCoordinator]
@@ -32,6 +43,9 @@ class Snapshot:
     hour_forecast: float | None
     hour_average: float | None = None
     finished_hours: tuple[tuple[int, float], ...] = ()
+    free_basis: str = BASIS_GRID
+    overload: bool | None = None
+    neutral_fault: bool | None = None
 
 
 class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
@@ -44,6 +58,8 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=POLL)
         self.source = source
         self.hours = HourTracker()
+        self.overload = OverloadWatch()
+        self.neutral = NeutralWatch()
         self.prices: PriceCoordinator | None = None
 
     @property
@@ -79,13 +95,36 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
     def _on_reading(self, reading: Reading) -> None:
         self.async_set_updated_data(self._snapshot(reading))
 
+    def _production(self, reading: Reading) -> Phases | None:
+        """Amperes of own production per phase, zeros without production, None when not known."""
+        producers = [
+            entry
+            for entry in self.hass.config_entries.async_entries(DOMAIN, include_disabled=False)
+            if entry.data.get(CONF_ROLE) == ROLE_PRODUCTION
+        ]
+        if producers:
+            return production_current(
+                entry.runtime_data.data.reading
+                if entry.state is ConfigEntryState.LOADED and entry.runtime_data.last_update_success
+                else None
+                for entry in producers
+            )
+        sells = (reading.power or 0) < 0 or any(watts is not None and watts < 0 for watts in reading.phase_power)
+        return None if sells or (reading.energy_export or 0) > SOLD_BEFORE else (0.0, 0.0, 0.0)
+
     def _snapshot(self, reading: Reading) -> Snapshot:
         now = time.time()
+        free, basis = NO_PHASES, BASIS_GRID
+        if self.config_entry.data[CONF_ROLE] == ROLE_MAIN:
+            free, basis = reading.free_current(self.fuse, self._production(reading))
         self.hours.add(now, reading.power_import)
         return Snapshot(
             reading=reading,
-            free=reading.free_current(self.fuse),
+            free=free,
             hour_forecast=self.hours.forecast(now),
             hour_average=self.hours.average(),
             finished_hours=tuple(self.hours.pop_finished()),
+            free_basis=basis,
+            overload=self.overload.add(now, reading.current, self.fuse),
+            neutral_fault=self.neutral.add(now, reading.stamp, reading.voltage),
         )

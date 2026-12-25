@@ -7,12 +7,20 @@
       flowD: "Sähkön kulku verkosta ja paneeleista laitteisiin", voltD: "Vaiheiden jännitteet ja poikkeamat",
       buying: "Osto verkosta", selling: "Myynti verkkoon", fuse: "Pääsulake 3 × {a} A", noMeter: "Lisää ensin mittari: Asetukset, Laitteet ja palvelut, Sähkötaulu.",
       noPhases: "Tämä mittari ei anna vaihevirtoja.", noVolt: "Tämä mittari ei anna jännitteitä.", noData: "Mittarista ei saada juuri nyt tietoa.",
-      tight: "Tiukin vaihe on {p}, ja sillä on vapaana {a} A.", over: "{p} ylittää pääsulakkeen {a} ampeerilla. Sammuta jokin sen kuormista.",
-      fits: "Mahtuu", barely: "Mahtuu niukasti", no: "Ei, {p} yli {a} A", on: "Päällä", unknown: "Ei tietoa", pickLoads: "Lisää laitteet kortin asetuksissa.",
+      
+      on: "Päällä", unknown: "Ei tietoa", pickLoads: "Lisää laitteet kortin asetuksissa.",
       grid: "Verkko", other: "Muu kulutus", sale: "Myynti", idle: "Ei kulutusta juuri nyt.",
       ok: "Kaikki vaiheet ovat sallitulla alueella.", out: "{p} on alueen 207–253 V ulkopuolella.",
-      skew: "Vaiheiden jännitteet eroavat toisistaan {a} V. Jos ero jatkuu tai valot välkkyvät, ota yhteys sähköasentajaan.",
+      skew: "Vaiheiden jännitteet eroavat toisistaan {a} V. Jos valot kirkastuvat tai himmenevät itsestään, soita verkkoyhtiön vikapalveluun.",
       device: "Mittari", title: "Otsikko", entities: "Ryhmät ja laitteet", loads: "Laitteet", name: "Nimi", power: "Teho", phases: "Vaiheet", entity: "Kytkin tai tehosensori", three: "Kolme vaihetta",
+      running: "Käy", roomOn: "vapaana, tiukin vaihe {p}", roomMax: "vapaana enintään, tiukin vaihe {p}", sells: "myy", resting: "Lepää", near: "lähellä rajaa", overWord: "yli rajan",
+      overload: "Ylikuorma: {p} on ollut yli pääsulakkeen koon ainakin minuutin. Sammuta jokin sen kuormista.", brief: "{p} on hetken yli pääsulakkeen koon. Lyhyt ylitys on tavallinen, kun moottori käynnistyy.",
+      sunStops: "Luku varautuu siihen, että oma tuotanto loppuu.", sunOver: "Jos oma tuotanto loppuu, {p} ylittää pääsulakkeen {a} ampeerilla.", hidden: "Oma tuotanto voi peittää kuormaa, eikä sen vaiheita tiedetä. Tilaa voi olla vähemmän.",
+      pick: "Valitse laitteet, jotka haluat päälle yhtä aikaa.", fitsAll: "Mahtuu", fitsBarely: "Mahtuu niukasti", fitsNot: "Ei mahdu", fitsMaybe: "Mahtuu ehkä", leaves: "Tiukimmalle vaiheelle {p} jää {a} A.", exceedsBy: "{p} ylittyisi {a} ampeerilla.", fullNow: "Nyt on jo täyttä. {p} ylittyisi {a} ampeerilla.",
+      paused: "Tauolla, tila varattu", groupFuse: "Laskussa on vain pääsulake. Laitteen oma ryhmäsulake voi rajoittaa aiemmin.", and: "ja",
+      own: "Oma tuotanto", ownPart: "Oman tuotannon määrää ei mitata, joten osa kulutuksesta puuttuu kuvasta.",
+      neutral: "Mahdollinen nollavika", neutralWhy: "Yhden vaiheen jännite on käynyt liian korkealla ja toisen liian matalalla. Tämä voi olla hengenvaarallista.", n1: "Älä koske metallisiin laitteisiin äläkä sähkökeskuksen metalliosiin. Niissä voi olla jännite.", n2: "Katkaise sähköt pääkytkimestä yhdellä kädellä. Pidä toinen käsi irti kaikesta.",
+      n3: "Soita verkkoyhtiösi vikapalveluun.", n4: "Pidä sähköt poissa, kunnes verkkoyhtiö antaa luvan kytkeä ne.", n5: "Jos näet savua tai tulta, poistu ja soita 112.", neutralNote: "Tämä kortti ei korvaa mittarin tai verkkoyhtiön valvontaa.", phone: "Verkkoyhtiön vikapalvelun numero",
       clock: "Milloin kannattaa?", peak: "Tuleeko kallis tunti?", receipt: "Päivän sähkökuitti", base: "Mitä talo syö yöllä?",
       clockD: "Vuorokauden kulutus, hinta ja halvin hetki kellotaululla", peakD: "Ennuste, ylittääkö tämä tunti tehorajan",
       receiptD: "Päivän sähkön hinta laitteittain", baseD: "Jatkuva pohjakuorma ja sen hinta vuodessa",
@@ -32,12 +40,20 @@
       flowD: "Power from the grid and panels to appliances", voltD: "Phase voltages and deviations",
       buying: "Buying from the grid", selling: "Selling to the grid", fuse: "Main fuse 3 × {a} A", noMeter: "Add a meter first: Settings, Devices & services, Sähkötaulu.",
       noPhases: "This meter gives no phase currents.", noVolt: "This meter gives no voltages.", noData: "The meter gives no data right now.",
-      tight: "The tightest phase is {p}, with {a} A free.", over: "{p} is {a} A over the main fuse. Switch off one of its loads.",
-      fits: "Fits", barely: "Barely fits", no: "No, {p} over by {a} A", on: "On", unknown: "No data", pickLoads: "Add appliances in the card settings.",
+      
+      on: "On", unknown: "No data", pickLoads: "Add appliances in the card settings.",
       grid: "Grid", other: "Other use", sale: "Sold", idle: "No consumption right now.",
       ok: "All phases are within the allowed range.", out: "{p} is outside the range 207–253 V.",
-      skew: "The phase voltages differ by {a} V. If this goes on or lights flicker, contact an electrician.",
+      skew: "The phase voltages differ by {a} V. If lights brighten or dim by themselves, call the fault service of your grid company.",
       device: "Meter", title: "Title", entities: "Circuits and appliances", loads: "Appliances", name: "Name", power: "Power", phases: "Phases", entity: "Switch or power sensor", three: "Three phases",
+      running: "Running", roomOn: "free on the tightest phase, {p}", roomMax: "free at most, tightest phase {p}", sells: "selling", resting: "Resting", near: "near the limit", overWord: "over the limit",
+      overload: "Overload: {p} has been above the main fuse for at least a minute. Switch off one of its loads.", brief: "{p} is briefly above the main fuse. A short peak is normal when a motor starts.",
+      sunStops: "The figure allows for your own production stopping.", sunOver: "If your own production stops, {p} exceeds the main fuse by {a} A.", hidden: "Your own production may hide load and its phases are not known. There may be less room.",
+      pick: "Choose the appliances you want on at the same time.", fitsAll: "Fits", fitsBarely: "Barely fits", fitsNot: "Does not fit", fitsMaybe: "May fit", leaves: "{a} A is left on the tightest phase, {p}.", exceedsBy: "{p} would be over by {a} A.", fullNow: "It is already full. {p} would be over by {a} A.",
+      paused: "Pausing, room reserved", groupFuse: "Only the main fuse is counted. The appliance's own circuit breaker may limit earlier.", and: "and",
+      own: "Own production", ownPart: "Your own production is not measured, so part of the consumption is missing here.",
+      neutral: "Possible neutral fault", neutralWhy: "One phase has been too high and another too low. This can be life-threatening.", n1: "Do not touch metal appliances or metal parts of the switchboard. They may be live.", n2: "Turn off the main switch with one hand. Keep the other hand off everything.",
+      n3: "Call the fault service of your grid company.", n4: "Keep the power off until the grid company says you can turn it on.", n5: "If you see smoke or fire, leave and call 112.", neutralNote: "This card does not replace the monitoring of the meter or the grid company.", phone: "Fault service number of the grid company",
       clock: "When is it cheap?", peak: "Is an expensive hour coming?", receipt: "Electricity receipt", base: "What runs at night?",
       clockD: "The day's use, price and cheapest time on a clock face", peakD: "Forecast whether this hour exceeds the power limit",
       receiptD: "The day's electricity cost by appliance", baseD: "Constant base load and its yearly cost",
@@ -57,37 +73,39 @@
   const PHASES = ["L1", "L2", "L3"];
   const DOMAIN = "sahkotaulu";
   const VOLT = 230;
+  const NEAR = 0.8;
 
   const CSS = `
-    :host{--l1:#257de0;--l2:#f47230;--l3:#00b894;--sun:#f2a600;--bad:var(--error-color,#c42626);--soft:color-mix(in srgb,var(--primary-text-color) 9%,transparent)}
-    :host(.dark){--l1:#338ced;--l2:#e76624;--l3:#00a888;--sun:#d28e05}
-    ha-card{padding:16px;height:100%;box-sizing:border-box;color:var(--primary-text-color);display:flex;flex-direction:column;container-type:inline-size;overflow:hidden}
-    h2{font-size:18px;font-weight:600;line-height:1.25;margin:0 0 12px}
-    p{margin:12px 0 0;line-height:1.4}.dim{color:var(--secondary-text-color);font-size:14px}.bad{color:var(--bad);font-weight:600}
+    :host{--buy:#2470d8;--sun:#e39a00;--price:#7a4bd1;--warn:#e08a00;--bad:var(--error-color,#c42626);--ink:color-mix(in srgb,var(--primary-text-color) 78%,transparent);--soft:color-mix(in srgb,var(--primary-text-color) 8%,transparent)}
+    :host(.dark){--buy:#4a94f5;--sun:#f0b02e;--price:#a583f0;--warn:#f0a020;--soft:color-mix(in srgb,var(--primary-text-color) 12%,transparent)}
+    ha-card{padding:20px;height:100%;box-sizing:border-box;color:var(--primary-text-color);display:flex;flex-direction:column;container-type:inline-size;overflow:hidden}
+    h2{font-size:15px;font-weight:500;line-height:1.3;margin:0 0 10px;color:var(--secondary-text-color)}
+    p{margin:12px 0 0;line-height:1.45}.dim{color:var(--secondary-text-color);font-size:14px}.bad{color:var(--bad);font-weight:600}
     button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer;min-width:0}
     button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px;border-radius:6px}
-    .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
-    .meter{background:#33332f;color:#f1f0ea;border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;font-size:14px}
-    .lcd{display:block;background:#c5cfae;color:#1b2114;border-radius:4px;padding:8px 10px;width:100%;box-sizing:border-box}
-    .lcd b{display:block;font-size:clamp(20px,7.4cqw,38px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .fuses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;border:1px solid var(--divider-color);border-radius:8px;padding:10px;font-size:14px}
-    .fuses button{text-align:center}.tube{display:block;height:92px;background:var(--soft);border-radius:5px;position:relative;overflow:hidden;margin:4px 0}
-    .tube i{position:absolute;inset:auto 0 0;border-radius:4px 4px 0 0;transition:height .4s}.tube.over{outline:3px solid var(--bad)}
-    .fuses b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:4px;background:#8f8d85;border-radius:6px;padding:6px;margin-top:12px}
-    .rail button{background:#fbfaf6;color:#171715;border-radius:3px;padding:8px 4px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
-    .sw{width:22px;height:38px;border-radius:4px;background:#cfcdc4;position:relative}.sw::after{content:"";position:absolute;left:3px;right:3px;height:17px;bottom:3px;background:#2b2b28;border-radius:3px}.sw.on::after{bottom:18px;background:#c42626}
+    .hero{display:flex;flex-wrap:wrap;gap:12px 40px;margin-bottom:22px}.hero button,.hero div{display:block}.hero span{display:block;font-size:14px;color:var(--secondary-text-color);margin-top:2px}
+    .big{display:block;font-size:40px;font-weight:500;letter-spacing:-.025em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}.big small{font-size:.5em;letter-spacing:0;margin-left:.2em;color:var(--secondary-text-color);font-weight:500}
+    .phases{display:grid;gap:14px}.phase{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;width:100%;font-variant-numeric:tabular-nums;font-size:15px}.phase b{font-weight:600}.phase em{font-style:normal;font-size:13px;color:var(--secondary-text-color);margin-left:6px}.phase>span:nth-child(2){text-align:right}
+    .strip{grid-column:1/-1;height:26px;position:relative;border-radius:5px;overflow:hidden;background:var(--soft);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)));mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)))}
+    .strip i{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width .4s,left .4s}.strip i.add{background:var(--buy)}.near .strip i:not(.add){background:linear-gradient(90deg,var(--ink) 0 var(--edge),var(--warn) var(--edge))}.sells .strip i{background:var(--sun)!important}.over .strip i{background:var(--bad)!important}.over b,.over em{color:var(--bad)}
+    .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:22px}
+    .rail button{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 10px;align-items:center;align-content:center;background:var(--soft);border-radius:12px;padding:10px 8px 10px 10px;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+    .rail ha-state-icon{grid-row:1/3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;--mdc-icon-size:22px;--ha-icon-display:block;color:var(--secondary-text-color);background:var(--soft)}.rail .on ha-state-icon{background:var(--primary-text-color);color:var(--card-background-color,#fff)}.rail b{font-weight:500}.rail span{font-size:14px;color:var(--secondary-text-color)}
+    .loads{display:grid;margin-top:20px}.loads button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;padding:6px 0;border-top:1px solid var(--divider-color);line-height:1.3}.loads button[disabled]{cursor:default}.loads .dim{display:block}.loads button>span:last-child{text-align:right;font-size:14px;color:var(--secondary-text-color)}.loads button>span.bad:last-child{color:var(--bad)}
+    .tick{width:22px;height:22px;border-radius:50%;border:2px solid var(--secondary-text-color);box-sizing:border-box;display:grid;place-items:center}[aria-pressed=true] .tick{background:var(--buy);border-color:var(--buy)}[aria-pressed=true] .tick::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}[disabled] .tick{border-style:dotted}
+    .danger{background:#b3161b;color:#fff;margin:-20px;padding:20px;flex:1}.danger h3{font-size:26px;line-height:1.15;font-weight:600;margin:0}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}
     .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--divider-color);width:100%;line-height:1.35}.row:first-of-type{border-top:0}.row span:last-child{text-align:right}
-    .v{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;width:100%;font-variant-numeric:tabular-nums}
-    .v>span:nth-child(2){height:10px;border-radius:5px;background:var(--soft);position:relative}.v i{position:absolute;width:12px;height:12px;border-radius:50%;top:-3px;margin-left:-9px;border:3px solid var(--card-background-color,#fff);transition:left .4s}
+    .v{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;width:100%;font-variant-numeric:tabular-nums}.v b{font-weight:600}
+    .v>span:nth-child(2){height:12px;border-radius:6px;background:var(--soft);position:relative}.v u{position:absolute;top:0;bottom:0;left:21.25%;width:57.5%;background:color-mix(in srgb,var(--primary-text-color) 16%,transparent)}.v s{position:absolute;top:-4px;bottom:-4px;left:50%;width:1px;background:var(--secondary-text-color)}.v i{position:absolute;width:18px;height:18px;border-radius:50%;top:-6px;margin-left:-12px;border:3px solid var(--card-background-color,#fff);background:var(--primary-text-color);transition:left .4s}.v.bad i{background:var(--bad)}
+    .scale{position:relative;height:18px;margin:0 66px 0 36px;font-size:13px;color:var(--secondary-text-color)}.scale span{position:absolute;transform:translateX(-50%)}
     svg{display:block;width:100%}svg text{fill:var(--primary-text-color);font-size:14px;font-family:inherit}svg .d{fill:var(--secondary-text-color)}
-    .big{font-size:30px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
-    .bar{height:22px;background:var(--soft);border-radius:4px;position:relative;margin:16px 0 34px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--l1)}.bar i+i{opacity:.38}.bar u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--primary-text-color)}.bar u span{position:absolute;top:35px;right:0;transform:translateX(50%);white-space:nowrap;font-size:13px;color:var(--secondary-text-color)}
+    .bar{position:relative;margin:18px 0 36px}.bar .strip{display:block}.strip i.ahead{opacity:.38}.bar u{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--primary-text-color)}.bar u span{position:absolute;top:42px;right:0;transform:translateX(50%);white-space:nowrap;font-size:13px;color:var(--secondary-text-color)}
     .tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--soft)}.tabs [aria-pressed=true]{background:var(--primary-text-color);color:var(--card-background-color,#fff)}
     .head{margin:0 0 8px;min-height:2.8em}.head b{font-size:20px;font-weight:600}.sum{font-weight:600;border-top:2px solid var(--primary-text-color)}.dial{max-width:340px;margin:0 auto}.dial [data-h]{cursor:pointer;outline:0}.dial [data-h]:focus-visible .hit{stroke:var(--primary-color);stroke-width:2}
-    .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:72px;align-items:end;margin-top:14px}.nights i{background:var(--l1);border-radius:3px 3px 0 0;min-height:2px;opacity:.6}
+    .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:72px;align-items:end;margin-top:14px}.nights i{background:var(--buy);border-radius:3px 3px 0 0;min-height:2px;opacity:.6}
+    @container (max-width:380px){.rail button{font-size:14px;column-gap:8px}.rail span{font-size:13px}}
     @container (max-width:240px){.row{grid-template-columns:minmax(0,1fr);gap:2px;overflow-wrap:anywhere}.row span:last-child{text-align:left}}
-    @container (max-width:360px){.top{grid-template-columns:minmax(0,1fr)}}
+    @container (max-width:240px){.v{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0 14px}.v>span:nth-child(2){grid-row:2;grid-column:1/-1}.scale{margin:0}.big{font-size:34px}.phase em{display:block;margin:0}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}`;
 
   /** The meter's entities by what they are, so renamed entities still work. */
@@ -250,14 +268,24 @@
     }
     three(key) { return PHASES.map((_, n) => this.num(this.e[`${key}_l${n + 1}`])); }
     paint() {
-      const title = this._config.title || this.t(this.constructor.key);
+      const title = this._config.title || this.t(this.constructor.key), alarm = this.alarm();
       let body;
       if (!Object.keys(this.e).length) body = `<p>${this.t("noMeter")}</p>`;
       else body = this.body();
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card><h2>${esc(title)}</h2>${body}</ha-card>`;
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>${alarm ? "" : `<h2>${esc(title)}</h2>`}${body}</ha-card>`;
       this.after?.();
     }
     fuse() { return Number(this._hass.states[this.e.free_current]?.attributes.main_fuse) || null; }
+    alarm() { return false; }
+    isOn(key) { return this._hass.states[this.e[key]]?.state === "on"; }
+    basis() { return this._hass.states[this.e.free_current]?.attributes.basis; }
+    names(list) { return list.length > 1 ? `${list.slice(0, -1).join(", ")} ${this.t("and")} ${list[list.length - 1]}` : list[0]; }
+    /** One phase as a strip where a cell is an ampere (more on big fuses). */
+    strip(n, now, add, fuse, tag, link = "", sells = false) {
+      const sum = (now ?? 0) + add, over = sum > fuse, near = !over && sum >= NEAR * fuse, w = (a) => Math.min(100, Math.max(0, (a / fuse) * 100));
+      const word = over ? "overWord" : near ? "near" : sells ? "sells" : null;
+      return `<${tag} class="phase ${over ? "over" : near ? "near" : ""} ${sells ? "sells" : ""}" ${link}><span>${PHASES[n]}${word ? `<em>${this.t(word)}</em>` : ""}</span><span><b>${now === null ? "–" : `${this.fmt(sum)} A`}</b></span><span class="strip" style="--n:${fuse / Math.ceil(fuse / 35)};--edge:${now > NEAR * fuse ? ((NEAR * fuse) / now) * 100 : 100}%"><i style="width:${w(now ?? 0)}%"></i>${add > 0 ? `<i class="add" style="left:${w(now ?? 0)}%;width:${w(sum) - w(now ?? 0)}%"></i>` : ""}</span></${tag}>`;
+    }
     unavailable() { return this.num(this.e.power_import) === null; }
   }
 
@@ -270,26 +298,34 @@
     body() {
       const bought = this.num(this.e.power_import), sold = this.num(this.e.power_export);
       if (bought === null) return `<p>${this.t("noData")}</p>`;
-      const selling = sold > 0, fuse = this.fuse(), amps = this.three("current");
-      const lcd = `<div class="meter"><button class="lcd" data-e="${esc(selling ? this.e.power_export : this.e.power_import)}"><b>${this.fmt((selling ? sold : bought) / 1000, 2)} kW</b>${this.t(selling ? "selling" : "buying")}</button>${fuse ? `<span>${this.t("fuse", { a: fuse })}</span>` : ""}</div>`;
-      let fuses = "", note = "";
-      if (fuse && this.e.current_l1) {
-        fuses = `<div class="fuses">${amps.map((a, n) => `<button data-e="${esc(this.e[`current_l${n + 1}`])}">${PHASES[n]}<span class="tube ${Math.abs(a) > fuse ? "over" : ""}"><i style="height:${a === null ? 0 : Math.min(100, (Math.abs(a) / fuse) * 100)}%;background:var(--l${n + 1})"></i></span><b>${a === null ? "–" : `${this.fmt(Math.abs(a))} A`}</b></button>`).join("")}</div>`;
-        const free = this.three("free_current");
-        if (!free.includes(null)) {
-          const n = free.indexOf(Math.min(...free));
-          note = free[n] < 0
-            ? `<p class="bad">${this.t("over", { p: PHASES[n], a: this.fmt(-free[n]) })}</p>`
-            : `<p>${this.t("tight", { p: PHASES[n], a: this.fmt(free[n]) })}</p>`;
-        }
-      } else note = `<p class="dim">${this.t("noPhases")}</p>`;
+      const selling = sold > 0, fuse = this.fuse(), amps = this.three("current"), watts = this.three("power"), free = this.three("free_current");
+      const known = fuse && this.e.current_l1, basis = this.basis();
+      const n = free.includes(null) ? -1 : free.indexOf(Math.min(...free));
+      const over = known ? PHASES.filter((_, k) => amps[k] !== null && Math.abs(amps[k]) > fuse) : [];
+      let note = "", bad = false;
+      if (!known) note = this.t("noPhases");
+      else if (over.length) { bad = this.isOn("fuse_overload"); note = this.t(bad ? "overload" : "brief", { p: this.names(over) }); }
+      else if (n >= 0 && free[n] < 0) note = this.t("sunOver", { p: PHASES[n], a: this.fmt(-free[n]) });
+      else if (basis === "production_hidden") note = this.t("hidden");
+      else if (basis === "without_production") note = this.t("sunStops");
+      const power = `<button data-e="${esc(selling ? this.e.power_export : this.e.power_import)}"><b class="big">${this.fmt((selling ? sold : bought) / 1000, 2)}<small>kW</small></b><span>${this.t(selling ? "selling" : "buying")}</span></button>`;
+      const most = basis === "production_hidden" ? "roomMax" : "roomOn";
+      const room = known && n >= 0 && free[n] >= 0 && !over.length ? `<button data-e="${esc(this.e.free_current)}"><b class="big">${this.fmt(free[n])}<small>A</small></b><span>${this.t(most, { p: PHASES[n] })}</span></button>` : "";
+      const phases = known ? `<div class="phases">${amps.map((a, k) => this.strip(k, a === null ? null : Math.abs(a), 0, fuse, "button", `data-e="${esc(this.e[`current_l${k + 1}`])}"`, a !== null && watts[k] < 0)).join("")}</div><p class="dim">${this.t("fuse", { a: fuse })}</p>` : "";
       const rail = (this._config.entities || []).map((id) => {
         const s = this._hass.states[id], w = id.startsWith("sensor.") ? this.num(id) : null;
         const on = w !== null ? w > 10 : !!s && !["off", "unavailable", "unknown"].includes(s.state);
-        const value = w !== null ? `${this.fmt(w / 1000, 2)} kW` : s ? this._hass.formatEntityState?.(s) ?? s.state : this.t("unknown");
-        return `<button data-e="${esc(id)}"><span>${esc(this.nameOf(id))}</span><span class="sw ${on ? "on" : ""}"></span><span>${esc(value)}</span></button>`;
+        const value = w !== null ? (on ? `${this.t("running")}, ${this.fmt(w / 1000, 2)} kW` : this.t("resting")) : s ? this._hass.formatEntityState?.(s) ?? s.state : this.t("unknown");
+        return `<button class="${on ? "on" : ""}" data-e="${esc(id)}"><ha-state-icon></ha-state-icon><b>${esc(this.nameOf(id))}</b><span>${esc(value)}</span></button>`;
       }).join("");
-      return `<div class="top">${lcd}${fuses}</div>${rail ? `<div class="rail">${rail}</div>` : ""}${note}`;
+      return `<div class="hero">${power}${room}</div>${phases}${note ? `<p class="${bad ? "bad" : over.length || (n >= 0 && free[n] < 0) ? "" : "dim"}">${note}</p>` : ""}${rail ? `<div class="rail">${rail}</div>` : ""}`;
+    }
+    after() {
+      this.shadowRoot.querySelectorAll(".rail button").forEach((b) => {
+        const icon = b.querySelector("ha-state-icon");
+        icon.hass = this._hass;
+        icon.stateObj = this._hass.states[b.dataset.e];
+      });
     }
   }
 
@@ -304,34 +340,69 @@
       return [{ name: "loads", selector: { object: { multiple: true, label_field: "name", fields: {
         name: { label: t("name"), required: true, selector: { text: {} } },
         power: { label: t("power"), required: true, selector: { number: { min: 1, max: 50000, mode: "box", unit_of_measurement: "W" } } },
-        phases: { label: t("phases"), selector: { select: { options: [{ value: "3", label: t("three") }, ...PHASES] } } },
+        phases: { label: t("phases"), selector: { select: { options: [{ value: "3", label: t("three") }, ...PHASES, ...["L1+L2", "L1+L3", "L2+L3"].map((v) => ({ value: v, label: v.replace("+", ` ${t("and")} `) }))] } } },
         entity: { label: t("entity"), selector: { entity: { filter: [{ domain: "switch" }, { domain: "sensor", device_class: "power" }] } } },
       } } } }];
     }
     extra() { return (this._config.loads || []).map((l) => l.entity).filter(Boolean); }
-    getGridOptions() { return { columns: 6, min_columns: 6 }; }
-    running(id) {
-      const s = this._hass.states[id];
-      return id.startsWith("sensor.") ? this.num(id) > 50 : s?.state === "on";
+    act(index) {
+      this._sel ??= new Set();
+      if (!this._sel.delete(index)) this._sel.add(index);
+      this.paint();
+      this.shadowRoot.querySelector(`[data-h="${index}"]`)?.focus({ preventScroll: true });
+    }
+    setConfig(config) { this._sel = null; super.setConfig(config); }
+    /** Highest power of the last half an hour: a thermostat may be pausing right now. */
+    recent() {
+      const ids = this.extra().filter((id) => id.startsWith("sensor.")), step = 300000;
+      if (!ids.length) return {};
+      const data = this.stats("recent", Math.floor(Date.now() / step) * step - 6 * step, null, "5minute", ids, ["max"]);
+      if (data) this._recent = Object.fromEntries(Object.entries(data).map(([id, rows]) => [id, Math.max(0, ...rows.map((r) => r.max || 0))]));
+      return this._recent || {};
     }
     body() {
-      if (!this.e.free_current) return `<p class="dim">${this.t("noPhases")}</p>`;
-      const loads = this._config.loads || [], free = this.three("free_current");
-      if (!loads.length) return `<p class="dim">${this.t("pickLoads")}</p>`;
-      const rows = loads.map((l) => {
-        const only = PHASES.indexOf(l.phases), used = only < 0 ? [0, 1, 2] : [only];
-        const need = Number(l.power) / used.length / VOLT;
-        let text, bad = false;
-        if (l.entity && this.running(l.entity)) text = this.t("on");
-        else if (!(need > 0) || used.some((n) => free[n] === null)) text = this.t("unknown");
-        else {
-          const worst = used.reduce((a, b) => (free[b] < free[a] ? b : a)), left = free[worst] - need;
-          bad = left < 0;
-          text = bad ? this.t("no", { p: PHASES[worst], a: this.fmt(-left) }) : this.t(left < 2 ? "barely" : "fits");
-        }
-        return `<div class="row"><span>${esc(l.name)} <span class="dim">${this.fmt(Number(l.power) / 1000 || 0)} kW</span></span><span class="${bad ? "bad" : ""}">${text}</span></div>`;
+      const fuse = this.fuse();
+      if (!this.e.free_current || !fuse) return `<p class="dim">${this.t("noPhases")}</p>`;
+      const free = this.three("free_current"), recent = this.recent();
+      if (!(this._config.loads || []).length) return `<p class="dim">${this.t("pickLoads")}</p>`;
+      const loads = this._config.loads.map((l, i) => {
+        const wanted = PHASES.filter((p) => String(l.phases || "3").includes(p)), used = (wanted.length ? wanted : PHASES).map((p) => PHASES.indexOf(p));
+        const need = Number(l.power) / used.length / VOLT, sensor = l.entity?.startsWith("sensor.");
+        const watts = sensor ? this.num(l.entity) : null, on = sensor ? watts > 50 : this._hass.states[l.entity]?.state === "on";
+        return { l, i: String(i), used, need, watts, on, paused: sensor && !on && recent[l.entity] > 50, picked: !!this._sel?.has(String(i)) };
       });
-      return `<div>${rows.join("")}</div>`;
+      const now = free.map((f) => (f === null ? null : fuse - f));
+      // An appliance that is on may be pausing: keep room for its whole power
+      const pool = now.map((a) => a ?? 0), held = [0, 0, 0];
+      for (const x of loads.filter((x) => x.on || x.paused).sort((a, b) => (b.watts !== null) - (a.watts !== null)))
+        for (const n of x.used) {
+          const drawn = Math.min(pool[n], x.need, x.watts === null ? Infinity : x.watts / x.used.length / VOLT);
+          pool[n] -= drawn;
+          held[n] += x.need > 0 ? x.need - drawn : 0;
+        }
+      const base = now.map((a, n) => (a === null ? null : a + held[n])), add = [0, 0, 0];
+      const picked = loads.filter((x) => x.picked && !x.on && !x.paused && x.need > 0);
+      for (const x of picked) for (const n of x.used) add[n] += x.need;
+      const slim = Math.max(2, fuse * 0.1), unsure = this.basis() === "production_hidden";
+      const judge = (more, used) => {
+        if (used.some((n) => base[n] === null)) return null;
+        const left = used.map((n) => fuse - base[n] - more[n]), k = left.indexOf(Math.min(...left));
+        return { p: PHASES[used[k]], left: left[k], key: left[k] < 0 ? "fitsNot" : unsure ? "fitsMaybe" : left[k] < slim ? "fitsBarely" : "fitsAll" };
+      };
+      const all = judge(add, [0, 1, 2]);
+      let head, sub;
+      if (!all) { head = this.t("unknown"); sub = this.t("noData"); }
+      else if (!picked.length && all.left >= 0) { head = `${this.fmt(all.left)}<small>A</small>`; sub = `${this.t(unsure ? "roomMax" : "roomOn", { p: all.p })}. ${this.t("pick")}`; }
+      else { head = this.t(all.key); sub = this.t(all.left < 0 ? (picked.length ? "exceedsBy" : "fullNow") : "leaves", { p: all.p, a: this.fmt(Math.abs(all.left)) }); }
+      const rows = loads.map((x) => {
+        const busy = x.on || x.paused, more = [...add];
+        if (!x.picked) for (const n of x.used) more[n] += x.need;
+        const v = x.need > 0 ? judge(more, x.used) : null;
+        const text = x.on ? this.t("on") : x.paused ? this.t("paused") : x.picked ? "" : this.t(v ? v.key : "unknown");
+        return `<button ${busy ? "disabled" : `data-h="${x.i}" aria-pressed="${x.picked}"`}><span class="tick"></span><span>${esc(x.l.name)}<span class="dim">${this.fmt(Number(x.l.power) / 1000 || 0)} kW, ${x.used.length === 3 ? this.t("three").toLowerCase() : this.names(x.used.map((n) => PHASES[n]))}</span></span><span class="${!busy && !x.picked && v?.left < 0 ? "bad" : ""}">${text}</span></button>`;
+      }).join("");
+      const basis = { production_hidden: "hidden", without_production: "sunStops" }[this.basis()];
+      return `<div aria-live="polite"><b class="big ${all?.left < 0 ? "bad" : ""}">${head}</b><p style="margin:4px 0 18px">${sub}</p></div><div class="phases">${base.map((a, n) => this.strip(n, a, add[n], fuse, "div")).join("")}</div><div class="loads">${rows}</div><p class="dim">${basis ? `${this.t(basis)} ` : ""}${this.t("groupFuse")}</p>`;
     }
   }
 
@@ -354,12 +425,14 @@
       const svg = this.shadowRoot.querySelector("svg");
       if (!svg) return;
       const bought = this.num(this.e.power_import), sold = this.num(this.e.power_export) || 0;
-      const src = [{ n: this.t("grid"), v: bought, c: "var(--l1)", id: this.e.power_import }];
+      const src = [{ n: this.t("grid"), v: bought, c: "var(--buy)", id: this.e.power_import }];
       for (const id of ofKind(this._hass, "power_production")) src.push({ n: this.label(id), v: Math.max(0, this.num(id) || 0), c: "var(--sun)", id });
-      const total = src.reduce((a, s) => a + s.v, 0);
-      let left = Math.max(0, total - sold);
       const out = [];
       const loads = [...ofKind(this._hass, "power_consumption").map((id) => [id, this.label(id)]), ...(this._config.entities || []).map((id) => [id, this.nameOf(id)])];
+      const blind = sold >= 5 && src.length === 1;
+      if (blind) src.push({ n: this.t("own"), v: Math.max(0, sold + loads.reduce((a, [id]) => a + Math.max(0, this.num(id) || 0), 0) - bought), c: "var(--sun)", id: this.e.power_export });
+      const total = src.reduce((a, s) => a + s.v, 0);
+      let left = Math.max(0, total - sold);
       for (const [id, n, v] of loads.map(([id, n]) => [id, n, this.num(id) || 0]).sort((a, b) => b[2] - a[2])) {
         const part = Math.min(left, v); // meters are not read at the same moment
         if (part >= 5) out.push({ n, v: part, id });
@@ -368,11 +441,12 @@
       if (left >= 5) out.push({ n: this.t("other"), v: left });
       if (sold >= 5) out.push({ n: this.t("sale"), v: Math.min(sold, total), id: this.e.power_export });
       const shown = src.filter((s) => s.v >= 5), sum = out.reduce((a, o) => a + o.v, 0);
-      svg.nextElementSibling.hidden = sum > 0;
+      svg.nextElementSibling.hidden = sum > 0 && !blind;
+      svg.nextElementSibling.textContent = this.t(sum > 0 ? "ownPart" : "idle");
       svg.style.display = sum > 0 ? "" : "none";
       if (!sum) return;
-      const W = Math.max(240, svg.clientWidth || (this._w || 400) - 32), gap = 26, side = Math.min(96, W * 0.24), wide = Math.min(170, W * 0.38);
-      const H = Math.max(150, out.length * 48), k = (H - gap * out.length) / sum, x0 = side, x1 = W - wide;
+      const W = Math.max(240, svg.clientWidth || (this._w || 400) - 32), gap = 38, side = Math.min(118, W * 0.28), wide = Math.min(170, W * 0.38);
+      const H = out.length * gap + 120, k = (H - gap * out.length) / sum, x0 = side, x1 = W - wide;
       const cut = (s, px) => { const n = Math.floor(px / 7.4); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
       const kw = (v) => `${this.fmt(v / 1000, 2)} kW`;
       let h = "", oy = gap / 2;
@@ -404,16 +478,25 @@
   class Volt extends Base {
     static key = "volt";
     getGridOptions() { return { columns: 6, min_columns: 6 }; }
+    static schema() { return [{ name: "phone", selector: { text: { type: "tel" } } }]; }
+    alarm() { return this.isOn("neutral_fault"); }
+    danger(volts) {
+      const phone = String(this._config.phone || "").trim(), dial = phone.replace(/[^\d+]/g, "");
+      const steps = [this.t("n1"), this.t("n2"), `${this.t("n3")}${dial ? ` <a href="tel:${dial}">${esc(phone)}</a>` : ""}`, this.t("n4"), this.t("n5")];
+      return `<div class="danger" role="alert"><h3>${this.t("neutral")}</h3><p>${this.t("neutralWhy")}</p><ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol><div class="volts">${volts.map((v, n) => `<span>${PHASES[n]} ${v === null ? "–" : `${this.fmt(v, 0)} V`}</span>`).join("")}</div><p class="small">${this.t("neutralNote")}</p></div>`;
+    }
     body() {
       if (!this.e.voltage_l1 && !this.e.voltage_l2 && !this.e.voltage_l3) return `<p class="dim">${this.t("noVolt")}</p>`;
       const volts = this.three("voltage"), known = volts.filter((v) => v !== null);
-      const rows = volts.map((v, n) => `<button class="v" data-e="${esc(this.e[`voltage_l${n + 1}`])}"><span>${PHASES[n]}</span><span>${v === null ? "" : `<i style="left:${Math.min(100, Math.max(0, ((v - 207) / 46) * 100))}%;background:var(--l${n + 1})"></i>`}</span><span>${v === null ? "–" : `${this.fmt(v)} V`}</span></button>`).join("");
+      if (this.alarm()) return this.danger(volts);
+      const at = (v) => Math.min(100, Math.max(0, ((v - 190) / 80) * 100)), wrong = (v) => v !== null && (v < 207 || v > 253);
+      const rows = volts.map((v, n) => `<button class="v ${wrong(v) ? "bad" : ""}" data-e="${esc(this.e[`voltage_l${n + 1}`])}"><span>${PHASES[n]}</span><span><u></u><s></s>${v === null ? "" : `<i style="left:${at(v)}%"></i>`}</span><b>${v === null ? "–" : `${this.fmt(v)} V`}</b></button>`).join("");
       if (!known.length) return `${rows}<p>${this.t("noData")}</p>`;
-      const out = PHASES.filter((_, n) => volts[n] !== null && (volts[n] < 207 || volts[n] > 253)), gap = Math.max(...known) - Math.min(...known);
+      const out = PHASES.filter((_, n) => wrong(volts[n])), gap = Math.max(...known) - Math.min(...known);
       const notes = [];
-      if (out.length) notes.push(this.t("out", { p: out.join(", ") }));
+      if (out.length) notes.push(this.t("out", { p: this.names(out) }));
       if (gap > 15) notes.push(this.t("skew", { a: this.fmt(gap, 0) }));
-      return `${rows}<p class="${notes.length ? "bad" : "dim"}">${notes.join(" ") || (known.length === 3 ? this.t("ok") : "")}</p>`;
+      return `${rows}<div class="scale">${[207, 253].map((v) => `<span style="left:${at(v)}%">${v}</span>`).join("")}</div><p class="${notes.length ? "bad" : "dim"}">${notes.join(" ") || (known.length === 3 ? this.t("ok") : "")}</p>`;
     }
   }
 
@@ -476,7 +559,7 @@
       const lines = (i) => [this.t("hour", { a: this.clockText(i) }), ...(hours[i].seen ? [this.t("used", { a: this.fmt(hours[i].kwh) })] : []), ...(hours[i].price !== null ? [this.perKwh(hours[i].price)] : [])];
       const dial = hours.map((h, i) => {
         const shade = h.price === null ? 0 : high > low ? 0.18 + 0.82 * ((h.price - low) / (high - low)) : 0.5;
-        return `<g data-h="${i}" tabindex="0" role="button" aria-label="${esc(lines(i).join(", "))}"><path class="hit" d="${arc(34, 134, i, i + 1)}" fill="transparent"/>${h.price === null ? "" : `<path d="${arc(36, 52, i + 0.05, i + 0.95)}" style="fill:var(--l2)" fill-opacity="${shade.toFixed(2)}"/>`}${h.kwh > 0 ? `<path d="${arc(56, 56 + (76 * h.kwh) / most, i + 0.08, i + 0.92)}" style="fill:var(--l1)" fill-opacity="${pick === null || pick === i ? 1 : 0.4}"/>` : ""}</g>`;
+        return `<g data-h="${i}" tabindex="0" role="button" aria-label="${esc(lines(i).join(", "))}"><path class="hit" d="${arc(34, 134, i, i + 1)}" fill="transparent"/>${h.price === null ? "" : `<path d="${arc(36, 52, i + 0.05, i + 0.95)}" style="fill:var(--price)" fill-opacity="${shade.toFixed(2)}"/>`}${h.kwh > 0 ? `<path d="${arc(56, 56 + (76 * h.kwh) / most, i + 0.08, i + 0.92)}" style="fill:var(--buy)" fill-opacity="${pick === null || pick === i ? 1 : 0.4}"/>` : ""}</g>`;
       }).join("");
       let head = "", mark = "";
       if (pick !== null) head = `<b>${esc(lines(pick)[0])}</b><br>${esc(lines(pick).slice(1).join(", "))}`;
@@ -506,7 +589,7 @@
       const peak = this.num(this.e.month_peak), when = Date.parse(this._hass.states[this.e.month_peak]?.attributes.hour_start), over = f > limit;
       const top = Math.max(limit * 1.25, f), used = ((a.average_so_far ?? f) * (Date.now() % 3600000)) / 3600000, w = (v) => Math.min(100, (v / top) * 100), lim = this.fmt(limit / 1000, limit % 1000 ? 1 : 0);
       const start = Number.isFinite(when) ? this.local(when).hour : 0;
-      return `<button class="big ${over ? "bad" : ""}" data-e="${esc(this.e.hour_forecast)}">${this.fmt(f / 1000)} kW</button><p class="${over ? "bad" : ""}" style="margin-top:4px">${this.t(over ? "exceeds" : "stays", { a: lim })}</p><div class="bar"><i style="width:${w(Math.min(used, f))}%"></i><i style="width:${w(f)}%"></i><u style="left:${w(limit)}%"><span>${this.t("limitMark", { a: lim })}</span></u></div><button class="row" data-e="${esc(this.e.month_peak)}" style="border-top:1px solid var(--divider-color)"><span>${this.t("monthPeak")}${peak !== null && Number.isFinite(when) ? `<br><span class="dim">${esc(this.dateText(when))} ${esc(this.clockText(start))}–${esc(this.clockText(start + 1))}</span>` : ""}</span><span>${peak === null ? this.t("noPeak") : `${this.fmt(peak / 1000)} kW`}</span></button><p class="dim">${this.t("peakNote")}</p>`;
+      return `<button class="big ${over ? "bad" : ""}" data-e="${esc(this.e.hour_forecast)}">${this.fmt(f / 1000)} kW</button><p class="${over ? "bad" : ""}" style="margin-top:4px">${this.t(over ? "exceeds" : "stays", { a: lim })}</p><div class="bar"><span class="strip" style="--n:${top / (500 * Math.ceil(top / 15000))}"><i class="add" style="width:${w(Math.min(used, f))}%"></i><i class="add ahead" style="width:${w(f)}%"></i></span><u style="left:${w(limit)}%"><span>${this.t("limitMark", { a: lim })}</span></u></div><button class="row" data-e="${esc(this.e.month_peak)}" style="border-top:1px solid var(--divider-color)"><span>${this.t("monthPeak")}${peak !== null && Number.isFinite(when) ? `<br><span class="dim">${esc(this.dateText(when))} ${esc(this.clockText(start))}–${esc(this.clockText(start + 1))}</span>` : ""}</span><span>${peak === null ? this.t("noPeak") : `${this.fmt(peak / 1000)} kW`}</span></button><p class="dim">${this.t("peakNote")}</p>`;
     }
   }
 
