@@ -3,12 +3,17 @@
 An appliance that switches on lifts the power of its phases by a certain amount, and lowers it by the
 same amount when it switches off. That amount is its fingerprint. Everything here is an estimate, so
 nothing about the fuse or safety may depend on it.
+
+An appliance may have parts, such as the plates of a cooker or the lamps of a home. It is one
+appliance to the user and runs while any part does. A part has its own fingerprint, or it is an
+entity of Home Assistant whose power somebody else tells.
 """
 
 from __future__ import annotations
 
 import uuid
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, tzinfo
 from typing import Any
@@ -24,6 +29,9 @@ TOLERANCE = 0.07
 SLACK = 60.0
 LONGEST_RUN = 24 * 3600.0
 TEACH_TIME = 180.0
+PAUSE = 600.0  # an appliance still runs when thermostats have kept its recognised parts off this long
+IDLE = 2.0  # watts of an entity that count as being off
+TOGETHER = 0.7  # share of the runs of an unknown load during an appliance that hints at a part of it
 ASK_TIMES = 3  # how often and on how many days an unknown load must run before it is asked about
 ASK_DAYS = 2
 ASK_WATTS = 500.0
@@ -66,6 +74,11 @@ class StepDetector:
         self._since: float | None = None
         self._before: Watts | None = None
 
+    @property
+    def settled(self) -> bool:
+        """Tell whether no step is going on."""
+        return self._since is None
+
     def add(self, now: float, watts: Watts) -> Step | None:
         """Add a reading and return the step that it completes."""
         if self._last is None or self._last_time is None or now - self._last_time > GAP:
@@ -103,6 +116,13 @@ def distance(delta: Watts, fingerprint: Watts) -> float | None:
     return away if away <= TOLERANCE * _largest(fingerprint) + SLACK else None
 
 
+def clean(delta: Watts) -> Watts:
+    """Leave out phases with a hint of power: other small use changed there at the same moment."""
+    edge = 0.1 * _largest(delta)
+    a, b, c = delta
+    return (a if a > edge else 0.0, b if b > edge else 0.0, c if c > edge else 0.0)
+
+
 @dataclass(slots=True)
 class Load:
     """A load with a fingerprint: a named appliance or a finding without a name."""
@@ -115,11 +135,68 @@ class Load:
     kwh: float = 0.0
     runs: list[list[float]] = field(default_factory=list)  # start and length in seconds of the latest runs
     hidden: bool = False  # the user did not know or did not want to name it
+    run: float = 0.0  # kilowatt-hours of this run
+    parts: list[Load] = field(default_factory=list)  # with parts, watts is the power of all of them together
+    twins: int = 0  # a part: how many others like it are on at the same time
+    last: float | None = None  # with parts: when any of them was last on
+    held: float | None = None  # with parts: when a recognised one was last on
+    entity: str | None = None  # a part that is not recognised but is an entity with a power
+    rated: float | None = None  # its power in watts when the entity only tells on or off
+    measured: float | None = None  # its power now, None when not known
 
     @property
     def total(self) -> float:
         """Power of all phases."""
         return sum(self.watts)
+
+    @property
+    def leaves(self) -> list[Load]:
+        """What can be recognised from a jump: the parts without an entity, or the appliance itself."""
+        return [part for part in self.parts if part.entity is None] if self.parts else [self]
+
+    @property
+    def recognised(self) -> float:
+        """Power now of what is recognised. Zero while a thermostat pauses every part."""
+        return sum(leaf.total * (1 + leaf.twins) for leaf in self.leaves if leaf.since is not None)
+
+    @property
+    def power(self) -> float:
+        """Power now."""
+        return self.recognised + sum(part.measured or 0.0 for part in self.parts)
+
+    @property
+    def estimated(self) -> bool:
+        """Tell whether any of the power is not measured."""
+        return bool(self.leaves) or any(part.rated is not None for part in self.parts)
+
+    def start(self, now: float) -> None:
+        """Mark the load on."""
+        self.since, self.run = now, 0.0
+
+    def split(self) -> None:
+        """Make an appliance without parts the first part of itself. Its id, name and energy stay."""
+        if not self.parts:
+            self.parts = [Load(self.watts, seen=self.seen, since=self.since)]
+            self.last = self.held = self.since
+
+    def follow(self, now: float) -> bool:
+        """Run while any part does and over the pauses of a thermostat. Returns whether that changed."""
+        if not self.parts:
+            return False
+        a, b, c = (sum(part.watts[n] for part in self.parts) for n in range(3))
+        self.watts = (a, b, c)
+        on = [part.since for part in self.parts if part.since is not None]
+        if on:
+            self.last = now
+            if any(leaf.since is not None for leaf in self.leaves):
+                self.held = now
+            if self.since is None:
+                self.start(min(on))
+                return True
+        elif self.since is not None and now - (self.held or 0) > PAUSE:
+            self.stop(max(self.last or 0, self.since))
+            return True
+        return False
 
     def refine(self, delta: Watts) -> None:
         """Follow small changes, for example of the voltage."""
@@ -136,7 +213,7 @@ class Load:
         """Mark the load off and remember the run."""
         if self.since is not None:
             self.runs = [*self.runs[-29:], [self.since, now - self.since]]
-            self.since = None
+            self.since, self.twins = None, 0
 
     def as_dict(self) -> dict[str, Any]:
         """Return what is stored."""
@@ -149,13 +226,21 @@ class Load:
             "kwh": round(self.kwh, 4),
             "runs": self.runs,
             "hidden": self.hidden,
+            "run": round(self.run, 4),
+            "parts": [part.as_dict() for part in self.parts],
+            "twins": self.twins,
+            "last": self.last,
+            "held": self.held,
+            "entity": self.entity,
+            "rated": self.rated,
         }
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Load:
         """Restore a stored load."""
         a, b, c = data["watts"]
-        return cls(**{**data, "watts": (float(a), float(b), float(c))})
+        parts = [cls.from_dict(part) for part in data.get("parts", [])]
+        return cls(**{**data, "watts": (float(a), float(b), float(c)), "parts": parts})
 
 
 @dataclass(slots=True)
@@ -166,6 +251,10 @@ class Lesson:
     started: float
     watts: Watts | None = None
     at: float | None = None
+    # One round for an appliance with parts: started is then the time of the latest jump
+    parts: list[Load] | None = None
+    load_id: str | None = None  # the appliance that gets more parts
+    familiar: bool = False  # the latest jump was a part that is already known
 
     def expired(self, now: float) -> bool:
         """Tell whether nothing switched on in time."""
@@ -180,6 +269,7 @@ class Learner:
         self.appliances: list[Load] = []
         self.findings: list[Load] = []
         self.lesson: Lesson | None = None
+        self.read: Callable[[Load], float | None] = lambda part: None  # power of a part that is an entity
         self._steps = StepDetector()
         self._last: float | None = None
 
@@ -191,7 +281,7 @@ class Learner:
         step = self._steps.add(now, watts)
         if step is not None:
             changed = (self._rise(step) if sum(step.delta) > 0 else self._fall(step)) or changed
-        for load in (*self.appliances, *self.findings):
+        for load in (*self._leaves(), *self.findings):
             if load.since is None:
                 continue
             # A missed switch-off shows when the phase takes less than the appliance would
@@ -201,14 +291,54 @@ class Learner:
             if missing or now - load.since > LONGEST_RUN:
                 load.stop(now)
                 changed = True
+        for load in self.appliances:
+            changed = self._entities(load, now) or changed
+            if whole and self._steps.settled:
+                changed = self._too_many(load, watts, now) or changed
+            changed = load.follow(now) or changed
+        return changed
+
+    def _leaves(self) -> list[Load]:
+        return [leaf for load in self.appliances for leaf in load.leaves]
+
+    def _entities(self, load: Load, now: float) -> bool:
+        """Read the parts that are entities. Returns whether one went on or off."""
+        changed = False
+        for part in load.parts:
+            if part.entity is None:
+                continue
+            part.measured = self.read(part)
+            on = (part.measured or 0.0) > IDLE
+            if on != (part.since is not None):
+                part.since = now if on else None
+                changed = True
+        return changed
+
+    @staticmethod
+    def _too_many(load: Load, watts: Watts, now: float) -> bool:
+        """Switch parts off until the phases can carry the rest: a switch-off was missed."""
+        changed = False
+        for n in range(3):
+            while True:
+                on = [part for part in load.parts if part.since is not None and part.watts[n] > SMALLEST]
+                over = sum(part.watts[n] * (1 + part.twins) for part in on) * 0.85 - SLACK - watts[n]
+                if not on or over <= 0:
+                    break
+                enough = [part for part in on if part.watts[n] * 0.85 >= over]
+                off = min(enough, key=lambda part: part.watts[n]) if enough else max(on, key=lambda part: part.watts[n])
+                if off.twins:
+                    off.twins -= 1
+                else:
+                    off.stop(now)
+                changed = True
         return changed
 
     def _count(self, now: float) -> bool:
         last, self._last = self._last, now
         if last is not None and 0 < now - last <= GAP:
             for load in self.appliances:
-                if load.since is not None:
-                    load.kwh += load.total * (now - last) / 3.6e6
+                load.kwh += load.power * (now - last) / 3.6e6
+                load.run += load.recognised * (now - last) / 3.6e6
         if self.lesson and self.lesson.expired(now) and (last is None or not self.lesson.expired(last)):
             return True
         return False
@@ -227,11 +357,26 @@ class Learner:
 
     def _rise(self, step: Step) -> bool:
         if self.lesson and self.lesson.watts is None and not self.lesson.expired(step.time):
-            self.lesson.watts, self.lesson.at = step.delta, step.time
-            return True
-        found = self._best(step.delta, [load for load in self.appliances if load.since is None])
+            if self.lesson.parts is None:
+                self.lesson.watts, self.lesson.at = step.delta, step.time
+                return True
+            if self._part_rise(self.lesson, step):
+                return True
+        found = self._best(step.delta, [load for load in self._leaves() if load.since is None])
+        if not found:
+            # Two equal plates on one phase cannot be told apart, but both use power
+            twins = [
+                part
+                for load in self.appliances
+                for part in load.leaves
+                if load.parts and part.since is not None and not part.twins
+            ]
+            near = [part for part in twins if distance(step.delta, part.watts) is not None]
+            if near:
+                min(near, key=lambda part: distance(step.delta, part.watts) or 0.0).twins = 1
+                return True
         for load in found:
-            load.since = step.time
+            load.start(step.time)
             if len(found) == 1:
                 load.refine(step.delta)
         if found:
@@ -246,27 +391,61 @@ class Learner:
         )
         if one is None:
             self._tidy(step.time)
-            clean = (max(step.delta[0], 0.0), max(step.delta[1], 0.0), max(step.delta[2], 0.0))
-            self.findings.append(Load(clean, since=step.time))
+            rise = (max(step.delta[0], 0.0), max(step.delta[1], 0.0), max(step.delta[2], 0.0))
+            self.findings.append(Load(rise, since=step.time))
         else:
             one.refine(step.delta)
             one.since = step.time
         return False
+
+    def _part_rise(self, lesson: Lesson, step: Step) -> bool:
+        """Collect a part in a lesson. False when the jump is for the usual recognising."""
+        if lesson.parts is None or min(step.delta) < -SLACK:
+            return False
+        lesson.started, lesson.familiar = step.time, True
+        target = self.find(lesson.load_id or "")
+        if target and self._best(step.delta, [leaf for leaf in target.leaves if leaf.since is None]):
+            return False
+        same = next((part for part in lesson.parts if distance(step.delta, part.watts) is not None), None)
+        if same is None:
+            lesson.familiar = False
+            lesson.parts.append(Load(clean(step.delta), since=step.time))
+        elif same.since is None:
+            same.start(step.time)
+        else:
+            same.twins = 1
+        return True
 
     def _fall(self, step: Step) -> bool:
         drop = (-step.delta[0], -step.delta[1], -step.delta[2])
         lesson = self.lesson
         if lesson and lesson.watts and distance(drop, lesson.watts) is not None:
             lesson.at = None  # switched off again before the user answered
-        found = self._best(drop, [load for load in self.appliances if load.since is not None])
+        if lesson:
+            lesson.familiar = False
+        if lesson and lesson.parts:
+            off = self._best(drop, [part for part in lesson.parts if part.since is not None])
+            for part in off:
+                self._off(part, step.time)
+            if off:
+                lesson.started = step.time
+                return True
+        found = self._best(drop, [load for load in self._leaves() if load.since is not None])
         if not found:
             asked = {load.id for load in self.questions()}
             for load in self._best(drop, [load for load in self.findings if load.since is not None]):
                 load.stop(step.time)
             return {load.id for load in self.questions()} != asked
         for load in found:
-            load.stop(step.time)
+            self._off(load, step.time)
         return True
+
+    @staticmethod
+    def _off(load: Load, now: float) -> None:
+        if load.twins:
+            load.twins -= 1
+        else:
+            load.stop(now)
 
     def _tidy(self, now: float) -> None:
         def latest(load: Load) -> float:
@@ -298,7 +477,7 @@ class Learner:
             if len(
                 self._best(
                     load.watts,
-                    [x for x in (*self.appliances, *self.findings) if x is not load and len(x.runs) > len(load.runs)],
+                    [x for x in (*self._leaves(), *self.findings) if x is not load and len(x.runs) > len(load.runs)],
                 )
             )
             != 2
@@ -307,25 +486,104 @@ class Learner:
 
     def similar(self, watts: Watts, but: str | None = None) -> str | None:
         """Name of an appliance that this one would be mixed up with."""
-        return next((a.name for a in self.appliances if a.id != but and distance(watts, a.watts) is not None), None)
+        for a in self.appliances:
+            if a.id != but and any(distance(watts, leaf.watts) is not None for leaf in a.leaves):
+                return a.name
+        return None
 
-    def teach(self, name: str, now: float) -> None:
-        """Wait for the next rise."""
-        self.lesson = Lesson(name, now)
+    def mixed(self, load: Load) -> str | None:
+        """Name of another appliance that this one or a part of it would be mixed up with."""
+        return next((name for leaf in load.leaves if (name := self.similar(leaf.watts, load.id))), None)
+
+    def part_of(self, finding: Load) -> Load | None:
+        """Return the appliance with parts during which an unknown load usually runs."""
+
+        def share(load: Load) -> float:
+            spans = [(start, start + length) for start, length in load.runs]
+            if load.since is not None:
+                spans.append((load.since, load.last or load.since))
+            starts = [start for start, _ in finding.runs]
+            return sum(any(a - PAUSE <= t <= b + PAUSE for a, b in spans) for t in starts) / max(1, len(starts))
+
+        best = max((load for load in self.appliances if load.parts), key=share, default=None)
+        return best if best and share(best) >= TOGETHER else None
+
+    def teach(self, name: str, now: float, parts: bool = False, load_id: str | None = None) -> None:
+        """Wait for the next rise, or for every part in turn."""
+        self.lesson = Lesson(name, now, parts=[] if parts else None, load_id=load_id)
+
+    def go_on(self, now: float) -> bool:
+        """Listen for more parts after a break."""
+        if self.lesson is None or self.lesson.parts is None:
+            return False
+        self.lesson.started, self.lesson.familiar = now, False
+        return True
 
     def confirm(self) -> Load | None:
         """Take the rise of the lesson as the named appliance."""
         lesson, self.lesson = self.lesson, None
+        if lesson and lesson.parts:
+            return self._confirm_parts(lesson, lesson.parts)
         if lesson is None or lesson.watts is None:
             return None
-        a, b, c = lesson.watts
-        # Other small use changes at the same moment: a phase with a hint of power is not a part of it
-        edge = 0.1 * _largest(lesson.watts)
-        clean = (a if a > edge else 0.0, b if b > edge else 0.0, c if c > edge else 0.0)
-        load = Load(clean, name=lesson.name, since=lesson.at)
-        self.findings = [f for f in self.findings if distance(clean, f.watts) is None]
+        load = Load(clean(lesson.watts), name=lesson.name, since=lesson.at)
+        self._forget_findings(load.watts)
         self.appliances.append(load)
         return load
+
+    def _confirm_parts(self, lesson: Lesson, parts: list[Load]) -> Load:
+        for part in parts:
+            self._forget_findings(part.watts)
+        load = next((a for a in self.appliances if a.id == lesson.load_id), None)
+        if load is None:
+            load = Load((0.0, 0.0, 0.0), name=lesson.name)
+            self.appliances.append(load)
+        else:
+            load.split()
+        load.parts.extend(parts)
+        load.follow(self._last or lesson.started)
+        return load
+
+    def _forget_findings(self, watts: Watts) -> None:
+        self.findings = [f for f in self.findings if distance(watts, f.watts) is None]
+
+    def join(self, load: Load, to: Load) -> bool:
+        """Make a finding or an appliance a part of another appliance. Its own energy history is not moved."""
+        if load is to or to not in self.appliances:
+            return False
+        if load in self.findings:
+            self.findings.remove(load)
+        elif load in self.appliances:
+            self.appliances.remove(load)
+        else:
+            return False
+        to.split()
+        load.hidden = False
+        to.parts.extend(load.parts or [load])
+        load.kwh = load.run = 0.0
+        to.follow(self._last or 0.0)
+        return True
+
+    def gather(self, name: str, entities: dict[str, float | None], to: Load | None = None) -> Load | None:
+        """Add entities, with their power when they do not tell it, to an appliance or to a new one."""
+        have = {part.entity for load in self.appliances for part in load.parts}
+        parts = [Load((0.0, 0.0, 0.0), entity=e, rated=rated) for e, rated in entities.items() if e not in have]
+        if not parts:
+            return None
+        if to is None:
+            to = Load((0.0, 0.0, 0.0), name=name, parts=parts)
+            self.appliances.append(to)
+        else:
+            to.split()
+            to.parts.extend(parts)
+        now = self._last or 0.0
+        self._entities(to, now)
+        to.follow(now)
+        return to
+
+    def owner(self, part: Load) -> Load | None:
+        """Return the appliance that this is a part of."""
+        return next((a for a in self.appliances if any(p is part for p in a.parts)), None)
 
     def name(self, finding_id: str, name: str) -> Load | None:
         """Turn a finding into an appliance."""
@@ -337,14 +595,17 @@ class Learner:
         return load
 
     def find(self, load_id: str) -> Load | None:
-        """Return an appliance or a finding."""
-        return next((load for load in (*self.appliances, *self.findings) if load.id == load_id), None)
+        """Return an appliance, a part of one or a finding."""
+        parts = [part for load in self.appliances for part in load.parts]
+        return next((load for load in (*self.appliances, *parts, *self.findings) if load.id == load_id), None)
 
-    def wrong(self, load: Load, now: float) -> None:
+    def wrong(self, load: Load) -> None:
         """Mark an appliance as not being on after all, and take back what this run added."""
         if load.since is not None:
-            load.kwh = max(0.0, load.kwh - load.total * (now - load.since) / 3.6e6)
-            load.since = None
+            load.kwh = max(0.0, load.kwh - load.run)
+            load.run = 0.0
+            for one in (load, *load.leaves):
+                one.since, one.twins = None, 0
 
     def as_dict(self) -> dict[str, Any]:
         """Return what is stored."""
@@ -359,8 +620,9 @@ class Learner:
         self.appliances = [Load.from_dict(row) for row in data.get("appliances", [])]
         self.findings = [Load.from_dict(row) for row in data.get("findings", [])]
         if now - (data.get("saved") or 0) > 600:
-            for load in (*self.appliances, *self.findings):
-                load.since = None
+            parts = [part for load in self.appliances for part in load.parts]
+            for load in (*self.appliances, *parts, *self.findings):
+                load.since, load.twins = None, 0
 
 
 def guess(load: Load, zone: tzinfo | None = None) -> str | None:

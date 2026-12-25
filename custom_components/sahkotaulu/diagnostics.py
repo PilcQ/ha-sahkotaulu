@@ -23,7 +23,12 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Sahkota
         "reading": asdict(coordinator.data.reading),
         "free_basis": coordinator.data.free_basis,
         "appliances": [
-            {"watts": [round(w) for w in load.watts], "named": load.name is not None, "runs": len(load.runs)}
+            {
+                "watts": [round(w) for w in load.watts],
+                "named": load.name is not None,
+                "runs": len(load.runs),
+                "parts": [[round(w) for w in part.watts] if part.entity is None else "entity" for part in load.parts],
+            }
             for load in (*learner.appliances, *learner.findings)
         ]
         if (learner := coordinator.learner)

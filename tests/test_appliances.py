@@ -121,3 +121,43 @@ async def test_sensors_without_an_appliance_are_removed(hass, entry, device, has
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert er.async_get(hass).async_get(power) is None
+
+
+async def test_group_of_lights_and_sensors(hass, entry, device, hass_ws_client):
+    """Lights with a given power and a measured sensor make one appliance with its own sensors."""
+    client = await hass_ws_client(hass)
+    hass.states.async_set("light.hall", "on", {"brightness": 51})
+    hass.states.async_set("sensor.tv", "0.1", {"unit_of_measurement": "kW", "device_class": "power"})
+    hass.states.async_set("switch.lamp", "unavailable")
+    chosen = {"light.hall": 50, "sensor.tv": None, "switch.lamp": 20}
+    assert (await act(client, device, "gather", name="Valaistus", entities=chosen))["success"]
+    await hass.async_block_till_done()
+    (row,) = entry.runtime_data.book.state()["appliances"]
+    assert row["now"] == pytest.approx(110)
+    assert [part["now"] for part in row["parts"]] == [pytest.approx(10), pytest.approx(100), None]
+    state = hass.states.get(row["power"])
+    assert (float(state.state), state.attributes["running"], state.attributes["estimated"]) == (110, True, True)
+
+    assert (await act(client, device, "forget", load_id=row["parts"][2]["id"]))["success"]
+    assert (await act(client, device, "rename", load_id=row["parts"][0]["id"], name="Eteinen"))["success"]
+    parts = entry.runtime_data.book.state()["appliances"][0]["parts"]
+    assert [part["name"] for part in parts] == ["Eteinen", None]
+    assert not (await act(client, device, "gather", name="X", entities={"climate.a": None}))["success"]
+    assert "light.hall" not in str(await async_get_config_entry_diagnostics(hass, entry))
+
+
+async def test_taught_appliance_becomes_a_part(hass, entry, device, hass_ws_client):
+    """Joining removes the sensors of the part and keeps those of the whole."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry)
+    hass.states.async_set("light.hall", "on")
+    assert (await act(client, device, "gather", name="Kylpyhuone", entities={"light.hall": 30}))["success"]
+    await hass.async_block_till_done()
+    sauna, room = entry.runtime_data.book.state()["appliances"]
+    assert not (await act(client, device, "join", load_id=room["id"], to=room["id"]))["success"]
+    assert (await act(client, device, "join", load_id=sauna["id"], to=room["id"]))["success"]
+    await hass.async_block_till_done()
+    (room,) = entry.runtime_data.book.state()["appliances"]
+    assert room["now"] == 6030
+    assert hass.states.get(sauna["power"]) is None
+    assert float(hass.states.get(room["power"]).state) == 6030

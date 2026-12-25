@@ -94,6 +94,20 @@ Lisäksi Sähkötaulu kysyy kuormista, jotka toistuvat eri päivinä. Annat nime
 
 ![Kysymys ja tunnistetut laitteet](docs/laitteet.png)
 
+#### Osat ja ryhmät
+
+Laitteessa voi olla osia, esimerkiksi lieden levyt, ja ryhmässä voi olla vaikka kodin koko valaistus. Kortilla näkyy yksi rivi, jonka alta osat saa auki, ja koko ryhmällä on yhteinen teho ja energia.
+
+![Liesi ja valaistus osineen](docs/ryhmat.png)
+
+- **Liesi:** valitse **Opeta laite** ja **Liesi tai uuni**. Kytke levyt täydelle teholle yksi kerrallaan. Sammuta levy, kun kortti pyytää, ja paina lopuksi **Valmis**.
+- **Jo opetettu laite:** avaa se listasta ja paina **Lisää osia**. Laite säilyttää energiansa ja historiansa, ja siitä tulee ryhmän ensimmäinen osa.
+- **Valaistus ja muut pienet kuormat:** paina **Luo ryhmä** ja valitse Home Assistantin valoja, kytkimiä ja tehosensoreita. Valolle ja kytkimelle annat tehon watteina. Himmennys lasketaan arviona.
+
+Samassa ryhmässä voi olla opetettuja ja Home Assistantista valittuja osia. Kun termostaatti katkoo opetettua osaa, laite näkyy käynnissä vielä 10 minuuttia viimeisen osan sammumisesta. Kaksi yhtä tehokasta levyä voi mennä keskenään sekaisin. Induktiolieden teho vaihtelee, joten sen osia ei välttämättä tunnisteta. Jos tuntematon kuorma toistuu lieden aikana, kortti kysyy, onko se lieden osa.
+
+#### Sensorit ja rajat
+
 Laite saa oman teho- ja energiasensorin. Sähkötaulu-, Mihin sähkö menee- ja Päivän sähkökuitti -kortit käyttävät opetettuja laitteita, jos et ole valinnut niihin omia sensoreita.
 
 - Tunnistetut luvut ovat arvioita, ja korteissa niiden edessä lukee "noin". Niitä ei käytetä vapaan virran laskemiseen eikä varoituksiin.

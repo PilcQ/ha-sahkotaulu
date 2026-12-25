@@ -298,6 +298,8 @@ ICONS = {
     "mdi:radiator": ("kiuas", "sauna"),
     "mdi:water-boiler": ("varaaja", "lämminves", "water heater", "boiler"),
     "mdi:stove": ("liesi", "uuni", "keittotaso", "cooker", "oven", "stove", "hob"),
+    "mdi:lightbulb-group": ("valais", "valot", "lamp", "light"),
+    "mdi:television": ("viihde", "entertain", "tv"),
     "mdi:car-electric": ("auto", "lataus", "car", "charg"),
     "mdi:kettle": ("keitin", "kettle"),
     "mdi:dishwasher": ("astianpesu", "dishwasher"),
@@ -329,7 +331,7 @@ class ApplianceSensor(SahkotauluEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Tell that the value is not measured."""
-        return {"estimated": True, "appliance": self._load.name}
+        return {"estimated": self._load.estimated, "appliance": self._load.name}
 
 
 class AppliancePower(ApplianceSensor):
@@ -344,7 +346,12 @@ class AppliancePower(ApplianceSensor):
     @property
     def native_value(self) -> float:
         """Return the power now."""
-        return round(self._load.total) if self._load.since is not None else 0
+        return round(self._load.power)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Tell also whether it runs, because a thermostat may keep the power at zero for a while."""
+        return {**super().extra_state_attributes, "running": self._load.since is not None}
 
 
 class ApplianceEnergy(ApplianceSensor):

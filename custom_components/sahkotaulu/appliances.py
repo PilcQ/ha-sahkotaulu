@@ -4,17 +4,22 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from math import isfinite
 from typing import Any
 
 import probatio
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfPower
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import PowerConverter
 
 from .const import CONF_POWER_PHASES, CONF_ROLE, CONF_SOURCE, DOMAIN, ROLE_MAIN, SOURCE_COZIFY
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
@@ -53,12 +58,14 @@ class ApplianceBook:
         self.add_sensors: Callable[[Load], None] | None = None
         self._store = _store(hass, coordinator.config_entry.entry_id)
         self._saved = 0.0
+        self._shown: list[float] = []
 
     async def async_start(self) -> None:
         """Load what is known and begin to learn."""
         if data := await self._store.async_load():
             self.learner.restore(data, time.time())
         self._drop_strays()
+        self.learner.read = self._read
         self.coordinator.learner = self.learner
         self.coordinator.on_learned = self.changed
         self.coordinator.config_entry.async_on_unload(self.coordinator.async_add_listener(self._keep))
@@ -72,9 +79,29 @@ class ApplianceBook:
             if (item.translation_key or "").startswith("appliance_") and item.unique_id not in known:
                 registry.async_remove(item.entity_id)
 
+    def _read(self, part: Load) -> float | None:
+        """Return the power of an entity in watts. A light or a switch uses the power that the user gave."""
+        state = self.hass.states.get(part.entity or "")
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return None
+        if part.rated is not None:
+            level = state.attributes.get("brightness")
+            return (part.rated * (level / 255 if level is not None else 1.0)) if state.state == STATE_ON else 0.0
+        try:
+            power = PowerConverter.convert(
+                float(state.state), state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), UnitOfPower.WATT
+            )
+        except HomeAssistantError, ValueError:
+            return None
+        return max(0.0, power) if isfinite(power) else None
+
     @callback
     def _keep(self) -> None:
-        """Store the growing energy now and then."""
+        """Store the growing energy now and then, and show the cards what the entities use."""
+        shown = [round(part.measured or 0, -1) for load in self.learner.appliances for part in load.parts if part.entity]
+        if shown != self._shown:
+            self._shown = shown
+            async_notify(self.hass)
         if time.time() - self._saved > SAVE_LATER and any(load.since for load in self.learner.appliances):
             self._save()
 
@@ -112,12 +139,32 @@ class ApplianceBook:
                     "since": load.since,
                     "power": entity(load, "power"),
                     "energy": entity(load, "energy"),
-                    "similar": self.learner.similar(load.watts, load.id),
+                    "similar": self.learner.mixed(load),
+                    "now": load.power,
+                    "estimated": load.estimated,
+                    "parts": [
+                        {
+                            "id": part.id,
+                            "name": part.name,
+                            "watts": part.watts,
+                            "on": part.since is not None,
+                            "entity": part.entity,
+                            "rated": part.rated,
+                            "now": part.measured,
+                        }
+                        for part in load.parts
+                    ],
                 }
                 for load in self.learner.appliances
             ],
             "questions": [
-                {"id": load.id, "watts": load.watts, "runs": load.runs, "guess": guess(load, zone)}
+                {
+                    "id": load.id,
+                    "watts": load.watts,
+                    "runs": load.runs,
+                    "guess": guess(load, zone),
+                    "part_of": (whole := self.learner.part_of(load)) and {"id": whole.id, "name": whole.name},
+                }
                 for load in self.learner.questions(zone)
             ],
             "lesson": lesson
@@ -126,20 +173,53 @@ class ApplianceBook:
                 "watts": lesson.watts,
                 "expired": lesson.expired(now),
                 "similar": self.learner.similar(lesson.watts) if lesson.watts else None,
+                "parts": None
+                if lesson.parts is None
+                else [
+                    {
+                        "watts": part.watts,
+                        "on": part.since is not None,
+                        "similar": self.learner.similar(part.watts, lesson.load_id),
+                    }
+                    for part in lesson.parts
+                ],
+                "first": len(more.leaves) + 1 if (more := self.learner.find(lesson.load_id or "")) else 1,
+                "familiar": lesson.familiar,
             },
         }
 
     @callback
-    def act(self, action: str, load_id: str | None, name: str | None) -> bool:
+    def act(
+        self,
+        action: str,
+        load_id: str | None,
+        name: str | None,
+        parts: bool = False,
+        to: str | None = None,
+        entities: dict[str, float | None] | None = None,
+    ) -> bool:
         """Do what the user asked. Return False when it is not possible."""
         learner = self.learner
         new: Load | None = None
         if action == "teach" and name:
-            learner.teach(name, time.time())
-        elif action == "confirm":
-            new = learner.confirm()
-            if new is None:
+            learner.teach(name, time.time(), parts)
+        elif action == "go_on":
+            if not learner.go_on(time.time()):
                 return False
+        elif action == "confirm":
+            before = list(learner.appliances)
+            load = learner.confirm()
+            if load is None:
+                return False
+            new = None if any(load is old for old in before) else load
+        elif action == "gather" and entities and (name or load_id):
+            whole = learner.find(load_id) if load_id else None
+            if load_id and (whole is None or whole not in learner.appliances):
+                return False
+            load = learner.gather(name or "", entities, whole)
+            if load is None:
+                return False
+            new = load if whole is None else None
         elif action == "cancel":
             learner.lesson = None
         else:
@@ -147,28 +227,44 @@ class ApplianceBook:
             if load is None:
                 return False
             known = load in learner.appliances
-            if action == "name" and name and not known:
+            owner = learner.owner(load)
+            if action == "name" and name and not known and owner is None:
                 new = learner.name(load.id, name)
-            elif action == "ignore" and not known:
+            elif action == "add_parts" and known:
+                learner.teach(load.name or "", time.time(), parts=True, load_id=load.id)
+            elif action == "join" and owner is None and (whole := learner.find(to or "")):
+                if not learner.join(load, whole):
+                    return False
+                if known:
+                    self._remove_sensors(load)
+            elif action == "rename" and name and owner:
+                load.name = name
+            elif action == "forget" and owner and len(owner.parts) > 1:
+                owner.parts.remove(load)
+                owner.follow(time.time())
+            elif action == "ignore" and not known and owner is None:
                 load.hidden = True
             elif action == "rename" and name and known:
                 load.name = name
                 self.hass.config_entries.async_schedule_reload(self.coordinator.config_entry.entry_id)
             elif action == "wrong" and known:
-                learner.wrong(load, time.time())
+                learner.wrong(load)
             elif action == "forget" and known:
                 learner.appliances.remove(load)
-                registry = er.async_get(self.hass)
-                for kind in ("power", "energy"):
-                    unique = unique_id(self.coordinator, load.id, kind)
-                    if entity_id := registry.async_get_entity_id("sensor", DOMAIN, unique):
-                        registry.async_remove(entity_id)
+                self._remove_sensors(load)
             else:
                 return False
         if new and self.add_sensors:
             self.add_sensors(new)
         self.changed()
         return True
+
+    @callback
+    def _remove_sensors(self, load: Load) -> None:
+        registry = er.async_get(self.hass)
+        for kind in ("power", "energy"):
+            if entity_id := registry.async_get_entity_id("sensor", DOMAIN, unique_id(self.coordinator, load.id, kind)):
+                registry.async_remove(entity_id)
 
 
 def unique_id(coordinator: SahkotauluCoordinator, load_id: str, kind: str) -> str:
@@ -220,10 +316,30 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         probatio.Required("type"): "sahkotaulu/appliances/act",
         probatio.Required("device_id"): str,
         probatio.Required("action"): probatio.In(
-            ["teach", "confirm", "cancel", "name", "ignore", "rename", "wrong", "forget"]
+            [
+                "teach",
+                "go_on",
+                "confirm",
+                "cancel",
+                "name",
+                "ignore",
+                "rename",
+                "wrong",
+                "forget",
+                "add_parts",
+                "join",
+                "gather",
+            ]
         ),
         probatio.Optional("load_id"): str,
         probatio.Optional("name"): NAME,
+        probatio.Optional("parts", default=False): bool,
+        probatio.Optional("to"): str,
+        probatio.Optional("entities"): {
+            cv.entity_domain(["sensor", "light", "switch"]): probatio.Any(
+                None, probatio.All(probatio.Coerce(float), probatio.Range(min=1, max=30000))
+            )
+        },
     }
 )
 @websocket_api.require_admin
@@ -232,7 +348,9 @@ def ws_act(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
     """Change what is known about appliances."""
     entry = _entry(hass, msg["device_id"])
     book = entry.runtime_data.book if entry and entry.state is ConfigEntryState.LOADED else None
-    if book is None or not book.act(msg["action"], msg.get("load_id"), msg.get("name")):
+    if book is None or not book.act(
+        msg["action"], msg.get("load_id"), msg.get("name"), msg["parts"], msg.get("to"), msg.get("entities")
+    ):
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Nothing to change")
         return
     connection.send_result(msg["id"])
