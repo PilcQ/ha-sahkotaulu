@@ -115,7 +115,7 @@ class CozifyHan:
         self.name = "Cozify HAN"
         self.model: str | None = "HAN"
         self.sw_version: str | None = None
-        self.configuration_url: str | None = self._base
+        self.configuration_url: str | None = f"{self._base}/ui"  # the reader's own pages
         self._last_ts: Any = None
         self._last_change = time.monotonic()
 

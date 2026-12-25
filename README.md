@@ -30,7 +30,7 @@ Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: n
 
 Asetukset, Laitteet ja palvelut, Lisää integraatio, Sähkötaulu.
 
-- **Cozify HAN** löytyy yleensä itsestään. Muuten anna sen osoite. Pääsulakkeen koko luetaan lukijasta.
+- **Cozify HAN** löytyy yleensä itsestään. Muuten anna sen osoite. Pääsulakkeen koko luetaan lukijasta. Lukijan oma sivu avautuu Sähkötaulu-kortin kulmasta ja laitteen sivulta, kun olet samassa verkossa.
 - **Muu mittari:** valitse sensorit, jotka mittarilla on. Vain teho on pakollinen. Valitse myös, mittaako se koko taloa, tuotantoa vai yhtä laitetta tai ryhmää.
 
 Integraation asetuksista voi muuttaa pääsulakkeen, tunnin tehorajan ja hinnan.

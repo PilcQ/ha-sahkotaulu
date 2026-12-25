@@ -38,6 +38,7 @@
       clockNote: "Palkki on kulutus. Sisäkehä on hinta: mitä vahvempi väri, sitä kalliimpi.", clockNoPrice: "Palkki on kulutus. Hintaa ei ole.",
       stays: "Pysyy {a} kW:n rajan alla.", exceeds: "Ylittää {a} kW:n rajan. Siirrä jokin kuorma seuraavaan tuntiin.", limitMark: "raja {a} kW",
       peakNote: "Tumma osa on jo kulunut tänä tuntina. Haalea on ennuste, jos nykyinen teho jatkuu.", monthPeak: "Kuukauden korkein tunti", noPeak: "Ei vielä kokonaista tuntia",
+      readerPage: "Avaa lukijan oma sivu. Toimii vain kotiverkossa.",
       swing: "Miten teho vaihtelee?", swingD: "Vaiheet nyt, päivän teho ja viikon heilahtelu kilowatteina tai ampeereina", unit: "Yksikkö, jossa kortti avautuu", home: "Koko koti", busiest: "Kuormitetuin vaihe", isNow: "{a} nyt", week: "Viikko", mean: "keskiarvo", span: "pienin–suurin", usual: "tavallisesti", mainFuse: "pääsulake {a} A", peakAt: "{a} klo {b}", rangeOf: "{a}: pienin {b}, suurin {c}, keskiarvo {d}", noDayShort: "ei tietoa", lastHours: "Kolme viime tuntia",
       today: "Tänään", yesterday: "Eilen", total: "Yhteensä", rest: "Muu kulutus", noDay: "Tältä päivältä ei ole vielä tietoa.",
       partPrice: "Osalta päivää puuttuu hinta, joten summa on todellista pienempi.", ownPower: "Laitteet käyttivät myös omaa tuotantoa, joten niille ei lasketa hintaa.", noPrice: "Hintaa ei ole. Valitse hintasensori integraation asetuksista.",
@@ -82,6 +83,7 @@
       clockNote: "The bar is consumption. The inner ring is price: the stronger the colour, the more expensive.", clockNoPrice: "The bar is consumption. There is no price.",
       stays: "Stays under the {a} kW limit.", exceeds: "Exceeds the {a} kW limit. Move a load to the next hour.", limitMark: "limit {a} kW",
       peakNote: "The dark part is already used this hour. The pale part is the forecast if the present power goes on.", monthPeak: "Highest hour of the month", noPeak: "No full hour yet",
+      readerPage: "Open the reader's own page. Works only in the home network.",
       swing: "How does the power vary?", swingD: "Phases now, the day's power and the swings of the week in kilowatts or amperes", unit: "Unit when the card opens", home: "Whole home", busiest: "Busiest phase", isNow: "{a} now", week: "Week", mean: "average", span: "lowest to highest", usual: "usually", mainFuse: "main fuse {a} A", peakAt: "{a} at {b}", rangeOf: "{a}: lowest {b}, highest {c}, average {d}", noDayShort: "no data", lastHours: "Last three hours",
       today: "Today", yesterday: "Yesterday", total: "Total", rest: "Other use", noDay: "There is no data for this day yet.",
       partPrice: "The price is missing for part of the day, so the real sum is higher.", ownPower: "Appliances also used your own production, so no cost is shown for them.", noPrice: "There is no price. Choose a price sensor in the integration's options.",
@@ -133,7 +135,7 @@
     .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-bottom:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);overflow:hidden}.tabs button{min-height:40px;text-align:center;font-weight:500;border-radius:var(--ha-border-radius-lg,12px)}.tabs [aria-pressed=true]{background:var(--accent);color:var(--text-primary-color,#fff)}
     .head{margin:0 0 8px;min-height:2.8em}.head b{font-size:20px;font-weight:500}.sum{font-weight:500;border-top:1px solid var(--divider-color)}.dial{max-width:340px;margin:0 auto}.dial [data-h]{cursor:pointer;outline:0}.dial [data-h]:focus-visible .hit{stroke:var(--accent);stroke-width:2}
     .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:72px;align-items:end;margin-top:14px}.nights i{background:var(--buy);border-radius:4px 4px 0 0;min-height:2px}
-    .ttl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.ttl h2{margin:0;min-width:0}.ttl .tabs{margin:0;flex:none;grid-auto-columns:48px}.now{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;min-height:62px}.now .home{min-height:44px;padding:0 14px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);font-weight:500}
+    .ttl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.ttl h2{margin:0;min-width:0}.ttl .page{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-12px;border-radius:50%;color:var(--secondary-text-color);--mdc-icon-size:20px}.ttl .page:focus-visible{outline:2px solid var(--accent)}.ttl .tabs{margin:0;flex:none;grid-auto-columns:48px}.now{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;min-height:62px}.now .home{min-height:44px;padding:0 14px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);font-weight:500}
     .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles button{display:block;background:var(--soft);border-radius:var(--ha-border-radius-lg,12px);padding:10px;font-variant-numeric:tabular-nums}.tiles [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}.tiles b{display:block;font-weight:500}.tiles .n{display:block;font-size:20px;white-space:nowrap}.tiles small{font-size:13px;margin-left:3px;color:var(--secondary-text-color)}.tiles .dim{display:block;font-size:var(--ha-font-size-s,12px)}.tiles svg{margin:6px 0 4px;height:34px}
     .use{display:block;height:4px;border-radius:2px;background:var(--soft);margin:2px 0 4px;overflow:hidden}.use i{display:block;height:100%;border-radius:2px;background:var(--buy);transition:width .4s}.use.near i{background:var(--warn)}.use.over i{background:var(--bad)}
     .two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px}.two h3{font-size:14px;margin:22px 0 6px;display:flex;justify-content:space-between;gap:12px}.two h3 span{font-weight:400;color:var(--secondary-text-color);text-align:right;font-variant-numeric:tabular-nums}.plot{position:relative}.plot text{font-size:12px;fill:var(--secondary-text-color);paint-order:stroke;stroke:var(--ha-card-background,var(--card-background-color,#fff));stroke-width:3px;stroke-linejoin:round}.plot text.s{fill:var(--primary-text-color);font-weight:500}.plot text.bare{stroke:none}.plot svg{overflow:visible}.day{touch-action:pan-y;cursor:crosshair}
@@ -323,7 +325,7 @@
         this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card></ha-card>`;
         card = this.shadowRoot.querySelector("ha-card");
       }
-      card.innerHTML = `${alarm || this.constructor.ownTitle ? "" : `<h2>${esc(title)}</h2>`}${body}`;
+      card.innerHTML = `${alarm || this.constructor.ownTitle ? "" : this.corner() ? `<div class="ttl"><h2>${esc(title)}</h2>${this.corner()}</div>` : `<h2>${esc(title)}</h2>`}${body}`;
       for (const icon of this.shadowRoot.querySelectorAll("ha-state-icon")) {
         icon.hass = this._hass;
         icon.stateObj = this._hass.states[icon.dataset.i];
@@ -332,6 +334,8 @@
     }
     fuse() { return Number(this._hass.states[this.e.free_current]?.attributes.main_fuse) || null; }
     alarm() { return false; }
+    /** What is beside the title. */
+    corner() { return ""; }
     isOn(key) { return this._hass.states[this.e[key]]?.state === "on"; }
     basis() { return this._hass.states[this.e.free_current]?.attributes.basis; }
     names(list) { return list.length > 1 ? `${list.slice(0, -1).join(", ")} ${this.t("and")} ${list[list.length - 1]}` : list[0]; }
@@ -350,6 +354,11 @@
       return [{ name: "entities", selector: { entity: { multiple: true, filter: [{ domain: ["switch", "light", "climate"] }, { domain: "sensor", device_class: "power" }] } } }];
     }
     extra() { return this.chosen(); }
+    /** The reader's own page. Meters that are only entities have none. */
+    corner() {
+      const url = this._hass.devices?.[this._config.device || mainMeter(this._hass)]?.configuration_url;
+      return /^https?:\/\//.test(url || "") ? `<a class="page" href="${esc(url)}" target="_blank" rel="noreferrer" title="${esc(this.t("readerPage"))}" aria-label="${esc(this.t("readerPage"))}"><ha-icon icon="mdi:open-in-new"></ha-icon></a>` : "";
+    }
     body() {
       const bought = this.num(this.e.power_import), sold = this.num(this.e.power_export);
       if (bought === null) return `<p>${this.t("noData")}</p>`;

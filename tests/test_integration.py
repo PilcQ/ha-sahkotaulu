@@ -8,6 +8,7 @@ import pytest
 from homeassistant import config_entries
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.util import dt as dt_util
@@ -259,3 +260,9 @@ async def test_card_is_served(hass, reader, entry, hass_client_no_auth):
     await setup(hass, entry)
     response = await (await hass_client_no_auth()).get("/sahkotaulu/sahkotaulu-cards.js")
     assert response.status == 200 and "sahkotaulu-fit-card" in await response.text()
+
+
+async def test_device_links_to_the_pages_of_the_reader(hass, reader, entry):
+    await setup(hass, entry)
+    (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.configuration_url == f"http://{HOST}/ui"
