@@ -18,7 +18,8 @@
       teach: "Opeta laite", which: "Mikä laite?", ownName: "Muu nimi", go: "Jatka", back: "Peruuta", offFirst: "Varmista, että laite on nyt pois päältä.", turnOn: "{a}: käynnistä nyt", waitStep: "Sähkötaulu odottaa tehon hyppyä. Älä käynnistä muuta samaan aikaan.", noStep: "Hyppyä ei näkynyt", noStepWhy: "Laite on ehkä liian pieni, tai sen teho nousee hitaasti kuten invertterilämpöpumpulla. Silloin se tarvitsee oman mittarin.",
       started: "{a} käynnistyi juuri. Vaiheet: {p}.", isThis: "Tämä on {a}", again: "Yritä uudelleen", mixes: "Tämä näyttää samalta kuin {a}, joten ne voivat sekoittua.", foundNew: "Uusi laite löytyi", ran: "Käynyt {n} kertaa, yleensä {d} kerrallaan. Vaiheet: {p}.", ranAt: "Käynyt {n} kertaa, yleensä noin kello {h} ja {d} kerrallaan. Vaiheet: {p}.", least: "ainakin {n}", what: "Mikä tämä on?", otherOne: "Muu laite", dunno: "En tiedä",
       about: "noin {a}", recognised: "tunnistettu", wasNot: "Ei ole päällä", rename: "Vaihda nimi", forget: "Poista", forgetSure: "Poista varmasti", details: "Näytä historia", estimateShort: "Laitteiden luvut ovat arvioita.", estimate: "Tunnistetut luvut ovat arvioita. Vapaa virta lasketaan aina mittarista.", adminOnly: "Vain ylläpitäjä voi opettaa laitteita.", actFailed: "Muutos ei onnistunut. Yritä uudelleen.", phase: "Vaihe {p}", unnamed: "Tunnistamaton",
-      pump: "Lämpöpumppu", partsN: "{n} osaa", part1: "1 osa", part: "Osa {n}", partOn: "päällä", partOff: "pois", firstPart: "{a}: kytke yksi osa päälle", firstPartHow: "Esimerkiksi yksi levy täydelle teholle. Älä käynnistä muuta samaan aikaan.", partFound: "Osa {n} löytyi", partOffNow: "Sammuta se ja odota, että kortti pyytää seuraavaa.", nextPart: "Kytke seuraava osa päälle", nextPartHow: "Kun kaikki osat on käyty läpi, paina Valmis.", partKnown: "Tämä osa on jo tuttu", ready: "Valmis", breakIn: "Opetus on tauolla", breakHow: "Jatka, jos osia puuttuu vielä.", goOn: "Jatka opettamista",
+      pump: "Lämpöpumppu", nowTab: "Laitteet", pastTab: "Mitä on käynyt", prev: "Edellinen päivä", next: "Seuraava päivä", baseUse: "Pohjakulutus", baseAll: "noin {a} W koko ajan", knownUse: "Tunnetut", newUse: "Tuntemattomat", smallUse: "Muu kulutus", smallHow: "Pienet ja tasaiset kuormat, joita ei erota toisistaan.", times: "{n} kertaa", once: "1 kerran", nameIt: "Anna nimi", unknownIs: "Tuntematon {a}", briefOne: "Lisäksi yksi pieni tai lyhyt tuntematon.", briefs: "Lisäksi {n} pientä tai lyhyttä tuntematonta.", nothingRan: "Tältä päivältä ei ole muistissa käyntejä.", pastNote: "Tuntemattomat on eroteltu tehon ja vaiheiden mukaan. Kaksi samanlaista laitetta voi näkyä yhtenä. Käynnit muistetaan noin viikon.", still: "käy nyt",
+      partsN: "{n} osaa", part1: "1 osa", part: "Osa {n}", partOn: "päällä", partOff: "pois", firstPart: "{a}: kytke yksi osa päälle", firstPartHow: "Esimerkiksi yksi levy täydelle teholle. Älä käynnistä muuta samaan aikaan.", partFound: "Osa {n} löytyi", partOffNow: "Sammuta se ja odota, että kortti pyytää seuraavaa.", nextPart: "Kytke seuraava osa päälle", nextPartHow: "Kun kaikki osat on käyty läpi, paina Valmis.", partKnown: "Tämä osa on jo tuttu", ready: "Valmis", breakIn: "Opetus on tauolla", breakHow: "Jatka, jos osia puuttuu vielä.", goOn: "Jatka opettamista",
       group: "Luo ryhmä", groupName: "Ryhmän nimi", lights: "Valaistus", media: "Viihdelaitteet", heat: "Lämmitys", addPart: "Lisää osia", addTo: "Lisää osia: {a}", byMeter: "Opeta mittarista", byMeterHow: "Isot kuormat, kuten lieden levyt.", byEntity: "Valitse Home Assistantista", byEntityHow: "Mittaavat pistorasiat, valot ja kytkimet.", byMove: "Siirrä opetettu laite tähän", byMoveHow: "Laitteen omat sensorit ja historia poistuvat.", whichMove: "Mikä laite siirretään?",
       find: "Hae nimellä", pickParts: "Valitse osat", noneHere: "Sopivia valoja, kytkimiä tai tehosensoreita ei ole.", watts: "Teho yhtä valoa tai kytkintä kohti (W)", wattsHow: "Kytkin ja valo eivät kerro tehoaan. Himmennys lasketaan arviona.", addN: "Lisää {n}", meas: "mitattu", isPart: "Onko tämä osa laitetta {a}?", yesPart: "Kyllä, {a}", orPart: "Tai osa laitteesta",
       stove: "Liesi tai uuni", kettle: "Vedenkeitin", dish: "Astianpesukone", wash: "Pyykinpesukone", dryer: "Kuivausrumpu", min: "min", h: "h",
@@ -60,7 +61,8 @@
       teach: "Teach an appliance", which: "Which appliance?", ownName: "Another name", go: "Continue", back: "Cancel", offFirst: "Make sure the appliance is off now.", turnOn: "{a}: switch it on now", waitStep: "Sähkötaulu is waiting for the power to jump. Do not switch anything else on.", noStep: "No jump was seen", noStepWhy: "The appliance may be too small, or its power rises slowly like that of an inverter heat pump. It then needs its own meter.",
       started: "{a} just switched on. Phases: {p}.", isThis: "This is it: {a}", again: "Try again", mixes: "This looks the same as {a}, so they may be mixed up.", foundNew: "A new appliance was found", ran: "Has run {n} times, usually {d} at a time. Phases: {p}.", ranAt: "Has run {n} times, usually around {h} and {d} at a time. Phases: {p}.", least: "at least {n}", what: "What is this?", otherOne: "Something else", dunno: "I don't know",
       about: "about {a}", recognised: "recognised", wasNot: "It is not on", rename: "Rename", forget: "Remove", forgetSure: "Really remove", details: "Show history", estimateShort: "The figures of the appliances are estimates.", estimate: "Recognised figures are estimates. Free current always comes from the meter.", adminOnly: "Only an administrator can teach appliances.", actFailed: "The change failed. Try again.", phase: "Phase {p}", unnamed: "Not recognised",
-      pump: "Heat pump", partsN: "{n} parts", part1: "1 part", part: "Part {n}", partOn: "on", partOff: "off", firstPart: "{a}: switch one part on", firstPartHow: "For example one plate at full power. Do not switch anything else on.", partFound: "Part {n} was found", partOffNow: "Switch it off and wait until the card asks for the next one.", nextPart: "Switch the next part on", nextPartHow: "When you have gone through all parts, press Done.", partKnown: "This part is already known", ready: "Done", breakIn: "Teaching is paused", breakHow: "Go on if parts are still missing.", goOn: "Go on teaching",
+      pump: "Heat pump", nowTab: "Appliances", pastTab: "What has run", prev: "Previous day", next: "Next day", baseUse: "Base use", baseAll: "about {a} W all the time", knownUse: "Known", newUse: "Unknown", smallUse: "Other use", smallHow: "Small and steady loads that cannot be told apart.", times: "{n} times", once: "Once", nameIt: "Name it", unknownIs: "Unknown {a}", briefOne: "And one small or short unknown load.", briefs: "And {n} small or short unknown loads.", nothingRan: "No runs are remembered from this day.", pastNote: "Unknown loads are told apart by power and phases. Two similar appliances may show as one. Runs are remembered for about a week.", still: "running now",
+      partsN: "{n} parts", part1: "1 part", part: "Part {n}", partOn: "on", partOff: "off", firstPart: "{a}: switch one part on", firstPartHow: "For example one plate at full power. Do not switch anything else on.", partFound: "Part {n} was found", partOffNow: "Switch it off and wait until the card asks for the next one.", nextPart: "Switch the next part on", nextPartHow: "When you have gone through all parts, press Done.", partKnown: "This part is already known", ready: "Done", breakIn: "Teaching is paused", breakHow: "Go on if parts are still missing.", goOn: "Go on teaching",
       group: "Create a group", groupName: "Name of the group", lights: "Lighting", media: "Entertainment", heat: "Heating", addPart: "Add parts", addTo: "Add parts: {a}", byMeter: "Teach from the meter", byMeterHow: "Large loads, such as the plates of a cooker.", byEntity: "Choose from Home Assistant", byEntityHow: "Measuring plugs, lights and switches.", byMove: "Move a taught appliance here", byMoveHow: "The appliance's own sensors and history are removed.", whichMove: "Which appliance is moved?",
       find: "Search by name", pickParts: "Choose the parts", noneHere: "There are no suitable lights, switches or power sensors.", watts: "Power of one light or switch (W)", wattsHow: "A switch and a light do not tell their power. Dimming is estimated.", addN: "Add {n}", meas: "measured", isPart: "Is this a part of {a}?", yesPart: "Yes, {a}", orPart: "Or a part of",
       stove: "Cooker or oven", kettle: "Kettle", dish: "Dishwasher", wash: "Washing machine", dryer: "Tumble dryer", min: "min", h: "h",
@@ -115,7 +117,9 @@
     ha-button{display:block;width:100%;margin-top:8px}ha-button:not(:defined){box-sizing:border-box;min-height:40px;padding:9px 16px;text-align:center;border-radius:9999px;background:var(--soft);font-weight:500;cursor:pointer}ha-button.go:not(:defined){background:var(--accent);color:var(--text-primary-color,#fff)}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 8px}
     .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{min-height:40px;padding:0 14px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color)}
     input{font:inherit;color:inherit;width:100%;box-sizing:border-box;height:48px;font-size:16px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color);background:var(--soft);padding:0 14px}input:focus{outline:2px solid var(--accent);outline-offset:-1px}
-    .ask{border-bottom:1px solid var(--divider-color);padding-bottom:16px;margin-bottom:8px}.ask .big{margin-top:8px}.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;line-height:1.35}.item>span:last-child{text-align:right}.item .off{color:var(--secondary-text-color)}.more{padding-bottom:12px}[hidden]{display:none!important}
+    .ask{border-bottom:1px solid var(--divider-color);padding-bottom:16px;margin-bottom:8px}.ask .big{margin-top:8px}.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;line-height:1.35}.item>span:last-child{text-align:right}.item .off{color:var(--secondary-text-color)}.lane{padding:10px 0 12px;width:100%;display:block}.lane .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;line-height:1.35;overflow-wrap:anywhere}.lane .top>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.track{display:block;position:relative;height:14px;margin-top:8px;border-radius:4px;overflow:hidden;background:var(--soft)}.track i{position:absolute;top:0;bottom:0;min-width:3px;background:var(--c)}.hours{display:grid;grid-template-columns:repeat(4,1fr);font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color);margin-top:4px}
+    .shares{display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden;margin:4px 0 8px}.shares i{background:var(--c);min-width:2px}.kind{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:baseline;margin-top:14px;font-weight:500}.kind::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c);align-self:center}.pager{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:8px;font-weight:500}.pager button{height:44px;text-align:center;font-size:24px;line-height:1}.pager button[disabled]{opacity:.3;cursor:default}
+    .more{padding-bottom:12px}[hidden]{display:none!important}
     .parts{margin:0 0 4px 48px}.parts button,.found{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:44px;line-height:1.35;overflow-wrap:anywhere}.parts .on,.found .on{font-weight:500}.ways button{display:block;width:100%;min-height:56px;padding:10px 14px;margin-top:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft)}.ways .dim{display:block}.scroll{max-height:320px;overflow:auto;margin:8px 0 14px}.scroll.loads button{width:100%}
     .danger{background:#b3161b;color:#fff;margin:-16px;padding:16px;flex:1}.danger h3{font-size:24px;line-height:1.2}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}
     .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0;width:100%;line-height:1.35}.row span:last-child{text-align:right}
@@ -234,9 +238,10 @@
       }
       return ms;
     }
-    clockText(hour) {
+    clockText(hour) { return this.timeText(hour, 0); }
+    timeText(hour, minute) {
       const l = this._hass.locale || {}, h12 = { 12: true, 24: false }[l.time_format];
-      return new Intl.DateTimeFormat(l.time_format === "system" ? undefined : l.language, { hour: "numeric", minute: "2-digit", timeZone: "UTC", ...(h12 === undefined ? {} : { hour12: h12 }) }).format(Date.UTC(2026, 0, 1, hour % 24));
+      return new Intl.DateTimeFormat(l.time_format === "system" ? undefined : l.language, { hour: "numeric", minute: "2-digit", timeZone: "UTC", ...(h12 === undefined ? {} : { hour12: h12 }) }).format(Date.UTC(2026, 0, 1, hour % 24, minute));
     }
     dateText(ms) {
       const p = this.local(ms), l = this._hass.locale || {}, two = (n) => String(n).padStart(2, "0");
@@ -711,6 +716,9 @@
       else if (cmd === "entities") { this._view = { cmd, id: arg, picked: new Set() }; this._drafts = {}; }
       else if (cmd === "toggle") { const p = view.picked; if (!p.delete(arg)) p.add(arg); }
       else if (cmd === "gather") return this.gather();
+      else if (cmd === "tab") this._tab = arg;
+      else if (cmd === "day") this._offset = Math.min(0, Math.max(-7, (this._offset || 0) + Number(arg)));
+      else if (cmd === "lane") this._lane = this._lane === arg ? null : arg;
       else if (cmd === "part") this._part = this._part === arg ? null : arg;
       else if (cmd === "back") this._view = null;
       else if (cmd === "open") this._open = this._open === arg ? null : arg;
@@ -780,6 +788,46 @@
         return `<button ${admin ? `data-h="part:${p.id}" aria-expanded="${this._part === p.id}"` : p.entity ? `data-e="${esc(p.entity)}"` : ""}><span>${esc(this.partName(p, i))}${what}</span><span class="${p.on ? "on" : "dim"}">${now}</span></button>${edit}`;
       }).join("")}</div>`;
     }
+    /** Runs of a day as [start, end] in milliseconds. */
+    spans(x, from, to) {
+      const all = x.runs.map(([start, length]) => [start * 1000, (start + length) * 1000]);
+      if (x.since) all.push([x.since * 1000, Date.now()]);
+      return all.map(([a, b]) => [Math.max(a, from), Math.min(b, to)]).filter(([a, b]) => b > a);
+    }
+    past() {
+      const o = this._offset || 0, from = this.midnight(o), to = this.midnight(o + 1), admin = !!this._hass.user?.is_admin;
+      const title = o === 0 ? this.t("today") : o === -1 ? this.t("yesterday") : this.dateText(from + 43200000);
+      const pager = `<div class="pager"><button data-h="day:-1" aria-label="${this.t("prev")}" ${o <= -7 ? "disabled" : ""}>‹</button><span aria-live="polite">${title}</span><button data-h="day:1" aria-label="${this.t("next")}" ${o >= 0 ? "disabled" : ""}>›</button></div>`;
+      const groups = this._data.appliances.filter((a) => a.parts.length && a.energy).map((a) => a.energy), data = this.day(o, groups);
+      const sum = (rows) => (rows || []).reduce((a, x) => a + x.kwh, 0);
+      const row = (x, name, kwh) => {
+        const spans = this.spans(x, from, to), hours = spans.reduce((a, [b, c]) => a + c - b, 0) / 3600000;
+        return { x, name, spans, hours, kwh: kwh ?? (x.total * hours) / 1000 };
+      };
+      const known = this._data.appliances.map((a) => row(a, a.name, a.parts.length ? sum(data?.others[a.energy]) : undefined)).filter((l) => l.spans.length).sort((a, b) => b.kwh - a.kwh);
+      const all = this._data.unknown.map((u) => row(u, this.t("unknownIs", { a: this.watt(u.total) }))).filter((l) => l.spans.length).sort((a, b) => b.kwh - a.kwh);
+      const strange = all.filter((l, i) => i < 12 && (l.kwh >= 0.1 || l.spans.length > 2)), brief = all.length - strange.length;
+      const add = (list) => list.reduce((a, l) => a + l.kwh, 0), k = add(known), u = add(all), rows = data?.main || [];
+      // The lowest tenth of the five-minute powers: what the home uses all the time
+      const low = rows.map((x) => x.kwh * 12000).sort((a, b) => a - b)[Math.floor(rows.length / 10)] || 0;
+      const whole = sum(rows), base = Math.min((low * rows.length) / 12000, Math.max(0, whole - k - u)), small = Math.max(0, whole - k - u - base);
+      const about = (kwh) => this.t("about", { a: `${this.fmt(kwh)} kWh` });
+      const colour = { base: "var(--state-inactive-color,#9e9e9e)", known: "var(--buy)", new: "var(--purple-color,#9c27b0)", small: "color-mix(in srgb,var(--state-inactive-color,#9e9e9e) 45%,transparent)" };
+      const shares = [["base", base], ["known", k], ["new", u], ["small", small]].filter(([, v]) => v > 0);
+      const kind = (key, kwh) => `<div class="kind" style="--c:${colour[key]}"><span>${this.t(`${key}Use`)}</span><span>${about(kwh)}</span></div>`;
+      const ticks = `<div class="hours" aria-hidden="true">${[0, 6, 12, 18].map((h) => `<span>${this.clockText(h)}</span>`).join("")}</div>`;
+      const lane = (l, key) => {
+        const n = l.spans.length, open = this._lane === l.x.id, w = to - from;
+        const at = (ms) => { const p = this.local(ms); return this.timeText(p.hour, p.minute); };
+        const text = `<span class="top"><span>${esc(l.name)}<br><span class="dim">${l.x.parts?.length ? "" : `${this.names(this.phasesOf(l.x.watts))}, `}${n > 1 ? this.t("times", { n }) : this.t("once").toLowerCase()}, ${this.span(l.hours * 3600)}${l.x.since && o === 0 ? `, ${this.t("still")}` : ""}</span></span><span>${about(l.kwh)}</span></span>`;
+        const track = `<span class="track" style="--c:${colour[key]}">${l.spans.map(([a, b]) => `<i style="left:${((a - from) / w) * 100}%;width:${((b - a) / w) * 100}%"></i>`).join("")}</span>`;
+        const more = open ? `<div class="more"><p class="dim" style="margin:0 0 4px">${l.spans.slice(-12).map(([a, b]) => `${at(a)}–${at(b)}`).join(", ")}</p>${key === "new" && admin ? `<div class="duo">${this.button(`other:${l.x.id}`, this.t("nameIt"), "go")}${l.x.hidden ? "" : this.button(`ignore:${l.x.id}`, this.t("dunno"))}</div>` : ""}</div>` : "";
+        return `<button class="lane" data-h="lane:${l.x.id}" aria-expanded="${open}">${text}${track}</button>${more}`;
+      };
+      const none = !known.length && !all.length ? `<p class="dim">${this.t("nothingRan")}</p>` : "";
+      const bar = whole > 0 ? `<b class="big">${this.fmt(whole)}<small>kWh</small></b><div class="shares" aria-hidden="true">${shares.map(([key, v]) => `<i style="--c:${colour[key]};flex:${v}"></i>`).join("")}</div>` : data === undefined ? this.waiting(data) : "";
+      return `${pager}${bar}${none}${strange.length || u ? `${kind("new", u)}${strange.map((l) => lane(l, "new")).join("")}${strange.length ? ticks : ""}${brief ? `<p class="dim">${this.t(brief > 1 ? "briefs" : "briefOne", { n: brief })}</p>` : ""}` : ""}${known.length ? `${kind("known", k)}${known.map((l) => lane(l, "known")).join("")}${ticks}` : ""}${whole > 0 ? `${kind("base", base)}<p class="dim" style="margin:2px 0 0 22px">${this.t("baseAll", { a: this.fmt(low, 0) })}</p>${kind("small", small)}<p class="dim" style="margin:2px 0 0 22px">${this.t("smallHow")}</p>` : ""}<p class="dim">${this.t("pastNote")}</p>`;
+    }
     round({ name, parts, expired, familiar, first }) {
       const on = parts.findLastIndex((p) => p.on), n = (i) => this.t("part", { n: first + i });
       const [head, text] = expired && !parts.length ? ["noStep", "noStepWhy"] : expired ? ["breakIn", "breakHow"] : familiar ? ["partKnown", "partOffNow"] : on >= 0 ? ["partFound", "partOffNow"] : parts.length ? ["nextPart", "nextPartHow"] : ["firstPart", "firstPartHow"];
@@ -833,9 +881,11 @@
       const failed = this._error ? `<p class="bad" role="alert">${this.t("actFailed")}</p>` : "";
       if (admin && d.lesson) return (d.lesson.parts ? this.round(d.lesson) : this.lesson(d.lesson)) + failed;
       if (admin && this._view && this._view.cmd !== "sure") return ({ entities: () => this.picker(), add: () => this.ways(), move: () => this.mover() }[this._view.cmd] || (() => this.chooser()))() + failed;
+      const tabs = `<div class="tabs">${[["now", "nowTab"], ["past", "pastTab"]].map(([k, name]) => `<button data-h="tab:${k}" aria-pressed="${k === (this._tab || "now")}">${this.t(name)}</button>`).join("")}</div>`;
+      if (this._tab === "past") return tabs + this.past() + failed;
       const ask = admin && d.questions.length ? this.question(d.questions[0]) : "";
       const list = d.appliances.length ? `<div>${[...d.appliances].sort((a, b) => !!b.since - !!a.since || a.name.localeCompare(b.name)).map((a) => this.item(a, admin)).join("")}</div>` : ask ? "" : `<h3>${this.t("nothing")}</h3><p>${this.t("nothingHow")}</p>`;
-      return `${ask}${list}${admin ? `<div style="margin-top:8px">${this.button("new", this.t("teach"), ask ? "" : "go")}${this.button("group", this.t("group"))}</div>` : `<p class="dim">${this.t("adminOnly")}</p>`}${failed}${d.appliances.length ? `<p class="dim">${this.t("estimate")}</p>` : ""}`;
+      return `${tabs}${ask}${list}${admin ? `<div style="margin-top:8px">${this.button("new", this.t("teach"), ask ? "" : "go")}${this.button("group", this.t("group"))}</div>` : `<p class="dim">${this.t("adminOnly")}</p>`}${failed}${d.appliances.length ? `<p class="dim">${this.t("estimate")}</p>` : ""}`;
     }
     paint() {
       this._drafts ??= {};

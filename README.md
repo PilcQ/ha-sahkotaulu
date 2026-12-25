@@ -106,6 +106,16 @@ Laitteessa voi olla osia, esimerkiksi lieden levyt, ja ryhmässä voi olla vaikk
 
 Samassa ryhmässä voi olla opetettuja ja Home Assistantista valittuja osia. Kun termostaatti katkoo opetettua osaa, laite näkyy käynnissä vielä 10 minuuttia viimeisen osan sammumisesta. Kaksi yhtä tehokasta levyä voi mennä keskenään sekaisin. Induktiolieden teho vaihtelee, joten sen osia ei välttämättä tunnisteta. Jos tuntematon kuorma toistuu lieden aikana, kortti kysyy, onko se lieden osa.
 
+#### Mitä on käynyt
+
+Laitteet-kortin toinen välilehti näyttää päivän kulutuksen neljänä osana: tuntemattomat, tunnetut, pohjakulutus ja muu kulutus. Jokaisen laitteen käynnit näkyvät aikajanalla. Tuntemattomat on eroteltu tehon ja vaiheiden mukaan. Napauta tuntematonta ja anna sille nimi, niin sen aiemmatkin käynnit näkyvät nimellä.
+
+![Päivän käynnit aikajanalla](docs/kaynnit.png)
+
+- Käynnit muistetaan noin viikon.
+- Pohjakulutus on arvio päivän pienimmistä viiden minuutin tehoista.
+- Nimetyn laitteen teho- ja energiasensori alkaa nimeämisestä. Aiemmat käynnit näkyvät vain aikajanalla.
+
 #### Sensorit ja rajat
 
 Laite saa oman teho- ja energiasensorin. Sähkötaulu-, Mihin sähkö menee- ja Päivän sähkökuitti -kortit käyttävät opetettuja laitteita, jos et ole valinnut niihin omia sensoreita.
