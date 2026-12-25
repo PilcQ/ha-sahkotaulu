@@ -106,10 +106,11 @@ Laitteessa voi olla osia, esimerkiksi lieden levyt, ja ryhmässä voi olla vaikk
 ![Liesi ja valaistus osineen](docs/ryhmat.png)
 
 - **Liesi:** valitse **Opeta laite** ja **Liesi tai uuni**. Kytke levyt täydelle teholle yksi kerrallaan. Sammuta levy, kun kortti pyytää, ja paina lopuksi **Valmis**.
+- **Oma ryhmä:** paina **Luo ryhmä** ja anna sille nimi. Valitse sitten **Opeta osat yksi kerrallaan** tai **Valitse Home Assistantista**. Opetetut osat voit nimetä jälkeenpäin napauttamalla osaa.
 - **Jo opetettu laite:** avaa se listasta ja paina **Lisää osia**. Laite säilyttää energiansa ja historiansa, ja siitä tulee ryhmän ensimmäinen osa.
-- **Valaistus ja muut pienet kuormat:** paina **Luo ryhmä** ja valitse Home Assistantin valoja, kytkimiä ja tehosensoreita. Valolle ja kytkimelle annat tehon watteina. Himmennys lasketaan arviona.
+- **Valaistus ja muut pienet kuormat:** paina **Luo ryhmä**, anna nimi ja valitse Home Assistantin valoja, kytkimiä ja tehosensoreita. Valolle ja kytkimelle annat tehon watteina. Himmennys lasketaan arviona.
 
-Samassa ryhmässä voi olla opetettuja ja Home Assistantista valittuja osia. Kun termostaatti katkoo opetettua osaa, laite näkyy käynnissä vielä 10 minuuttia viimeisen osan sammumisesta. Kaksi yhtä tehokasta levyä voi mennä keskenään sekaisin. Induktiolieden teho vaihtelee, joten sen osia ei välttämättä tunnisteta. Jos tuntematon kuorma toistuu lieden aikana, kortti kysyy, onko se lieden osa.
+Samassa ryhmässä voi olla opetettuja ja Home Assistantista valittuja osia. Kun termostaatti katkoo opetettua osaa, laite näkyy käynnissä vielä 10 minuuttia viimeisen osan sammumisesta. Usea levy voi olla päällä yhtä aikaa, samalla tai eri vaiheella, myös silloin kun ne syttyvät samalla hetkellä tai termostaatit katkovat niitä vuorotellen. Muutos näkyy kortilla 10–20 sekunnin viiveellä. Kaksi yhtä tehokasta levyä samalla vaiheella näkyy yhtenä osana, mutta molempien teho lasketaan. Induktiolieden teho vaihtelee, joten sen osia ei välttämättä tunnisteta. Jos tuntematon kuorma toistuu lieden aikana, kortti kysyy, onko se lieden osa.
 
 #### Mitä on käynyt
 

@@ -563,3 +563,72 @@ def test_two_kettles_of_water_are_not_a_thermostat():
     for _ in range(3):
         home.use(KETTLE, 90)
         assert not kettle.paused
+
+
+def test_three_plates_that_start_together():
+    """The step is the sum of all three, on one phase or on several."""
+    home = Home()
+    stove = cooker(home)
+    home.run(700)
+    home.on.extend(PLATES)
+    home.run(300)
+    assert [part.since is not None for part in stove.parts] == [True, True, True]
+    home.on.clear()
+    home.run(60)
+    assert stove.power == 0
+    assert home.learner.findings == []
+
+
+def test_one_plate_goes_off_as_another_goes_on():
+    """Thermostats cut in and out independently of each other."""
+    home = Home()
+    stove = cooker(home)
+    home.run(700)
+    home.on.append(PLATES[0])
+    home.run(60)
+    for off, on in ((0, 1), (1, 2), (2, 1), (1, 0)):
+        home.on[:] = [PLATES[on]]
+        home.run(60)
+        assert [part.since is not None for part in stove.parts] == [n == on for n in range(3)], (off, on)
+    home.on.clear()
+    home.run(60)
+    assert stove.power == 0
+    assert home.learner.findings == []
+
+
+def test_equal_plates_that_start_together_both_use_power():
+    """They are one part, but the power of both is counted."""
+    home = Home()
+    stove = cooker(home)
+    home.run(700)
+    home.on.extend([PLATES[2], PLATES[2]])
+    home.run(60)
+    assert round(stove.power, -2) == 2400
+    home.on.clear()
+    home.run(60)
+    assert stove.power == 0
+
+
+def test_sauna_starts_as_a_plate_goes_off():
+    """A known appliance is found also when a plate of the cooker switches at the same moment."""
+    home = Home()
+    stove = cooker(home)
+    sauna = home.teach("Kiuas", SAUNA)
+    home.on.clear()
+    home.run(700)
+    home.on.append(PLATES[1])
+    home.run(60)
+    home.on[:] = [SAUNA]
+    home.run(60)
+    assert sauna.since is not None
+    assert stove.power == 0
+
+
+def test_unknown_load_is_not_taken_for_plates():
+    """A load that no plates add up to stays a finding."""
+    home = Home()
+    stove = cooker(home)
+    home.run(700)
+    home.use((0.0, 600.0, 0.0), 300)
+    assert stove.power == 0
+    assert len(home.learner.findings) == 1

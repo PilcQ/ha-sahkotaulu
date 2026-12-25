@@ -40,6 +40,8 @@ TEACH_TIME = 180.0
 LONGEST_PAUSE = 1200.0  # a longer rest between two runs is not the pause of a thermostat
 SHORTEST_HEAT = 120.0  # and a shorter run is not its heating
 PAUSE = 600.0  # an appliance still runs when thermostats have kept its recognised parts off this long
+MIXED_PARTS = 8  # more recognised parts than this in one appliance are not combined with each other
+MIXED_MOST = 4  # how many parts may switch during one step
 IDLE = 2.0  # watts of an entity that count as being off
 TOGETHER = 0.7  # share of the runs of an unknown load during an appliance that hints at a part of it
 ASK_TIMES = 3  # how often and on how many days an unknown load must run before it is asked about
@@ -344,7 +346,7 @@ class Learner:
         changed = self._count(now)
         step = self._steps.add(now, watts)
         if step is not None and not step.sure:
-            changed = self._together(step.time, step.delta) or changed
+            changed = self._mix(step) or self._together(step.time, step.delta) or changed
         elif step is not None:
             changed = (self._rise(step) if sum(step.delta) > 0 else self._fall(step)) or changed
         for load in (*self._leaves(), *self.findings):
@@ -446,6 +448,8 @@ class Learner:
                 return True
         if not found:
             found = [load for load in self._leaves() if load.since is None and varies(step.delta, load)][:1]
+        if not found and self._mix(step):
+            return True
         for load in found:
             load.start(step.time)
             if len(found) == 1:
@@ -458,6 +462,64 @@ class Learner:
             return False
         self._unknown_rise(step)
         return False
+
+    def _mix(self, step: Step) -> bool:
+        """Explain a step by parts of one appliance that switched on and off at the same time.
+
+        The thermostats of plates cut in and out independently, so one may go off just as another goes on.
+        """
+        if self.lesson and self.lesson.parts is not None:
+            return False
+        best: tuple[float, list[tuple[Load, int]]] | None = None
+        for load in self.appliances:
+            parts = load.leaves if load.parts else []
+            if not 1 <= len(parts) <= MIXED_PARTS:
+                continue
+            # Another known appliance may have switched at the same moment too
+            others = [other for whole in self.appliances if whole is not load for other in whole.leaves]
+            for more in ([], *([other] for other in others)):
+                mix = self._mixture(step.delta, [*parts, *more])
+                if mix and (best is None or mix[0] < best[0]):
+                    best = mix
+        if best is None:
+            return False
+        rise = step.delta if sum(step.delta) > 0 else _minus((0.0, 0.0, 0.0), step.delta)
+        known = [finding for finding in self.findings if len(finding.runs) >= 2 or finding.since is not None]
+        if any((away := distance(rise, finding.watts)) is not None and away < best[0] for finding in known):
+            return False  # an unknown load that has been seen before explains it better
+        for part, change in best[1]:
+            for _ in range(abs(change)):
+                if change < 0:
+                    self._off(part, step.time)
+                elif part.since is None:
+                    part.start(step.time)
+                else:
+                    part.twins += 1
+        return True
+
+    @staticmethod
+    def _mixture(delta: Watts, parts: list[Load]) -> tuple[float, list[tuple[Load, int]]] | None:
+        """Find the changes of parts that add up to a step. Two equal plates may be one part that is on twice."""
+        found: list[tuple[float, list[tuple[Load, int]]]] = []
+
+        def look(at: int, rest: Watts, left: int, taken: list[tuple[Load, int]], moved: float) -> None:
+            if at == len(parts):
+                away = _largest(rest)
+                if taken and away <= SLACK + 0.03 * moved:
+                    # The simplest explanation wins when two are about as near
+                    twice = sum(part.twins + (part.since is not None) + change > 1 for part, change in taken)
+                    found.append((away + SLACK * (MIXED_MOST - left - 1 + twice), taken))
+                return
+            part = parts[at]
+            count = 0 if part.since is None else 1 + part.twins
+            for change in range(-count, max(2 - count, 0) + 1):
+                if abs(change) <= left:
+                    a, b, c = (rest[n] - change * part.watts[n] for n in range(3))
+                    more = [*taken, (part, change)] if change else taken
+                    look(at + 1, (a, b, c), left - abs(change), more, moved + abs(change) * part.total)
+
+        look(0, delta, MIXED_MOST, [], 0.0)
+        return min(found, key=lambda mix: mix[0], default=None)
 
     def _together(self, now: float, delta: Watts) -> bool:
         """Find a known appliance that switched on in stages or together with something else."""
@@ -551,6 +613,8 @@ class Learner:
         on = [load for load in self._leaves() if load.since is not None]
         found = self._best(drop, on)
         unknown = [load for load in self.findings if load.since is not None]
+        if not found and not self._best(drop, unknown) and self._mix(step):
+            return True
         if not found and not self._best(drop, unknown) and (crept := self._crept(drop, [*on, *unknown])):
             asked = {load.id for load in self.questions()}
             known = any(crept is load for load in on)
