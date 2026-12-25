@@ -24,9 +24,13 @@ JUMP = 150.0  # watts on a phase that begin a step
 SETTLED = 120.0  # watts between two readings that end it
 SMALLEST = 300.0  # smaller steps drown in other use
 GAP = 60.0  # seconds without readings after which the level is not known
-RAMP = 60.0  # a longer change is not a switch but a slowly changing load
+RAMP = 60.0  # a longer change is not a clear switch: it only tells of a known appliance
+LONG_RAMP = 180.0
+LONG_GAP = 600.0  # after a longer break the change of the level tells nothing
+STAGES = 90.0  # an appliance with several relays switches on within this time
 TOLERANCE = 0.07
 CREEP = (0.75, 1.4)  # how much the power of a compressor may change during a run
+STARTS = (0.8, 1.25)  # start powers of one compressor against each other
 RUNS_MAX = 100
 RUNS_KEPT = 8 * 86400.0  # older runs than this are dropped when there are more than 30
 SLACK = 60.0
@@ -49,6 +53,7 @@ class Step:
 
     time: float
     delta: Watts
+    sure: bool = True  # False when other things may have changed too, as after a break in the readings
 
 
 def _largest(values: Watts) -> float:
@@ -77,6 +82,7 @@ class StepDetector:
         self._last: Watts | None = None
         self._since: float | None = None
         self._before: Watts | None = None
+        self._sure = True
 
     @property
     def settled(self) -> bool:
@@ -86,7 +92,11 @@ class StepDetector:
     def add(self, now: float, watts: Watts) -> Step | None:
         """Add a reading and return the step that it completes."""
         if self._last is None or self._last_time is None or now - self._last_time > GAP:
+            pause = None if self._last_time is None else now - self._last_time
+            before = self._before if self._since is not None else _mean(list(self._level)) if self._level else None
             self._restart(now, watts)
+            if before is not None and pause is not None and pause <= LONG_GAP:
+                self._since, self._before, self._sure = now, before, False
             return None
         previous, self._last, self._last_time = self._last, watts, now
         change = _largest(_minus(watts, previous))
@@ -98,26 +108,36 @@ class StepDetector:
             self._since, self._before = now, level
             return None
         if change > max(SETTLED, 0.03 * _largest(watts)):
-            if now - self._since > RAMP:
+            self._sure = self._sure and now - self._since <= RAMP
+            if now - self._since > LONG_RAMP:
                 self._restart(now, watts)
             return None
         assert self._before is not None
         delta = _minus(_mean([previous, watts]), self._before)
-        since = self._since
+        since, sure = self._since, self._sure
         self._restart(now, watts)
         self._level.append(previous)
-        return Step(since, delta) if _largest(delta) >= SMALLEST else None
+        return Step(since, delta, sure) if _largest(delta) >= SMALLEST else None
 
     def _restart(self, now: float, watts: Watts) -> None:
         self._level.clear()
         self._level.append(watts)
         self._last, self._last_time, self._since, self._before = watts, now, None, None
+        self._sure = True
 
 
 def distance(delta: Watts, fingerprint: Watts) -> float | None:
     """How far a rise is from a fingerprint in watts, or None when it is another load."""
     away = _largest(_minus(delta, fingerprint))
     return away if away <= TOLERANCE * _largest(fingerprint) + SLACK else None
+
+
+def varies(delta: Watts, load: Load) -> bool:
+    """Whether a rise is that of a compressor, which starts with a different power in different weather."""
+    if load.drop is None or not _three_phase(load):
+        return False
+    ratios = [now / before for now, before in zip(delta, load.watts, strict=True)]
+    return all(STARTS[0] <= x <= STARTS[1] for x in ratios) and max(ratios) - min(ratios) < 0.1
 
 
 def clean(delta: Watts) -> Watts:
@@ -251,6 +271,10 @@ class Load:
         return cls(**{**data, "watts": (float(a), float(b), float(c)), "parts": parts, "drop": drop})
 
 
+def _three_phase(load: Load) -> bool:
+    return min(load.watts) > 0.5 * _largest(load.watts)
+
+
 @dataclass(slots=True)
 class Lesson:
     """The user is switching an appliance on to teach it."""
@@ -279,6 +303,7 @@ class Learner:
         self.lesson: Lesson | None = None
         self.read: Callable[[Load], float | None] = lambda part: None  # power of a part that is an entity
         self._steps = StepDetector()
+        self._loose: list[tuple[Step, Load]] = []  # latest rises that nothing explained
         self._last: float | None = None
 
     # Readings
@@ -287,7 +312,9 @@ class Learner:
         """Add a reading. Whole means that no production hides load. Returns whether something changed."""
         changed = self._count(now)
         step = self._steps.add(now, watts)
-        if step is not None:
+        if step is not None and not step.sure:
+            changed = self._together(step.time, step.delta) or changed
+        elif step is not None:
             changed = (self._rise(step) if sum(step.delta) > 0 else self._fall(step)) or changed
         for load in (*self._leaves(), *self.findings):
             if load.since is None:
@@ -385,14 +412,60 @@ class Learner:
             if near:
                 min(near, key=lambda part: distance(step.delta, part.watts) or 0.0).twins = 1
                 return True
+        if not found:
+            found = [load for load in self._leaves() if load.since is None and varies(step.delta, load)][:1]
         for load in found:
             load.start(step.time)
             if len(found) == 1:
                 load.refine(step.delta)
-        if found:
+        if found or self._together(step.time, step.delta):
             return True
-        if min(step.delta) < -SLACK:
-            return False  # something switched off at the same moment
+        # A heater takes a little less when it gets warm. A bigger fall is something that switched off
+        warm = [load.watts for load in (*self._leaves(), *self.findings) if load.since is not None]
+        if any(step.delta[n] < -SLACK - 0.08 * sum(watts[n] for watts in warm) for n in range(3)):
+            return False
+        self._unknown_rise(step)
+        return False
+
+    def _together(self, now: float, delta: Watts) -> bool:
+        """Find a known appliance that switched on in stages or together with something else."""
+        self._loose = [(step, load) for step, load in self._loose if now - step.time <= STAGES and load in self.findings]
+        a, b, c = (delta[n] + sum(step.delta[n] for step, _ in self._loose) for n in range(3))
+        for rise, stages in ((delta, []), ((a, b, c), self._loose)):
+            if (pair := self._part_of_rise(rise)) is None:
+                continue
+            load, rest = pair
+            load.start(stages[0][0].time if stages else now)
+            for _, finding in stages:  # they were pieces of this one
+                finding.since = None
+                if not finding.runs:
+                    self.findings = [f for f in self.findings if f is not finding]
+            self._loose = []
+            if _largest(rest) >= SMALLEST:
+                self._unknown_rise(Step(now, rest))
+            return True
+        return False
+
+    def _part_of_rise(self, delta: Watts) -> tuple[Load, Watts] | None:
+        """Find a known appliance inside a rise and what is left of the rise."""
+        known = [finding for finding in self.findings if finding.since is None and len(finding.runs) >= 2]
+        fits = []
+        for load in self._leaves():
+            if load.since is not None:
+                continue
+            slack = TOLERANCE * _largest(load.watts) + SLACK
+            rest = _minus(delta, load.watts)
+            if min(rest) < -slack:
+                continue
+            same = sum(abs(w) <= slack for w in rest)
+            left = (max(rest[0], 0.0), max(rest[1], 0.0), max(rest[2], 0.0))
+            # Two phases that fit tell enough of a three-phase appliance. Of others the rest must be familiar
+            if (_three_phase(load) and same >= 2) or any(distance(left, finding.watts) is not None for finding in known):
+                a, b, c = (w if w > slack else 0.0 for w in left)
+                fits.append((load, (a, b, c)))
+        return max(fits, key=lambda fit: fit[0].total) if fits else None
+
+    def _unknown_rise(self, step: Step) -> None:
         idle = [load for load in self.findings if load.since is None]
         one = min(
             (load for load in idle if distance(step.delta, load.watts) is not None),
@@ -400,13 +473,16 @@ class Learner:
             default=None,
         )
         if one is None:
+            one = next((load for load in idle if varies(step.delta, load)), None)
+        if one is None:
             self._tidy(step.time)
             rise = (max(step.delta[0], 0.0), max(step.delta[1], 0.0), max(step.delta[2], 0.0))
-            self.findings.append(Load(rise, since=step.time))
+            one = Load(rise, since=step.time)
+            self.findings.append(one)
         else:
             one.refine(step.delta)
             one.since = step.time
-        return False
+        self._loose.append((step, one))
 
     def _part_rise(self, lesson: Lesson, step: Step) -> bool:
         """Collect a part in a lesson. False when the jump is for the usual recognising."""
@@ -448,6 +524,8 @@ class Learner:
             known = any(crept is load for load in on)
             self._off(crept, step.time)
             return known or {load.id for load in self.questions()} != asked
+        if not found and not self._best(drop, unknown) and self._split(step.time, drop, unknown):
+            return True
         if not found:
             asked = {load.id for load in self.questions()}
             for load in self._best(drop, unknown):
@@ -456,6 +534,17 @@ class Learner:
         for load in found:
             self._off(load, step.time)
         return True
+
+    def _split(self, now: float, drop: Watts, unknown: list[Load]) -> bool:
+        """Find a known appliance in what is left on of an unknown load: the two had switched on together."""
+        for load in unknown:
+            a, b, c = _minus(load.watts, drop)
+            found = self._best((a, b, c), [leaf for leaf in self._leaves() if leaf.since is None])
+            if len(found) == 1 and load.since is not None:
+                found[0].start(load.since)
+                load.stop(now)
+                return True
+        return False
 
     @staticmethod
     def _crept(drop: Watts, loads: list[Load]) -> Load | None:

@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime
 
+import pytest
+
 from custom_components.sahkotaulu.learn import PAUSE, TEACH_TIME, Learner, Load, guess
 
 BASE = (300.0, 150.0, 200.0)
@@ -404,3 +406,114 @@ def test_load_that_runs_around_the_clock_is_asked_the_same_day():
     learner = Learner()
     learner.findings = [Load(SAUNA, runs=[[START + n * hours * 3600, 1300] for n in range(3)]) for hours in (1, 2.5)]
     assert learner.questions(UTC) == [learner.findings[1]]
+
+
+HEATER = (1950.0, 0.0, 0.0)
+
+
+@pytest.mark.parametrize("gap", [-20, -10, 0, 10, 20, 30, 40])
+def test_known_appliance_is_found_when_another_starts_at_the_same_time(gap):
+    """Two jumps that melt into one still tell of a three-phase appliance, and the rest stays apart."""
+    home = Home()
+    sauna = home.teach("Kiuas", SAUNA)
+    home.on.clear()
+    home.run(300)
+    first, second = (HEATER, SAUNA) if gap < 0 else (SAUNA, HEATER)
+    home.on.append(first)
+    home.run(abs(gap))
+    home.on.append(second)
+    home.run(60)
+    assert sauna.since is not None
+    (other,) = home.learner.findings
+    assert other.since is not None
+    assert abs(other.watts[0] - 1950) < 200
+    home.on.remove(SAUNA)
+    home.run(60)
+    assert sauna.since is None
+    assert other.since is not None
+
+
+@pytest.mark.parametrize("step", [10, 20, 30])
+def test_appliance_that_switches_on_phase_by_phase(step):
+    """The phases of one appliance are not left as unknown loads of their own."""
+    home = Home()
+    sauna = home.teach("Kiuas", SAUNA)
+    home.on.clear()
+    home.run(300)
+    for phase in range(3):
+        home.on.append(tuple(2000.0 if n == phase else 0.0 for n in range(3)))
+        home.run(step)
+    home.run(60)
+    assert sauna.since is not None
+    assert home.learner.findings == []
+
+
+def test_appliance_that_starts_during_a_break_of_the_readings():
+    """The change of the level over a short break tells of a known appliance, over a long one of nothing."""
+    for pause, found in ((120, True), (900, False)):
+        home = Home()
+        sauna = home.teach("Kiuas", SAUNA)
+        home.on.clear()
+        home.run(300)
+        home.now += pause
+        home.on.append(SAUNA)
+        home.run(60)
+        assert (sauna.since is not None) is found
+        assert home.learner.findings == []
+
+
+def test_similar_unknown_load_is_not_taken_for_a_known_one():
+    """A smaller or a bigger three-phase load is still another one."""
+    home = Home()
+    sauna = home.teach("Kiuas", SAUNA)
+    home.on.clear()
+    home.run(300)
+    for load in ((1500.0,) * 3, (2600.0,) * 3, (4000.0, 0.0, 0.0)):
+        home.use(load, 300)
+        assert sauna.since is None
+    assert len(home.learner.findings) == 3
+
+
+def test_compressor_starts_with_another_power_in_other_weather():
+    """Two runs of one pump that start with a different power are one load."""
+    home = Home()
+    home.run(300)
+    for start, end in ((900.0, 1100.0), (1050.0, 1250.0), (880.0, 1080.0)):
+        for watts in range(int(start), int(end), 5):
+            home.on = [(float(watts),) * 3]
+            home.run(30)
+        home.on = []
+        home.run(600)
+    (pump,) = home.learner.findings
+    assert len(pump.runs) == 3
+
+
+def test_known_appliance_is_found_when_the_other_one_stops():
+    """A load that hid a known single-phase appliance tells of it when it switches off."""
+    home = Home()
+    kettle = home.teach("Vedenkeitin", KETTLE)
+    home.on.clear()
+    home.run(300)
+    other = (0.0, 0.0, 2600.0)
+    home.on = [KETTLE, other]
+    home.run(120)
+    assert kettle.since is None
+    home.on = [KETTLE]
+    home.run(60)
+    assert kettle.since is not None
+    assert all(load.since is None for load in home.learner.findings)
+
+
+def test_other_load_pauses_while_the_known_one_stays_on():
+    """The dishwasher heats, pauses and heats again during the sauna."""
+    home = Home()
+    sauna = home.teach("Kiuas", SAUNA)
+    home.on.clear()
+    home.run(300)
+    home.on = [SAUNA, HEATER]
+    for on in ([SAUNA, HEATER], [SAUNA], [SAUNA, HEATER], [SAUNA]):
+        home.on = on
+        home.run(90)
+        assert sauna.since is not None
+    (other,) = home.learner.findings
+    assert len(other.runs) == 2
