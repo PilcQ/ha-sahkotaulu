@@ -5,8 +5,10 @@ import time
 import pytest
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import flush_store
 
 from custom_components.sahkotaulu.diagnostics import async_get_config_entry_diagnostics
+from custom_components.sahkotaulu.learn import Load
 
 LOW, HIGH = (300.0, 200.0, 200.0), (2300.0, 2200.0, 2200.0)
 
@@ -46,7 +48,12 @@ async def test_teach_rename_and_forget(hass, entry, device, hass_ws_client):
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "sahkotaulu/appliances/subscribe", "device_id": device})
     assert (await client.receive_json())["success"]
-    assert (await client.receive_json())["event"] == {"appliances": [], "questions": [], "lesson": None}
+    assert (await client.receive_json())["event"] == {
+        "appliances": [],
+        "questions": [],
+        "unknown": [],
+        "lesson": None,
+    }
     assert not (await act(client, device, "confirm"))["success"]
 
     await teach(client, device, entry)
@@ -161,3 +168,11 @@ async def test_taught_appliance_becomes_a_part(hass, entry, device, hass_ws_clie
     assert room["now"] == 6030
     assert hass.states.get(sauna["power"]) is None
     assert float(hass.states.get(room["power"]).state) == 6030
+
+
+async def test_unknown_runs_are_stored(hass, entry, device, hass_storage):
+    """A restart must not forget what has run without a name."""
+    entry.runtime_data.learner.findings.append(Load((1100.0, 1100.0, 1100.0), runs=[[time.time() - 900, 800.0]]))
+    entry.runtime_data.async_update_listeners()
+    await flush_store(entry.runtime_data.book._store)
+    assert len(hass_storage[f"sahkotaulu.{entry.entry_id}"]["data"]["findings"]) == 1

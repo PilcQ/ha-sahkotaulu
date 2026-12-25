@@ -59,6 +59,7 @@ class ApplianceBook:
         self._store = _store(hass, coordinator.config_entry.entry_id)
         self._saved = 0.0
         self._shown: list[float] = []
+        self._found = 0.0
 
     async def async_start(self) -> None:
         """Load what is known and begin to learn."""
@@ -102,6 +103,10 @@ class ApplianceBook:
         if shown != self._shown:
             self._shown = shown
             async_notify(self.hass)
+        found = sum(load.runs[-1][0] for load in self.learner.findings if load.runs)
+        if found != self._found:  # an unknown load has run
+            self._found = found
+            self._save()
         if time.time() - self._saved > SAVE_LATER and any(load.since for load in self.learner.appliances):
             self._save()
 
@@ -141,6 +146,8 @@ class ApplianceBook:
                     "energy": entity(load, "energy"),
                     "similar": self.learner.mixed(load),
                     "now": load.power,
+                    "total": load.total,
+                    "runs": load.runs,
                     "estimated": load.estimated,
                     "parts": [
                         {
@@ -166,6 +173,18 @@ class ApplianceBook:
                     "part_of": (whole := self.learner.part_of(load)) and {"id": whole.id, "name": whole.name},
                 }
                 for load in self.learner.questions(zone)
+            ],
+            "unknown": [
+                {
+                    "id": load.id,
+                    "watts": load.watts,
+                    "total": load.total,
+                    "since": load.since,
+                    "runs": load.runs,
+                    "hidden": load.hidden,
+                }
+                for load in self.learner.findings
+                if load.runs or load.since is not None
             ],
             "lesson": lesson
             and {

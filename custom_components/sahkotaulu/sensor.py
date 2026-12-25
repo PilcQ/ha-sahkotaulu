@@ -297,6 +297,7 @@ class MonthPeakSensor(SahkotauluEntity, RestoreSensor):
 ICONS = {
     "mdi:radiator": ("kiuas", "sauna"),
     "mdi:water-boiler": ("varaaja", "lämminves", "water heater", "boiler"),
+    "mdi:heat-pump": ("lämpöpump", "heat pump"),
     "mdi:stove": ("liesi", "uuni", "keittotaso", "cooker", "oven", "stove", "hob"),
     "mdi:lightbulb-group": ("valais", "valot", "lamp", "light"),
     "mdi:television": ("viihde", "entertain", "tv"),

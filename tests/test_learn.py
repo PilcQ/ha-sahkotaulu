@@ -126,7 +126,8 @@ def test_missed_switch_off_is_noticed_but_not_behind_own_production():
     sauna = home.teach("Kiuas", SAUNA)
     home.learner.add(home.now + 10, (900.0, 900.0, 900.0), whole=False)
     assert sauna.since is not None
-    home.learner.add(home.now + 20, (900.0, 900.0, 900.0), whole=True)
+    for later in (20, 30):
+        home.learner.add(home.now + later, (900.0, 900.0, 900.0), whole=True)
     assert sauna.since is None
 
 
@@ -340,3 +341,66 @@ def test_group_of_entities_and_a_recognised_part():
     again = Learner()
     again.restore(home.learner.as_dict(), home.now)
     assert [part.entity for part in again.appliances[0].parts] == ["light.a", "sensor.b", None]
+
+
+def pump_run(home: Home) -> None:
+    """Run a compressor whose power creeps up a fifth on every phase."""
+    for n in range(130):
+        home.on = [(1000.0 + 1.6 * n,) * 3]
+        home.run(10)
+    home.on = []
+    home.run(7000)
+
+
+def test_heat_pump_that_starts_by_itself_is_found_and_named():
+    """Its runs are one unknown load, the switch-off is seen and the energy is close."""
+    home = Home()
+    home.run(60)
+    for _ in range(14):
+        pump_run(home)
+    (pump,) = home.learner.findings
+    assert len(pump.runs) == 14
+    assert all(1200 < length < 1400 for _, length in pump.runs)
+    assert guess(pump, UTC) == "pump"
+    assert pump in home.learner.questions(UTC)
+    home.learner.name(pump.id, "Lämpöpumppu")
+    before = pump.kwh
+    pump_run(home)
+    real = 3 * sum(1000 + 1.6 * n for n in range(130)) * 10 / 3.6e6
+    assert abs(pump.kwh - before - real) < 0.05 * real
+    again = Learner()
+    again.restore(home.learner.as_dict(), home.now)
+    assert again.appliances[0].drop is not None
+
+
+def test_creeping_load_is_told_from_another_one_during_its_run():
+    """A kettle that runs during the compressor does not end the run."""
+    home = Home()
+    home.run(60)
+    for n in range(130):
+        home.on = [(1000.0 + 1.6 * n,) * 3, *([KETTLE] if 40 <= n < 60 else [])]
+        home.run(10)
+        if n > 5:
+            assert any(load.since and min(load.watts) > 900 for load in home.learner.findings)
+    home.on = []
+    home.run(100)
+    assert all(load.since is None for load in home.learner.findings)
+
+
+def test_runs_are_remembered_for_a_week():
+    """The memory of a load that switches often does not grow without an end."""
+    load = Load(KETTLE)
+    for n in range(300):
+        load.start(START + n * 600)
+        load.stop(START + n * 600 + 60)
+    assert len(load.runs) == 100
+    load.start(START + 30 * 86400)
+    load.stop(START + 30 * 86400 + 60)
+    assert len(load.runs) == 30
+
+
+def test_load_that_runs_around_the_clock_is_asked_the_same_day():
+    """Three runs over four hours are enough, three in a row are not."""
+    learner = Learner()
+    learner.findings = [Load(SAUNA, runs=[[START + n * hours * 3600, 1300] for n in range(3)]) for hours in (1, 2.5)]
+    assert learner.questions(UTC) == [learner.findings[1]]

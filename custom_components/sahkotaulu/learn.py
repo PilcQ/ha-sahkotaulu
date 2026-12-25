@@ -26,6 +26,9 @@ SMALLEST = 300.0  # smaller steps drown in other use
 GAP = 60.0  # seconds without readings after which the level is not known
 RAMP = 60.0  # a longer change is not a switch but a slowly changing load
 TOLERANCE = 0.07
+CREEP = (0.75, 1.4)  # how much the power of a compressor may change during a run
+RUNS_MAX = 100
+RUNS_KEPT = 8 * 86400.0  # older runs than this are dropped when there are more than 30
 SLACK = 60.0
 LONGEST_RUN = 24 * 3600.0
 TEACH_TIME = 180.0
@@ -34,6 +37,7 @@ IDLE = 2.0  # watts of an entity that count as being off
 TOGETHER = 0.7  # share of the runs of an unknown load during an appliance that hints at a part of it
 ASK_TIMES = 3  # how often and on how many days an unknown load must run before it is asked about
 ASK_DAYS = 2
+ASK_SPREAD = 4 * 3600.0  # or how far apart its runs are, for loads that run around the clock
 ASK_WATTS = 500.0
 FINDINGS_MAX = 60
 FORGET_AFTER = 30 * 86400.0
@@ -143,11 +147,12 @@ class Load:
     entity: str | None = None  # a part that is not recognised but is an entity with a power
     rated: float | None = None  # its power in watts when the entity only tells on or off
     measured: float | None = None  # its power now, None when not known
+    drop: Watts | None = None  # the usual fall, when the power creeps during a run
 
     @property
     def total(self) -> float:
-        """Power of all phases."""
-        return sum(self.watts)
+        """Power of all phases, on average over a run."""
+        return (sum(self.watts) + sum(self.drop)) / 2 if self.drop else sum(self.watts)
 
     @property
     def leaves(self) -> list[Load]:
@@ -212,7 +217,8 @@ class Load:
     def stop(self, now: float) -> None:
         """Mark the load off and remember the run."""
         if self.since is not None:
-            self.runs = [*self.runs[-29:], [self.since, now - self.since]]
+            runs = [*self.runs[1 - RUNS_MAX :], [self.since, now - self.since]]
+            self.runs = [run for n, run in enumerate(runs) if n >= len(runs) - 30 or now - run[0] < RUNS_KEPT]
             self.since, self.twins = None, 0
 
     def as_dict(self) -> dict[str, Any]:
@@ -233,6 +239,7 @@ class Load:
             "held": self.held,
             "entity": self.entity,
             "rated": self.rated,
+            "drop": self.drop and [round(w, 1) for w in self.drop],
         }
 
     @classmethod
@@ -240,7 +247,8 @@ class Load:
         """Restore a stored load."""
         a, b, c = data["watts"]
         parts = [cls.from_dict(part) for part in data.get("parts", [])]
-        return cls(**{**data, "watts": (float(a), float(b), float(c)), "parts": parts})
+        drop = tuple(float(w) for w in data["drop"]) if data.get("drop") else None
+        return cls(**{**data, "watts": (float(a), float(b), float(c)), "parts": parts, "drop": drop})
 
 
 @dataclass(slots=True)
@@ -285,8 +293,10 @@ class Learner:
             if load.since is None:
                 continue
             # A missed switch-off shows when the phase takes less than the appliance would
-            missing = whole and any(
-                full > SMALLEST and now_ < 0.85 * full - SLACK for full, now_ in zip(load.watts, watts, strict=True)
+            missing = (
+                whole
+                and self._steps.settled
+                and any(full > SMALLEST and now_ < 0.85 * full - SLACK for full, now_ in zip(load.watts, watts, strict=True))
             )
             if missing or now - load.since > LONGEST_RUN:
                 load.stop(now)
@@ -430,15 +440,47 @@ class Learner:
             if off:
                 lesson.started = step.time
                 return True
-        found = self._best(drop, [load for load in self._leaves() if load.since is not None])
+        on = [load for load in self._leaves() if load.since is not None]
+        found = self._best(drop, on)
+        unknown = [load for load in self.findings if load.since is not None]
+        if not found and not self._best(drop, unknown) and (crept := self._crept(drop, [*on, *unknown])):
+            asked = {load.id for load in self.questions()}
+            known = any(crept is load for load in on)
+            self._off(crept, step.time)
+            return known or {load.id for load in self.questions()} != asked
         if not found:
             asked = {load.id for load in self.questions()}
-            for load in self._best(drop, [load for load in self.findings if load.since is not None]):
+            for load in self._best(drop, unknown):
                 load.stop(step.time)
             return {load.id for load in self.questions()} != asked
         for load in found:
             self._off(load, step.time)
         return True
+
+    @staticmethod
+    def _crept(drop: Watts, loads: list[Load]) -> Load | None:
+        """Find the load whose power crept during the run, as that of a compressor does, and learn its fall."""
+
+        def change(load: Load) -> list[float]:
+            top = _largest(load.watts)
+            if any(w <= 0.1 * top and away > SLACK for w, away in zip(load.watts, map(abs, drop), strict=True)):
+                return []
+            return [fall / rise for rise, fall in zip(load.watts, drop, strict=True) if rise > 0.1 * top]
+
+        near = []
+        for load in loads:
+            if load.drop and distance(drop, load.drop) is not None:
+                near.append((0.0, load))
+            elif (ratios := change(load)) and all(CREEP[0] <= x <= CREEP[1] for x in ratios):
+                # All phases creep alike. A single phase says too little: it may be another appliance
+                if len(ratios) == 3 and max(ratios) - min(ratios) < 0.15:
+                    near.append((abs(ratios[0] - 1), load))
+        if not near:
+            return None
+        load = min(near, key=lambda pair: pair[0])[1]
+        old = load.drop or drop
+        load.drop = (old[0] * 0.7 + drop[0] * 0.3, old[1] * 0.7 + drop[1] * 0.3, old[2] * 0.7 + drop[2] * 0.3)
+        return load
 
     @staticmethod
     def _off(load: Load, now: float) -> None:
@@ -468,7 +510,10 @@ class Learner:
         ready = [
             load
             for load in self.findings
-            if not load.hidden and load.total >= ASK_WATTS and len(load.runs) >= ASK_TIMES and days(load) >= ASK_DAYS
+            if not load.hidden
+            and load.total >= ASK_WATTS
+            and len(load.runs) >= ASK_TIMES
+            and (days(load) >= ASK_DAYS or load.runs[-1][0] - load.runs[0][0] >= ASK_SPREAD)
         ]
         # Two known loads that happened to start together are not a third one
         single = [
@@ -639,6 +684,9 @@ def guess(load: Load, zone: tzinfo | None = None) -> str | None:
     cycles = len(breaks) >= 5 and breaks[len(breaks) // 2] < 600  # a thermostat switches it again and again
     top = _largest(load.watts)
     phases = sum(w > 0.5 * top for w in load.watts)
+    day = len({h // 6 for h in hours}) >= 3  # around the clock
+    if phases == 3 and day and 8 <= typical <= 180 and load.total < 9000:
+        return "pump"
     if phases == 3:
         if load.total >= 9000 and typical >= 40:
             return "car"
