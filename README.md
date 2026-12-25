@@ -49,6 +49,7 @@ Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
 |---|---|
 | Sähkötaulu | `custom:sahkotaulu-card` |
 | Laitteet | `custom:sahkotaulu-appliances-card` |
+| Miten teho vaihtelee? | `custom:sahkotaulu-swing-card` |
 | Mahtuuko vielä? | `custom:sahkotaulu-fit-card` |
 | Mihin sähkö menee? | `custom:sahkotaulu-flow-card` |
 | Onko sähkö kunnossa? | `custom:sahkotaulu-voltage-card` |
@@ -59,7 +60,11 @@ Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
 
 Kortit käyttävät Home Assistantin teemaa ja Energia-näkymän värejä: sininen on ostettua, oranssi omaa tuotantoa ja violetti myytyä sähköä. Puhelimessa ne toimivat Home Assistantin omassa sovelluksessa, erillistä sovellusta ei ole.
 
-Sähkötaulu-kortissa yksi ruutu on yksi ampeeri, suurilla pääsulakkeilla useampi. Kortti näyttää, ottaako laite sähköä, mutta ei tiedä sulakkeen tai kytkimen asentoa. **Lepäävä laite voi olla jännitteinen.**
+Sähkötaulu-kortissa yksi ruutu on yksi ampeeri, suurilla pääsulakkeilla useampi. Kortti näyttää, ottaako laite sähköä, mutta ei tiedä sulakkeen tai kytkimen asentoa. **Lepäävä laite voi olla jännitteinen.** Kun termostaatti pitää laitetta hetken pois päältä, kortti kertoo sen olevan tauolla. Mittari ei erota taukoa sammutuksesta, joten teksti vaihtuu vasta, kun tauko venyy tavallista pidemmäksi.
+
+![Miten teho vaihtelee?](docs/teho.png)
+
+Miten teho vaihtelee -kortissa ovat vaiheet nyt, yksi päivä ja viikko. Valitsin **kW / A** vaihtaa luvut ja graafit. Vaiheen napautus näyttää graafeissa vain sen, ja viikonpäivän napautus avaa sen päivän. Päivän graafista luetaan arvo osoittamalla. Ampeereina näytetään kuormitetuin vaihe, koska sulake on jokaisella vaiheella erikseen. Viikossa vaalea pylväs ulottuu pienimmästä suurimpaan ja tumma kattaa 80 % tunneista. `unit: A` avaa kortin ampeereina.
 
 Mahtuuko vielä -kortissa valitaan laitteet, jotka halutaan päälle yhtä aikaa. Opetetut laitteet tulevat korttiin itsestään, ja niiden teho vaiheittain on se, joka mittarista on nähty. Kortin valmiit esimerkkilaitteet väistyvät, kun ensimmäinen laite on opetettu. Muita laitteita voi lisätä kortin asetuksista tai näin: Jos laitteelle annetaan tehosensori, tila varataan myös silloin, kun termostaatti pitää taukoa.
 

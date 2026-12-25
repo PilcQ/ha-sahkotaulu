@@ -16,6 +16,7 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, tzinfo
+from itertools import pairwise
 from typing import Any
 
 type Watts = tuple[float, float, float]
@@ -36,6 +37,8 @@ RUNS_KEPT = 8 * 86400.0  # older runs than this are dropped when there are more 
 SLACK = 60.0
 LONGEST_RUN = 24 * 3600.0
 TEACH_TIME = 180.0
+LONGEST_PAUSE = 1200.0  # a longer rest between two runs is not the pause of a thermostat
+SHORTEST_HEAT = 120.0  # and a shorter run is not its heating
 PAUSE = 600.0  # an appliance still runs when thermostats have kept its recognised parts off this long
 IDLE = 2.0  # watts of an entity that count as being off
 TOGETHER = 0.7  # share of the runs of an unknown load during an appliance that hints at a part of it
@@ -168,6 +171,7 @@ class Load:
     rated: float | None = None  # its power in watts when the entity only tells on or off
     measured: float | None = None  # its power now, None when not known
     drop: Watts | None = None  # the usual fall, when the power creeps during a run
+    paused: bool = False  # a thermostat probably keeps it off for a moment
 
     @property
     def total(self) -> float:
@@ -234,6 +238,21 @@ class Load:
             self.stop(max(self.last or 0, self.since))
             return True
         return False
+
+    def pause(self, now: float) -> bool:
+        """Tell from the earlier pauses whether a thermostat keeps it off. Returns whether that changed."""
+        was, self.paused = self.paused, False
+        if self.since is None and not self.parts and self.runs:
+            latest = self.runs[-6:]
+            pauses = [
+                b[0] - a[0] - a[1]
+                for a, b in pairwise(latest)
+                if a[1] >= SHORTEST_HEAT and b[1] >= SHORTEST_HEAT and 0 <= b[0] - a[0] - a[1] <= LONGEST_PAUSE
+            ]
+            start, length = latest[-1]
+            if pauses and length >= SHORTEST_HEAT:
+                self.paused = now - start - length <= min(LONGEST_PAUSE, 1.5 * max(pauses) + 60)
+        return was != self.paused
 
     def refine(self, delta: Watts) -> None:
         """Follow small changes, for example of the voltage."""
@@ -345,6 +364,7 @@ class Learner:
             if whole and self._steps.settled:
                 changed = self._too_many(load, watts, now) or changed
             changed = load.follow(now) or changed
+            changed = load.pause(now) or changed
         return changed
 
     def _leaves(self) -> list[Load]:

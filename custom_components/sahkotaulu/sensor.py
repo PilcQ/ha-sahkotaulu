@@ -355,7 +355,7 @@ class AppliancePower(ApplianceSensor):
         needs = self._load.needs
         return {
             **super().extra_state_attributes,
-            "running": self._load.since is not None,
+            "running": self._load.since is not None or self._load.paused,
             "phase_watts": needs and [round(w) for w in needs],
         }
 

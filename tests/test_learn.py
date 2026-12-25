@@ -528,3 +528,38 @@ def test_what_an_appliance_needs_of_each_phase():
     assert cooker.needs == (1500.0, 1500.0, 0.0)
     cooker.parts.append(Load((0.0, 0.0, 0.0), entity="light.hall"))
     assert cooker.needs is None
+
+
+def test_thermostat_pause_is_not_the_end():
+    """After one pause has been seen, the next ones are told apart from a switched-off appliance."""
+    home = Home()
+    sauna = home.teach("Kiuas", SAUNA)
+    home.run(1200)
+    home.on = []
+    home.run(420)
+    assert not sauna.paused  # nothing is known of its pauses yet
+    home.on = [SAUNA]
+    home.run(600)
+    home.on = []
+    home.run(480)
+    assert sauna.since is None and sauna.paused
+    again = Load.from_dict(sauna.as_dict())
+    again.pause(home.now)
+    assert again.paused  # also after a restart
+    home.on = [SAUNA]
+    home.run(600)
+    assert not sauna.paused
+    home.on = []
+    home.run(900)
+    assert not sauna.paused
+
+
+def test_two_kettles_of_water_are_not_a_thermostat():
+    """Short runs near each other are only short runs."""
+    home = Home()
+    kettle = home.teach("Vedenkeitin", KETTLE)
+    home.on = []
+    home.run(300)
+    for _ in range(3):
+        home.use(KETTLE, 90)
+        assert not kettle.paused

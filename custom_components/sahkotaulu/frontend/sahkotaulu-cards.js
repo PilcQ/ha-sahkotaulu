@@ -23,7 +23,7 @@
       group: "Luo ryhmä", groupName: "Ryhmän nimi", lights: "Valaistus", media: "Viihdelaitteet", heat: "Lämmitys", addPart: "Lisää osia", addTo: "Lisää osia: {a}", byMeter: "Opeta mittarista", byMeterHow: "Isot kuormat, kuten lieden levyt.", byEntity: "Valitse Home Assistantista", byEntityHow: "Mittaavat pistorasiat, valot ja kytkimet.", byMove: "Siirrä opetettu laite tähän", byMoveHow: "Laitteen omat sensorit ja historia poistuvat.", whichMove: "Mikä laite siirretään?",
       find: "Hae nimellä", pickParts: "Valitse osat", noneHere: "Sopivia valoja, kytkimiä tai tehosensoreita ei ole.", watts: "Teho yhtä valoa tai kytkintä kohti (W)", wattsHow: "Kytkin ja valo eivät kerro tehoaan. Himmennys lasketaan arviona.", addN: "Lisää {n}", meas: "mitattu", isPart: "Onko tämä osa laitetta {a}?", yesPart: "Kyllä, {a}", orPart: "Tai osa laitteesta",
       stove: "Liesi tai uuni", kettle: "Vedenkeitin", dish: "Astianpesukone", wash: "Pyykinpesukone", dryer: "Kuivausrumpu", min: "min", h: "h",
-      running: "Käy", roomOn: "vapaana, tiukin vaihe {p}", roomMax: "vapaana enintään, tiukin vaihe {p}", sells: "myy", resting: "Lepää", near: "lähellä rajaa", overWord: "yli rajan",
+      running: "Käy", pausing: "Tauolla", roomOn: "vapaana, tiukin vaihe {p}", roomMax: "vapaana enintään, tiukin vaihe {p}", sells: "myy", resting: "Lepää", near: "lähellä rajaa", overWord: "yli rajan",
       overload: "Ylikuorma: {p} on ollut yli pääsulakkeen koon ainakin minuutin. Sammuta jokin sen kuormista.", brief: "{p} on hetken yli pääsulakkeen koon. Lyhyt ylitys on tavallinen, kun moottori käynnistyy.",
       sunStops: "Luku varautuu siihen, että oma tuotanto loppuu.", sunOver: "Jos oma tuotanto loppuu, {p} ylittää pääsulakkeen {a} ampeerilla.", hidden: "Oma tuotanto voi peittää kuormaa, eikä sen vaiheita tiedetä. Tilaa voi olla vähemmän.",
       pick: "Valitse laitteet, jotka haluat päälle yhtä aikaa.", fitsAll: "Mahtuu", fitsBarely: "Mahtuu niukasti", fitsNot: "Ei mahdu", fitsMaybe: "Mahtuu ehkä", leaves: "Tiukimmalle vaiheelle {p} jää {a} A.", exceedsBy: "{p} ylittyisi {a} ampeerilla.", fullNow: "Nyt on jo täyttä. {p} ylittyisi {a} ampeerilla.",
@@ -38,6 +38,7 @@
       clockNote: "Palkki on kulutus. Sisäkehä on hinta: mitä vahvempi väri, sitä kalliimpi.", clockNoPrice: "Palkki on kulutus. Hintaa ei ole.",
       stays: "Pysyy {a} kW:n rajan alla.", exceeds: "Ylittää {a} kW:n rajan. Siirrä jokin kuorma seuraavaan tuntiin.", limitMark: "raja {a} kW",
       peakNote: "Tumma osa on jo kulunut tänä tuntina. Haalea on ennuste, jos nykyinen teho jatkuu.", monthPeak: "Kuukauden korkein tunti", noPeak: "Ei vielä kokonaista tuntia",
+      swing: "Miten teho vaihtelee?", swingD: "Vaiheet nyt, päivän teho ja viikon heilahtelu kilowatteina tai ampeereina", unit: "Yksikkö, jossa kortti avautuu", home: "Koko koti", busiest: "Kuormitetuin vaihe", isNow: "{a} nyt", week: "Viikko", mean: "keskiarvo", span: "pienin–suurin", usual: "tavallisesti", mainFuse: "pääsulake {a} A", peakAt: "{a} klo {b}", rangeOf: "{a}: pienin {b}, suurin {c}, keskiarvo {d}", noDayShort: "ei tietoa", lastHours: "Kolme viime tuntia",
       today: "Tänään", yesterday: "Eilen", total: "Yhteensä", rest: "Muu kulutus", noDay: "Tältä päivältä ei ole vielä tietoa.",
       partPrice: "Osalta päivää puuttuu hinta, joten summa on todellista pienempi.", ownPower: "Laitteet käyttivät myös omaa tuotantoa, joten niille ei lasketa hintaa.", noPrice: "Hintaa ei ole. Valitse hintasensori integraation asetuksista.",
       baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön pienin tuntiteho, {a} yötä. Luku on niiden mediaani.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
@@ -66,7 +67,7 @@
       group: "Create a group", groupName: "Name of the group", lights: "Lighting", media: "Entertainment", heat: "Heating", addPart: "Add parts", addTo: "Add parts: {a}", byMeter: "Teach from the meter", byMeterHow: "Large loads, such as the plates of a cooker.", byEntity: "Choose from Home Assistant", byEntityHow: "Measuring plugs, lights and switches.", byMove: "Move a taught appliance here", byMoveHow: "The appliance's own sensors and history are removed.", whichMove: "Which appliance is moved?",
       find: "Search by name", pickParts: "Choose the parts", noneHere: "There are no suitable lights, switches or power sensors.", watts: "Power of one light or switch (W)", wattsHow: "A switch and a light do not tell their power. Dimming is estimated.", addN: "Add {n}", meas: "measured", isPart: "Is this a part of {a}?", yesPart: "Yes, {a}", orPart: "Or a part of",
       stove: "Cooker or oven", kettle: "Kettle", dish: "Dishwasher", wash: "Washing machine", dryer: "Tumble dryer", min: "min", h: "h",
-      running: "Running", roomOn: "free on the tightest phase, {p}", roomMax: "free at most, tightest phase {p}", sells: "selling", resting: "Resting", near: "near the limit", overWord: "over the limit",
+      running: "Running", pausing: "Pausing", roomOn: "free on the tightest phase, {p}", roomMax: "free at most, tightest phase {p}", sells: "selling", resting: "Resting", near: "near the limit", overWord: "over the limit",
       overload: "Overload: {p} has been above the main fuse for at least a minute. Switch off one of its loads.", brief: "{p} is briefly above the main fuse. A short peak is normal when a motor starts.",
       sunStops: "The figure allows for your own production stopping.", sunOver: "If your own production stops, {p} exceeds the main fuse by {a} A.", hidden: "Your own production may hide load and its phases are not known. There may be less room.",
       pick: "Choose the appliances you want on at the same time.", fitsAll: "Fits", fitsBarely: "Barely fits", fitsNot: "Does not fit", fitsMaybe: "May fit", leaves: "{a} A is left on the tightest phase, {p}.", exceedsBy: "{p} would be over by {a} A.", fullNow: "It is already full. {p} would be over by {a} A.",
@@ -81,6 +82,7 @@
       clockNote: "The bar is consumption. The inner ring is price: the stronger the colour, the more expensive.", clockNoPrice: "The bar is consumption. There is no price.",
       stays: "Stays under the {a} kW limit.", exceeds: "Exceeds the {a} kW limit. Move a load to the next hour.", limitMark: "limit {a} kW",
       peakNote: "The dark part is already used this hour. The pale part is the forecast if the present power goes on.", monthPeak: "Highest hour of the month", noPeak: "No full hour yet",
+      swing: "How does the power vary?", swingD: "Phases now, the day's power and the swings of the week in kilowatts or amperes", unit: "Unit when the card opens", home: "Whole home", busiest: "Busiest phase", isNow: "{a} now", week: "Week", mean: "average", span: "lowest to highest", usual: "usually", mainFuse: "main fuse {a} A", peakAt: "{a} at {b}", rangeOf: "{a}: lowest {b}, highest {c}, average {d}", noDayShort: "no data", lastHours: "Last three hours",
       today: "Today", yesterday: "Yesterday", total: "Total", rest: "Other use", noDay: "There is no data for this day yet.",
       partPrice: "The price is missing for part of the day, so the real sum is higher.", ownPower: "Appliances also used your own production, so no cost is shown for them.", noPrice: "There is no price. Choose a price sensor in the integration's options.",
       baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the lowest hourly power of a night, {a} nights. The figure is their median.", baseWait: "At least one measured night is needed.",
@@ -131,6 +133,12 @@
     .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-bottom:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);overflow:hidden}.tabs button{min-height:40px;text-align:center;font-weight:500;border-radius:var(--ha-border-radius-lg,12px)}.tabs [aria-pressed=true]{background:var(--accent);color:var(--text-primary-color,#fff)}
     .head{margin:0 0 8px;min-height:2.8em}.head b{font-size:20px;font-weight:500}.sum{font-weight:500;border-top:1px solid var(--divider-color)}.dial{max-width:340px;margin:0 auto}.dial [data-h]{cursor:pointer;outline:0}.dial [data-h]:focus-visible .hit{stroke:var(--accent);stroke-width:2}
     .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:72px;align-items:end;margin-top:14px}.nights i{background:var(--buy);border-radius:4px 4px 0 0;min-height:2px}
+    .ttl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.ttl h2{margin:0;min-width:0}.ttl .tabs{margin:0;flex:none;grid-auto-columns:48px}.now{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;min-height:62px}.now .home{min-height:44px;padding:0 14px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);font-weight:500}
+    .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles button{display:block;background:var(--soft);border-radius:var(--ha-border-radius-lg,12px);padding:10px;font-variant-numeric:tabular-nums}.tiles [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}.tiles b{display:block;font-weight:500}.tiles .n{display:block;font-size:20px;white-space:nowrap}.tiles small{font-size:13px;margin-left:3px;color:var(--secondary-text-color)}.tiles .dim{display:block;font-size:var(--ha-font-size-s,12px)}.tiles svg{margin:6px 0 4px;height:34px}
+    .use{display:block;height:4px;border-radius:2px;background:var(--soft);margin:2px 0 4px;overflow:hidden}.use i{display:block;height:100%;border-radius:2px;background:var(--buy);transition:width .4s}.use.near i{background:var(--warn)}.use.over i{background:var(--bad)}
+    .two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px}.two h3{font-size:14px;margin:22px 0 6px;display:flex;justify-content:space-between;gap:12px}.two h3 span{font-weight:400;color:var(--secondary-text-color);text-align:right;font-variant-numeric:tabular-nums}.plot{position:relative}.plot text{font-size:12px;fill:var(--secondary-text-color);paint-order:stroke;stroke:var(--ha-card-background,var(--card-background-color,#fff));stroke-width:3px;stroke-linejoin:round}.plot text.s{fill:var(--primary-text-color);font-weight:500}.plot text.bare{stroke:none}.plot svg{overflow:visible}.day{touch-action:pan-y;cursor:crosshair}
+    .week{position:absolute;inset:0 0 0 28px;display:grid;grid-template-columns:repeat(7,1fr)}.week button{border-radius:8px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.key i{display:inline-block;margin-right:6px;vertical-align:middle;background:var(--buy)}
+    @container (min-width:640px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@container (max-width:250px){.tiles{grid-template-columns:minmax(0,1fr)}}
     @media(hover:hover){.chips button:hover,.rail button:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}}.chips button:active,.rail button:active,.item:active,.loads button:active{opacity:.7}
     @container (max-width:240px){.row{grid-template-columns:minmax(0,1fr);gap:2px;overflow-wrap:anywhere}.row span:last-child{text-align:left}}
     @container (max-width:240px){.v{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0 14px}.v>span:nth-child(2){grid-row:2;grid-column:1/-1}.scale{margin:0}.big{font-size:32px}.phase em{display:block;margin:0}}
@@ -315,7 +323,7 @@
         this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card></ha-card>`;
         card = this.shadowRoot.querySelector("ha-card");
       }
-      card.innerHTML = `${alarm ? "" : `<h2>${esc(title)}</h2>`}${body}`;
+      card.innerHTML = `${alarm || this.constructor.ownTitle ? "" : `<h2>${esc(title)}</h2>`}${body}`;
       for (const icon of this.shadowRoot.querySelectorAll("ha-state-icon")) {
         icon.hass = this._hass;
         icon.stateObj = this._hass.states[icon.dataset.i];
@@ -362,7 +370,7 @@
       const rail = this.chosen().map((id) => {
         const s = this._hass.states[id], w = id.startsWith("sensor.") ? this.num(id) : null;
         const on = w !== null ? s.attributes.running ?? w > 10 : !!s && !["off", "unavailable", "unknown"].includes(s.state);
-        const value = w !== null ? (on ? `${this.t("running")}${w >= 1 ? `, ${this.kw(id, w)}` : ""}` : this.t("resting")) : s ? this._hass.formatEntityState?.(s) ?? s.state : this.t("unknown");
+        const value = w !== null ? (on ? `${this.t(w >= 1 ? "running" : "pausing")}${w >= 1 ? `, ${this.kw(id, w)}` : ""}` : this.t("resting")) : s ? this._hass.formatEntityState?.(s) ?? s.state : this.t("unknown");
         return `<button class="${on ? "on" : ""}" data-e="${esc(id)}"><ha-state-icon data-i="${esc(id)}"></ha-state-icon><b>${esc(this.nameOf(id))}</b><span>${esc(value)}</span></button>`;
       }).join("");
       return `<div class="hero">${power}${room}</div>${phases}${note ? `<p class="${bad ? "bad" : over.length || (n >= 0 && free[n] < 0) ? "" : "dim"}">${note}</p>` : ""}${rail ? `<div class="rail">${rail}</div>` : ""}`;
@@ -432,7 +440,7 @@
       const loads = list.map((l) => {
         const need = l.watts.map((w) => w / VOLT), sensor = l.entity?.startsWith("sensor.");
         const watts = sensor ? this.num(l.entity) : null, on = sensor ? watts > 50 : this._hass.states[l.entity]?.state === "on";
-        return { l, i: l.key, used: l.used, need, big: l.power > 0, watts, on, paused: sensor && !on && recent[l.entity] > 50, picked: !!this._sel?.has(l.key) };
+        return { l, i: l.key, used: l.used, need, big: l.power > 0, watts, on, paused: sensor && !on && (recent[l.entity] > 50 || !!this._hass.states[l.entity]?.attributes.running), picked: !!this._sel?.has(l.key) };
       });
       const now = free.map((f) => (f === null ? null : fuse - f));
       // An appliance that is on may be pausing: keep room for its whole power
@@ -898,7 +906,7 @@
       const w = a.watts.reduce((x, y) => x + y, 0), open = this._open === a.id, many = a.parts.length;
       const now = a.estimated ? this.t("about", { a: this.watt(a.now) }) : this.watt(a.now);
       const sub = many ? `${many > 1 ? this.t("partsN", { n: many }) : this.t("part1")}${a.now >= 1 ? `, ${now}` : ""}` : `${this.names(this.phasesOf(a.watts))}, ${this.t("about", { a: `${this.fmt(w / 1000)} kW` })}`;
-      const row = `<button class="item ${a.since ? "on" : ""}" data-h="open:${a.id}" aria-expanded="${open}"><ha-state-icon data-i="${esc(a.power || "")}"></ha-state-icon><span>${esc(a.name)}<br><span class="dim">${sub}</span></span><span class="${a.since ? "" : "off"}">${this.t(a.since ? "running" : "resting")}</span></button>`;
+      const row = `<button class="item ${a.since || a.paused ? "on" : ""}" data-h="open:${a.id}" aria-expanded="${open}"><ha-state-icon data-i="${esc(a.power || "")}"></ha-state-icon><span>${esc(a.name)}<br><span class="dim">${sub}</span></span><span class="${a.since || a.paused ? "" : "off"}">${this.t(a.paused ? "pausing" : a.since ? "running" : "resting")}</span></button>`;
       if (!open) return row;
       const sure = this._view?.cmd === "sure" && this._view.id === a.id;
       const edit = admin ? `${this.button(`add:${a.id}`, this.t("addPart"))}${a.since && (!many || a.parts.some((p) => !p.entity)) ? this.button(`wrong:${a.id}`, this.t("wasNot")) : ""}${this.button(`rename:${a.id}`, this.t("rename"))}${this.button(`${sure ? "forget" : "sure"}:${a.id}`, this.t(sure ? "forgetSure" : "forget"))}` : "";
@@ -950,9 +958,182 @@
     }
   }
 
+  /** Phases now, one day and the swings of a week, in kilowatts or amperes. Shows one thing at a time. */
+  class Swing extends Base {
+    static key = "swing";
+    static ownTitle = true;
+    static schema() { return [{ name: "unit", selector: { select: { mode: "dropdown", options: [{ value: "kW", label: "kW" }, { value: "A", label: "A" }] } } }]; }
+    connectedCallback() {
+      this._ro ??= new ResizeObserver(([r]) => {
+        const w = Math.round(r.contentRect.width);
+        if (w && w !== this._w) { this._w = w; if (this._config && this._hass) this.paint(); }
+      });
+      this.measure();
+    }
+    /** The element itself is inline and has no width. */
+    measure() { const card = this.shadowRoot.querySelector("ha-card"); if (card) this._ro?.observe(card); }
+    disconnectedCallback() { this._ro?.disconnect(); }
+    setConfig(config) { this._unit = null; super.setConfig(config); }
+    /** Amperes need the current of each phase. */
+    amps() { return !!this.e.current_l1 && (this._unit || this._config.unit) === "A"; }
+    act(what) {
+      const [cmd, arg] = what.split(":");
+      if (cmd === "unit") this._unit = arg;
+      else if (cmd === "phase") this._phase = arg === "" || Number(arg) === this._phase ? null : Number(arg);
+      else if (cmd === "day") this._day = Number(arg);
+      this._at = null;
+      this.paint();
+      this.shadowRoot.querySelector(`[data-h="${what}"]`)?.focus({ preventScroll: true });
+    }
+    /** Rows of the chosen phase or of the whole home as { t, min, mean, max } in the shown unit. */
+    series(data) {
+      const amps = this.amps(), k = amps ? 1 : 1000, p = this._phase ?? null;
+      const rows = (id) => (data?.[id] || []).filter((r) => r.mean !== null && r.min !== null && r.max !== null).map((r) => {
+        const [lo, mid, hi] = [r.min / k, r.mean / k, r.max / k];
+        // The direction of a current does not matter to the fuse
+        return amps && lo < 0 ? { t: r.start, min: hi > 0 ? 0 : -hi, mean: Math.abs(mid), max: Math.max(-lo, hi) } : { t: r.start, min: lo, mean: mid, max: hi };
+      });
+      if (p !== null) return rows(this.e[`${amps ? "current" : "power"}_l${p + 1}`]);
+      if (!amps) return rows(this.e.power_import);
+      const all = new Map();
+      for (const n of [1, 2, 3]) for (const r of rows(this.e[`current_l${n}`])) {
+        const o = all.get(r.t);
+        all.set(r.t, o ? { t: r.t, min: Math.max(o.min, r.min), mean: Math.max(o.mean, r.mean), max: Math.max(o.max, r.max) } : r);
+      }
+      return [...all.values()].sort((a, b) => a.t - b.t);
+    }
+    /** Statistics whose period moves on: the old ones stay on show while the new ones load. */
+    moving(name, start, end, period, ids) {
+      const data = this.stats(name, start, end, period, ids, ["min", "mean", "max"]), key = `${name}${ids}${end ?? ""}`;
+      this._old ??= {};
+      if (data) this._old[name] = { key, data };
+      return data || (this._old[name]?.key === key ? this._old[name].data : data);
+    }
+    scale(rows, limit) {
+      const high = Math.max(limit ? limit * 1.08 : 0, ...rows.map((r) => r.max), this.amps() ? 2 : 0.5), low = Math.min(0, ...rows.map((r) => r.min)), raw = (high - low) / 4;
+      const tens = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((x) => x * tens).find((x) => x >= raw);
+      return { step, high: Math.ceil(high / step - 1e-9) * step, low: low < -0.02 * high ? Math.floor(low / step) * step : 0 };
+    }
+    frame(W, H, top, bottom, { step, high, low }, limit) {
+      const y = (v) => H - bottom - ((v - low) / (high - low)) * (H - bottom - top), left = 28;
+      let g = "";
+      for (let v = low; v <= high + step / 2; v += step) g += `<path d="M${left} ${y(v)}H${W}" style="stroke:var(--divider-color)"/><text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${this.fmt(Math.abs(v) < 1e-9 ? 0 : v, step < 1 ? 1 : 0)}</text>`;
+      if (limit) g += `<path d="M${left} ${y(limit)}H${W}" style="stroke:var(--secondary-text-color);stroke-width:1.5;stroke-dasharray:6 4"/><text x="${left + 4}" y="${y(limit) - 5}">${this.t("mainFuse", { a: this.fmt(limit, 0) })}</text>`;
+      return { y, left, g };
+    }
+    value(v) { return `${this.fmt(v)} ${this.amps() ? "A" : "kW"}`; }
+    clock(ms) { const p = this.local(ms); return this.timeText(p.hour, p.minute); }
+    spark(rows, W, high, from) {
+      const H = 34, x = (t) => ((t - from) / (Date.now() - from)) * (W - 6), y = (v) => H - 3 - (Math.max(0, v) / high) * (H - 8);
+      if (rows.length < 2) return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"></svg>`;
+      const line = rows.map((r, i) => `${i ? "L" : "M"}${x(r.t).toFixed(1)} ${y(r.mean).toFixed(1)}`).join(""), last = rows[rows.length - 1];
+      return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${line}L${x(last.t).toFixed(1)} ${H}L${x(rows[0].t).toFixed(1)} ${H}Z" style="fill:var(--buy);opacity:.12"/><path d="${line}" fill="none" style="stroke:var(--buy);stroke-width:2;stroke-linejoin:round"/><circle cx="${x(last.t).toFixed(1)}" cy="${y(last.mean).toFixed(1)}" r="4" style="fill:var(--buy)"/></svg>`;
+    }
+    dayPlot(rows, from, to, W, limit) {
+      const H = 154, scale = this.scale(rows, limit), { y, left, g } = this.frame(W, H, 10, 20, scale, limit), x = (t) => left + ((t - from) / (to - from)) * (W - left - 2);
+      this._plot = { rows, x, y, from, to, W, left };
+      const twelve = this._hass.locale?.time_format === "12", hour = (h) => (twelve ? `${h % 12 || 12} ${h % 24 < 12 ? "AM" : "PM"}` : h);
+      let out = g + [0, 6, 12, 18, 24].map((h) => `<text x="${h === 24 ? W : left + (h / 24) * (W - left - 2)}" y="${H - 3}" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}">${hour(h)}</text>`).join("");
+      // A break in the readings is a break in the line
+      const runs = [];
+      for (const r of rows) { const run = runs[runs.length - 1]; if (run && r.t - run[run.length - 1].t <= 900000) run.push(r); else runs.push([r]); }
+      for (const run of runs) {
+        const p = (r, k) => `${x(r.t + 150000).toFixed(1)} ${y(r[k]).toFixed(1)}`;
+        out += `<path d="M${run.map((r) => p(r, "max")).join("L")}L${[...run].reverse().map((r) => p(r, "min")).join("L")}Z" style="fill:var(--buy);opacity:.3"/><path d="M${run.map((r) => p(r, "mean")).join("L")}" fill="none" style="stroke:var(--buy);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`;
+      }
+      let text = this.t("noDay");
+      if (rows.length) {
+        const top = rows.reduce((a, r) => (r.max > a.max ? r : a)), tx = x(top.t + 150000), ty = y(top.max), before = tx > W * 0.6, near = limit && Math.abs(ty - y(limit)) < 12;
+        text = this.t("peakAt", { a: this.value(top.max), b: this.clock(top.t) });
+        out += `<circle cx="${tx}" cy="${ty}" r="4" style="fill:var(--primary-text-color)"/><text class="s" x="${tx + (before ? -9 : 9)}" y="${ty + (near ? 19 : 4)}" text-anchor="${before ? "end" : "start"}">${esc(text)}</text>`;
+      } else out += `<text x="${(W + left) / 2}" y="${H / 2}" text-anchor="middle">${esc(this._loading ? this.t("loading") : text)}</text>`;
+      return `<div class="plot"><svg class="day" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(text)}">${out}<path class="hair" style="stroke:var(--primary-text-color)"/></svg></div>`;
+    }
+    weekPlot(rows, days, W, limit) {
+      const H = 174, scale = this.scale(rows, limit), { y, left, g } = this.frame(W, H, 20, 22, scale, limit), step = (W - left) / 7, chosen = this._day || 0;
+      const lang = this._hass.locale?.language, name = (ms, weekday) => new Intl.DateTimeFormat(lang, { weekday, timeZone: this.zone() }).format(ms);
+      let out = g, over = "";
+      days.slice(0, 7).forEach((from, i) => {
+        const own = rows.filter((r) => r.t >= from && r.t < days[i + 1]), x = left + step * (i + 0.5), offset = i - 6, on = offset === chosen;
+        if (on) out += `<rect x="${x - step / 2 + 1}" y="0" width="${step - 2}" height="${H}" rx="8" style="fill:var(--soft)"/>`;
+        let label = `${name(from, "long")}: ${this.t("noDayShort")}`;
+        if (own.length) {
+          const mid = own.map((r) => r.mean).sort((a, b) => a - b), at = (q) => mid[Math.round(q * (mid.length - 1))], low = Math.min(...own.map((r) => r.min)), high = Math.max(...own.map((r) => r.max)), mean = mid.reduce((a, b) => a + b) / mid.length;
+          const box = Math.max(5, y(at(0.1)) - y(at(0.9)));
+          out += `<rect x="${x - 4}" y="${y(high)}" width="8" height="${Math.max(2, y(low) - y(high))}" rx="4" style="fill:var(--buy);opacity:.3"/><rect x="${x - 8}" y="${y(at(0.9))}" width="16" height="${box}" rx="4" style="fill:var(--buy)"/><path d="M${x - 11} ${y(mean)}h22" style="stroke:var(--ha-card-background,var(--card-background-color,#fff));stroke-width:5"/><path d="M${x - 11} ${y(mean)}h22" style="stroke:var(--primary-text-color);stroke-width:2"/><text class="s ${on ? "bare" : ""}" x="${x}" y="${y(high) - 5}" text-anchor="middle">${this.fmt(high)}</text>`;
+          label = this.t("rangeOf", { a: name(from, "long"), b: this.value(low), c: this.value(high), d: this.value(mean) });
+        }
+        out += `<text class="bare ${on ? "s" : ""}" x="${x}" y="${H - 6}" text-anchor="middle">${esc(name(from, "short"))}</text>`;
+        over += `<button data-h="day:${offset}" aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(label)}"></button>`;
+      });
+      return `<div class="plot"><svg viewBox="0 0 ${W} ${H}" height="${H}" aria-hidden="true">${out}</svg><div class="week">${over}</div></div>`;
+    }
+    body() {
+      const title = this._config.title || this.t("swing"), amps = this.amps(), fuse = this.fuse(), unit = amps ? "A" : "kW", phases = !!this.e.power_l1;
+      if (!phases) this._phase = null;
+      const pair = this.e.current_l1 ? `<div class="tabs">${["kW", "A"].map((u) => `<button data-h="unit:${u}" aria-pressed="${u === unit}">${u}</button>`).join("")}</div>` : "";
+      const head = `<div class="ttl"><h2>${esc(title)}</h2>${pair}</div>`;
+      if (this.unavailable()) return `${head}<p>${this.t("noData")}</p>`;
+      const p = this._phase ?? null, watts = this.three("power"), current = this.three("current").map((a) => (a === null ? null : Math.abs(a))), most = current.indexOf(Math.max(...current.map((a) => a ?? 0)));
+      const digits = amps ? 1 : 2, now = amps ? current[p ?? most] : (p === null ? this.num(this.e.power_import) : watts[p]) / 1000;
+      const whole = this.t(amps ? "busiest" : ["production_hidden", "without_production"].includes(this.basis()) || this.num(this.e.power_export) > 0 ? "buying" : "home"), who = p === null ? whole : PHASES[p];
+      const id = this.e[p === null && !amps ? "power_import" : `${amps ? "current" : "power"}_l${(p ?? most) + 1}`];
+      const top = `<div class="now"><button data-e="${esc(id)}"><b class="big">${now === null || Number.isNaN(now) ? "–" : this.fmt(now, digits)}<small>${unit}</small></b><span class="dim">${esc(this.t("isNow", { a: who }))}${amps && p === null ? `: ${PHASES[most]}` : ""}</span></button>${p === null ? "" : `<button class="home" data-h="phase:">${this.t("home")}</button>`}</div>`;
+      const inner = Math.max(200, this._w || 366), wide = inner >= 640, W = wide ? Math.floor((inner - 32) / 2) : inner;
+      const ids = amps ? [1, 2, 3].map((n) => this.e[`current_l${n}`]) : [this.e.power_import, ...(phases ? [1, 2, 3].map((n) => this.e[`power_l${n}`]) : [])];
+      const day = this._day || 0, days = Array.from({ length: 8 }, (_, i) => this.midnight(i - 6)), from = days[day + 6], to = days[day + 7];
+      let tiles = "";
+      if (phases) {
+        const start = Math.floor(Date.now() / 300000) * 300000 - 10800000, recent = this.moving("recent", start, null, "5minute", ids), k = amps ? 1 : 1000;
+        const live = amps ? current : watts.map((w) => (w === null ? null : w / 1000));
+        const lines = [1, 2, 3].map((n) => [...(recent?.[this.e[`${amps ? "current" : "power"}_l${n}`]] || []).filter((r) => r.mean !== null && r.start >= start).map((r) => ({ t: r.start, mean: amps ? Math.abs(r.mean) : r.mean / k })), ...(live[n - 1] === null ? [] : [{ t: Date.now(), mean: live[n - 1] }])]);
+        const high = Math.max(amps ? 2 : 0.5, ...lines.flat().map((r) => r.mean)), side = inner < 218 ? inner - 20 : (inner - 16) / 3 - 20;
+        tiles = `<div class="tiles">${PHASES.map((name, n) => {
+          const a = current[n], state = fuse && a !== null ? (a > fuse ? "over" : a >= NEAR * fuse ? "near" : "") : "", kw = watts[n] === null ? "–" : `${this.fmt(watts[n] / 1000, 2)} kW`, am = a === null ? "–" : `${this.fmt(a)} A`;
+          const small = amps ? kw : a === null ? "" : fuse ? `${this.fmt(a)} / ${this.fmt(fuse, 0)} A` : am;
+          return `<button data-h="phase:${n}" aria-pressed="${p === n}" aria-label="${esc([name, kw, am, state && this.t(state === "over" ? "overWord" : "near")].filter(Boolean).join(", "))}"><b>${name}</b><span class="n">${live[n] === null ? "–" : this.fmt(live[n], digits)}<small>${unit}</small></span>${this.spark(lines[n], side, high, start)}${fuse && a !== null ? `<span class="use ${state}"><i style="width:${Math.min(100, (a / fuse) * 100)}%"></i></span>` : ""}<span class="dim">${small}</span>${state ? `<span class="dim">${this.t(state === "over" ? "overWord" : "near")}</span>` : ""}</button>`;
+        }).join("")}</div>`;
+      }
+      const limit = amps ? fuse : null, one = this.moving("day", from, day ? to : null, "5minute", ids), all = this.moving("week", days[0], null, "hour", ids);
+      this._loading = one === undefined;
+      const dayRows = this.series(one).filter((r) => r.t >= from && r.t < to);
+      // The hour that is going on has no hourly statistics yet
+      const week = this.series(all), rest = day ? [] : dayRows.filter((r) => r.t >= (week.length ? week[week.length - 1].t + 3600000 : from));
+      if (rest.length) week.push({ t: rest[0].t, min: Math.min(...rest.map((r) => r.min)), max: Math.max(...rest.map((r) => r.max)), mean: rest.reduce((a, r) => a + r.mean, 0) / rest.length });
+      const label = `${esc(who)}, ${unit}`, cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+      const named = day === 0 ? this.t("today") : day === -1 ? this.t("yesterday") : `${cap(new Intl.DateTimeFormat(this._hass.locale?.language, { weekday: "long", timeZone: this.zone() }).format(from))} ${this.dateText(from)}`;
+      const swatch = (w, h, style = "") => `<i style="width:${w}px;height:${h}px;${style}"></i>`;
+      return `${head}${top}${tiles}<div class="two"><div><h3>${esc(named)}<span class="read" data-label="${label}">${label}</span></h3>${this.dayPlot(dayRows, from, to, W, limit)}<div class="key"><span>${swatch(16, 2)}${this.t("mean")}</span><span>${swatch(16, 10, "border-radius:3px;opacity:.3")}${this.t("span")}</span></div></div><div><h3>${this.t("week")}<span>${label}</span></h3>${this.weekPlot(week, days, W, limit)}<div class="key"><span>${swatch(12, 12, "border-radius:3px")}${this.t("usual")}</span><span>${swatch(7, 14, "border-radius:4px;opacity:.3")}${this.t("span")}</span><span>${swatch(16, 2, "background:var(--primary-text-color)")}${this.t("mean")}</span></div></div></div>`;
+    }
+    /** A finger or a mouse on the day reads the value of that moment. */
+    after() {
+      this.measure();
+      const svg = this.shadowRoot.querySelector("svg.day"), read = this.shadowRoot.querySelector(".read");
+      if (!svg) return;
+      const show = () => {
+        const { rows, x, W, left, from, to } = this._plot, hair = svg.querySelector(".hair");
+        const t = this._at === null || this._at === undefined ? null : from + ((this._at * W - left) / (W - left - 2)) * (to - from) - 150000;
+        const r = t === null || !rows.length ? null : rows.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
+        read.textContent = r ? `${this.clock(r.t)}: ${this.value(r.mean)} (${this.fmt(r.min)}–${this.fmt(r.max)})` : read.dataset.label;
+        if (r) hair.setAttribute("d", `M${x(r.t + 150000)} 10V134`); else hair.removeAttribute("d");
+      };
+      const move = (ev) => { const box = svg.getBoundingClientRect(); this._at = (ev.clientX - box.left) / box.width; show(); };
+      svg.addEventListener("pointerdown", move);
+      svg.addEventListener("pointermove", move);
+      svg.addEventListener("pointerleave", (ev) => {
+        if (!svg.isConnected) return; // only painted again under the pointer
+        const at = this._at;
+        const clear = () => { if (this._at === at) { this._at = null; this.paint(); } };
+        if (ev.pointerType === "mouse") clear(); else setTimeout(clear, 5000);
+      });
+      show();
+    }
+  }
+
   window.customCards = window.customCards || [];
   for (const [tag, cls, key, trait] of [
     ["sahkotaulu-card", Board, "board", "power_import"],
+    ["sahkotaulu-swing-card", Swing, "swing", "power_import"],
     ["sahkotaulu-fit-card", Fit, "fit", "free_current"],
     ["sahkotaulu-appliances-card", Appliances, "appl", "power_l1"],
     ["sahkotaulu-flow-card", Flow, "flow", "power_import"],

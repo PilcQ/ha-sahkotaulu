@@ -146,6 +146,7 @@ class ApplianceBook:
                     "energy": entity(load, "energy"),
                     "similar": self.learner.mixed(load),
                     "now": load.power,
+                    "paused": load.paused or (load.since is not None and load.power < 1),
                     "total": load.total,
                     "runs": load.runs,
                     "estimated": load.estimated,
