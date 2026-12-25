@@ -10,8 +10,15 @@ from typing import Any
 import probatio
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfPower
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.const import (
+    ATTR_UNIT_OF_MEASUREMENT,
+    EVENT_HOMEASSISTANT_STOP,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+    UnitOfPower,
+)
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -69,7 +76,13 @@ class ApplianceBook:
         self.learner.read = self._read
         self.coordinator.learner = self.learner
         self.coordinator.on_learned = self.changed
-        self.coordinator.config_entry.async_on_unload(self.coordinator.async_add_listener(self._keep))
+        entry = self.coordinator.config_entry
+        entry.async_on_unload(self.coordinator.async_add_listener(self._keep))
+        entry.async_on_unload(self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._stopping))
+
+    async def _stopping(self, event: Event) -> None:
+        """Store the run that goes on, because a restart does not unload the entry."""
+        await self.async_save()
 
     @callback
     def _drop_strays(self) -> None:
@@ -300,11 +313,8 @@ def unique_id(coordinator: SahkotauluCoordinator, load_id: str, kind: str) -> st
 
 def _entry(hass: HomeAssistant, device_id: str) -> SahkotauluConfigEntry | None:
     device = dr.async_get(hass).async_get(device_id)
-    for entry_id in device.config_entries if device else ():
-        entry = hass.config_entries.async_get_entry(entry_id)
-        if entry and entry.domain == DOMAIN:
-            return entry
-    return None
+    entry = hass.config_entries.async_get_entry(device.config_entry_id) if device else None
+    return entry if entry and entry.domain == DOMAIN else None
 
 
 @callback

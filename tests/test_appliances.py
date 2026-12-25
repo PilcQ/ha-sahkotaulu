@@ -3,6 +3,7 @@
 import time
 
 import pytest
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import flush_store
@@ -198,3 +199,15 @@ async def test_unknown_load_can_be_removed(hass, entry, device, hass_ws_client):
     again = next(load for load in learner.findings if load is not kept)
     assert again.since is not None
     assert again.runs == []
+
+
+async def test_restart_keeps_the_energy_of_a_run(hass, entry, device, hass_ws_client, hass_storage):
+    """A restart of Home Assistant does not unload the entry, so it is stored when Home Assistant stops."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry)
+    entry.runtime_data.learner.appliances[0].kwh = 1.25
+    await client.close()
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+    (stored,) = (row for key, row in hass_storage.items() if key.startswith("sahkotaulu."))
+    assert stored["data"]["appliances"][0]["kwh"] == 1.25

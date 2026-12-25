@@ -678,3 +678,54 @@ def test_named_pump_is_known_in_other_weather(start):
     assert pump.since is None
     assert len(pump.runs) == runs + 1
     assert home.learner.findings == []
+
+
+def pump_with_a_helper(home: Home, before: float, after: float) -> None:
+    """Run a compressor. On phase 1 a small helper of 220 W goes on and off some seconds before or after it."""
+    helper = (220.0, 0.0, 0.0)
+    if before:
+        home.on = [helper]
+        home.run(before)
+    for n in range(130):
+        home.on = [helper, (810.0 + 1.5 * n, 1070.0 + 1.9 * n, 1000.0 + 1.9 * n)]
+        home.run(10)
+    if after:
+        home.on = [helper]
+        home.run(after)
+    home.on = []
+    home.run(7000)
+
+
+@pytest.mark.parametrize("before", [0, 10, 20, 40])
+@pytest.mark.parametrize("after", [0, 40])
+def test_named_pump_is_known_when_its_helper_switches_at_another_moment(before, after):
+    """One phase then tells another power than the two others, but it is the same pump."""
+    home = Home()
+    home.run(60)
+    pump = Load((1028.0, 1073.0, 1000.0), name="Lämpöpumppu")
+    home.learner.appliances.append(pump)
+    for runs in (1, 2, 3):
+        pump_with_a_helper(home, before, after)
+        assert home.learner.findings == []
+        assert len(pump.runs) == runs
+        assert 1250 < pump.runs[-1][1] < 1400
+    assert pump.drop is not None
+
+
+def test_running_unknown_load_is_moved_to_a_known_pump():
+    """The appliance goes on running and its switch-off is seen."""
+    home = Home()
+    pump = home.teach("Lämpöpumppu", (1033.0, 1033.0, 1033.0))
+    home.on.clear()
+    home.run(700)
+    home.on = [(850.0, 850.0, 850.0)]
+    home.run(60)
+    (other,) = home.learner.findings
+    since = other.since
+    assert home.learner.merge(other, pump)
+    assert pump.since == since
+    home.run(600)
+    home.on = []
+    home.run(60)
+    assert pump.since is None
+    assert len(pump.runs) == 2

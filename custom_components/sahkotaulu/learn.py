@@ -34,6 +34,7 @@ CREEP = (0.75, 1.4)  # how much the power of a compressor may change during a ru
 STARTS = (0.8, 1.25)  # start powers of one compressor against each other
 RUNS_MAX = 100
 RUNS_KEPT = 8 * 86400.0  # older runs than this are dropped when there are more than 30
+ODD = 0.3  # how much one phase may differ from the two others when a small helper switches at another moment
 SLACK = 60.0
 LONGEST_RUN = 24 * 3600.0
 TEACH_TIME = 180.0
@@ -137,12 +138,31 @@ def distance(delta: Watts, fingerprint: Watts) -> float | None:
     return away if away <= TOLERANCE * _largest(fingerprint) + SLACK else None
 
 
+def common(ratios: list[float], spread: float) -> float | None:
+    """Return how much three phases have changed together, or None when they have not.
+
+    One phase may differ, because a pump or a heater inside the appliance switches a little earlier or later.
+    """
+    a, b, c = sorted(ratios)
+    low = b - a <= c - b
+    if (b - a if low else c - b) >= spread:
+        return None
+    if c - a < spread:
+        return (a + b + c) / 3
+    return (a + b) / 2 if low and c - b <= ODD else (b + c) / 2 if not low and b - a <= ODD else None
+
+
 def varies(delta: Watts, load: Load) -> bool:
     """Whether a rise is that of a compressor, which starts with a different power in different weather."""
-    if load.drop is None or not _three_phase(load):
+    if not _three_phase(load):
         return False
-    ratios = [now / before for now, before in zip(delta, load.watts, strict=True)]
-    return all(STARTS[0] <= x <= STARTS[1] for x in ratios) and max(ratios) - min(ratios) < 0.1
+    change = common([now / before for now, before in zip(delta, load.watts, strict=True)], 0.1)
+    if change is None:
+        return False
+    if load.drop is None:  # not known to vary: two phases must fit as such
+        slack = TOLERANCE * _largest(load.watts) + SLACK
+        return sum(abs(away) <= slack for away in _minus(delta, load.watts)) >= 2
+    return STARTS[0] <= change <= STARTS[1]
 
 
 def clean(delta: Watts) -> Watts:
@@ -658,8 +678,8 @@ class Learner:
                 near.append((0.0, load))
             elif (ratios := change(load)) and all(CREEP[0] <= x <= CREEP[1] for x in ratios):
                 # All phases creep alike. A single phase says too little: it may be another appliance
-                if len(ratios) == 3 and max(ratios) - min(ratios) < 0.15:
-                    near.append((abs(ratios[0] - 1), load))
+                if len(ratios) == 3 and (together := common(ratios, 0.15)) is not None:
+                    near.append((abs(together - 1), load))
         if not near:
             return None
         load = min(near, key=lambda pair: pair[0])[1]
