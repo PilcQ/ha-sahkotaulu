@@ -794,6 +794,21 @@ class Learner:
         to.follow(self._last or 0.0)
         return True
 
+    def merge(self, load: Load, to: Load) -> bool:
+        """Move the runs of an unknown load to a known appliance, because the user tells that they are the same."""
+        if load not in self.findings or to not in self.appliances or to.parts:
+            return False
+        self.findings.remove(load)
+        now = self._last or 0.0
+        runs = sorted([*to.runs, *load.runs])[-RUNS_MAX:]
+        to.runs = [run for n, run in enumerate(runs) if n >= len(runs) - 30 or now - run[0] < RUNS_KEPT]
+        if to.since is None and load.since is not None:
+            to.start(load.since)
+        # It starts with different powers, as a compressor does
+        if to.drop is None and _three_phase(to):
+            to.drop = load.drop or to.watts
+        return True
+
     def gather(self, name: str, entities: dict[str, float | None], to: Load | None = None) -> Load | None:
         """Add entities, with their power when they do not tell it, to an appliance or to a new one."""
         have = {part.entity for load in self.appliances for part in load.parts}

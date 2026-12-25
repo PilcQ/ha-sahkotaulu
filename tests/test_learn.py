@@ -632,3 +632,49 @@ def test_unknown_load_is_not_taken_for_plates():
     home.use((0.0, 600.0, 0.0), 300)
     assert stove.power == 0
     assert len(home.learner.findings) == 1
+
+
+def test_unknown_run_is_moved_to_a_known_pump():
+    """The runs move, and the pump is known from now on although it starts with another power."""
+    home = Home()
+    pump = home.teach("Lämpöpumppu", (1033.0, 1033.0, 1033.0))
+    home.on.clear()
+    home.run(700)
+    home.use((880.0, 880.0, 880.0), 1400)
+    (other,) = home.learner.findings
+    assert home.learner.merge(other, pump)
+    assert home.learner.findings == []
+    assert len(pump.runs) == 2
+    assert pump.runs == sorted(pump.runs)
+    for watts in (880.0, 1100.0, 900.0):
+        home.on.append((watts, watts, watts))
+        home.run(60)
+        assert pump.since is not None
+        home.on.clear()
+        home.run(700)
+        assert pump.since is None
+    assert home.learner.findings == []
+    assert len(pump.runs) == 5
+    assert not home.learner.merge(other, pump)
+
+
+@pytest.mark.parametrize("start", [900.0, 1000.0, 1100.0, 1200.0])
+def test_named_pump_is_known_in_other_weather(start):
+    """A pump that has been named from its runs is found also when it starts with another power."""
+    home = Home()
+    for _ in range(3):
+        pump_run(home)
+        home.run(3600)
+    (pump,) = home.learner.findings
+    home.learner.name(pump.id, "Lämpöpumppu")
+    runs = len(pump.runs)
+    for n in range(8):
+        w = start * (1 + 0.2 * n / 7)
+        home.on[:] = [(w, w, w)]
+        home.run(170)
+        assert pump.since is not None
+    home.on.clear()
+    home.run(120)
+    assert pump.since is None
+    assert len(pump.runs) == runs + 1
+    assert home.learner.findings == []

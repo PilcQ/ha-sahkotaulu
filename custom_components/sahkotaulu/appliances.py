@@ -257,6 +257,9 @@ class ApplianceBook:
                     return False
                 if known:
                     self._remove_sensors(load)
+            elif action == "merge" and owner is None and (same := learner.find(to or "")):
+                if not learner.merge(load, same):
+                    return False
             elif action == "rename" and name and owner:
                 load.name = name
             elif action == "forget" and owner and len(owner.parts) > 1:
@@ -350,6 +353,7 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
                 "forget",
                 "add_parts",
                 "join",
+                "merge",
                 "gather",
             ]
         ),
