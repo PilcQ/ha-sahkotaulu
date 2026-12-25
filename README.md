@@ -12,9 +12,9 @@
 [![Stars](https://img.shields.io/github/stars/PilcQ/ha-sahkotaulu)](https://github.com/PilcQ/ha-sahkotaulu/stargazers)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
 
-Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtuu päälle. Se lukee Cozify HANia suoraan kotiverkosta tai kokoaa minkä tahansa muun mittarin Home Assistantin sensoreista.
+Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtuu päälle. Se lukee Cozify HANia suoraan kotiverkosta. Myös mikä tahansa muu HAN-mittari tai laite käy, kunhan se pystyy tuomaan tiedot Home Assistantiin. **Kaikkien kolmen vaiheen tiedot tarvitaan.**
 
-*In English: a switchboard for Home Assistant. Reads a Cozify HAN locally, or any other meter through its sensors. The user interface is in Finnish and English.*
+*In English: a switchboard for Home Assistant. Reads a Cozify HAN locally, or any other HAN meter or device that can bring its data to Home Assistant. Data of all three phases is needed. The user interface is in Finnish and English.*
 
 ![Kortit](docs/kortit.png)
 
@@ -31,7 +31,7 @@ Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: n
 Asetukset, Laitteet ja palvelut, Lisää integraatio, Sähkötaulu.
 
 - **Cozify HAN** löytyy yleensä itsestään. Muuten anna sen osoite. Pääsulakkeen koko luetaan lukijasta. Lukijan oma sivu avautuu Sähkötaulu-kortin kulmasta ja laitteen sivulta, kun olet samassa verkossa.
-- **Muu mittari:** valitse sensorit, jotka mittarilla on. Vain teho on pakollinen. Valitse myös, mittaako se koko taloa, tuotantoa vai yhtä laitetta tai ryhmää.
+- **Muu mittari:** valitse sensorit, jotka mittarilla on. Anna päämittarille kaikkien kolmen vaiheen teho, virta ja jännite. Asetuksissa pakollinen on vain kokonaisteho, mutta ilman vaiheita suurin osa korteista jää vajaiksi. Valitse myös, mittaako se koko taloa, tuotantoa vai yhtä laitetta tai ryhmää.
 
 Integraation asetuksista voi muuttaa pääsulakkeen, tunnin tehorajan ja hinnan.
 
