@@ -88,40 +88,41 @@
   const NEAR = 0.8;
 
   const CSS = `
-    :host{--buy:#2470d8;--sun:#e39a00;--price:#7a4bd1;--warn:#e08a00;--bad:var(--error-color,#c42626);--ink:color-mix(in srgb,var(--primary-text-color) 78%,transparent);--soft:color-mix(in srgb,var(--primary-text-color) 8%,transparent)}
-    :host(.dark){--buy:#4a94f5;--sun:#f0b02e;--price:#a583f0;--warn:#f0a020;--soft:color-mix(in srgb,var(--primary-text-color) 12%,transparent)}
-    ha-card{padding:20px;height:100%;box-sizing:border-box;color:var(--primary-text-color);display:flex;flex-direction:column;container-type:inline-size;overflow:hidden}
-    h2{font-size:15px;font-weight:500;line-height:1.3;margin:0 0 10px;color:var(--secondary-text-color)}
-    p{margin:12px 0 0;line-height:1.45}.dim{color:var(--secondary-text-color);font-size:14px}.bad{color:var(--bad);font-weight:600}
+    /* The colours of the Energy dashboard and the theme: blue is bought, orange own production, violet sold */
+    :host{--buy:var(--energy-grid-consumption-color,#488fc2);--sun:var(--energy-solar-color,#ff9800);--sell:var(--energy-grid-return-color,#8353d1);--price:var(--teal-color,#009688);--warn:var(--warning-color,#ffa600);--bad:var(--error-color,#db4437);--load:var(--buy);--accent:var(--primary-color,#009ac7);--soft:color-mix(in srgb,var(--primary-text-color) 7%,transparent);-webkit-tap-highlight-color:transparent}
+    :host(.dark){--soft:color-mix(in srgb,var(--primary-text-color) 11%,transparent)}
+    ha-card{padding:16px;font-size:var(--ha-font-size-m,14px);line-height:1.45;height:100%;box-sizing:border-box;color:var(--primary-text-color);display:flex;flex-direction:column;container-type:inline-size;overflow:hidden}
+    h2{font-size:var(--ha-font-size-l,16px);font-weight:500;line-height:1.3;margin:0 0 8px;color:var(--secondary-text-color)}
+    p{margin:12px 0 0;line-height:1.45}.dim{color:var(--secondary-text-color)}.bad{color:var(--bad);font-weight:600}
     button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer;min-width:0}
-    button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px;border-radius:6px}
-    .hero{display:flex;flex-wrap:wrap;gap:12px 40px;margin-bottom:22px}.hero button,.hero div{display:block}.hero span{display:block;font-size:14px;color:var(--secondary-text-color);margin-top:2px}
-    .big{display:block;font-size:40px;font-weight:500;letter-spacing:-.025em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}.big small{font-size:.5em;letter-spacing:0;margin-left:.2em;color:var(--secondary-text-color);font-weight:500}
-    .phases{display:grid;gap:14px}.phase{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;width:100%;font-variant-numeric:tabular-nums;font-size:15px}.phase b{font-weight:600}.phase em{font-style:normal;font-size:13px;color:var(--secondary-text-color);margin-left:6px}.phase>span:nth-child(2){text-align:right}
-    .strip{grid-column:1/-1;height:26px;position:relative;border-radius:5px;overflow:hidden;background:var(--soft);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)));mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)))}
-    .strip i{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width .4s,left .4s}.strip i.add{background:var(--buy)}.near .strip i:not(.add){background:linear-gradient(90deg,var(--ink) 0 var(--edge),var(--warn) var(--edge))}.sells .strip i{background:var(--sun)!important}.over .strip i{background:var(--bad)!important}.over b,.over em{color:var(--bad)}
+    button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}h3{font-size:var(--ha-font-size-xl,20px);font-weight:500;line-height:1.3;margin:0}ha-state-icon{--mdc-icon-size:24px;--ha-icon-display:block}
+    .hero{display:flex;flex-wrap:wrap;gap:12px 40px;margin-bottom:20px}.hero button,.hero div{display:block}.hero span{display:block;font-size:14px;color:var(--secondary-text-color);margin-top:2px}
+    .big{display:block;font-size:36px;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.big small{font-size:18px;margin-left:4px;color:var(--secondary-text-color)}
+    .phases{display:grid;gap:12px}.phases.cmp{--load:var(--state-inactive-color,#9e9e9e)}.phase{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;width:100%;font-variant-numeric:tabular-nums}.phase b{font-weight:500}.phase em{font-style:normal;font-size:13px;color:var(--secondary-text-color);margin-left:6px}.phase>span:nth-child(2){text-align:right}
+    .strip{grid-column:1/-1;height:24px;position:relative;border-radius:6px;overflow:hidden;background:var(--soft);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)));mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)))}
+    .strip i{position:absolute;inset:0 auto 0 0;background:var(--load);transition:width .4s,left .4s}.strip i.add{background:var(--buy)}.near .strip i:not(.add){background:linear-gradient(90deg,var(--load) 0 var(--edge),var(--warn) var(--edge))}.sells .strip i{background:var(--sell)!important}.over .strip i{background:var(--bad)!important}.over b,.over em{color:var(--bad)}
     .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:22px}
-    .rail button{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 10px;align-items:center;align-content:center;background:var(--soft);border-radius:12px;padding:10px 8px 10px 10px;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
-    .rail ha-state-icon{grid-row:1/3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;--mdc-icon-size:22px;--ha-icon-display:block;color:var(--secondary-text-color);background:var(--soft)}.rail .on ha-state-icon{background:var(--primary-text-color);color:var(--card-background-color,#fff)}.rail b{font-weight:500}.rail span{font-size:14px;color:var(--secondary-text-color)}
-    .loads{display:grid;margin-top:20px}.loads button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;padding:6px 0;border-top:1px solid var(--divider-color);line-height:1.3}.loads button[disabled]{cursor:default}.loads .dim{display:block}.loads button>span:last-child{text-align:right;font-size:14px;color:var(--secondary-text-color)}.loads button>span.bad:last-child{color:var(--bad)}
-    .tick{width:22px;height:22px;border-radius:50%;border:2px solid var(--secondary-text-color);box-sizing:border-box;display:grid;place-items:center}[aria-pressed=true] .tick{background:var(--buy);border-color:var(--buy)}[aria-pressed=true] .tick::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}[disabled] .tick{border-style:dotted}
-    .btn{display:block;width:100%;min-height:46px;border-radius:23px;padding:8px 16px;text-align:center;background:var(--soft);font-weight:500;margin-top:10px;box-sizing:border-box}.btn.go{background:var(--buy);color:#fff}:host(.dark) .btn.go{color:#08111f}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
-    .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--soft)}
-    input{font:inherit;color:inherit;width:100%;box-sizing:border-box;height:46px;border-radius:10px;border:1px solid var(--secondary-text-color);background:transparent;padding:0 14px}input:focus{outline:2px solid var(--buy);outline-offset:1px}
-    .ask{border-bottom:1px solid var(--divider-color);padding-bottom:20px;margin-bottom:8px}.ask h3{font-size:20px;font-weight:600;margin:0 0 8px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:52px;border-top:1px solid var(--divider-color)}.item:first-child{border-top:0}.item>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.item .off{color:var(--secondary-text-color)}.more{padding-bottom:14px}
-    .danger{background:#b3161b;color:#fff;margin:-20px;padding:20px;flex:1}.danger h3{font-size:26px;line-height:1.15;font-weight:600;margin:0}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}
-    .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--divider-color);width:100%;line-height:1.35}.row:first-of-type{border-top:0}.row span:last-child{text-align:right}
-    .v{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;width:100%;font-variant-numeric:tabular-nums}.v b{font-weight:600}
-    .v>span:nth-child(2){height:12px;border-radius:6px;background:var(--soft);position:relative}.v u{position:absolute;top:0;bottom:0;left:21.25%;width:57.5%;background:color-mix(in srgb,var(--primary-text-color) 16%,transparent)}.v s{position:absolute;top:-4px;bottom:-4px;left:50%;width:1px;background:var(--secondary-text-color)}.v i{position:absolute;width:18px;height:18px;border-radius:50%;top:-6px;margin-left:-12px;border:3px solid var(--card-background-color,#fff);background:var(--primary-text-color);transition:left .4s}.v.bad i{background:var(--bad)}
+    .rail button{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 10px;align-items:center;align-content:center;min-height:56px;box-sizing:border-box;background:var(--soft);border-radius:var(--ha-border-radius-lg,12px);padding:8px 10px;line-height:1.35;overflow-wrap:anywhere}
+    .rail ha-state-icon{grid-row:1/3}.rail ha-state-icon,.item ha-state-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;--tile:var(--state-inactive-color,#9e9e9e);color:var(--tile);background:color-mix(in srgb,var(--tile) 20%,transparent)}.on ha-state-icon{--tile:var(--state-active-color,#ffc107)!important}.rail b{font-weight:500}.rail span{font-size:var(--ha-font-size-s,12px)}
+    .loads{display:grid;margin-top:20px}.loads button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;padding:6px 0;line-height:1.35}.loads button[disabled]{cursor:default}.loads .dim{display:block}.loads button>span:last-child{text-align:right;color:var(--secondary-text-color)}.loads button>span.bad:last-child{color:var(--bad)}
+    .tick{width:20px;height:20px;border-radius:4px;border:2px solid var(--secondary-text-color);box-sizing:border-box;display:grid;place-items:center}[aria-pressed=true] .tick{background:var(--accent);border-color:var(--accent)}[aria-pressed=true] .tick::after{content:"";width:5px;height:9px;border:solid var(--text-primary-color,#fff);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}[disabled] .tick{border-style:dotted}
+    ha-button{display:block;width:100%;margin-top:8px}ha-button:not(:defined){box-sizing:border-box;min-height:40px;padding:9px 16px;text-align:center;border-radius:9999px;background:var(--soft);font-weight:500;cursor:pointer}ha-button.go:not(:defined){background:var(--accent);color:var(--text-primary-color,#fff)}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 8px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{min-height:40px;padding:0 14px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color)}
+    input{font:inherit;color:inherit;width:100%;box-sizing:border-box;height:48px;font-size:16px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color);background:var(--soft);padding:0 14px}input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+    .ask{border-bottom:1px solid var(--divider-color);padding-bottom:16px;margin-bottom:8px}.ask .big{margin-top:8px}.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;line-height:1.35}.item>span:last-child{text-align:right}.item .off{color:var(--secondary-text-color)}.more{padding-bottom:12px}
+    .danger{background:#b3161b;color:#fff;margin:-16px;padding:16px;flex:1}.danger h3{font-size:24px;line-height:1.2}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}
+    .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0;width:100%;line-height:1.35}.row span:last-child{text-align:right}
+    .v{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;width:100%;font-variant-numeric:tabular-nums}.v b{font-weight:500}
+    .v>span:nth-child(2){height:12px;border-radius:6px;background:var(--soft);position:relative}.v u{position:absolute;top:0;bottom:0;left:21.25%;width:57.5%;background:color-mix(in srgb,var(--primary-text-color) 16%,transparent)}.v s{position:absolute;top:-4px;bottom:-4px;left:50%;width:1px;background:var(--secondary-text-color)}.v i{position:absolute;width:18px;height:18px;border-radius:50%;top:-6px;margin-left:-12px;border:3px solid var(--card-background-color,#fff);background:var(--success-color,#43a047);transition:left .4s}.v.bad i{background:var(--bad)}
     .scale{position:relative;height:18px;margin:0 66px 0 36px;font-size:13px;color:var(--secondary-text-color)}.scale span{position:absolute;transform:translateX(-50%)}
     svg{display:block;width:100%}svg text{fill:var(--primary-text-color);font-size:14px;font-family:inherit}svg .d{fill:var(--secondary-text-color)}
     .bar{position:relative;margin:18px 0 36px}.bar .strip{display:block}.strip i.ahead{opacity:.38}.bar u{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--primary-text-color)}.bar u span{position:absolute;top:42px;right:0;transform:translateX(50%);white-space:nowrap;font-size:13px;color:var(--secondary-text-color)}
-    .tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--soft)}.tabs [aria-pressed=true]{background:var(--primary-text-color);color:var(--card-background-color,#fff)}
-    .head{margin:0 0 8px;min-height:2.8em}.head b{font-size:20px;font-weight:600}.sum{font-weight:600;border-top:2px solid var(--primary-text-color)}.dial{max-width:340px;margin:0 auto}.dial [data-h]{cursor:pointer;outline:0}.dial [data-h]:focus-visible .hit{stroke:var(--primary-color);stroke-width:2}
-    .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:72px;align-items:end;margin-top:14px}.nights i{background:var(--buy);border-radius:3px 3px 0 0;min-height:2px;opacity:.6}
-    @container (max-width:380px){.rail button{font-size:14px;column-gap:8px}.rail span{font-size:13px}}
+    .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-bottom:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);overflow:hidden}.tabs button{min-height:40px;text-align:center;font-weight:500;border-radius:var(--ha-border-radius-lg,12px)}.tabs [aria-pressed=true]{background:var(--accent);color:var(--text-primary-color,#fff)}
+    .head{margin:0 0 8px;min-height:2.8em}.head b{font-size:20px;font-weight:500}.sum{font-weight:500;border-top:1px solid var(--divider-color)}.dial{max-width:340px;margin:0 auto}.dial [data-h]{cursor:pointer;outline:0}.dial [data-h]:focus-visible .hit{stroke:var(--accent);stroke-width:2}
+    .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:72px;align-items:end;margin-top:14px}.nights i{background:var(--buy);border-radius:4px 4px 0 0;min-height:2px}
+    @media(hover:hover){.chips button:hover,.rail button:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}}.chips button:active,.rail button:active,.item:active,.loads button:active{opacity:.7}
     @container (max-width:240px){.row{grid-template-columns:minmax(0,1fr);gap:2px;overflow-wrap:anywhere}.row span:last-child{text-align:left}}
-    @container (max-width:240px){.v{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0 14px}.v>span:nth-child(2){grid-row:2;grid-column:1/-1}.scale{margin:0}.big{font-size:34px}.phase em{display:block;margin:0}}
+    @container (max-width:240px){.v{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0 14px}.v>span:nth-child(2){grid-row:2;grid-column:1/-1}.scale{margin:0}.big{font-size:32px}.phase em{display:block;margin:0}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}`;
 
   /** The meter's entities by what they are, so renamed entities still work. */
@@ -145,12 +146,14 @@
       this.attachShadow({ mode: "open" });
       this.shadowRoot.addEventListener("click", (ev) => {
         const act = ev.target.closest?.("[data-h]");
-        if (act) return this.act(act.dataset.h);
+        if (act) { this.feel("light"); return this.act(act.dataset.h); }
         const id = ev.target.closest?.("[data-e]")?.dataset.e;
         if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
       });
     }
     act() {}
+    /** The Home Assistant app vibrates the phone for this event, as with its own cards. */
+    feel(kind) { this.dispatchEvent(new CustomEvent("haptic", { detail: kind, bubbles: true, composed: true })); }
     static getStubConfig(hass) {
       const device = mainMeter(hass);
       return device ? { device } : {};
@@ -293,6 +296,10 @@
       if (!Object.keys(this.e).length) body = `<p>${this.t("noMeter")}</p>`;
       else body = this.body();
       this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>${alarm ? "" : `<h2>${esc(title)}</h2>`}${body}</ha-card>`;
+      for (const icon of this.shadowRoot.querySelectorAll("ha-state-icon")) {
+        icon.hass = this._hass;
+        icon.stateObj = this._hass.states[icon.dataset.i];
+      }
       this.after?.();
     }
     fuse() { return Number(this._hass.states[this.e.free_current]?.attributes.main_fuse) || null; }
@@ -336,16 +343,9 @@
         const s = this._hass.states[id], w = id.startsWith("sensor.") ? this.num(id) : null;
         const on = w !== null ? w > 10 : !!s && !["off", "unavailable", "unknown"].includes(s.state);
         const value = w !== null ? (on ? `${this.t("running")}, ${this.kw(id, w)}` : this.t("resting")) : s ? this._hass.formatEntityState?.(s) ?? s.state : this.t("unknown");
-        return `<button class="${on ? "on" : ""}" data-e="${esc(id)}"><ha-state-icon></ha-state-icon><b>${esc(this.nameOf(id))}</b><span>${esc(value)}</span></button>`;
+        return `<button class="${on ? "on" : ""}" data-e="${esc(id)}"><ha-state-icon data-i="${esc(id)}"></ha-state-icon><b>${esc(this.nameOf(id))}</b><span>${esc(value)}</span></button>`;
       }).join("");
       return `<div class="hero">${power}${room}</div>${phases}${note ? `<p class="${bad ? "bad" : over.length || (n >= 0 && free[n] < 0) ? "" : "dim"}">${note}</p>` : ""}${rail ? `<div class="rail">${rail}</div>` : ""}`;
-    }
-    after() {
-      this.shadowRoot.querySelectorAll(".rail button").forEach((b) => {
-        const icon = b.querySelector("ha-state-icon");
-        icon.hass = this._hass;
-        icon.stateObj = this._hass.states[b.dataset.e];
-      });
     }
   }
 
@@ -422,7 +422,7 @@
         return `<button ${busy ? "disabled" : `data-h="${x.i}" aria-pressed="${x.picked}"`}><span class="tick"></span><span>${esc(x.l.name)}<span class="dim">${this.fmt(Number(x.l.power) / 1000 || 0)} kW, ${x.used.length === 3 ? this.t("three").toLowerCase() : this.names(x.used.map((n) => PHASES[n]))}</span></span><span class="${!busy && !x.picked && v?.left < 0 ? "bad" : ""}">${text}</span></button>`;
       }).join("");
       const basis = { production_hidden: "hidden", without_production: "sunStops" }[this.basis()];
-      return `<div aria-live="polite"><b class="big ${all?.left < 0 ? "bad" : ""}">${head}</b><p style="margin:4px 0 18px">${sub}</p></div><div class="phases">${base.map((a, n) => this.strip(n, a, add[n], fuse, "div")).join("")}</div><div class="loads">${rows}</div><p class="dim">${basis ? `${this.t(basis)} ` : ""}${this.t("groupFuse")}</p>`;
+      return `<div aria-live="polite"><b class="big ${all?.left < 0 ? "bad" : ""}">${head}</b><p style="margin:4px 0 18px">${sub}</p></div><div class="phases cmp">${base.map((a, n) => this.strip(n, a, add[n], fuse, "div")).join("")}</div><div class="loads">${rows}</div><p class="dim">${basis ? `${this.t(basis)} ` : ""}${this.t("groupFuse")}</p>`;
     }
   }
 
@@ -455,14 +455,14 @@
       let left = Math.max(0, total - sold);
       for (const [id, n, v] of loads.map(([id, n]) => [id, n, this.num(id) || 0]).sort((a, b) => b[2] - a[2])) {
         const part = Math.min(left, v); // meters are not read at the same moment
-        if (part >= 5) out.push({ n, v: part, id, about: this.guessed(id) });
+        if (part >= 5) out.push({ n, v: part, id, about: this.guessed(id), c: "var(--state-icon-color,#44739e)" });
         left -= part;
       }
       // Nothing is known about the appliances yet: the phases are all that the meter tells
       const watts = this.three("power"), blank = !loads.length && !blind && src.length === 1 && watts.every((w) => w !== null && w >= 0) && sold < 5;
-      if (blank) watts.forEach((w, n) => { if (w >= 5) out.push({ n: this.t("phase", { p: PHASES[n] }), v: w, id: this.e[`power_l${n + 1}`] }); });
+      if (blank) watts.forEach((w, n) => { if (w >= 5) out.push({ n: this.t("phase", { p: PHASES[n] }), v: w, id: this.e[`power_l${n + 1}`], c: "var(--state-icon-color,#44739e)" }); });
       else if (left >= 5) out.push({ n: this.t(loads.length ? "unnamed" : "other"), v: left });
-      if (sold >= 5) out.push({ n: this.t("sale"), v: Math.min(sold, total), id: this.e.power_export });
+      if (sold >= 5) out.push({ n: this.t("sale"), v: Math.min(sold, total), id: this.e.power_export, c: "var(--sell)" });
       const shown = src.filter((s) => s.v >= 5), sum = out.reduce((a, o) => a + o.v, 0);
       svg.nextElementSibling.hidden = sum > 0 && !blind && !blank;
       svg.nextElementSibling.textContent = this.t(!(sum > 0) ? "idle" : blind ? "ownPart" : "nothingShort");
@@ -490,7 +490,7 @@
       }
       for (const o of out) {
         const mid = o.y + (o.v * k) / 2;
-        h += `<g ${o.id ? `data-e="${esc(o.id)}"` : ""}><title>${esc(o.n)}: ${kw(o.v)}</title><rect x="${x1}" y="${o.y}" width="8" height="${Math.max(2, o.v * k)}" rx="2" style="fill:var(--primary-text-color)"/><text x="${x1 + 16}" y="${mid - 3}">${esc(cut(o.n, wide - 16))}</text><text class="d" x="${x1 + 16}" y="${mid + 14}">${o.about ? this.t("about", { a: `${this.fmt(o.v / 1000)} kW` }) : kw(o.v)}</text></g>`;
+        h += `<g ${o.id ? `data-e="${esc(o.id)}"` : ""}><title>${esc(o.n)}: ${kw(o.v)}</title><rect x="${x1}" y="${o.y}" width="8" height="${Math.max(2, o.v * k)}" rx="2" style="fill:${o.c || "var(--state-inactive-color,#9e9e9e)"}"/><text x="${x1 + 16}" y="${mid - 3}">${esc(cut(o.n, wide - 16))}</text><text class="d" x="${x1 + 16}" y="${mid + 14}">${o.about ? this.t("about", { a: `${this.fmt(o.v / 1000)} kW` }) : kw(o.v)}</text></g>`;
       }
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.style.height = `${H}px`;
@@ -500,7 +500,6 @@
 
   class Volt extends Base {
     static key = "volt";
-    getGridOptions() { return { columns: 6, min_columns: 6 }; }
     static schema() { return [{ name: "phone", selector: { text: { type: "tel" } } }]; }
     alarm() { return this.isOn("neutral_fault"); }
     danger(volts) {
@@ -612,7 +611,7 @@
       const peak = this.num(this.e.month_peak), when = Date.parse(this._hass.states[this.e.month_peak]?.attributes.hour_start), over = f > limit;
       const top = Math.max(limit * 1.25, f), used = ((a.average_so_far ?? f) * (Date.now() % 3600000)) / 3600000, w = (v) => Math.min(100, (v / top) * 100), lim = this.fmt(limit / 1000, limit % 1000 ? 1 : 0);
       const start = Number.isFinite(when) ? this.local(when).hour : 0;
-      return `<button class="big ${over ? "bad" : ""}" data-e="${esc(this.e.hour_forecast)}">${this.fmt(f / 1000)} kW</button><p class="${over ? "bad" : ""}" style="margin-top:4px">${this.t(over ? "exceeds" : "stays", { a: lim })}</p><div class="bar"><span class="strip" style="--n:${top / (500 * Math.ceil(top / 15000))}"><i class="add" style="width:${w(Math.min(used, f))}%"></i><i class="add ahead" style="width:${w(f)}%"></i></span><u style="left:${w(limit)}%"><span>${this.t("limitMark", { a: lim })}</span></u></div><button class="row" data-e="${esc(this.e.month_peak)}" style="border-top:1px solid var(--divider-color)"><span>${this.t("monthPeak")}${peak !== null && Number.isFinite(when) ? `<br><span class="dim">${esc(this.dateText(when))} ${esc(this.clockText(start))}–${esc(this.clockText(start + 1))}</span>` : ""}</span><span>${peak === null ? this.t("noPeak") : `${this.fmt(peak / 1000)} kW`}</span></button><p class="dim">${this.t("peakNote")}</p>`;
+      return `<button class="big ${over ? "bad" : ""}" data-e="${esc(this.e.hour_forecast)}">${this.fmt(f / 1000)}<small>kW</small></button><p class="${over ? "bad" : ""}" style="margin-top:4px">${this.t(over ? "exceeds" : "stays", { a: lim })}</p><div class="bar"><span class="strip" style="--n:${top / (500 * Math.ceil(top / 15000))}"><i class="add" style="width:${w(Math.min(used, f))}%"></i><i class="add ahead" style="width:${w(f)}%"></i></span><u style="left:${w(limit)}%"><span>${this.t("limitMark", { a: lim })}</span></u></div><button class="row" data-e="${esc(this.e.month_peak)}" style="border-top:1px solid var(--divider-color)"><span>${this.t("monthPeak")}${peak !== null && Number.isFinite(when) ? `<br><span class="dim">${esc(this.dateText(when))} ${esc(this.clockText(start))}–${esc(this.clockText(start + 1))}</span>` : ""}</span><span>${peak === null ? this.t("noPeak") : `${this.fmt(peak / 1000)} kW`}</span></button><p class="dim">${this.t("peakNote")}</p>`;
     }
   }
 
@@ -659,7 +658,7 @@
       const prices = (data[this.e.price] || []).map((r) => r.mean).filter((p) => p !== null), price = prices.length ? prices.reduce((a, b) => a + b) / prices.length : this.num(this.e.price);
       const year = w * 8.76, top = Math.max(1, ...sorted);
       const text = price === null ? this.t("baseYear", { a: this.fmt(year, 0) }) : this.t("baseCost", { a: this.fmt(year, 0), b: this.money(year * price, 0), c: this.money(876 * price, 0) });
-      return `<button class="big" data-e="${esc(this.e.power_import)}">${this.fmt(w, 0)} W</button><p style="margin-top:4px">${text}</p><div class="nights">${list.map((n) => `<i style="height:${(n.w / top) * 100}%" title="${esc(this.dateText(n.t))}: ${this.fmt(n.w, 0)} W"></i>`).join("")}</div><p class="dim">${this.t("baseNote", { a: list.length })}</p>`;
+      return `<button class="big" data-e="${esc(this.e.power_import)}">${this.fmt(w, 0)}<small>W</small></button><p style="margin-top:4px">${text}</p><div class="nights">${list.map((n) => `<i style="height:${(n.w / top) * 100}%" title="${esc(this.dateText(n.t))}: ${this.fmt(n.w, 0)} W"></i>`).join("")}</div><p class="dim">${this.t("baseNote", { a: list.length })}</p>`;
     }
   }
 
@@ -691,7 +690,8 @@
         await this._hass.callWS({ type: "sahkotaulu/appliances/act", device_id: this._subscribed, action, ...more });
         this._view = null;
         this._draft = "";
-      } catch { this._error = true; }
+        if (action === "confirm" || action === "name") this.feel("success");
+      } catch { this._error = true; this.feel("failure"); }
       this.paint();
     }
     /** Buttons say what to do as "command" or "command:id". */
@@ -701,6 +701,7 @@
       else if (cmd === "back") this._view = null;
       else if (cmd === "open") this._open = this._open === arg ? null : arg;
       else if (cmd === "sure") this._view = { cmd, id: arg };
+      else if (cmd === "submit") return this.named(this.shadowRoot.querySelector("input").value);
       else if (cmd === "pick") return this.named(this.t(arg));
       else if (cmd === "again") return this.send("teach", { name: this._data.lesson.name });
       else if (cmd === "guess") { const q = this._data.questions[0]; return this.send("name", { load_id: q.id, name: this.t(q.guess) }); }
@@ -726,28 +727,28 @@
       const n = q.runs.length >= 30 ? this.t("least", { n: 30 }) : q.runs.length;
       return this.t(usual ? "ranAt" : "ran", { n, h: this.clockText(Math.round(best)), d: this.span(mid(q.runs.map((r) => r[1]))), p: this.names(this.phasesOf(q.watts)) });
     }
-    button(what, text, style = "") { return `<button class="btn ${style}" data-h="${esc(what)}">${esc(text)}</button>`; }
+    button(what, text, style = "") { return `<ha-button class="${style}" appearance="${style ? "accent" : what === "back" || what === "cancel" ? "plain" : "filled"}" variant="${what.startsWith("forget") ? "danger" : "brand"}" data-h="${esc(what)}">${esc(text)}</ha-button>`; }
     chooser() {
       const teach = this._view.cmd === "new";
-      return `<h3 style="font-size:20px;font-weight:600;margin:0">${this.t(this._view.cmd === "rename" ? "rename" : "which")}</h3><div class="chips">${NAMES.map((k, i) => `<button data-h="pick:${k}" ${i ? "" : "data-first"}>${this.t(k)}</button>`).join("")}</div><form><input maxlength="60" placeholder="${this.t("ownName")}" aria-label="${this.t("ownName")}" value="${esc(this._draft)}"><button class="btn go" type="submit">${this.t("go")}</button></form>${this.button("back", this.t("back"))}${teach ? `<p class="dim">${this.t("offFirst")}</p>` : ""}`;
+      return `<h3>${this.t(this._view.cmd === "rename" ? "rename" : "which")}</h3><div class="chips">${NAMES.map((k, i) => `<button data-h="pick:${k}" ${i ? "" : "data-first"}>${this.t(k)}</button>`).join("")}</div><form><input maxlength="60" placeholder="${this.t("ownName")}" aria-label="${this.t("ownName")}" value="${esc(this._draft)}"></form>${this.button("submit", this.t("go"), "go")}${this.button("back", this.t("back"))}${teach ? `<p class="dim">${this.t("offFirst")}</p>` : ""}`;
     }
     lesson({ name, watts, expired, similar }) {
-      if (expired) return `<h3 style="font-size:20px;margin:0">${this.t("noStep")}</h3><p>${this.t("noStepWhy")}</p>${this.button("again", this.t("again"), "go")}${this.button("cancel", this.t("back"))}`;
-      if (!watts) return `<h3 style="font-size:26px;line-height:1.2;font-weight:600;margin:0" aria-live="polite">${esc(this.t("turnOn", { a: name }))}</h3><p>${this.t("waitStep")}</p>${this.button("cancel", this.t("back"))}`;
+      if (expired) return `<h3>${this.t("noStep")}</h3><p>${this.t("noStepWhy")}</p>${this.button("again", this.t("again"), "go")}${this.button("cancel", this.t("back"))}`;
+      if (!watts) return `<h3 aria-live="polite">${esc(this.t("turnOn", { a: name }))}</h3><p>${this.t("waitStep")}</p>${this.button("cancel", this.t("back"))}`;
       const fuse = this.fuse(), amps = this.three("current");
       const strips = PHASES.map((_, n) => { const add = Math.max(0, watts[n]) / VOLT; return this.strip(n, Math.max(0, Math.abs(amps[n] ?? add) - add), add, fuse || 25, "div", "", false, `+${this.fmt(add)} A`); }).join("");
-      return `<div aria-live="polite"><b class="big">+${this.kilo(watts)}</b><p style="margin:6px 0 18px">${esc(this.t("started", { a: name, p: this.names(this.phasesOf(watts)) }))}</p></div><div class="phases">${strips}</div>${similar ? `<p>${esc(this.t("mixes", { a: similar }))}</p>` : ""}<div style="margin-top:12px">${this.button("confirm", this.t("isThis", { a: name }), "go")}<div class="duo">${this.button("again", this.t("again"))}${this.button("cancel", this.t("back"))}</div></div>`;
+      return `<div aria-live="polite"><b class="big">+${this.kilo(watts)}</b><p style="margin:6px 0 18px">${esc(this.t("started", { a: name, p: this.names(this.phasesOf(watts)) }))}</p></div><div class="phases cmp">${strips}</div>${similar ? `<p>${esc(this.t("mixes", { a: similar }))}</p>` : ""}<div style="margin-top:12px">${this.button("confirm", this.t("isThis", { a: name }), "go")}<div class="duo">${this.button("again", this.t("again"))}${this.button("cancel", this.t("back"))}</div></div>`;
     }
     question(q) {
-      return `<div class="ask"><h3>${this.t("foundNew")}</h3><b class="big">${this.kilo(q.watts)}</b><p>${this.history(q)}</p><p style="font-weight:600">${this.t("what")}</p>${q.guess ? this.button("guess", this.t(q.guess), "go") : ""}<div class="duo">${this.button(`other:${q.id}`, this.t(q.guess ? "otherOne" : "go"), q.guess ? "" : "go")}${this.button(`ignore:${q.id}`, this.t("dunno"))}</div></div>`;
+      return `<div class="ask"><h3>${this.t("foundNew")}</h3><b class="big">${this.kilo(q.watts)}</b><p>${this.history(q)}</p><p style="font-weight:500">${this.t("what")}</p>${q.guess ? this.button("guess", this.t(q.guess), "go") : ""}<div class="duo">${this.button(`other:${q.id}`, this.t(q.guess ? "otherOne" : "go"), q.guess ? "" : "go")}${this.button(`ignore:${q.id}`, this.t("dunno"))}</div></div>`;
     }
     item(a, admin) {
       const w = a.watts.reduce((x, y) => x + y, 0), open = this._open === a.id;
-      const row = `<button class="item" data-h="open:${a.id}" aria-expanded="${open}"><span>${esc(a.name)}<br><span class="dim">${this.names(this.phasesOf(a.watts))}, ${this.t("about", { a: `${this.fmt(w / 1000)} kW` })}</span></span><span class="${a.since ? "" : "off"}">${this.t(a.since ? "running" : "resting")}</span></button>`;
+      const row = `<button class="item ${a.since ? "on" : ""}" data-h="open:${a.id}" aria-expanded="${open}"><ha-state-icon data-i="${esc(a.power || "")}"></ha-state-icon><span>${esc(a.name)}<br><span class="dim">${this.names(this.phasesOf(a.watts))}, ${this.t("about", { a: `${this.fmt(w / 1000)} kW` })}</span></span><span class="${a.since ? "" : "off"}">${this.t(a.since ? "running" : "resting")}</span></button>`;
       if (!open) return row;
       const sure = this._view?.cmd === "sure" && this._view.id === a.id;
       const edit = admin ? `${a.since ? this.button(`wrong:${a.id}`, this.t("wasNot")) : ""}${this.button(`rename:${a.id}`, this.t("rename"))}${this.button(`${sure ? "forget" : "sure"}:${a.id}`, this.t(sure ? "forgetSure" : "forget"))}` : "";
-      return `${row}<div class="more">${a.similar ? `<p style="margin:0 0 4px" class="dim">${esc(this.t("mixes", { a: a.similar }))}</p>` : ""}<div class="duo">${a.power ? `<button class="btn" data-e="${esc(a.power)}">${this.t("details")}</button>` : ""}${edit}</div></div>`;
+      return `${row}<div class="more">${a.similar ? `<p style="margin:0 0 4px" class="dim">${esc(this.t("mixes", { a: a.similar }))}</p>` : ""}<div class="duo">${a.power ? `<ha-button appearance="filled" variant="brand" data-e="${esc(a.power)}">${this.t("details")}</ha-button>` : ""}${edit}</div></div>`;
     }
     body() {
       const d = this._data, admin = !!this._hass.user?.is_admin;
@@ -757,7 +758,7 @@
       if (admin && d.lesson) return this.lesson(d.lesson) + failed;
       if (admin && this._view && this._view.cmd !== "sure") return this.chooser() + failed;
       const ask = admin && d.questions.length ? this.question(d.questions[0]) : "";
-      const list = d.appliances.length ? `<div>${[...d.appliances].sort((a, b) => !!b.since - !!a.since || a.name.localeCompare(b.name)).map((a) => this.item(a, admin)).join("")}</div>` : ask ? "" : `<h3 style="font-size:20px;font-weight:600;margin:0">${this.t("nothing")}</h3><p>${this.t("nothingHow")}</p>`;
+      const list = d.appliances.length ? `<div>${[...d.appliances].sort((a, b) => !!b.since - !!a.since || a.name.localeCompare(b.name)).map((a) => this.item(a, admin)).join("")}</div>` : ask ? "" : `<h3>${this.t("nothing")}</h3><p>${this.t("nothingHow")}</p>`;
       return `${ask}${list}${admin ? `<div style="margin-top:8px">${this.button("new", this.t("teach"), ask ? "" : "go")}</div>` : `<p class="dim">${this.t("adminOnly")}</p>`}${failed}${d.appliances.length ? `<p class="dim">${this.t("estimate")}</p>` : ""}`;
     }
     paint() {

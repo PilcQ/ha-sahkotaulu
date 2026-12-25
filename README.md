@@ -57,6 +57,8 @@ Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
 | Päivän sähkökuitti | `custom:sahkotaulu-receipt-card` |
 | Mitä talo syö yöllä? | `custom:sahkotaulu-base-card` |
 
+Kortit käyttävät Home Assistantin teemaa ja Energia-näkymän värejä: sininen on ostettua, oranssi omaa tuotantoa ja violetti myytyä sähköä. Puhelimessa ne toimivat Home Assistantin omassa sovelluksessa, erillistä sovellusta ei ole.
+
 Sähkötaulu-kortissa yksi ruutu on yksi ampeeri, suurilla pääsulakkeilla useampi. Kortti näyttää, ottaako laite sähköä, mutta ei tiedä sulakkeen tai kytkimen asentoa. **Lepäävä laite voi olla jännitteinen.**
 
 Mahtuuko vielä -kortissa valitaan laitteet, jotka halutaan päälle yhtä aikaa. Jos laitteelle annetaan tehosensori, tila varataan myös silloin, kun termostaatti pitää taukoa.
