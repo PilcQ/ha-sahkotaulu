@@ -18,6 +18,8 @@ Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtu
 
 ![Kortit](docs/kortit.png)
 
+Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: kiuas, liesi ja muut nimetyt laitteet tulevat Home Assistantin omista sensoreista, jotka valitset korttiin.
+
 ## Asennus
 
 **Marketplace:** avaa Asetukset, Marketplace, ja lisää mukautettu repositorio `https://github.com/PilcQ/ha-sahkotaulu` tyypillä Integration. Asenna Sähkötaulu ja käynnistä Home Assistant uudelleen.
