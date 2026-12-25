@@ -269,6 +269,8 @@ class ApplianceBook:
                 self.hass.config_entries.async_schedule_reload(self.coordinator.config_entry.entry_id)
             elif action == "wrong" and known:
                 learner.wrong(load)
+            elif action == "forget" and load in learner.findings:
+                learner.findings.remove(load)  # it starts from the beginning if it runs again
             elif action == "forget" and known:
                 learner.appliances.remove(load)
                 self._remove_sensors(load)

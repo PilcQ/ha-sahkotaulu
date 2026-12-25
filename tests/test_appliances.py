@@ -177,3 +177,24 @@ async def test_unknown_runs_are_stored(hass, entry, device, hass_storage):
     entry.runtime_data.async_update_listeners()
     await flush_store(entry.runtime_data.book._store)
     assert len(hass_storage[f"sahkotaulu.{entry.entry_id}"]["data"]["findings"]) == 1
+
+
+async def test_unknown_load_can_be_removed(hass, entry, device, hass_ws_client):
+    """Its runs go away, and the same load starts from the beginning when it runs again."""
+    client = await hass_ws_client(hass)
+    learner, now = entry.runtime_data.learner, time.time()
+    learner.findings = [Load((0.0, 2000.0, 0.0), runs=[(now - 9000, 600)]), Load((900.0, 0.0, 0.0), runs=[(now - 9000, 60)])]
+    gone, kept = learner.findings
+    assert (await act(client, device, "forget", load_id=gone.id))["success"]
+    assert learner.findings == [kept]
+    assert [row["id"] for row in entry.runtime_data.book.state()["unknown"]] == [kept.id]
+    assert not (await act(client, device, "forget", load_id=gone.id))["success"]
+
+    learner._steps.__init__()
+    for ago in (60, 50, 40):
+        learner.add(now - ago, LOW, True)
+    for ago in (30, 20, 10):
+        learner.add(now - ago, (300.0, 2200.0, 200.0), True)
+    again = next(load for load in learner.findings if load is not kept)
+    assert again.since is not None
+    assert again.runs == []
