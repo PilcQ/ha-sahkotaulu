@@ -16,9 +16,11 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import UnitOfElectricCurrent, UnitOfElectricPotential, UnitOfEnergy, UnitOfPower
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from .appliances import ApplianceBook, unique_id
 from .const import (
     CONF_CURRENT_PHASES,
     CONF_ENERGY_EXPORT,
@@ -33,6 +35,7 @@ from .const import (
 )
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator, Snapshot
 from .entity import SahkotauluEntity
+from .learn import Load
 from .price import PriceCoordinator
 
 PARALLEL_UPDATES = 0
@@ -146,6 +149,15 @@ async def async_setup_entry(
         if coordinator.prices:
             entities.append(PriceSensor(coordinator, coordinator.prices))
     async_add_entities(entities)
+    if book := coordinator.book:
+
+        @callback
+        def add(load: Load) -> None:
+            async_add_entities([AppliancePower(coordinator, book, load), ApplianceEnergy(coordinator, book, load)])
+
+        for load in book.learner.appliances:
+            add(load)
+        book.add_sensors = add
 
 
 class MeterSensor(SahkotauluEntity, SensorEntity):
@@ -280,3 +292,71 @@ class MonthPeakSensor(SahkotauluEntity, RestoreSensor):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return when the peak hour began."""
         return {"hour_start": self._when.isoformat() if self._when else None}
+
+
+ICONS = {
+    "mdi:radiator": ("kiuas", "sauna"),
+    "mdi:water-boiler": ("varaaja", "lämminves", "water heater", "boiler"),
+    "mdi:stove": ("liesi", "uuni", "keittotaso", "cooker", "oven", "stove", "hob"),
+    "mdi:car-electric": ("auto", "lataus", "car", "charg"),
+    "mdi:kettle": ("keitin", "kettle"),
+    "mdi:dishwasher": ("astianpesu", "dishwasher"),
+    "mdi:washing-machine": ("pyykin", "pesukone", "washing"),
+    "mdi:tumble-dryer": ("kuivaus", "dryer"),
+}
+
+
+class ApplianceSensor(SahkotauluEntity, SensorEntity):
+    """A value of an appliance that was recognised from the phase powers. It is an estimate."""
+
+    _kind: str
+
+    def __init__(self, coordinator: SahkotauluCoordinator, book: ApplianceBook, load: Load) -> None:
+        """Remember the appliance."""
+        super().__init__(coordinator, f"appliance_{self._kind}")
+        self._book, self._load = book, load
+        self._attr_unique_id = unique_id(coordinator, load.id, self._kind)
+        name = load.name or ""
+        self._attr_translation_placeholders = {"name": name}
+        if self._kind == "power":
+            self._attr_icon = next((i for i, words in ICONS.items() if any(w in name.lower() for w in words)), None)
+
+    async def async_added_to_hass(self) -> None:
+        """Follow corrections too."""
+        await super().async_added_to_hass()
+        self.async_on_remove(async_dispatcher_connect(self.hass, self._book.signal, self.async_write_ha_state))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Tell that the value is not measured."""
+        return {"estimated": True, "appliance": self._load.name}
+
+
+class AppliancePower(ApplianceSensor):
+    """Power of a recognised appliance: its usual power while it is on."""
+
+    _kind = "power"
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+    _attr_suggested_display_precision = 0
+
+    @property
+    def native_value(self) -> float:
+        """Return the power now."""
+        return round(self._load.total) if self._load.since is not None else 0
+
+
+class ApplianceEnergy(ApplianceSensor):
+    """Energy of a recognised appliance."""
+
+    _kind = "energy"
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+    _attr_suggested_display_precision = 1
+
+    @property
+    def native_value(self) -> float:
+        """Return the energy so far. A correction may lower it."""
+        return round(self._load.kwh, 3)

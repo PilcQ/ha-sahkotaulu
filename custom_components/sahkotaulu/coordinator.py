@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
+from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
@@ -23,9 +25,13 @@ from .const import (
 )
 from .guard import NeutralWatch, OverloadWatch
 from .hour import HourTracker
+from .learn import Learner
 from .models import BASIS_GRID, NO_PHASES, Phases, Reading, production_current
 from .price import PriceCoordinator
 from .sources import Source, SourceError
+
+if TYPE_CHECKING:
+    from .appliances import ApplianceBook
 
 _LOGGER = logging.getLogger(__name__)
 SOLD_BEFORE = 1.0  # kWh sold so far that shows a home with production
@@ -61,6 +67,9 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
         self.overload = OverloadWatch()
         self.neutral = NeutralWatch()
         self.prices: PriceCoordinator | None = None
+        self.learner: Learner | None = None
+        self.book: ApplianceBook | None = None
+        self.on_learned: Callable[[], None] | None = None
 
     @property
     def fuse(self) -> float:
@@ -112,12 +121,21 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
         sells = (reading.power or 0) < 0 or any(watts is not None and watts < 0 for watts in reading.phase_power)
         return None if sells or (reading.energy_export or 0) > SOLD_BEFORE else (0.0, 0.0, 0.0)
 
+    def _is_new(self, reading: Reading) -> bool:
+        """Tell whether this is not the previous reading fetched again."""
+        return reading.stamp is None or self.data is None or reading.stamp != self.data.reading.stamp
+
     def _snapshot(self, reading: Reading) -> Snapshot:
         now = time.time()
         free, basis = NO_PHASES, BASIS_GRID
         if self.config_entry.data[CONF_ROLE] == ROLE_MAIN:
             free, basis = reading.free_current(self.fuse, self._production(reading))
         self.hours.add(now, reading.power_import)
+        a, b, c = reading.phase_power
+        if self.learner and a is not None and b is not None and c is not None and self._is_new(reading):
+            # Sold power is negative, so a jump is the same with and without own production
+            if self.learner.add(now, (a, b, c), whole=basis == BASIS_GRID) and self.on_learned:
+                self.on_learned()
         return Snapshot(
             reading=reading,
             free=free,

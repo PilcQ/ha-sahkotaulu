@@ -22,5 +22,11 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Sahkota
         "available": coordinator.last_update_success,
         "reading": asdict(coordinator.data.reading),
         "free_basis": coordinator.data.free_basis,
+        "appliances": [
+            {"watts": [round(w) for w in load.watts], "named": load.name is not None, "runs": len(load.runs)}
+            for load in (*learner.appliances, *learner.findings)
+        ]
+        if (learner := coordinator.learner)
+        else None,
         "hour_measured_seconds": round(coordinator.hours.measured),
     }

@@ -13,6 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
+from .appliances import ApplianceBook, async_forget_all, async_notify, async_register, can_learn
 from .const import CONF_PRICE_ENTITY, CONF_ROLE, CONF_SOURCE, DOMAIN, ROLE_MAIN, SOURCE_COZIFY
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
 from .price import PriceCoordinator
@@ -30,6 +31,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     integration = await async_get_integration(hass, DOMAIN)
     path = Path(__file__).parent / "frontend" / "sahkotaulu-cards.js"
     await hass.http.async_register_static_paths([StaticPathConfig(CARDS_URL, str(path), True)])
+    async_register(hass)
     add_extra_js_url(hass, f"{CARDS_URL}?v={integration.version}")
     return True
 
@@ -54,7 +56,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -
         await coordinator.prices.async_refresh()
         coordinator.prices.async_start()
     entry.runtime_data = coordinator
+    if can_learn(entry):
+        coordinator.book = ApplianceBook(hass, coordinator)
+        await coordinator.book.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    async_notify(hass)
     entry.async_create_background_task(hass, coordinator.async_listen(), f"{DOMAIN} live readings")
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
@@ -66,4 +72,11 @@ async def _async_reload(hass: HomeAssistant, entry: SahkotauluConfigEntry) -> No
 
 async def async_unload_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -> bool:
     """Stop reading."""
+    if entry.runtime_data.book:
+        await entry.runtime_data.book.async_save()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -> None:
+    """Forget the appliances of a removed meter."""
+    await async_forget_all(hass, entry.entry_id)

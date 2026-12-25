@@ -13,6 +13,12 @@
       ok: "Kaikki vaiheet ovat sallitulla alueella.", out: "{p} on alueen 207–253 V ulkopuolella.",
       skew: "Vaiheiden jännitteet eroavat toisistaan {a} V. Jos valot kirkastuvat tai himmenevät itsestään, soita verkkoyhtiön vikapalveluun.",
       device: "Mittari", title: "Otsikko", entities: "Ryhmät ja laitteet", loads: "Laitteet", name: "Nimi", power: "Teho", phases: "Vaiheet", entity: "Kytkin tai tehosensori", three: "Kolme vaihetta",
+      appl: "Laitteet", applD: "Opeta sähköä käyttävät laitteet ja vastaa, kun uusi löytyy", noLearn: "Tämä mittari ei anna vaiheiden tehoja, joten laitteita ei voi tunnistaa.",
+      nothing: "Laitteita ei vielä tunneta.", nothingHow: "Mittari näkee vain koko talon. Opeta ensin laite, joka kuluttaa paljon, esimerkiksi kiuas. Sähkötaulu kysyy myöhemmin kuormista, jotka toistuvat.", nothingShort: "Laitteita ei vielä tunneta. Opeta ne Laitteet-kortissa.",
+      teach: "Opeta laite", which: "Mikä laite?", ownName: "Muu nimi", go: "Jatka", back: "Peruuta", offFirst: "Varmista, että laite on nyt pois päältä.", turnOn: "{a}: käynnistä nyt", waitStep: "Sähkötaulu odottaa tehon hyppyä. Älä käynnistä muuta samaan aikaan.", noStep: "Hyppyä ei näkynyt", noStepWhy: "Laite on ehkä liian pieni, tai sen teho nousee hitaasti kuten invertterilämpöpumpulla. Silloin se tarvitsee oman mittarin.",
+      started: "{a} käynnistyi juuri. Vaiheet: {p}.", isThis: "Tämä on {a}", again: "Yritä uudelleen", mixes: "Tämä näyttää samalta kuin {a}, joten ne voivat sekoittua.", foundNew: "Uusi laite löytyi", ran: "Käynyt {n} kertaa, yleensä {d} kerrallaan. Vaiheet: {p}.", ranAt: "Käynyt {n} kertaa, yleensä noin kello {h} ja {d} kerrallaan. Vaiheet: {p}.", least: "ainakin {n}", what: "Mikä tämä on?", otherOne: "Muu laite", dunno: "En tiedä",
+      about: "noin {a}", recognised: "tunnistettu", wasNot: "Ei ole päällä", rename: "Vaihda nimi", forget: "Poista", forgetSure: "Poista varmasti", details: "Näytä historia", estimateShort: "Laitteiden luvut ovat arvioita.", estimate: "Tunnistetut luvut ovat arvioita. Vapaa virta lasketaan aina mittarista.", adminOnly: "Vain ylläpitäjä voi opettaa laitteita.", actFailed: "Muutos ei onnistunut. Yritä uudelleen.", phase: "Vaihe {p}", unnamed: "Tunnistamaton",
+      stove: "Liesi tai uuni", kettle: "Vedenkeitin", dish: "Astianpesukone", wash: "Pyykinpesukone", dryer: "Kuivausrumpu", min: "min", h: "h",
       running: "Käy", roomOn: "vapaana, tiukin vaihe {p}", roomMax: "vapaana enintään, tiukin vaihe {p}", sells: "myy", resting: "Lepää", near: "lähellä rajaa", overWord: "yli rajan",
       overload: "Ylikuorma: {p} on ollut yli pääsulakkeen koon ainakin minuutin. Sammuta jokin sen kuormista.", brief: "{p} on hetken yli pääsulakkeen koon. Lyhyt ylitys on tavallinen, kun moottori käynnistyy.",
       sunStops: "Luku varautuu siihen, että oma tuotanto loppuu.", sunOver: "Jos oma tuotanto loppuu, {p} ylittää pääsulakkeen {a} ampeerilla.", hidden: "Oma tuotanto voi peittää kuormaa, eikä sen vaiheita tiedetä. Tilaa voi olla vähemmän.",
@@ -46,6 +52,12 @@
       ok: "All phases are within the allowed range.", out: "{p} is outside the range 207–253 V.",
       skew: "The phase voltages differ by {a} V. If lights brighten or dim by themselves, call the fault service of your grid company.",
       device: "Meter", title: "Title", entities: "Circuits and appliances", loads: "Appliances", name: "Name", power: "Power", phases: "Phases", entity: "Switch or power sensor", three: "Three phases",
+      appl: "Appliances", applD: "Teach the appliances that use power and answer when a new one is found", noLearn: "This meter gives no phase powers, so appliances cannot be recognised.",
+      nothing: "No appliances are known yet.", nothingHow: "The meter sees only the whole home. First teach an appliance that uses a lot, such as a sauna heater. Later Sähkötaulu asks about loads that repeat.", nothingShort: "No appliances are known yet. Teach them in the Appliances card.",
+      teach: "Teach an appliance", which: "Which appliance?", ownName: "Another name", go: "Continue", back: "Cancel", offFirst: "Make sure the appliance is off now.", turnOn: "{a}: switch it on now", waitStep: "Sähkötaulu is waiting for the power to jump. Do not switch anything else on.", noStep: "No jump was seen", noStepWhy: "The appliance may be too small, or its power rises slowly like that of an inverter heat pump. It then needs its own meter.",
+      started: "{a} just switched on. Phases: {p}.", isThis: "This is it: {a}", again: "Try again", mixes: "This looks the same as {a}, so they may be mixed up.", foundNew: "A new appliance was found", ran: "Has run {n} times, usually {d} at a time. Phases: {p}.", ranAt: "Has run {n} times, usually around {h} and {d} at a time. Phases: {p}.", least: "at least {n}", what: "What is this?", otherOne: "Something else", dunno: "I don't know",
+      about: "about {a}", recognised: "recognised", wasNot: "It is not on", rename: "Rename", forget: "Remove", forgetSure: "Really remove", details: "Show history", estimateShort: "The figures of the appliances are estimates.", estimate: "Recognised figures are estimates. Free current always comes from the meter.", adminOnly: "Only an administrator can teach appliances.", actFailed: "The change failed. Try again.", phase: "Phase {p}", unnamed: "Not recognised",
+      stove: "Cooker or oven", kettle: "Kettle", dish: "Dishwasher", wash: "Washing machine", dryer: "Tumble dryer", min: "min", h: "h",
       running: "Running", roomOn: "free on the tightest phase, {p}", roomMax: "free at most, tightest phase {p}", sells: "selling", resting: "Resting", near: "near the limit", overWord: "over the limit",
       overload: "Overload: {p} has been above the main fuse for at least a minute. Switch off one of its loads.", brief: "{p} is briefly above the main fuse. A short peak is normal when a motor starts.",
       sunStops: "The figure allows for your own production stopping.", sunOver: "If your own production stops, {p} exceeds the main fuse by {a} A.", hidden: "Your own production may hide load and its phases are not known. There may be less room.",
@@ -93,6 +105,10 @@
     .rail ha-state-icon{grid-row:1/3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;--mdc-icon-size:22px;--ha-icon-display:block;color:var(--secondary-text-color);background:var(--soft)}.rail .on ha-state-icon{background:var(--primary-text-color);color:var(--card-background-color,#fff)}.rail b{font-weight:500}.rail span{font-size:14px;color:var(--secondary-text-color)}
     .loads{display:grid;margin-top:20px}.loads button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;padding:6px 0;border-top:1px solid var(--divider-color);line-height:1.3}.loads button[disabled]{cursor:default}.loads .dim{display:block}.loads button>span:last-child{text-align:right;font-size:14px;color:var(--secondary-text-color)}.loads button>span.bad:last-child{color:var(--bad)}
     .tick{width:22px;height:22px;border-radius:50%;border:2px solid var(--secondary-text-color);box-sizing:border-box;display:grid;place-items:center}[aria-pressed=true] .tick{background:var(--buy);border-color:var(--buy)}[aria-pressed=true] .tick::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}[disabled] .tick{border-style:dotted}
+    .btn{display:block;width:100%;min-height:46px;border-radius:23px;padding:8px 16px;text-align:center;background:var(--soft);font-weight:500;margin-top:10px;box-sizing:border-box}.btn.go{background:var(--buy);color:#fff}:host(.dark) .btn.go{color:#08111f}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--soft)}
+    input{font:inherit;color:inherit;width:100%;box-sizing:border-box;height:46px;border-radius:10px;border:1px solid var(--secondary-text-color);background:transparent;padding:0 14px}input:focus{outline:2px solid var(--buy);outline-offset:1px}
+    .ask{border-bottom:1px solid var(--divider-color);padding-bottom:20px;margin-bottom:8px}.ask h3{font-size:20px;font-weight:600;margin:0 0 8px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:52px;border-top:1px solid var(--divider-color)}.item:first-child{border-top:0}.item>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.item .off{color:var(--secondary-text-color)}.more{padding-bottom:14px}
     .danger{background:#b3161b;color:#fff;margin:-20px;padding:20px;flex:1}.danger h3{font-size:26px;line-height:1.15;font-weight:600;margin:0}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}
     .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--divider-color);width:100%;line-height:1.35}.row:first-of-type{border-top:0}.row span:last-child{text-align:right}
     .v{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;width:100%;font-variant-numeric:tabular-nums}.v b{font-weight:600}
@@ -264,8 +280,12 @@
     }
     nameOf(id) {
       const s = this._hass.states[id];
-      return s?.attributes.friendly_name || id;
+      return s?.attributes.appliance || s?.attributes.friendly_name || id;
     }
+    /** Appliances that the user has taught, unless the card lists its own sensors. */
+    chosen(kind = "power") { return this._config.entities?.length ? this._config.entities : ofKind(this._hass, `appliance_${kind}`); }
+    guessed(id) { return !!this._hass.states[id]?.attributes.estimated; }
+    kw(id, w, digits = 2) { return this.guessed(id) ? this.t("about", { a: `${this.fmt(w / 1000)} kW` }) : `${this.fmt(w / 1000, digits)} kW`; }
     three(key) { return PHASES.map((_, n) => this.num(this.e[`${key}_l${n + 1}`])); }
     paint() {
       const title = this._config.title || this.t(this.constructor.key), alarm = this.alarm();
@@ -281,10 +301,10 @@
     basis() { return this._hass.states[this.e.free_current]?.attributes.basis; }
     names(list) { return list.length > 1 ? `${list.slice(0, -1).join(", ")} ${this.t("and")} ${list[list.length - 1]}` : list[0]; }
     /** One phase as a strip where a cell is an ampere (more on big fuses). */
-    strip(n, now, add, fuse, tag, link = "", sells = false) {
+    strip(n, now, add, fuse, tag, link = "", sells = false, text = null) {
       const sum = (now ?? 0) + add, over = sum > fuse, near = !over && sum >= NEAR * fuse, w = (a) => Math.min(100, Math.max(0, (a / fuse) * 100));
       const word = over ? "overWord" : near ? "near" : sells ? "sells" : null;
-      return `<${tag} class="phase ${over ? "over" : near ? "near" : ""} ${sells ? "sells" : ""}" ${link}><span>${PHASES[n]}${word ? `<em>${this.t(word)}</em>` : ""}</span><span><b>${now === null ? "–" : `${this.fmt(sum)} A`}</b></span><span class="strip" style="--n:${fuse / Math.ceil(fuse / 35)};--edge:${now > NEAR * fuse ? ((NEAR * fuse) / now) * 100 : 100}%"><i style="width:${w(now ?? 0)}%"></i>${add > 0 ? `<i class="add" style="left:${w(now ?? 0)}%;width:${w(sum) - w(now ?? 0)}%"></i>` : ""}</span></${tag}>`;
+      return `<${tag} class="phase ${over ? "over" : near ? "near" : ""} ${sells ? "sells" : ""}" ${link}><span>${PHASES[n]}${word ? `<em>${this.t(word)}</em>` : ""}</span><span><b>${text ?? (now === null ? "–" : `${this.fmt(sum)} A`)}</b></span><span class="strip" style="--n:${fuse / Math.ceil(fuse / 35)};--edge:${now > NEAR * fuse ? ((NEAR * fuse) / now) * 100 : 100}%"><i style="width:${w(now ?? 0)}%"></i>${add > 0 ? `<i class="add" style="left:${w(now ?? 0)}%;width:${w(sum) - w(now ?? 0)}%"></i>` : ""}</span></${tag}>`;
     }
     unavailable() { return this.num(this.e.power_import) === null; }
   }
@@ -294,7 +314,7 @@
     static schema() {
       return [{ name: "entities", selector: { entity: { multiple: true, filter: [{ domain: ["switch", "light", "climate"] }, { domain: "sensor", device_class: "power" }] } } }];
     }
-    extra() { return this._config.entities || []; }
+    extra() { return this.chosen(); }
     body() {
       const bought = this.num(this.e.power_import), sold = this.num(this.e.power_export);
       if (bought === null) return `<p>${this.t("noData")}</p>`;
@@ -312,10 +332,10 @@
       const most = basis === "production_hidden" ? "roomMax" : "roomOn";
       const room = known && n >= 0 && free[n] >= 0 && !over.length ? `<button data-e="${esc(this.e.free_current)}"><b class="big">${this.fmt(free[n])}<small>A</small></b><span>${this.t(most, { p: PHASES[n] })}</span></button>` : "";
       const phases = known ? `<div class="phases">${amps.map((a, k) => this.strip(k, a === null ? null : Math.abs(a), 0, fuse, "button", `data-e="${esc(this.e[`current_l${k + 1}`])}"`, a !== null && watts[k] < 0)).join("")}</div><p class="dim">${this.t("fuse", { a: fuse })}</p>` : "";
-      const rail = (this._config.entities || []).map((id) => {
+      const rail = this.chosen().map((id) => {
         const s = this._hass.states[id], w = id.startsWith("sensor.") ? this.num(id) : null;
         const on = w !== null ? w > 10 : !!s && !["off", "unavailable", "unknown"].includes(s.state);
-        const value = w !== null ? (on ? `${this.t("running")}, ${this.fmt(w / 1000, 2)} kW` : this.t("resting")) : s ? this._hass.formatEntityState?.(s) ?? s.state : this.t("unknown");
+        const value = w !== null ? (on ? `${this.t("running")}, ${this.kw(id, w)}` : this.t("resting")) : s ? this._hass.formatEntityState?.(s) ?? s.state : this.t("unknown");
         return `<button class="${on ? "on" : ""}" data-e="${esc(id)}"><ha-state-icon></ha-state-icon><b>${esc(this.nameOf(id))}</b><span>${esc(value)}</span></button>`;
       }).join("");
       return `<div class="hero">${power}${room}</div>${phases}${note ? `<p class="${bad ? "bad" : over.length || (n >= 0 && free[n] < 0) ? "" : "dim"}">${note}</p>` : ""}${rail ? `<div class="rail">${rail}</div>` : ""}`;
@@ -409,7 +429,7 @@
   class Flow extends Base {
     static key = "flow";
     static schema() { return [{ name: "entities", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "power" } } } }]; }
-    extra() { return [...(this._config.entities || []), ...ofKind(this._hass, "power_production"), ...ofKind(this._hass, "power_consumption")]; }
+    extra() { return [...this.chosen(), ...ofKind(this._hass, "power_production"), ...ofKind(this._hass, "power_consumption")]; }
     connectedCallback() {
       this._ro ??= new ResizeObserver(([r]) => {
         const w = Math.round(r.contentRect.width);
@@ -428,21 +448,24 @@
       const src = [{ n: this.t("grid"), v: bought, c: "var(--buy)", id: this.e.power_import }];
       for (const id of ofKind(this._hass, "power_production")) src.push({ n: this.label(id), v: Math.max(0, this.num(id) || 0), c: "var(--sun)", id });
       const out = [];
-      const loads = [...ofKind(this._hass, "power_consumption").map((id) => [id, this.label(id)]), ...(this._config.entities || []).map((id) => [id, this.nameOf(id)])];
+      const loads = [...ofKind(this._hass, "power_consumption").map((id) => [id, this.label(id)]), ...this.chosen().map((id) => [id, this.nameOf(id)])];
       const blind = sold >= 5 && src.length === 1;
       if (blind) src.push({ n: this.t("own"), v: Math.max(0, sold + loads.reduce((a, [id]) => a + Math.max(0, this.num(id) || 0), 0) - bought), c: "var(--sun)", id: this.e.power_export });
       const total = src.reduce((a, s) => a + s.v, 0);
       let left = Math.max(0, total - sold);
       for (const [id, n, v] of loads.map(([id, n]) => [id, n, this.num(id) || 0]).sort((a, b) => b[2] - a[2])) {
         const part = Math.min(left, v); // meters are not read at the same moment
-        if (part >= 5) out.push({ n, v: part, id });
+        if (part >= 5) out.push({ n, v: part, id, about: this.guessed(id) });
         left -= part;
       }
-      if (left >= 5) out.push({ n: this.t("other"), v: left });
+      // Nothing is known about the appliances yet: the phases are all that the meter tells
+      const watts = this.three("power"), blank = !loads.length && !blind && src.length === 1 && watts.every((w) => w !== null && w >= 0) && sold < 5;
+      if (blank) watts.forEach((w, n) => { if (w >= 5) out.push({ n: this.t("phase", { p: PHASES[n] }), v: w, id: this.e[`power_l${n + 1}`] }); });
+      else if (left >= 5) out.push({ n: this.t(loads.length ? "unnamed" : "other"), v: left });
       if (sold >= 5) out.push({ n: this.t("sale"), v: Math.min(sold, total), id: this.e.power_export });
       const shown = src.filter((s) => s.v >= 5), sum = out.reduce((a, o) => a + o.v, 0);
-      svg.nextElementSibling.hidden = sum > 0 && !blind;
-      svg.nextElementSibling.textContent = this.t(sum > 0 ? "ownPart" : "idle");
+      svg.nextElementSibling.hidden = sum > 0 && !blind && !blank;
+      svg.nextElementSibling.textContent = this.t(!(sum > 0) ? "idle" : blind ? "ownPart" : "nothingShort");
       svg.style.display = sum > 0 ? "" : "none";
       if (!sum) return;
       const W = Math.max(240, svg.clientWidth || (this._w || 400) - 32), gap = 38, side = Math.min(118, W * 0.28), wide = Math.min(170, W * 0.38);
@@ -467,7 +490,7 @@
       }
       for (const o of out) {
         const mid = o.y + (o.v * k) / 2;
-        h += `<g ${o.id ? `data-e="${esc(o.id)}"` : ""}><title>${esc(o.n)}: ${kw(o.v)}</title><rect x="${x1}" y="${o.y}" width="8" height="${Math.max(2, o.v * k)}" rx="2" style="fill:var(--primary-text-color)"/><text x="${x1 + 16}" y="${mid - 3}">${esc(cut(o.n, wide - 16))}</text><text class="d" x="${x1 + 16}" y="${mid + 14}">${kw(o.v)}</text></g>`;
+        h += `<g ${o.id ? `data-e="${esc(o.id)}"` : ""}><title>${esc(o.n)}: ${kw(o.v)}</title><rect x="${x1}" y="${o.y}" width="8" height="${Math.max(2, o.v * k)}" rx="2" style="fill:var(--primary-text-color)"/><text x="${x1 + 16}" y="${mid - 3}">${esc(cut(o.n, wide - 16))}</text><text class="d" x="${x1 + 16}" y="${mid + 14}">${o.about ? this.t("about", { a: `${this.fmt(o.v / 1000)} kW` }) : kw(o.v)}</text></g>`;
       }
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.style.height = `${H}px`;
@@ -600,17 +623,17 @@
     watch() { return []; }
     act(offset) { this._offset = Number(offset); this.paint(); }
     body() {
-      const offset = this._offset || 0, ids = (this._config.entities || []).filter((id) => id !== this.e.energy_import);
+      const offset = this._offset || 0, ids = this.chosen("energy").filter((id) => id !== this.e.energy_import);
       const tabs = `<div class="tabs">${[[0, "today"], [-1, "yesterday"]].map(([o, k]) => `<button data-h="${o}" aria-pressed="${o === offset}">${this.t(k)}</button>`).join("")}</div>`;
       const data = this.day(offset, ids);
       if (!data) return tabs + this.waiting(data);
       const all = total(data.main);
       if (!data.main.length) return `${tabs}<p class="dim">${this.t("noDay")}</p>`;
-      const items = ids.map((id) => ({ n: this.nameOf(id), ...total(data.others[id]) })).filter((i) => i.kwh >= 0.005).sort((a, b) => b.kwh - a.kwh);
+      const items = ids.map((id) => ({ n: this.nameOf(id), about: this.guessed(id), ...total(data.others[id]) })).filter((i) => i.kwh >= 0.005).sort((a, b) => b.kwh - a.kwh);
       const sum = items.reduce((a, i) => a + i.kwh, 0), own = sum > all.kwh * 1.02 + 0.05, hasPrice = all.priced > 0;
       if (items.length && !own && all.kwh - sum >= 0.005) items.push({ n: this.t("rest"), kwh: all.kwh - sum, cost: Math.max(0, all.cost - items.reduce((a, i) => a + i.cost, 0)) });
-      const rows = items.map((i) => `<div class="row"><span>${esc(i.n)}<br><span class="dim">${this.fmt(i.kwh)} kWh</span></span><span>${hasPrice && !own ? this.money(i.cost) : ""}</span></div>`).join("");
-      const note = !hasPrice ? "noPrice" : all.priced < all.kwh * 0.99 ? "partPrice" : own ? "ownPower" : ids.length ? "" : "pickLoads";
+      const rows = items.map((i) => `<div class="row"><span>${esc(i.n)}<br><span class="dim">${i.about ? this.t("about", { a: `${this.fmt(i.kwh)} kWh` }) : `${this.fmt(i.kwh)} kWh`}</span></span><span>${hasPrice && !own ? this.money(i.cost) : ""}</span></div>`).join("");
+      const note = !hasPrice ? "noPrice" : all.priced < all.kwh * 0.99 ? "partPrice" : own ? "ownPower" : ids.some((id) => this.guessed(id)) ? "estimateShort" : ids.length ? "" : "nothingShort";
       return `${tabs}${rows}<div class="row sum"><span>${this.t("total")} ${this.fmt(all.kwh)} kWh</span><span>${hasPrice ? this.money(all.cost) : ""}</span></div>${note ? `<p class="dim">${this.t(note)}</p>` : ""}`;
     }
   }
@@ -640,10 +663,129 @@
     }
   }
 
+  const NAMES = ["sauna", "water", "stove", "car", "kettle", "dish", "wash", "dryer"];
+  class Appliances extends Base {
+    static key = "appl";
+    /** Readings come all the time. Painting for them would disturb typing and tapping. */
+    watch() { return []; }
+    set hass(hass) { super.hass = hass; this.listen(); }
+    get hass() { return this._hass; }
+    connectedCallback() { this.listen(); }
+    disconnectedCallback() { this.leave(); }
+    leave() {
+      this._subscribed = null;
+      this._unsub?.then((stop) => stop()).catch(() => {});
+      this._unsub = null;
+    }
+    listen() {
+      const device = this._config?.device || (this._hass && mainMeter(this._hass));
+      if (!this.isConnected || !device || this._subscribed === device) return;
+      this.leave();
+      this._subscribed = device;
+      this._unsub = this._hass.connection.subscribeMessage((data) => { this._data = data; this.paint(); }, { type: "sahkotaulu/appliances/subscribe", device_id: device });
+      this._unsub.catch(() => { this._subscribed = null; });
+    }
+    async send(action, more = {}) {
+      this._error = false;
+      try {
+        await this._hass.callWS({ type: "sahkotaulu/appliances/act", device_id: this._subscribed, action, ...more });
+        this._view = null;
+        this._draft = "";
+      } catch { this._error = true; }
+      this.paint();
+    }
+    /** Buttons say what to do as "command" or "command:id". */
+    act(what) {
+      const [cmd, arg] = what.split(/:(.*)/s), view = this._view;
+      if (cmd === "new" || cmd === "other" || cmd === "rename") { this._view = { cmd, id: arg }; this._draft = ""; }
+      else if (cmd === "back") this._view = null;
+      else if (cmd === "open") this._open = this._open === arg ? null : arg;
+      else if (cmd === "sure") this._view = { cmd, id: arg };
+      else if (cmd === "pick") return this.named(this.t(arg));
+      else if (cmd === "again") return this.send("teach", { name: this._data.lesson.name });
+      else if (cmd === "guess") { const q = this._data.questions[0]; return this.send("name", { load_id: q.id, name: this.t(q.guess) }); }
+      else return this.send(cmd, arg ? { load_id: arg } : {});
+      this._error = false;
+      this.paint();
+      if (view !== this._view && this._view) this.focusOn(this.shadowRoot.querySelector("[data-first]"));
+    }
+    named(name) {
+      const { cmd, id } = this._view || {};
+      if (!name.trim()) return;
+      this.send({ new: "teach", other: "name", rename: "rename" }[cmd], { name: name.trim(), ...(id ? { load_id: id } : {}) });
+    }
+    phasesOf(watts) { const top = Math.max(...watts); return PHASES.filter((_, n) => watts[n] > 0.1 * top); }
+    kilo(watts) { return `${this.fmt(watts.reduce((a, b) => a + b, 0) / 1000)}<small>kW</small>`; }
+    span(seconds) { const m = Math.max(1, Math.round(seconds / 60)); return m < 60 ? `${m} ${this.t("min")}` : `${this.fmt(m / 60, m % 60 ? 1 : 0)} ${this.t("h")}`; }
+    history(q) {
+      const mid = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
+      // Start times on a clock have no middle, so look for the hour that most runs are close to
+      const at = q.runs.map(([start]) => { const p = this.local(start * 1000); return p.hour + p.minute / 60; });
+      const near = (h) => at.filter((x) => Math.min(Math.abs(x - h), 24 - Math.abs(x - h)) <= 1.5).length;
+      const best = at.reduce((a, b) => (near(b) > near(a) ? b : a), at[0]), usual = near(best) >= 0.7 * at.length;
+      const n = q.runs.length >= 30 ? this.t("least", { n: 30 }) : q.runs.length;
+      return this.t(usual ? "ranAt" : "ran", { n, h: this.clockText(Math.round(best)), d: this.span(mid(q.runs.map((r) => r[1]))), p: this.names(this.phasesOf(q.watts)) });
+    }
+    button(what, text, style = "") { return `<button class="btn ${style}" data-h="${esc(what)}">${esc(text)}</button>`; }
+    chooser() {
+      const teach = this._view.cmd === "new";
+      return `<h3 style="font-size:20px;font-weight:600;margin:0">${this.t(this._view.cmd === "rename" ? "rename" : "which")}</h3><div class="chips">${NAMES.map((k, i) => `<button data-h="pick:${k}" ${i ? "" : "data-first"}>${this.t(k)}</button>`).join("")}</div><form><input maxlength="60" placeholder="${this.t("ownName")}" aria-label="${this.t("ownName")}" value="${esc(this._draft)}"><button class="btn go" type="submit">${this.t("go")}</button></form>${this.button("back", this.t("back"))}${teach ? `<p class="dim">${this.t("offFirst")}</p>` : ""}`;
+    }
+    lesson({ name, watts, expired, similar }) {
+      if (expired) return `<h3 style="font-size:20px;margin:0">${this.t("noStep")}</h3><p>${this.t("noStepWhy")}</p>${this.button("again", this.t("again"), "go")}${this.button("cancel", this.t("back"))}`;
+      if (!watts) return `<h3 style="font-size:26px;line-height:1.2;font-weight:600;margin:0" aria-live="polite">${esc(this.t("turnOn", { a: name }))}</h3><p>${this.t("waitStep")}</p>${this.button("cancel", this.t("back"))}`;
+      const fuse = this.fuse(), amps = this.three("current");
+      const strips = PHASES.map((_, n) => { const add = Math.max(0, watts[n]) / VOLT; return this.strip(n, Math.max(0, Math.abs(amps[n] ?? add) - add), add, fuse || 25, "div", "", false, `+${this.fmt(add)} A`); }).join("");
+      return `<div aria-live="polite"><b class="big">+${this.kilo(watts)}</b><p style="margin:6px 0 18px">${esc(this.t("started", { a: name, p: this.names(this.phasesOf(watts)) }))}</p></div><div class="phases">${strips}</div>${similar ? `<p>${esc(this.t("mixes", { a: similar }))}</p>` : ""}<div style="margin-top:12px">${this.button("confirm", this.t("isThis", { a: name }), "go")}<div class="duo">${this.button("again", this.t("again"))}${this.button("cancel", this.t("back"))}</div></div>`;
+    }
+    question(q) {
+      return `<div class="ask"><h3>${this.t("foundNew")}</h3><b class="big">${this.kilo(q.watts)}</b><p>${this.history(q)}</p><p style="font-weight:600">${this.t("what")}</p>${q.guess ? this.button("guess", this.t(q.guess), "go") : ""}<div class="duo">${this.button(`other:${q.id}`, this.t(q.guess ? "otherOne" : "go"), q.guess ? "" : "go")}${this.button(`ignore:${q.id}`, this.t("dunno"))}</div></div>`;
+    }
+    item(a, admin) {
+      const w = a.watts.reduce((x, y) => x + y, 0), open = this._open === a.id;
+      const row = `<button class="item" data-h="open:${a.id}" aria-expanded="${open}"><span>${esc(a.name)}<br><span class="dim">${this.names(this.phasesOf(a.watts))}, ${this.t("about", { a: `${this.fmt(w / 1000)} kW` })}</span></span><span class="${a.since ? "" : "off"}">${this.t(a.since ? "running" : "resting")}</span></button>`;
+      if (!open) return row;
+      const sure = this._view?.cmd === "sure" && this._view.id === a.id;
+      const edit = admin ? `${a.since ? this.button(`wrong:${a.id}`, this.t("wasNot")) : ""}${this.button(`rename:${a.id}`, this.t("rename"))}${this.button(`${sure ? "forget" : "sure"}:${a.id}`, this.t(sure ? "forgetSure" : "forget"))}` : "";
+      return `${row}<div class="more">${a.similar ? `<p style="margin:0 0 4px" class="dim">${esc(this.t("mixes", { a: a.similar }))}</p>` : ""}<div class="duo">${a.power ? `<button class="btn" data-e="${esc(a.power)}">${this.t("details")}</button>` : ""}${edit}</div></div>`;
+    }
+    body() {
+      const d = this._data, admin = !!this._hass.user?.is_admin;
+      if (d === undefined) return this.waiting(undefined);
+      if (d === null) return `<p class="dim">${this.t("noLearn")}</p>`;
+      const failed = this._error ? `<p class="bad" role="alert">${this.t("actFailed")}</p>` : "";
+      if (admin && d.lesson) return this.lesson(d.lesson) + failed;
+      if (admin && this._view && this._view.cmd !== "sure") return this.chooser() + failed;
+      const ask = admin && d.questions.length ? this.question(d.questions[0]) : "";
+      const list = d.appliances.length ? `<div>${[...d.appliances].sort((a, b) => !!b.since - !!a.since || a.name.localeCompare(b.name)).map((a) => this.item(a, admin)).join("")}</div>` : ask ? "" : `<h3 style="font-size:20px;font-weight:600;margin:0">${this.t("nothing")}</h3><p>${this.t("nothingHow")}</p>`;
+      return `${ask}${list}${admin ? `<div style="margin-top:8px">${this.button("new", this.t("teach"), ask ? "" : "go")}</div>` : `<p class="dim">${this.t("adminOnly")}</p>`}${failed}${d.appliances.length ? `<p class="dim">${this.t("estimate")}</p>` : ""}`;
+    }
+    paint() {
+      const old = this.shadowRoot.querySelector("input"), typing = old && this.shadowRoot.activeElement === old, at = old?.selectionStart;
+      if (old) this._draft = old.value;
+      super.paint();
+      const input = this.shadowRoot.querySelector("input");
+      if (typing && input) this.focusOn(input, () => input.setSelectionRange(at, at));
+    }
+    /** A new ha-card shows its content only after its own first update. */
+    async focusOn(el, then) {
+      await this.shadowRoot.querySelector("ha-card")?.updateComplete;
+      el?.focus({ preventScroll: true });
+      then?.();
+    }
+    after() {
+      this.shadowRoot.querySelector("form")?.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        this.named(this.shadowRoot.querySelector("input").value);
+      });
+    }
+  }
+
   window.customCards = window.customCards || [];
   for (const [tag, cls, key, trait] of [
     ["sahkotaulu-card", Board, "board", "power_import"],
     ["sahkotaulu-fit-card", Fit, "fit", "free_current"],
+    ["sahkotaulu-appliances-card", Appliances, "appl", "power_l1"],
     ["sahkotaulu-flow-card", Flow, "flow", "power_import"],
     ["sahkotaulu-voltage-card", Volt, "volt", "voltage_l1"],
     ["sahkotaulu-clock-card", Clock, "clock", "power_import"],

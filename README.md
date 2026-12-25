@@ -18,7 +18,7 @@ Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtu
 
 ![Kortit](docs/kortit.png)
 
-Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: kiuas, liesi ja muut nimetyt laitteet tulevat Home Assistantin omista sensoreista, jotka valitset korttiin.
+Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: nimetyt laitteet ovat joko Home Assistantin omia sensoreita, jotka valitset korttiin, tai [laitteita, jotka olet opettanut](#laitteiden-tunnistus).
 
 ## Asennus
 
@@ -48,6 +48,7 @@ Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
 | Kortti | Tyyppi |
 |---|---|
 | Sähkötaulu | `custom:sahkotaulu-card` |
+| Laitteet | `custom:sahkotaulu-appliances-card` |
 | Mahtuuko vielä? | `custom:sahkotaulu-fit-card` |
 | Mihin sähkö menee? | `custom:sahkotaulu-flow-card` |
 | Onko sähkö kunnossa? | `custom:sahkotaulu-voltage-card` |
@@ -77,6 +78,28 @@ loads:
 
 Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1, ja se laskee vain pääsulakkeen. Kuitti ja vuorokausikello käyttävät Home Assistantin tilastoja, joten ne täyttyvät asennuksesta alkaen. Pohjakuorma tarvitsee vähintään yhden yön.
 
+### Laitteiden tunnistus
+
+Aluksi yhtään laitetta ei tunneta. Mittari näkee vain koko talon, mutta kun iso laite käynnistyy, vaiheiden teho hyppää laitteelle ominaisella tavalla.
+
+![Laitteen opettaminen](docs/opetus.png)
+
+1. Lisää Laitteet-kortti ja paina **Opeta laite**.
+2. Valitse laite ja varmista, että se on pois päältä.
+3. Käynnistä laite kolmen minuutin kuluessa ja hyväksy hyppy, jonka kortti näyttää.
+
+Lisäksi Sähkötaulu kysyy kuormista, jotka toistuvat eri päivinä. Annat nimen itse, ja voit vastata myös "En tiedä". Jos laite tunnistetaan väärin, avaa se listasta ja paina **Ei ole päällä**.
+
+![Kysymys ja tunnistetut laitteet](docs/laitteet.png)
+
+Laite saa oman teho- ja energiasensorin. Sähkötaulu-, Mihin sähkö menee- ja Päivän sähkökuitti -kortit käyttävät opetettuja laitteita, jos et ole valinnut niihin omia sensoreita.
+
+- Tunnistetut luvut ovat arvioita, ja korteissa niiden edessä lukee "noin". Niitä ei käytetä vapaan virran laskemiseen eikä varoituksiin.
+- Tunnistus sopii laitteille, jotka ottavat paljon tehoa ja käynnistyvät kerralla: kiuas, varaaja, auton lataus, liesi. Invertterilämpöpumppu ja pienet laitteet tarvitsevat oman mittarin.
+- Kaksi samantehoista laitetta samalla vaiheella voi sekoittua. Kortti varoittaa siitä.
+- Mittarin pitää antaa kaikkien kolmen vaiheen tehot. Vain päämittari tunnistaa laitteita.
+- Opitut tiedot pysyvät Home Assistantissasi. Vain ylläpitäjä voi muuttaa niitä.
+
 ### Oma tuotanto
 
 Paneelit peittävät kuormaa mittarilta: kun aurinko menee pilveen, verkko kantaa kaiken. Lisää siksi tuotanto omaksi mittarikseen roolilla Tuotanto ja anna sen tehot tai virrat vaiheittain. Silloin vapaa virta varautuu tuotannon loppumiseen. Jos vaiheita ei tiedetä, kortti kertoo, että luku on enimmäisarvo. Akkua ei vielä tueta.
@@ -97,6 +120,7 @@ Kortit eivät korvaa sulaketta, suojalaitetta tai verkkoyhtiön valvontaa.
 - Sähkön hinta nyt ja tiedossa olevat hinnat
 - Ylikuorma pääsulakkeella, kun vaihe on ollut rajan yli minuutin
 - Mahdollinen nollavika
+- Opetettujen laitteiden arvioitu teho ja energia
 
 Sensori puuttuu, jos mittari ei anna sen tietoa.
 
