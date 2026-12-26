@@ -6,7 +6,7 @@ import logging
 import math
 import time
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -22,6 +22,7 @@ from .const import (
     CONF_FIXED_MARGIN,
     CONF_FIXED_NEXT,
     CONF_FIXED_OTHER,
+    CONF_FUSE,
     CONF_PRICE_ENTITY,
     CONF_PRICE_EXTRA,
     CONF_PRICE_FIXED,
@@ -30,10 +31,13 @@ from .const import (
     CONF_SELLER_MONTH,
     CONF_TAX,
     CONF_TRANSFER,
+    CONF_TRANSFER_LISTED,
     CONF_TRANSFER_LOW,
     CONF_TRANSFER_MONTH,
     CONF_TRANSFER_PRICE,
+    DEFAULT_FUSE,
     DOMAIN,
+    FINNISH_TAX,
     PRICE_FIXED,
     PRICE_NONE,
     PRICE_READER,
@@ -44,6 +48,7 @@ from .const import (
 )
 from .sources import SourceError
 from .sources.cozify import CozifyHan
+from .transfer_tariffs import find_tariffs
 
 _LOGGER = logging.getLogger(__name__)
 HOUR = 3600
@@ -86,16 +91,22 @@ class Transfer:
     tax: float = 0.0
     month: float = 0.0
     company: str = ""
+    later: tuple[tuple[float, Transfer], ...] = ()  # known changes (Unix start time, transfer), oldest first
+
+    def in_force(self, when: float) -> Transfer:
+        """Transfer with the prices of a moment."""
+        return next((transfer for start, transfer in reversed(self.later) if start <= when), self)
 
     def at(self, when: float) -> float:
         """Transfer price at a moment. Dearer from 7 to 22, in the seasonal tariff only on winter days but Sunday."""
+        now = self.in_force(when)
         if self.kind == TRANSFER_GENERAL:
-            return self.high
+            return now.high
         local = dt_util.as_local(dt_util.utc_from_timestamp(when))
         dear = 7 <= local.hour < 22
         if self.kind == TRANSFER_SEASON:
             dear = dear and local.month in (11, 12, 1, 2, 3) and local.weekday() < 6
-        return self.high if dear else self.low
+        return now.high if dear else now.low
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,11 +164,23 @@ def price_source(options: Mapping[str, Any], reader: bool) -> str:
 
 
 def parse_transfer(options: Mapping[str, Any]) -> Transfer | None:
-    """Read the transfer from the options, where the prices are in cents."""
+    """Read the transfer from the options, where the prices are in cents, or from the price list of the company."""
     if (kind := options.get(CONF_TRANSFER)) not in TRANSFERS:
         return None
+    company = options.get(CONF_COMPANY, "")
+    if options.get(CONF_TRANSFER_LISTED):
+        fuse = options.get(CONF_FUSE, DEFAULT_FUSE)
+        parts = [
+            (
+                dt_util.start_of_local_day(tariff.start).timestamp(),
+                Transfer(kind, tariff.high / 100, tariff.low / 100, FINNISH_TAX / 100, tariff.month(fuse) or 0, company),
+            )
+            for tariff in find_tariffs(company, kind, fuse, dt_util.now().date())
+        ]
+        if parts:
+            return replace(parts[0][1], later=tuple(parts[1:]))
     high, low, tax = (float(options.get(key, 0)) / 100 for key in (CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW, CONF_TAX))
-    return Transfer(kind, high, low, tax, float(options.get(CONF_TRANSFER_MONTH, 0)), options.get(CONF_COMPANY, ""))
+    return Transfer(kind, high, low, tax, float(options.get(CONF_TRANSFER_MONTH, 0)), company)
 
 
 def _finite(value: Any) -> float | None:
@@ -318,8 +341,10 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         slots = self.data.slots if self.data else ()
         if self.data and self.data.current is not None and not slots and not self.entity_id:
             hours = [today + n * HOUR for n in range(48)]
-            begins = self.fixed.begins if self.fixed else None
-            changes = begins is not None and hours[0] < begins <= hours[-1]
+            begins = [start for start, _ in self.transfer.later] if self.transfer else []
+            if self.fixed and self.fixed.begins is not None:
+                begins.append(self.fixed.begins)
+            changes = any(hours[0] < start <= hours[-1] for start in begins)
             if changes or (self.transfer and self.transfer.kind != TRANSFER_GENERAL):
                 # The electricity costs the same around the clock, but the transfer does not, or a new price begins
                 slots = tuple((when, self.fixed.at(when) if self.fixed else self.data.current) for when in hours)

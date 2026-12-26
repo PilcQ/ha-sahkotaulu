@@ -23,6 +23,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
+from homeassistant.util import dt as dt_util
 
 from .appliances import can_learn
 from .const import (
@@ -50,6 +51,7 @@ from .const import (
     CONF_SOURCE,
     CONF_TAX,
     CONF_TRANSFER,
+    CONF_TRANSFER_LISTED,
     CONF_TRANSFER_LOW,
     CONF_TRANSFER_MONTH,
     CONF_TRANSFER_PRICE,
@@ -77,6 +79,7 @@ from .coordinator import SahkotauluConfigEntry
 from .price import FixedPrice, price_source
 from .sources import SourceError
 from .sources.cozify import CozifyHan
+from .transfer_tariffs import PRICE_LISTS, Tariff, find_tariffs
 
 HOST_SCHEMA = probatio.Schema({probatio.Required(CONF_HOST): TextSelector()})
 
@@ -341,34 +344,94 @@ class SahkotauluOptionsFlow(OptionsFlow):
         )
 
     async def async_step_transfer(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask the kind of the transfer."""
+        """Ask the kind of the transfer. In Finland also the company and the fuse, because its prices may be known."""
+        finnish = self.hass.config.country == "FI"
         if user_input is not None:
-            self._choice = user_input
-            kind = user_input[CONF_TRANSFER]
-            if kind == TRANSFER_NONE:
-                return self._save(user_input)
-            return await getattr(self, f"async_step_transfer_{kind}")()
+            self._choice = {**user_input, CONF_TRANSFER_LISTED: False}
+            if user_input[CONF_TRANSFER] == TRANSFER_NONE:
+                return self._save(self._choice)
+            if finnish:
+                self._choice[CONF_COMPANY] = _name(user_input.get(CONF_COMPANY))
+                if self._tariffs():
+                    return await self.async_step_transfer_found()
+            return await self.async_step_transfer_own()
         select = SelectSelector(
             SelectSelectorConfig(
                 options=[*TRANSFERS, TRANSFER_NONE], translation_key=CONF_TRANSFER, mode=SelectSelectorMode.LIST
             )
         )
-        return self._form("transfer", {probatio.Required(CONF_TRANSFER, default=TRANSFER_GENERAL): select})
+        fields: dict[Any, Any] = {probatio.Required(CONF_TRANSFER, default=TRANSFER_GENERAL): select}
+        if finnish:
+            fields[probatio.Optional(CONF_COMPANY)] = self._names(FINNISH_COMPANIES)
+            fields[probatio.Required(CONF_FUSE, default=DEFAULT_FUSE)] = _number("A", 250, 1, 6)
+        return self._form("transfer", fields)
+
+    def _tariffs(self) -> list[Tariff]:
+        """Find the prices of the chosen company, if they are known."""
+        if CONF_COMPANY not in self._choice:
+            return []
+        choice = self._choice
+        return find_tariffs(choice[CONF_COMPANY], choice[CONF_TRANSFER], choice[CONF_FUSE], dt_util.now().date())
+
+    def _listed(self, tariff: Tariff) -> dict[str, float]:
+        """Prices of a tariff as options."""
+        return {
+            CONF_TRANSFER_PRICE: tariff.high,
+            CONF_TRANSFER_LOW: tariff.low,
+            CONF_TRANSFER_MONTH: tariff.month(self._choice[CONF_FUSE]) or 0,
+            CONF_TAX: FINNISH_TAX,
+        }
+
+    async def async_step_transfer_found(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Show the prices of the company, and let the user follow them or give other ones."""
+        finnish = self.hass.config.language == "fi"
+
+        def number(value: float) -> str:
+            text = f"{value:.3f}".removesuffix("0")
+            return text.replace(".", ",") if finnish else text
+
+        def row(tariff: Tariff) -> str:
+            start = f"{tariff.start.day}.{tariff.start.month}.{tariff.start.year}" if finnish else str(tariff.start)
+            prices = number(tariff.high) + (f" / {number(tariff.low)}" if tariff.low else "")
+            return f"- {start}: {prices} c/kWh, {number(tariff.month(self._choice[CONF_FUSE]) or 0)} €"
+
+        company = self._choice[CONF_COMPANY]
+        return self.async_show_menu(
+            step_id="transfer_found",
+            menu_options=["transfer_listed", "transfer_own"],
+            description_placeholders={
+                "company": company,
+                "fuse": f"{self._choice[CONF_FUSE]:g}",
+                "prices": "\n".join(row(tariff) for tariff in self._tariffs()),
+                "source": PRICE_LISTS[company].source,
+            },
+        )
+
+    async def async_step_transfer_listed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Follow the price list. The prices of today are kept too, for the case that the list loses the company."""
+        return self._save(self._choice, self._listed(self._tariffs()[0]), {CONF_TRANSFER_LISTED: True})
+
+    async def async_step_transfer_own(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Go to the prices of the chosen kind."""
+        return await getattr(self, f"async_step_transfer_{self._choice[CONF_TRANSFER]}")()
 
     def _transfer(self, step: str, user_input: dict[str, Any] | None, *prices: str) -> ConfigFlowResult:
-        if user_input is not None:
-            return self._save(self._choice, user_input, {CONF_COMPANY: _name(user_input.get(CONF_COMPANY))})
         finnish = self.hass.config.country == "FI"
-        return self._form(
-            step,
-            {
-                probatio.Optional(CONF_COMPANY): self._names(FINNISH_COMPANIES),
-                **{probatio.Required(key): _number("c/kWh", 1000, 0.001) for key in prices},
-                probatio.Required(CONF_TRANSFER_MONTH, default=0): self._per_month(),
-                probatio.Required(CONF_TAX, default=0): _number("c/kWh", 100, 0.001),
-            },
-            {CONF_TAX: FINNISH_TAX if finnish else 0},
-        )
+        if user_input is not None:
+            named = {} if finnish else {CONF_COMPANY: _name(user_input.get(CONF_COMPANY))}
+            return self._save(self._choice, user_input, named)
+        options = self.config_entry.options
+        fields: dict[Any, Any] = {} if finnish else {probatio.Optional(CONF_COMPANY): TextSelector()}
+        fields |= {probatio.Required(key): _number("c/kWh", 1000, 0.001) for key in prices}
+        fields[probatio.Required(CONF_TRANSFER_MONTH, default=0)] = self._per_month()
+        fields[probatio.Required(CONF_TAX, default=0)] = _number("c/kWh", 100, 0.001)
+        suggested: dict[str, Any] = {CONF_TAX: FINNISH_TAX if finnish else 0, **options}
+        same = all(options.get(key) == self._choice.get(key) for key in (CONF_TRANSFER, CONF_COMPANY))
+        if (tariffs := self._tariffs()) and (options.get(CONF_TRANSFER_LISTED) or not same):
+            # The saved prices are those of another company or product, or of the day when the list was chosen
+            suggested |= self._listed(tariffs[0])
+        schema = self.add_suggested_values_to_schema(probatio.Schema(fields), suggested)
+        return self.async_show_form(step_id=step, data_schema=schema)
 
     async def async_step_transfer_general(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the one price of the general transfer."""
