@@ -42,7 +42,7 @@
       swing: "Miten teho vaihtelee?", swingD: "Vaiheet nyt, päivän teho ja viikon heilahtelu kilowatteina tai ampeereina", unit: "Yksikkö, jossa kortti avautuu", home: "Koko koti", busiest: "Kuormitetuin vaihe", isNow: "{a} nyt", week: "Viikko", mean: "keskiarvo", span: "pienin–suurin", usual: "tavallisesti", mainFuse: "pääsulake {a} A", peakAt: "{a} klo {b}", rangeOf: "{a}: pienin {b}, suurin {c}, keskiarvo {d}", noDayShort: "ei tietoa", lastHours: "Kolme viime tuntia",
       today: "Tänään", yesterday: "Eilen", total: "Yhteensä", rest: "Muu kulutus", noDay: "Tältä päivältä ei ole vielä tietoa.",
       fromWhat: "Mistä summa tulee", prices: "Hinnan asetukset", change: "Muuta asetuksia", noTransfer: "Siirtohintaa ei ole annettu", oFrom: "Hinta haetaan", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, pörssihinta", o_cozify_fixed: "Cozify HAN, kiinteä hinta", o_fixed: "Kiinteä hinta", o_sensor: "Hintasensori", sMargin: "Marginaali", k_general: "Yleissiirto", k_night: "Yösiirto", k_season: "Kausisiirto", sWho: "Siirtoyhtiö", sMonth: "Siirron perusmaksu", perMonth: "{a}/kk", priceNow: "Hinta nyt {a}", sElec: "Sähkö", sMove: "Siirto", sTax: "Sähkö\u00ADvero", monthFee: "Lisäksi siirron perusmaksu {a} kuussa eli noin {b} päivässä. Se on sama, vaikka sähköä ei kuluisi.", moveShort: "Siirto on mukana siitä alkaen, kun se lisättiin asetuksiin.", partPrice: "Osalta päivää puuttuu hinta, joten summa on todellista pienempi.", ownPower: "Laitteet käyttivät myös omaa tuotantoa, joten niille ei lasketa hintaa.", noPrice: "Hintaa ei ole. Valitse integraation asetuksista, mistä sähkön hinta haetaan.",
-      baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön pienin tuntiteho, {a} yötä. Luku on niiden mediaani.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
+      baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön pienin tuntiteho, {a} yötä. Luku on niiden mediaani.", baseOne: "Viime yön pienin tuntiteho. Luku tarkentuu, kun öitä kertyy.", nightRan: "Viime yönä kävi", nightNone: "Viime yönä ei käynyt opetettuja laitteita.", nightHow: "Kello {a}–{b}. Laitteet käyvät vain välillä, joten yllä oleva luku ei ole niiden summa.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
       loading: "Haetaan historiaa…", failed: "Historiaa ei saatu haettua.",
       sauna: "Kiuas", car: "Auton lataus", water: "Lämminvesivaraaja", oven: "Uuni",
     },
@@ -87,7 +87,7 @@
       swing: "How does the power vary?", swingD: "Phases now, the day's power and the swings of the week in kilowatts or amperes", unit: "Unit when the card opens", home: "Whole home", busiest: "Busiest phase", isNow: "{a} now", week: "Week", mean: "average", span: "lowest to highest", usual: "usually", mainFuse: "main fuse {a} A", peakAt: "{a} at {b}", rangeOf: "{a}: lowest {b}, highest {c}, average {d}", noDayShort: "no data", lastHours: "Last three hours",
       today: "Today", yesterday: "Yesterday", total: "Total", rest: "Other use", noDay: "There is no data for this day yet.",
       fromWhat: "Where the sum comes from", prices: "Price settings", change: "Change settings", noTransfer: "No transfer price given", oFrom: "Price comes from", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, spot price", o_cozify_fixed: "Cozify HAN, fixed price", o_fixed: "Fixed price", o_sensor: "Price sensor", sMargin: "Margin", k_general: "General transfer", k_night: "Night transfer", k_season: "Seasonal transfer", sWho: "Network company", sMonth: "Monthly transfer fee", perMonth: "{a}/month", priceNow: "Price now {a}", sElec: "Electricity", sMove: "Transfer", sTax: "Electricity tax", monthFee: "The monthly transfer fee {a} comes on top, about {b} a day. It is the same even if you use no electricity.", moveShort: "The transfer is included from the time it was added to the settings.", partPrice: "The price is missing for part of the day, so the real sum is higher.", ownPower: "Appliances also used your own production, so no cost is shown for them.", noPrice: "There is no price. Choose in the integration's settings where the price comes from.",
-      baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the lowest hourly power of a night, {a} nights. The figure is their median.", baseWait: "At least one measured night is needed.",
+      baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the lowest hourly power of a night, {a} nights. The figure is their median.", baseOne: "The lowest hourly power of last night. The figure gets better as nights add up.", nightRan: "Ran last night", nightNone: "No taught appliance ran last night.", nightHow: "From {a} to {b}. Appliances run only at times, so the figure above is not their sum.", baseWait: "At least one measured night is needed.",
       loading: "Loading history…", failed: "Could not load the history.",
       sauna: "Sauna heater", car: "Car charging", water: "Water heater", oven: "Oven",
     },
@@ -747,40 +747,8 @@
     }
   }
 
-  class BaseLoad extends Base {
-    static key = "base";
-    getGridOptions() { return { columns: 6, min_columns: 6 }; }
-    watch() { return []; }
-    body() {
-      const data = this.stats("base", this.midnight(-13), null, "hour", [this.e.power_import, this.e.price].filter(Boolean), ["mean"]);
-      if (!data) return this.waiting(data);
-      const nights = new Map();
-      for (const r of data[this.e.power_import] || []) {
-        const p = this.local(r.start);
-        if (p.hour >= 6 || r.mean === null) continue;
-        const key = `${p.year}-${p.month}-${p.day}`, n = nights.get(key) || { t: r.start, all: [] };
-        n.all.push(r.mean);
-        nights.set(key, n);
-      }
-      const list = [...nights.values()].filter((n) => n.all.length >= 4).map((n) => ({ t: n.t, w: Math.min(...n.all) }));
-      if (!list.length) return `<p class="dim">${this.t("baseWait")}</p>`;
-      const sorted = list.map((n) => n.w).sort((a, b) => a - b), m = sorted.length >> 1, w = sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
-      const prices = (data[this.e.price] || []).map((r) => r.mean).filter((p) => p !== null), price = prices.length ? prices.reduce((a, b) => a + b) / prices.length : this.num(this.e.price);
-      const year = w * 8.76, top = Math.max(1, ...sorted);
-      const text = price === null ? this.t("baseYear", { a: this.fmt(year, 0) }) : this.t("baseCost", { a: this.fmt(year, 0), b: this.money(year * price, 0), c: this.money(876 * price, 0) });
-      return `<button class="big" data-e="${esc(this.e.power_import)}">${this.fmt(w, 0)}<small>W</small></button><p style="margin-top:4px">${text}</p><div class="nights">${list.map((n) => `<i style="height:${(n.w / top) * 100}%" title="${esc(this.dateText(n.t))}: ${this.fmt(n.w, 0)} W"></i>`).join("")}</div><p class="dim">${this.t("baseNote", { a: list.length })}</p>`;
-    }
-  }
-
-  const GROUPS = ["lights", "media", "heat"];
-  /** Ready icons for appliances, with their names in Finnish and English. */
-  const PICTURES = [["coffee-maker", "Kahvinkeitin", "Coffee maker"], ["kettle", "Vedenkeitin", "Kettle"], ["microwave", "Mikro", "Microwave"], ["stove", "Liesi tai uuni", "Cooker or oven"], ["toaster-oven", "Paahdin", "Toaster"], ["fridge", "Jääkaappi", "Fridge"], ["dishwasher", "Astianpesukone", "Dishwasher"], ["washing-machine", "Pyykinpesukone", "Washing machine"], ["tumble-dryer", "Kuivausrumpu", "Tumble dryer"], ["iron", "Silitysrauta", "Iron"], ["hair-dryer", "Hiustenkuivaaja", "Hair dryer"], ["robot-vacuum", "Imuri", "Vacuum"], ["radiator", "Kiuas tai patteri", "Sauna heater or radiator"], ["hot-tub", "Palju", "Hot tub"], ["shower", "Suihku", "Shower"], ["water-boiler", "Lämminvesivaraaja", "Water heater"], ["heat-pump", "Lämpöpumppu", "Heat pump"], ["air-conditioner", "Ilmalämpöpumppu", "Air conditioner"], ["heating-coil", "Lattialämmitys", "Floor heating"], ["fan", "Tuuletin", "Fan"], ["pump", "Pumppu", "Pump"], ["car-electric", "Sähköauto", "Electric car"], ["engine", "Moottorinlämmitin", "Engine heater"], ["ev-station", "Latausasema", "Charging station"], ["lightbulb-group", "Valot", "Lights"], ["television", "Televisio", "Television"], ["desktop-tower-monitor", "Tietokone", "Computer"], ["server", "Palvelin", "Server"], ["saw-blade", "Saha", "Saw"], ["tools", "Työkalut", "Tools"], ["greenhouse", "Kasvihuone", "Greenhouse"], ["power-socket-eu", "Pistorasia", "Socket"]];
-  const RECENT = 600000; // an appliance that has just stopped stays in the list for ten minutes
-  /** Soft hyphens before a consonant and a vowel, as Finnish divides words, so that a long name fits under an icon. */
-  const hyphenate = (name) => name.replace(/[a-zåäö]{10,}/gi, (word) => word.replace(/(?<=.{3})(?=[bcdfghjklmnpqrstvwxz][aeiouyåäö].{2})/gi, "\u00AD"));
-  const NAMES = ["sauna", "pump", "water", "stove", "car", "kettle", "dish", "wash", "dryer"];
-  class Appliances extends Base {
-    static key = "appl";
+  /** A card that knows the taught appliances and their runs. */
+  class Learned extends Base {
     /** Readings come all the time. Painting for them would disturb typing and tapping. */
     watch() { return []; }
     set hass(hass) { super.hass = hass; this.listen(); }
@@ -798,8 +766,85 @@
       if (!this.isConnected || !device || this._subscribed === device) return;
       this.leave();
       this._subscribed = device;
-      this._unsub = this._hass.connection.subscribeMessage((data) => { this._data = data; this.paint(); }, { type: "sahkotaulu/appliances/subscribe", device_id: device });
+      this._unsub = this._hass.connection.subscribeMessage((data) => { this._data = data; if (this.fresh()) this.paint(); }, { type: "sahkotaulu/appliances/subscribe", device_id: device });
       this._unsub.catch(() => { this._subscribed = null; });
+      this.started();
+    }
+    started() {}
+    /** Whether new data changes what the card shows. */
+    fresh() { return true; }
+    span(seconds) { const m = Math.max(1, Math.round(seconds / 60)); return m < 60 ? `${m} ${this.t("min")}` : `${this.fmt(m / 60, m % 60 ? 1 : 0)} ${this.t("h")}`; }
+    /** Runs of a day as [start, end] in milliseconds. */
+    spans(x, from, to) {
+      const all = x.runs.map(([start, length]) => [start * 1000, (start + length) * 1000]);
+      if (x.since) all.push([x.since * 1000, Date.now()]);
+      return all.map(([a, b]) => [Math.max(a, from), Math.min(b, to)]).filter(([a, b]) => b > a);
+    }
+    /** The clock times of runs, for example 7.05–7.40, 9.10–9.30. */
+    times(spans) {
+      const at = (ms) => { const p = this.local(ms); return this.timeText(p.hour, p.minute); };
+      return spans.map(([a, b]) => `${at(a)}–${at(b)}`).join(", ");
+    }
+  }
+
+  class BaseLoad extends Learned {
+    static key = "base";
+    getGridOptions() { return { columns: 6, min_columns: 6 }; }
+    /** What a kilowatt-hour costs around the clock. A fixed price is today's price, others are averages of what has been paid. */
+    average(data) {
+      const now = this.num(this.e.price), move = this.num(this.e.transfer_price), mean = (list) => (list.length ? list.reduce((a, b) => a + b) / list.length : null);
+      const rows = (id) => (data[id] || []).filter((r) => r.mean !== null);
+      const moves = new Map(rows(this.e.transfer_price).map((r) => [r.start, r.mean])), moved = move === null ? 0 : mean([...moves.values()]) ?? move;
+      if (now !== null && /fixed$/.test(this._hass.states[this.e.price]?.attributes.origin || "")) return now - (move ?? 0) + moved;
+      // Hours before the transfer price was added would make the average too low
+      const paid = mean(rows(this.e.price).filter((r) => move === null || moves.has(r.start)).map((r) => r.mean));
+      return paid ?? now;
+    }
+    fresh() {
+      const ran = this.ran(), same = ran === this._ran;
+      this._ran = ran;
+      return !same;
+    }
+    /** The taught appliances that ran last night. */
+    ran() {
+      if (!this._data?.appliances.length) return "";
+      const from = this.midnight(this.local(Date.now()).hour < 6 ? -1 : 0), to = from + 21600000;
+      const list = this._data.appliances.map((a) => ({ a, spans: this.spans(a, from, to) })).filter((x) => x.spans.length).sort((x, y) => x.spans[0][0] - y.spans[0][0]);
+      if (!list.length) return `<div class="rest"><p class="dim">${this.t("nightNone")}</p></div>`;
+      const icon = ({ a, spans }) => `<button data-e="${esc(a.power || "")}" title="${esc(this.times(spans))}"><ha-state-icon data-i="${esc(a.power || "")}" data-icon="${esc(a.icon || "")}"></ha-state-icon><span>${esc(hyphenate(a.name))}<br><span class="dim">${this.span(spans.reduce((sum, [x, y]) => sum + y - x, 0) / 1000)}</span></span></button>`;
+      return `<div class="rest"><h4>${this.t("nightRan")}</h4><div class="idle">${list.map(icon).join("")}</div><p class="dim">${this.t("nightHow", { a: this.clockText(0), b: this.clockText(6) })}</p></div>`;
+    }
+    body() {
+      const data = this.stats("base", this.midnight(-13), null, "hour", [this.e.power_import, this.e.price, this.e.transfer_price].filter(Boolean), ["mean"]);
+      if (!data) return this.waiting(data);
+      const nights = new Map();
+      for (const r of data[this.e.power_import] || []) {
+        const p = this.local(r.start);
+        if (p.hour >= 6 || r.mean === null) continue;
+        const key = `${p.year}-${p.month}-${p.day}`, n = nights.get(key) || { t: r.start, all: [] };
+        n.all.push(r.mean);
+        nights.set(key, n);
+      }
+      const list = [...nights.values()].filter((n) => n.all.length >= 4).map((n) => ({ t: n.t, w: Math.min(...n.all) }));
+      if (!list.length) return `<p class="dim">${this.t("baseWait")}</p>${this.ran()}`;
+      const sorted = list.map((n) => n.w).sort((a, b) => a - b), m = sorted.length >> 1, w = sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
+      const price = this.average(data);
+      const year = w * 8.76, top = Math.max(1, ...sorted);
+      const text = price === null ? this.t("baseYear", { a: this.fmt(year, 0) }) : this.t("baseCost", { a: this.fmt(year, 0), b: this.money(year * price, 0), c: this.money(876 * price, 0) });
+      return `<button class="big" data-e="${esc(this.e.power_import)}">${this.fmt(w, 0)}<small>W</small></button><p style="margin-top:4px">${text}</p>${list.length > 1 ? `<div class="nights">${list.map((n) => `<i style="height:${(n.w / top) * 100}%" title="${esc(this.dateText(n.t))}: ${this.fmt(n.w, 0)} W"></i>`).join("")}</div>` : ""}<p class="dim">${this.t(list.length > 1 ? "baseNote" : "baseOne", { a: list.length })}</p>${this.ran()}`;
+    }
+  }
+
+  const GROUPS = ["lights", "media", "heat"];
+  /** Ready icons for appliances, with their names in Finnish and English. */
+  const PICTURES = [["coffee-maker", "Kahvinkeitin", "Coffee maker"], ["kettle", "Vedenkeitin", "Kettle"], ["microwave", "Mikro", "Microwave"], ["stove", "Liesi tai uuni", "Cooker or oven"], ["toaster-oven", "Paahdin", "Toaster"], ["fridge", "Jääkaappi", "Fridge"], ["dishwasher", "Astianpesukone", "Dishwasher"], ["washing-machine", "Pyykinpesukone", "Washing machine"], ["tumble-dryer", "Kuivausrumpu", "Tumble dryer"], ["iron", "Silitysrauta", "Iron"], ["hair-dryer", "Hiustenkuivaaja", "Hair dryer"], ["robot-vacuum", "Imuri", "Vacuum"], ["radiator", "Kiuas tai patteri", "Sauna heater or radiator"], ["hot-tub", "Palju", "Hot tub"], ["shower", "Suihku", "Shower"], ["water-boiler", "Lämminvesivaraaja", "Water heater"], ["heat-pump", "Lämpöpumppu", "Heat pump"], ["air-conditioner", "Ilmalämpöpumppu", "Air conditioner"], ["heating-coil", "Lattialämmitys", "Floor heating"], ["fan", "Tuuletin", "Fan"], ["pump", "Pumppu", "Pump"], ["car-electric", "Sähköauto", "Electric car"], ["engine", "Moottorinlämmitin", "Engine heater"], ["ev-station", "Latausasema", "Charging station"], ["lightbulb-group", "Valot", "Lights"], ["television", "Televisio", "Television"], ["desktop-tower-monitor", "Tietokone", "Computer"], ["server", "Palvelin", "Server"], ["saw-blade", "Saha", "Saw"], ["tools", "Työkalut", "Tools"], ["greenhouse", "Kasvihuone", "Greenhouse"], ["power-socket-eu", "Pistorasia", "Socket"]];
+  const RECENT = 600000; // an appliance that has just stopped stays in the list for ten minutes
+  /** Soft hyphens before a consonant and a vowel, as Finnish divides words, so that a long name fits under an icon. */
+  const hyphenate = (name) => name.replace(/[a-zåäö]{10,}/gi, (word) => word.replace(/(?<=.{3})(?=[bcdfghjklmnpqrstvwxz][aeiouyåäö].{2})/gi, "\u00AD"));
+  const NAMES = ["sauna", "pump", "water", "stove", "car", "kettle", "dish", "wash", "dryer"];
+  class Appliances extends Learned {
+    static key = "appl";
+    started() {
       // The minutes go on, and an appliance leaves the list, also when nothing new comes from the meter
       this._clock = setInterval(() => { if (!this._view && !this._data?.lesson && this._tab !== "past" && this._data?.appliances.some((a) => this.shows(a) || this._listed?.has(a.id))) this.paint(); }, 30000);
     }
@@ -897,17 +942,6 @@
         return `<button ${admin ? `data-h="part:${p.id}" aria-expanded="${this._part === p.id}"` : p.entity ? `data-e="${esc(p.entity)}"` : ""}><span>${esc(this.partName(p, i))}${what}</span><span class="${p.on ? "on" : "dim"}">${now}</span></button>${edit}`;
       }).join("")}</div>`;
     }
-    /** Runs of a day as [start, end] in milliseconds. */
-    spans(x, from, to) {
-      const all = x.runs.map(([start, length]) => [start * 1000, (start + length) * 1000]);
-      if (x.since) all.push([x.since * 1000, Date.now()]);
-      return all.map(([a, b]) => [Math.max(a, from), Math.min(b, to)]).filter(([a, b]) => b > a);
-    }
-    /** The clock times of runs, for example 7.05–7.40, 9.10–9.30. */
-    times(spans) {
-      const at = (ms) => { const p = this.local(ms); return this.timeText(p.hour, p.minute); };
-      return spans.map(([a, b]) => `${at(a)}–${at(b)}`).join(", ");
-    }
     /** How much of today has passed, from 0 to 1. */
     dayShare() { const from = this.midnight(0); return (Date.now() - from) / (this.midnight(1) - from); }
     /** The runs of a day on a line. On today `now` marks the present moment, and the coming part is paler. */
@@ -979,7 +1013,6 @@
     }
     phasesOf(watts) { const top = Math.max(...watts); return PHASES.filter((_, n) => watts[n] > 0.1 * top); }
     kilo(watts) { return `${this.fmt(watts.reduce((a, b) => a + b, 0) / 1000)}<small>kW</small>`; }
-    span(seconds) { const m = Math.max(1, Math.round(seconds / 60)); return m < 60 ? `${m} ${this.t("min")}` : `${this.fmt(m / 60, m % 60 ? 1 : 0)} ${this.t("h")}`; }
     history(q) {
       const mid = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
       // Start times on a clock have no middle, so look for the hour that most runs are close to

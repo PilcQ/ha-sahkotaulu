@@ -100,7 +100,9 @@ loads:
     phases: L1
 ```
 
-Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1, ja se laskee vain pääsulakkeen. Kuitti ja vuorokausikello käyttävät Home Assistantin tilastoja, joten ne täyttyvät asennuksesta alkaen. Pohjakuorma tarvitsee vähintään yhden yön.
+Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1, ja se laskee vain pääsulakkeen. Kuitti ja vuorokausikello käyttävät Home Assistantin tilastoja, joten ne täyttyvät asennuksesta alkaen. Pohjakuorma tarvitsee vähintään yhden yön. Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yönä.
+
+![Yön pohjakuorma ja yöllä käyneet laitteet](docs/yo.png)
 
 ### Laitteiden tunnistus
 
