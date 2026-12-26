@@ -94,6 +94,7 @@
   };
   const lang = (hass) => ((hass?.locale?.language || hass?.language || navigator.language || "en").startsWith("fi") ? "fi" : "en");
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const STRANGE = "var(--purple-color,#9c27b0)"; // the colour of loads without a name
   const PHASES = ["L1", "L2", "L3"];
   const DOMAIN = "sahkotaulu";
   const VOLT = 230;
@@ -121,7 +122,7 @@
     ha-button{display:block;width:100%;min-height:40px;margin-top:8px}ha-button:not(:defined){box-sizing:border-box;min-height:40px;padding:9px 16px;text-align:center;border-radius:9999px;background:var(--soft);font-weight:500;cursor:pointer}ha-button.go:not(:defined){background:var(--accent);color:var(--text-primary-color,#fff)}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 8px}
     .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{min-height:40px;padding:0 14px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color)}
     input{font:inherit;color:inherit;width:100%;box-sizing:border-box;height:48px;font-size:16px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color);background:var(--soft);padding:0 14px}input:focus{outline:2px solid var(--accent);outline-offset:-1px}
-    .ask{border-bottom:1px solid var(--divider-color);padding-bottom:16px;margin-bottom:8px}.ask .big{margin-top:8px}.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;line-height:1.35}.item>span:last-child{text-align:right}.item .off{color:var(--secondary-text-color)}.lane{padding:10px 0 12px;width:100%;display:block}.lane .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;line-height:1.35;overflow-wrap:anywhere}.lane .top>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.track{display:block;position:relative;height:14px;margin-top:8px;border-radius:4px;overflow:hidden;background:var(--soft)}.lined{display:block;position:relative}.lined.today .track{background:linear-gradient(90deg,var(--soft) var(--n),color-mix(in srgb,var(--soft) 32%,transparent) var(--n))}.lined.today::after{content:"";position:absolute;left:min(calc(var(--n) + 1.5px),calc(100% - 2px));top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--primary-text-color)}.track i{position:absolute;top:0;bottom:0;min-width:3px;background:var(--c)}.hours b{position:absolute;top:0;transform:translateX(-50%);padding:0 7px;border-radius:9px;background:var(--primary-text-color);color:var(--card-background-color,#fff);font-weight:500;white-space:nowrap}.hours{position:relative;min-height:1.4em;display:grid;grid-template-columns:repeat(4,1fr);font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color);margin-top:4px}
+    .ask{border-bottom:1px solid var(--divider-color);padding-bottom:16px;margin-bottom:8px}.ask .big{margin-top:8px}.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;line-height:1.35}.item>span:last-child{text-align:right}.item .off{color:var(--secondary-text-color)}.lane{padding:10px 0 12px;width:100%;display:block}.lane .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;line-height:1.35;overflow-wrap:anywhere}.lane .top>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.track{display:block;position:relative;height:14px;margin-top:8px;border-radius:4px;overflow:hidden;background:var(--soft)}.lined{display:block;position:relative}.days{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px 12px;align-items:center;margin:14px 0 18px}.days .track{margin-top:0}.days .hours{grid-column:2;margin-top:-2px}.lined.today .track{background:linear-gradient(90deg,var(--soft) var(--n),color-mix(in srgb,var(--soft) 32%,transparent) var(--n))}.lined.today::after{content:"";position:absolute;left:min(calc(var(--n) + 1.5px),calc(100% - 2px));top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--primary-text-color)}.track i{position:absolute;top:0;bottom:0;min-width:3px;background:var(--c)}.hours b{position:absolute;top:0;transform:translateX(-50%);padding:0 7px;border-radius:9px;background:var(--primary-text-color);color:var(--card-background-color,#fff);font-weight:500;white-space:nowrap}.hours{position:relative;min-height:1.4em;display:grid;grid-template-columns:repeat(4,1fr);font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color);margin-top:4px}
     .shares{display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden;margin:4px 0 8px}.shares i{background:var(--c);min-width:2px}.kind{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:baseline;margin-top:14px;font-weight:500}.kind::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c);align-self:center}.pager{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:8px;font-weight:500}.pager button{height:44px;text-align:center;font-size:24px;line-height:1}.pager button[disabled]{opacity:.3;cursor:default}
     .more{padding-bottom:12px}[hidden]{display:none!important}
     .parts{margin:0 0 4px 48px}.parts button,.found{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:44px;line-height:1.35;overflow-wrap:anywhere}.parts .on,.found .on{font-weight:500}.ways button{display:block;width:100%;min-height:56px;padding:10px 14px;margin-top:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft)}.ways .dim{display:block}.scroll{max-height:320px;overflow:auto;margin:8px 0 14px}.scroll.loads button{width:100%}
@@ -843,6 +844,37 @@
       if (x.since) all.push([x.since * 1000, Date.now()]);
       return all.map(([a, b]) => [Math.max(a, from), Math.min(b, to)]).filter(([a, b]) => b > a);
     }
+    /** The clock times of runs, for example 7.05–7.40, 9.10–9.30. */
+    times(spans) {
+      const at = (ms) => { const p = this.local(ms); return this.timeText(p.hour, p.minute); };
+      return spans.map(([a, b]) => `${at(a)}–${at(b)}`).join(", ");
+    }
+    /** How much of today has passed, from 0 to 1. */
+    dayShare() { const from = this.midnight(0); return (Date.now() - from) / (this.midnight(1) - from); }
+    /** The runs of a day on a line. On today `now` marks the present moment, and the coming part is paler. */
+    track(spans, from, to, now, colour) {
+      const w = to - from;
+      return `<span class="lined ${now === null ? "" : "today"}" style="--n:${(now ?? 0) * 100}%"><span class="track" style="--c:${colour}">${spans.map(([a, b]) => `<i style="left:${((a - from) / w) * 100}%;width:${((b - a) / w) * 100}%"></i>`).join("")}</span></span>`;
+    }
+    /** The hours under the lines. On today the time stands among them in place of an hour that is too near. */
+    hours(now, width) {
+      const clock = this.local(Date.now()), time = now === null ? "" : this.timeText(clock.hour, clock.minute), wide = Math.max(180, width), half = time.length * 3.5 + 8;
+      const free = (h) => now === null || now * wide + half < (h / 24) * wide - 4 || now * wide - half > (h / 24) * wide + this.clockText(h).length * 7 + 4;
+      const mark = now === null ? "" : `<b style="left:clamp(${half}px,${now * 100}%,calc(100% - ${half}px))">${time}</b>`;
+      return `<div class="hours" aria-hidden="true">${[0, 6, 12, 18].map((h) => `<span>${free(h) ? this.clockText(h) : ""}</span>`).join("")}${mark}</div>`;
+    }
+    /** The latest days on which a new appliance has run, a line for each. */
+    latest(q) {
+      const load = this._data.unknown.find((u) => u.id === q.id) || q, days = [];
+      for (let o = 0; o >= -8 && days.length < 4; o--) {
+        const from = this.midnight(o), to = this.midnight(o + 1), spans = this.spans(load, from, to);
+        if (spans.length) days.push({ o, from, to, spans });
+      }
+      if (!days.length) return "";
+      const name = ({ o, from }) => (o === 0 ? this.t("today") : o === -1 ? this.t("yesterday") : this.dateText(from + 43200000));
+      const now = days[0].o === 0 ? this.dayShare() : null;
+      return `<div class="days">${days.map((d) => `<span class="dim">${name(d)}</span><span role="img" aria-label="${esc(this.times(d.spans))}">${this.track(d.spans, d.from, d.to, d.o === 0 ? now : null, STRANGE)}</span>`).join("")}${this.hours(now, (this.offsetWidth || 360) - 34 - 90)}</div>`;
+    }
     past() {
       const o = this._offset || 0, from = this.midnight(o), to = this.midnight(o + 1), admin = !!this._hass.user?.is_admin;
       const title = o === 0 ? this.t("today") : o === -1 ? this.t("yesterday") : this.dateText(from + 43200000);
@@ -861,25 +893,19 @@
       const low = rows.map((x) => x.kwh * 12000).sort((a, b) => a - b)[Math.floor(rows.length / 10)] || 0;
       const whole = sum(rows), base = Math.min((low * rows.length) / 12000, Math.max(0, whole - k - u)), small = Math.max(0, whole - k - u - base);
       const about = (kwh) => this.t("about", { a: `${this.fmt(kwh)} kWh` });
-      const colour = { base: "var(--state-inactive-color,#9e9e9e)", known: "var(--buy)", new: "var(--purple-color,#9c27b0)", small: "color-mix(in srgb,var(--state-inactive-color,#9e9e9e) 45%,transparent)" };
+      const colour = { base: "var(--state-inactive-color,#9e9e9e)", known: "var(--buy)", new: STRANGE, small: "color-mix(in srgb,var(--state-inactive-color,#9e9e9e) 45%,transparent)" };
       const shares = [["base", base], ["known", k], ["new", u], ["small", small]].filter(([, v]) => v > 0);
       const kind = (key, kwh) => `<div class="kind" style="--c:${colour[key]}"><span>${this.t(`${key}Use`)}</span><span>${about(kwh)}</span></div>`;
-      // Where today is now: the coming part is paler, and the time stands among the hours in place of one that is too near
-      const now = o === 0 ? (Date.now() - from) / (to - from) : null, clock = this.local(Date.now()), time = now === null ? "" : this.timeText(clock.hour, clock.minute);
-      const wide = Math.max(200, (this.offsetWidth || 360) - 34), half = time.length * 3.5 + 8;
-      const free = (h) => now === null || now * wide + half < (h / 24) * wide - 4 || now * wide - half > (h / 24) * wide + this.clockText(h).length * 7 + 4;
-      const mark = now === null ? "" : `<b style="left:clamp(${half}px,${now * 100}%,calc(100% - ${half}px))">${time}</b>`;
-      const ticks = `<div class="hours" aria-hidden="true">${[0, 6, 12, 18].map((h) => `<span>${free(h) ? this.clockText(h) : ""}</span>`).join("")}${mark}</div>`;
+      const now = o === 0 ? this.dayShare() : null, ticks = this.hours(now, (this.offsetWidth || 360) - 34);
       const lane = (l, key) => {
-        const n = l.spans.length, open = this._lane === l.x.id, w = to - from;
-        const at = (ms) => { const p = this.local(ms); return this.timeText(p.hour, p.minute); };
+        const n = l.spans.length, open = this._lane === l.x.id;
         const text = `<span class="top"><span>${esc(l.name)}<br><span class="dim">${l.x.parts?.length ? "" : `${this.names(this.phasesOf(l.x.watts))}, `}${n > 1 ? this.t("times", { n }) : this.t("once").toLowerCase()}, ${this.span(l.hours * 3600)}${l.x.since && o === 0 ? `, ${this.t("still")}` : ""}</span></span><span>${about(l.kwh)}</span></span>`;
-        const track = `<span class="lined ${now === null ? "" : "today"}" style="--n:${(now ?? 0) * 100}%"><span class="track" style="--c:${colour[key]}">${l.spans.map(([a, b]) => `<i style="left:${((a - from) / w) * 100}%;width:${((b - a) / w) * 100}%"></i>`).join("")}</span></span>`;
+        const track = this.track(l.spans, from, to, now, colour[key]);
         const sure = this._view?.cmd === "sure" && this._view.id === l.x.id;
         const edit = sure
           ? `<p style="margin:8px 0 4px" role="status">${this.t("dropHow")}</p><div class="duo">${this.button(`forget:${l.x.id}`, this.t("forgetSure"))}${this.button("back", this.t("back"))}</div>`
           : `<div class="duo">${this.button(`other:${l.x.id}`, this.t("nameIt"), "go")}${l.x.hidden ? "" : this.button(`ignore:${l.x.id}`, this.t("dunno"))}${this.button(`sure:${l.x.id}`, this.t("forget"))}</div>`;
-        const more = open ? `<div class="more"><p class="dim" style="margin:0 0 4px">${l.spans.slice(-12).map(([a, b]) => `${at(a)}–${at(b)}`).join(", ")}</p>${key === "new" && admin ? edit : ""}</div>` : "";
+        const more = open ? `<div class="more"><p class="dim" style="margin:0 0 4px">${this.times(l.spans.slice(-12))}</p>${key === "new" && admin ? edit : ""}</div>` : "";
         return `<button class="lane" data-h="lane:${l.x.id}" aria-expanded="${open}">${text}${track}</button>${more}`;
       };
       const none = !known.length && !all.length ? `<p class="dim">${this.t("nothingRan")}</p>` : "";
@@ -923,8 +949,8 @@
       return `<div aria-live="polite"><b class="big">+${this.kilo(watts)}</b><p style="margin:6px 0 18px">${esc(this.t("started", { a: name, p: this.names(this.phasesOf(watts)) }))}</p></div><div class="phases cmp">${strips}</div>${similar ? `<p>${esc(this.t("mixes", { a: similar }))}</p>` : ""}<div style="margin-top:12px">${this.button("confirm", this.t("isThis", { a: name }), "go")}<div class="duo">${this.button("again", this.t("again"))}${this.button("cancel", this.t("back"))}</div></div>`;
     }
     question(q) {
-      if (q.part_of) return `<div class="ask"><h3>${this.t("foundNew")}</h3><b class="big">${this.kilo(q.watts)}</b><p>${this.history(q)}</p><p style="font-weight:500">${esc(this.t("isPart", { a: q.part_of.name }))}</p>${this.button("ispart", this.t("yesPart", { a: q.part_of.name }), "go")}<div class="duo">${this.button(`other:${q.id}`, this.t("otherOne"))}${this.button(`ignore:${q.id}`, this.t("dunno"))}</div></div>`;
-      return `<div class="ask"><h3>${this.t("foundNew")}</h3><b class="big">${this.kilo(q.watts)}</b><p>${this.history(q)}</p><p style="font-weight:500">${this.t("what")}</p>${q.guess ? this.button("guess", this.t(q.guess), "go") : ""}<div class="duo">${this.button(`other:${q.id}`, this.t(q.guess ? "otherOne" : "go"), q.guess ? "" : "go")}${this.button(`ignore:${q.id}`, this.t("dunno"))}</div></div>`;
+      if (q.part_of) return `<div class="ask"><h3>${this.t("foundNew")}</h3><b class="big">${this.kilo(q.watts)}</b><p>${this.history(q)}</p>${this.latest(q)}<p style="font-weight:500">${esc(this.t("isPart", { a: q.part_of.name }))}</p>${this.button("ispart", this.t("yesPart", { a: q.part_of.name }), "go")}<div class="duo">${this.button(`other:${q.id}`, this.t("otherOne"))}${this.button(`ignore:${q.id}`, this.t("dunno"))}</div></div>`;
+      return `<div class="ask"><h3>${this.t("foundNew")}</h3><b class="big">${this.kilo(q.watts)}</b><p>${this.history(q)}</p>${this.latest(q)}<p style="font-weight:500">${this.t("what")}</p>${q.guess ? this.button("guess", this.t(q.guess), "go") : ""}<div class="duo">${this.button(`other:${q.id}`, this.t(q.guess ? "otherOne" : "go"), q.guess ? "" : "go")}${this.button(`ignore:${q.id}`, this.t("dunno"))}</div></div>`;
     }
     item(a, admin) {
       const w = a.watts.reduce((x, y) => x + y, 0), open = this._open === a.id, many = a.parts.length;
