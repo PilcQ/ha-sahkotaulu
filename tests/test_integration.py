@@ -274,9 +274,17 @@ async def test_transfer_from_price_list(hass, reader, entry, freezer):
     await hass.async_block_till_done()
     move = state(hass, "transfer_price")
     assert float(move.state) == pytest.approx(0.0014) and move.attributes["month_fee"] == 3.30
-    # Own prices start from the list for another company, and are kept as they were for the same one
-    choice["transfer_company"] = "Caruna Oy"
+    # Own prices can be given also when the list is in use. They start from the prices of today.
     own = {"next_step_id": "transfer_own"}
+    r = await options(hass, entry, {"next_step_id": "transfer"}, choice, own)
+    suggested = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
+    assert suggested["transfer_price"] == 0.23 and suggested["transfer_month"] == 3.30
+    prices = {"transfer_price": 1, "transfer_price_low": 0.5, "transfer_month": 2, "electricity_tax": 2.92}
+    r = await hass.config_entries.options.async_configure(r["flow_id"], prices)
+    await hass.async_block_till_done()
+    assert float(state(hass, "transfer_price").state) == pytest.approx(0.005)
+    # They start from the list for another company, and are kept as they were for the same one
+    choice["transfer_company"] = "Caruna Oy"
     r = await options(hass, entry, {"next_step_id": "transfer"}, choice, own)
     suggested = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
     assert suggested["transfer_price"] == 5.11 and suggested["transfer_month"] == 69.94

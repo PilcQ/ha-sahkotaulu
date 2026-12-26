@@ -427,8 +427,9 @@ class SahkotauluOptionsFlow(OptionsFlow):
         fields[probatio.Required(CONF_TAX, default=0)] = _number("c/kWh", 100, 0.001)
         suggested: dict[str, Any] = {CONF_TAX: FINNISH_TAX if finnish else 0, **options}
         same = all(options.get(key) == self._choice.get(key) for key in (CONF_TRANSFER, CONF_COMPANY))
-        if (tariffs := self._tariffs()) and not same:
-            suggested |= self._listed(tariffs[0])  # the old prices are those of another company or product
+        if (tariffs := self._tariffs()) and (options.get(CONF_TRANSFER_LISTED) or not same):
+            # The saved prices are those of another company or product, or of the day when the list was chosen
+            suggested |= self._listed(tariffs[0])
         schema = self.add_suggested_values_to_schema(probatio.Schema(fields), suggested)
         return self.async_show_form(step_id=step, data_schema=schema)
 
