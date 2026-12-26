@@ -166,6 +166,18 @@ Laitteet-kortin toinen välilehti näyttää päivän kulutuksen neljänä osana
 - Pohjakulutus on arvio päivän pienimmistä viiden minuutin tehoista.
 - Nimetyn laitteen teho- ja energiasensori alkaa nimeämisestä. Aiemmat käynnit näkyvät vain aikajanalla.
 
+#### Laitteen jättäminen taustaan
+
+Jos laitetta ei kannata tunnistaa, esimerkiksi kahvinkeitintä joka sekoittuu mikroon, jätä se taustaan.
+
+![Laitteen jättäminen taustaan ja palautus](docs/tausta.png)
+
+1. Avaa laite ja paina **Jätä taustaan**. Tuntemattoman kuorman voit jättää taustaan välilehdellä Mitä on käynyt.
+2. Laite katoaa listasta ja muista korteista. Sen kulutus näkyy päivän kohdassa **Muu kulutus**, eikä kortti enää kysy siitä.
+3. Kun haluat laitteen takaisin, avaa listan alta **Taustassa** ja paina **Tunnista taas**. Opetus, nimi ja energia ovat tallessa.
+
+Taustassa oleva laite tunnistetaan yhä hiljaa, jotta sen käyntejä ei merkitä muille laitteille. Jos kaksi laitetta näyttää mittarista aivan samalta, käynti voi silti mennä väärälle. Varma keino on oma mittari.
+
 #### Laite näyttää olevan päällä, vaikka ei ole
 
 Mittari näkee vain tehon, ei laitetta. Jos kaksi laitetta ottaa saman tehon samalla vaiheella, ne voivat mennä sekaisin. Esimerkiksi pesukoneen lämmitysvastus voi näyttää vedenkeittimeltä.

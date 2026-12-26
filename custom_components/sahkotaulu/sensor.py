@@ -347,7 +347,7 @@ class ApplianceSensor(SahkotauluEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Tell that the value is not measured."""
-        return {"estimated": self._load.estimated, "appliance": self._load.name}
+        return {"estimated": self._load.estimated, "appliance": self._load.name, "background": self._load.muted}
 
 
 class AppliancePower(ApplianceSensor):
@@ -365,13 +365,15 @@ class AppliancePower(ApplianceSensor):
         return icon_of(self._load)
 
     @property
-    def native_value(self) -> float:
-        """Return the power now."""
-        return round(self._load.power)
+    def native_value(self) -> float | None:
+        """Return the power now, or nothing while the user has left the appliance in the background."""
+        return None if self._load.muted else round(self._load.power)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Tell also whether it runs, because a thermostat may keep the power at zero for a while."""
+        if self._load.muted:
+            return super().extra_state_attributes
         needs = self._load.needs
         return {
             **super().extra_state_attributes,
@@ -390,6 +392,6 @@ class ApplianceEnergy(ApplianceSensor):
     _attr_suggested_display_precision = 1
 
     @property
-    def native_value(self) -> float:
+    def native_value(self) -> float | None:
         """Return the energy so far. A correction may lower it."""
-        return round(self._load.kwh, 3)
+        return None if self._load.muted else round(self._load.kwh, 3)

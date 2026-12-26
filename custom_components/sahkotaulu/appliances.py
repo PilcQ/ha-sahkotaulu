@@ -206,6 +206,11 @@ class ApplianceBook:
                     ],
                 }
                 for load in self.learner.appliances
+                if not load.muted
+            ],
+            "background": [
+                {"id": load.id, "name": load.name, "watts": load.watts, "parts": len(load.parts)}
+                for load in self.learner.background
             ],
             "questions": [
                 {
@@ -227,7 +232,7 @@ class ApplianceBook:
                     "hidden": load.hidden,
                 }
                 for load in self.learner.findings
-                if load.runs or load.since is not None
+                if not load.muted and (load.runs or load.since is not None)
             ],
             "lesson": lesson
             and {
@@ -310,6 +315,8 @@ class ApplianceBook:
                 owner.follow(time.time())
             elif action == "ignore" and not known and owner is None:
                 load.hidden = True
+            elif action in ("mute", "unmute") and owner is None:
+                learner.mute(load, action == "mute")
             elif action == "rename" and name and known:
                 load.name = name
                 self.hass.config_entries.async_schedule_reload(self.coordinator.config_entry.entry_id)
@@ -392,6 +399,8 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
                 "ignore",
                 "rename",
                 "icon",
+                "mute",
+                "unmute",
                 "wrong",
                 "forget",
                 "add_parts",

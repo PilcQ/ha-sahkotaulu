@@ -53,6 +53,7 @@ async def test_teach_rename_and_forget(hass, entry, device, hass_ws_client):
         "appliances": [],
         "questions": [],
         "unknown": [],
+        "background": [],
         "lesson": None,
     }
     assert not (await act(client, device, "confirm"))["success"]
@@ -110,6 +111,26 @@ async def test_icon_comes_from_the_name_until_the_user_chooses(hass, entry, devi
     assert (await act(client, device, "icon", load_id=load_id))["success"]
     await hass.async_block_till_done()
     assert shown() == ("mdi:coffee-maker", False)
+
+
+async def test_appliance_is_left_in_the_background_and_taken_back(hass, entry, device, hass_ws_client):
+    """Its sensors stay, but they tell nothing and the cards leave them out."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry)
+    await hass.async_block_till_done()
+    book = entry.runtime_data.book
+    shown = book.state()["appliances"][0]
+    assert (await act(client, device, "mute", load_id=shown["id"]))["success"]
+    await hass.async_block_till_done()
+    state = book.state()
+    assert state["appliances"] == [] and [x["name"] for x in state["background"]] == ["Kiuas"]
+    for kind in ("power", "energy"):
+        sensor = hass.states.get(shown[kind])
+        assert sensor.state == "unknown" and sensor.attributes["background"]
+    assert (await act(client, device, "unmute", load_id=shown["id"]))["success"]
+    await hass.async_block_till_done()
+    assert hass.states.get(shown["power"]).state != "unknown"
+    assert book.state()["background"] == []
 
 
 async def test_diagnostics_have_no_names(hass, entry, device, hass_ws_client):

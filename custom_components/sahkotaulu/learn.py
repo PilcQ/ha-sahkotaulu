@@ -196,6 +196,7 @@ class Load:
     rated: float | None = None  # its power in watts when the entity only tells on or off
     measured: float | None = None  # its power now, None when not known
     drop: Watts | None = None  # the usual fall, when the power creeps during a run
+    muted: bool = False  # the user left it in the background: its steps are explained but it is not shown
     icon: str | None = None  # the user chose it, otherwise it comes from the name
     paused: bool = False  # a thermostat probably keeps it off for a moment
 
@@ -318,6 +319,7 @@ class Load:
             "rated": self.rated,
             "drop": self.drop and [round(w, 1) for w in self.drop],
             "icon": self.icon,
+            "muted": self.muted,
         }
 
     @classmethod
@@ -533,7 +535,7 @@ class Learner:
     def _count(self, now: float) -> bool:
         last, self._last = self._last, now
         if last is not None and 0 < now - last <= GAP:
-            for load in self.appliances:
+            for load in (load for load in self.appliances if not load.muted):
                 load.kwh += load.power * (now - last) / 3.6e6
                 load.run += load.recognised * (now - last) / 3.6e6
         if self.lesson and self.lesson.expired(now) and (last is None or not self.lesson.expired(last)):
@@ -843,7 +845,7 @@ class Learner:
     def similar(self, watts: Watts, but: str | None = None) -> str | None:
         """Name of an appliance that this one would be mixed up with."""
         for a in self.appliances:
-            if a.id != but and any(distance(watts, leaf.watts) is not None for leaf in a.leaves):
+            if a.id != but and not a.muted and any(distance(watts, leaf.watts) is not None for leaf in a.leaves):
                 return a.name
         return None
 
@@ -914,7 +916,7 @@ class Learner:
         else:
             return False
         to.split()
-        load.hidden = False
+        load.hidden = load.muted = False
         to.parts.extend(load.parts or [load])
         load.kwh = load.run = 0.0
         to.follow(self._last or 0.0)
@@ -952,6 +954,22 @@ class Learner:
         to.follow(now)
         return to
 
+    def mute(self, load: Load, muted: bool) -> bool:
+        """Leave a load in the background, or take it back.
+
+        It still explains its own steps, so that they are not taken for another appliance or asked about again.
+        """
+        if load not in self.appliances and load not in self.findings:
+            return False
+        load.muted = load.hidden = muted
+        load.run = 0.0
+        return True
+
+    @property
+    def background(self) -> list[Load]:
+        """What the user has left in the background."""
+        return [load for load in (*self.appliances, *self.findings) if load.muted]
+
     def owner(self, part: Load) -> Load | None:
         """Return the appliance that this is a part of."""
         return next((a for a in self.appliances if any(p is part for p in a.parts)), None)
@@ -961,7 +979,7 @@ class Learner:
         load = next((f for f in self.findings if f.id == finding_id), None)
         if load is not None:
             self.findings.remove(load)
-            load.name, load.hidden = name, False
+            load.name, load.hidden, load.muted = name, False, False
             self.appliances.append(load)
         return load
 

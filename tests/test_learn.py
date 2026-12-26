@@ -111,6 +111,41 @@ def test_ignored_load_is_not_asked_again():
     assert restored.findings
 
 
+def test_load_left_in_the_background_is_quiet_until_taken_back():
+    """It explains its own steps, but nothing is counted, and nothing new is found or asked."""
+    home = Home()
+    kettle = home.teach("Vedenkeitin", KETTLE)
+    home.on.clear()
+    home.run(60)
+    assert home.learner.mute(kettle, True)
+    before = kettle.kwh
+    for _ in range(4):
+        home.use(KETTLE, 240)
+        home.run(3 * 3600)
+    assert kettle.kwh == before
+    assert home.learner.findings == [] and home.learner.background == [kettle]
+    copy = Learner()
+    copy.restore(home.learner.as_dict(), home.now)
+    assert copy.background[0].muted
+    assert home.learner.mute(kettle, False)
+    home.use(KETTLE, 240)
+    assert kettle.kwh > before and home.learner.background == []
+
+
+def test_unknown_load_left_in_the_background_can_be_asked_again():
+    """An unknown load stays away from the questions until the user takes it back."""
+    home = Home()
+    for _ in range(4):
+        home.use(KETTLE, 240)
+        home.run(24 * 3600)
+    load = home.learner.questions(UTC)[0]
+    home.learner.mute(load, True)
+    home.use(KETTLE, 240)
+    assert home.learner.questions(UTC) == [] and len(home.learner.findings) == 1
+    home.learner.mute(load, False)
+    assert home.learner.questions(UTC) == [load]
+
+
 def test_wrong_takes_back_the_energy_of_this_run():
     """A correction undoes the current run only."""
     home = Home()
