@@ -210,18 +210,18 @@ async def test_transfer_in_settings(hass, reader, entry, freezer):
     hass.config.country = "FI"
     await setup(hass, entry)
     assert state(hass, "transfer_price") is None
-    r = await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "general"})
+    r = await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "general", "main_fuse": 25})
     suggested = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
     assert suggested["electricity_tax"] == 2.92
     hass.config_entries.options.async_abort(r["flow_id"])
+    night = {"transfer_type": "night", "transfer_company": " Oma Verkko Oy ", "main_fuse": 25}
     prices = {
-        "transfer_company": " Oma Verkko Oy ",
         "transfer_price": 5.11,
         "transfer_price_low": 3.12,
         "transfer_month": 38.03,
         "electricity_tax": 2.92,
     }
-    await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "night"}, prices)
+    await options(hass, entry, {"next_step_id": "transfer"}, night, prices)
     move = state(hass, "transfer_price")
     assert float(move.state) == pytest.approx(0.0511)
     assert move.attributes["company"] == "Oma Verkko Oy"
@@ -237,11 +237,70 @@ async def test_transfer_in_settings(hass, reader, entry, freezer):
     assert float(state(hass, "transfer_price").state) == pytest.approx(0.0312)
     assert float(state(hass, "price").state) == pytest.approx(0.14 + 0.0312 + 0.0292)
     assert "Oma Verkko" not in str(await async_get_config_entry_diagnostics(hass, entry))
-    del prices["transfer_company"]
-    await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "night"}, prices)
+    del night["transfer_company"]
+    await options(hass, entry, {"next_step_id": "transfer"}, night, prices)
     assert state(hass, "transfer_price").attributes["company"] == ""
-    await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "none"})
+    await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "none", "main_fuse": 25})
     assert float(state(hass, "price").state) == pytest.approx(0.14)
+
+
+async def test_transfer_from_price_list(hass, reader, entry, freezer):
+    """The prices of a known company are filled in, and they change on their first day."""
+    await hass.config.async_set_time_zone("Europe/Helsinki")
+    freezer.move_to("2026-12-31 12:00:00+02:00")
+    hass.config.country, hass.config.language = "FI", "fi"
+    await setup(hass, entry)
+    choice = {"transfer_type": "night", "transfer_company": "Elenia Verkko Oyj", "main_fuse": 35}
+    r = await options(hass, entry, {"next_step_id": "transfer"}, choice)
+    assert r["type"] is FlowResultType.MENU and r["step_id"] == "transfer_found"
+    assert r["description_placeholders"]["prices"].splitlines()[:2] == [
+        "- 1.12.2026: 4,53 / 2,76 c/kWh, 66,11 €",
+        "- 1.1.2027: 0,23 / 0,14 c/kWh, 3,30 €",
+    ]
+    hass.config_entries.options.async_abort(r["flow_id"])
+    await options(hass, entry, {"next_step_id": "transfer"}, choice, {"next_step_id": "transfer_listed"})
+    move = state(hass, "transfer_price")
+    assert float(move.state) == pytest.approx(0.0453) and move.attributes["month_fee"] == 66.11
+    assert move.attributes["electricity_tax"] == pytest.approx(0.0292)
+    slots = [round(price, 4) for _, price in state(hass, "price").attributes["slots"]]
+    assert slots[23:25] == [round(0.14 + 0.0276 + 0.0292, 4), round(0.14 + 0.0014 + 0.0292, 4)]
+    general = choice | {"transfer_type": "general"}
+    await options(hass, entry, {"next_step_id": "transfer"}, general, {"next_step_id": "transfer_listed"})
+    slots = [round(price, 4) for _, price in state(hass, "price").attributes["slots"]]
+    assert slots[23:25] == [round(0.14 + 0.0589 + 0.0292, 4), round(0.14 + 0.0029 + 0.0292, 4)]
+    await options(hass, entry, {"next_step_id": "transfer"}, choice, {"next_step_id": "transfer_listed"})
+    freezer.move_to("2027-01-01 00:00:01.600+02:00")
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    move = state(hass, "transfer_price")
+    assert float(move.state) == pytest.approx(0.0014) and move.attributes["month_fee"] == 3.30
+    # Own prices start from the list for another company, and are kept as they were for the same one
+    choice["transfer_company"] = "Caruna Oy"
+    own = {"next_step_id": "transfer_own"}
+    r = await options(hass, entry, {"next_step_id": "transfer"}, choice, own)
+    suggested = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
+    assert suggested["transfer_price"] == 5.11 and suggested["transfer_month"] == 69.94
+    hass.config_entries.options.async_abort(r["flow_id"])
+    prices = {"transfer_price": 5, "transfer_price_low": 3, "transfer_month": 21.89, "electricity_tax": 2.92}
+    await options(hass, entry, {"next_step_id": "transfer"}, choice, own, prices)
+    assert state(hass, "transfer_price").attributes["month_fee"] == 21.89
+    r = await options(hass, entry, {"next_step_id": "transfer"}, choice, own)
+    suggested = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
+    assert suggested["transfer_month"] == 21.89
+    hass.config_entries.options.async_abort(r["flow_id"])
+    # A company or a fuse that the list does not know goes straight to the prices
+    for other in ({"transfer_company": "Oma Verkko Oy"}, {"main_fuse": 80}):
+        r = await options(hass, entry, {"next_step_id": "transfer"}, choice | other)
+        assert r["step_id"] == "transfer_night"
+        hass.config_entries.options.async_abort(r["flow_id"])
+
+
+async def test_lost_price_list(hass, reader, entry):
+    """The prices of the day of the choice stay when the list no longer has the company."""
+    saved = {"transfer_type": "general", "transfer_company": "Poistunut Oy", "transfer_listed": True}
+    hass.config_entries.async_update_entry(entry, options=entry.options | saved | {"transfer_price": 4.5})
+    await setup(hass, entry)
+    assert float(state(hass, "transfer_price").state) == pytest.approx(0.045)
 
 
 async def test_price_source_in_settings(hass, reader, entry):

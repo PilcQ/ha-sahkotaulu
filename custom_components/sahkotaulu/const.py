@@ -96,6 +96,7 @@ CONF_TRANSFER_LOW = "transfer_price_low"
 CONF_TRANSFER_MONTH = "transfer_month"
 CONF_TAX = "electricity_tax"
 CONF_COMPANY = "transfer_company"
+CONF_TRANSFER_LISTED = "transfer_listed"  # follow the price list of the company in transfer_tariffs.py
 FINNISH_TAX = 2.92  # class I with VAT 25.5 %, c/kWh, since April 2026
 
 # Finnish network companies, from the list by the ELY Centres of their areas. Any other name can be typed.
@@ -146,7 +147,7 @@ FINNISH_COMPANIES = [
     "Nurmijärven Sähköverkko Oy",
     "Nykarleby Kraftverk Ab",
     "Okun Energia Oy",
-    "Oulun Energia Siirto ja Jakelu Oy",
+    "Oulun Energia Sähköverkko Oy",
     "Oulun Seudun Sähkö Verkkopalvelut Oy",
     "Paneliankosken Voima Oy",
     "Parikkalan Valo Oy",
@@ -163,7 +164,7 @@ FINNISH_COMPANIES = [
     "Savon Voima Verkko Oy",
     "Seiverkot Oy",
     "Sipoon Energia Oy",
-    "Tampereen Sähköverkko Oy",
+    "Tampereen Energia Sähköverkko Oy",
     "Tenergia Oy",
     "TLS Verkko Oy",
     "Tornion Energia Oy",

@@ -174,10 +174,22 @@
       "transfer": {
         "title": "Sähkön siirto ja vero",
         "data": {
-          "transfer_type": "Siirtotapa"
+          "transfer_type": "Siirtotapa",
+          "transfer_company": "Siirtoyhtiö",
+          "main_fuse": "Pääsulake"
         },
         "data_description": {
-          "transfer_type": "Siirtotapa lukee verkkoyhtiön laskussa."
+          "transfer_type": "Siirtotapa lukee verkkoyhtiön laskussa.",
+          "transfer_company": "Valitse luettelosta tai kirjoita nimi. Suurimpien yhtiöiden hinnat täyttyvät valmiiksi. Voit jättää tyhjäksi.",
+          "main_fuse": "Yhden vaiheen pääsulakkeen koko. Kuukausimaksu riippuu siitä. Merkintä on sähkökeskuksessa ja sähkösopimuksessa."
+        }
+      },
+      "transfer_found": {
+        "title": "Hinnat löytyivät",
+        "description": "**{company}, 3 x {fuse} A**\n\nHinnat alkamispäivän mukaan, arvonlisävero mukana. Viimeinen luku on kuukausimaksu. Jos kilowattitunnilla on kaksi hintaa, ensimmäinen on päivän tai talvipäivän hinta ja toinen muun ajan.\n\n{prices}\n\nLähde: [yhtiön hinnasto]({source}). Vertaa lukuja laskuusi. Kerros- ja rivitalossa kuukausimaksu voi olla pienempi.",
+        "menu_options": {
+          "transfer_listed": "Käytä näitä ja vaihda hinta alkamispäivänä",
+          "transfer_own": "Syötä hinnat itse"
         }
       },
       "transfer_general": {

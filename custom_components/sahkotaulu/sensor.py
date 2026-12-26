@@ -276,7 +276,7 @@ class TransferSensor(PriceSensor):
             "company": self._transfer.company,
             "kind": self._transfer.kind,
             "electricity_tax": round(self._transfer.tax, 6),
-            "month_fee": self._transfer.month,
+            "month_fee": self._transfer.in_force(dt_util.utcnow().timestamp()).month,
         }
 
 
