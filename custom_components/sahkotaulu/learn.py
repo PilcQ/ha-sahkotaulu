@@ -52,6 +52,7 @@ ASK_TIMES = 3  # how often and on how many days an unknown load must run before 
 ASK_DAYS = 2
 ASK_SPREAD = 4 * 3600.0  # or how far apart its runs are, for loads that run around the clock
 ASK_WATTS = 500.0
+STAYS = 60.0  # an unknown load that is on this long can be named at once
 FINDINGS_MAX = 60
 FORGET_AFTER = 30 * 86400.0
 
@@ -841,6 +842,23 @@ class Learner:
             != 2
         ]
         return sorted(single, key=lambda load: -load.total * sum(length for _, length in load.runs))
+
+    def strangers(self, now: float) -> list[Load]:
+        """Unknown loads that are on, biggest first. One that a thermostat rests stays for a while."""
+
+        def shown(load: Load) -> bool:
+            if load.hidden or load.muted or load.total < ASK_WATTS:
+                return False
+            if load.since is not None:
+                return now - load.since >= STAYS or self._rested(load, load.since)
+            return self._rested(load, now)
+
+        return sorted(filter(shown, self.findings), key=lambda load: -load.total)
+
+    @staticmethod
+    def _rested(load: Load, now: float) -> bool:
+        """Whether a load was on a moment ago and long enough."""
+        return any(length >= STAYS and now - start - length < PAUSE for start, length in load.runs[-5:])
 
     def similar(self, watts: Watts, but: str | None = None) -> str | None:
         """Name of an appliance that this one would be mixed up with."""

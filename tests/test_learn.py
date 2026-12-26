@@ -878,3 +878,39 @@ def test_appliances_that_ran_in_an_hour():
     assert learner.ran(home.now - 200, home.now) == [sauna.id]  # it is still on
     sauna.muted = True
     assert learner.ran(START, START + 3600) == [kettle.id]
+
+
+def test_unknown_load_can_be_named_while_it_is_on():
+    """An oven is offered after a minute, stays while its thermostat rests and keeps running when named."""
+    home, oven = Home(), (1950.0, 0.0, 0.0)
+    home.run(60)
+    home.on.append(oven)
+    home.run(40)
+    assert home.learner.strangers(home.now) == []
+    home.run(60)
+    (stranger,) = home.learner.strangers(home.now)
+    assert home.learner.questions(UTC) == []
+    home.on.remove(oven)
+    home.run(120)
+    assert home.learner.strangers(home.now) == [stranger]
+    home.on.append(oven)
+    home.run(30)
+    assert home.learner.strangers(home.now) == [stranger]
+    load = home.learner.name(stranger.id, "Uuni")
+    assert load and load.since is not None and home.learner.strangers(home.now) == []
+
+
+def test_strangers_leave_after_the_rest_and_when_the_user_does_not_know_them():
+    """Small, forgotten and old loads are not offered."""
+    home = Home()
+    home.run(60)
+    home.use((1950.0, 0.0, 0.0), 300)
+    assert len(home.learner.strangers(home.now)) == 1
+    home.run(700)
+    assert home.learner.strangers(home.now) == []
+    home.on.append((1950.0, 0.0, 0.0))
+    home.run(120)
+    home.learner.strangers(home.now)[0].hidden = True
+    home.on.append((0.0, 400.0, 0.0))
+    home.run(120)
+    assert home.learner.strangers(home.now) == []

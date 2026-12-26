@@ -154,6 +154,8 @@ Kortti varoittaa tällaisista laitteista. Kun jompikumpi käy, rivillä lukee es
 2. Valitse laite ja varmista, että se on pois päältä.
 3. Käynnistä laite kolmen minuutin kuluessa ja hyväksy hyppy, jonka kortti näyttää.
 
+Kun tuntematon iso laite, vähintään noin 500 wattia, on ollut päällä minuutin, se näkyy kortin yläosassa kohdassa **Tuntematon laite on päällä**. Paina **Anna nimi**, jos tiedät, mikä se on. Laitetta ei tarvitse sammuttaa.
+
 Lisäksi Sähkötaulu kysyy kuormista, jotka toistuvat eri päivinä tai monta kertaa saman päivän aikana. Kysymyksen alla näet palkkeina, milloin laite on viime päivinä käynyt. Näin löytyy myös laite, jota et voi käynnistää itse, esimerkiksi vakionopeuksinen lämpöpumppu. Sen teho saa hiipiä käynnin aikana. Annat nimen itse, ja voit vastata myös "En tiedä". Jos laite tunnistetaan väärin, katso [Laite näyttää olevan päällä, vaikka ei ole](#laite-näyttää-olevan-päällä-vaikka-ei-ole).
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/laitteet.png" alt="Kysymys ja tunnistetut laitteet" width="320">

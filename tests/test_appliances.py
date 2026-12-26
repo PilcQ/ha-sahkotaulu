@@ -57,6 +57,7 @@ async def test_teach_rename_and_forget(hass, entry, device, hass_ws_client):
     assert (await client.receive_json())["event"] == {
         "appliances": [],
         "questions": [],
+        "strangers": [],
         "unknown": [],
         "background": [],
         "lesson": None,

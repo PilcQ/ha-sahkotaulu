@@ -96,6 +96,7 @@ class ApplianceBook:
         self._saved = 0.0
         self._shown: list[float] = []
         self._found = 0.0
+        self._strangers: list[tuple[str, bool]] = []
 
     async def async_start(self) -> None:
         """Load what is known and begin to learn."""
@@ -161,6 +162,10 @@ class ApplianceBook:
         shown = [round(part.measured or 0, -1) for load in self.learner.appliances for part in load.parts if part.entity]
         if shown != self._shown:
             self._shown = shown
+            async_notify(self.hass)
+        strangers = [(load.id, load.since is None) for load in self.learner.strangers(time.time())]
+        if strangers != self._strangers:
+            self._strangers = strangers
             async_notify(self.hass)
         found = sum(load.runs[-1][0] for load in self.learner.findings if load.runs)
         if found != self._found:  # an unknown load has run
@@ -241,6 +246,7 @@ class ApplianceBook:
                 }
                 for load in self.learner.questions(zone)
             ],
+            "strangers": [load.id for load in self.learner.strangers(now)],
             "unknown": [
                 {
                     "id": load.id,
