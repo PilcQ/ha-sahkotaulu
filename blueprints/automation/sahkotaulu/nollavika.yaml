@@ -99,11 +99,15 @@ variables:
       title: Mahdollinen nollavika
       danger: Tämä voi olla hengenvaarallista.
       steps:
-        - Älä koske metallisiin laitteisiin äläkä sähkökeskuksen metalliosiin. Niissä voi olla jännite.
-        - Katkaise sähköt pääkytkimestä yhdellä kädellä. Pidä toinen käsi irti kaikesta.
-        - Soita verkkoyhtiösi vikapalveluun.
-        - Pidä sähköt poissa, kunnes verkkoyhtiö antaa luvan kytkeä ne.
-        - Jos näet savua tai tulta, poistu ja soita 112.
+        - >-
+          Älä koske metallikuorisiin sähkölaitteisiin, vesihanoihin, metalliseen tiskipöytään tai sähkökeskuksen
+          metalliosiin. Niissä voi olla vaarallinen jännite.
+        - >-
+          Katkaise sähköt pääkytkimestä vain, jos pääset siihen koskematta metalliosiin. Käytä yhtä kättä ja kuivia
+          nahka- tai kumikäsineitä, ja vältä kosteita tiloja. Jos et pääse, älä koske keskukseen.
+        - Soita verkkoyhtiösi vikapalveluun
+        - Jos katkaisit sähköt, pidä ne poissa, kunnes vika on korjattu ja verkkoyhtiö antaa luvan kytkeä ne.
+        - Jos havaitset savua, tulta tai palon hajua, poistu tilasta ja soita 112.
       call: Soita vikapalveluun
       ack: Kuittaa
       repeats: Ilmoitus toistuu, kunnes joku kuittaa sen. Kuittaus lopettaa vain äänen, ei vaaraa.
@@ -118,11 +122,17 @@ variables:
       title: Possible neutral fault
       danger: This can be life-threatening.
       steps:
-        - Do not touch metal appliances or metal parts of the switchboard. They may be live.
-        - Turn off the main switch with one hand. Keep the other hand off everything.
-        - Call the fault service of your grid company.
-        - Keep the power off until the grid company says you can turn it on.
-        - If you see smoke or fire, leave and call 112.
+        - >-
+          Do not touch electrical appliances with a metal casing, water taps, a metal sink or metal parts of the
+          switchboard. They may carry a dangerous voltage.
+        - >-
+          Turn off the main switch only if you can reach it without touching metal parts. Use one hand and dry leather
+          or rubber gloves, and avoid damp rooms. If you cannot reach it, do not touch the switchboard.
+        - Call the fault service of your grid company
+        - >-
+          If you turned the power off, keep it off until the fault is repaired and the grid company says you can turn
+          it on.
+        - If you notice smoke, fire or a smell of burning, leave and call 112.
       call: Call the fault service
       ack: Acknowledge
       repeats: This repeats until someone acknowledges it. That stops only the sound, not the danger.
@@ -138,7 +148,7 @@ variables:
   instructions: >-
     {{ text.danger }}
     {%- for step in text.steps %}{{ '\n' }}{{ loop.index }}. {{ step }}
-    {%- if loop.index == 3 and number %} {{ number }}{% endif %}{% endfor %}
+    {%- if loop.index == 3 %}{{ ': ' ~ number if number else '.' }}{% endif %}{% endfor %}
   message: >-
     {% if trial %}{{ text.trial }}{{ '\n\n' }}{% if blind %}{{ text.blind }}{{ '\n\n' }}{% endif %}{% endif -%}
     {{ instructions }}{{ '\n\n' }}{{ text.repeats }}

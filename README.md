@@ -271,6 +271,8 @@ Jos yhden vaiheen jännite on yli 253 V ja toisen alle 207 V kahdessa lukemassa,
 
 Kortti muuttuu itsestään, kunhan jännitekortti on lisätty näkymääsi. Se palaa tavalliseksi, kun jännitteet ovat olleet kunnossa minuutin. Kuvan jännitteet ja puhelinnumero ovat esimerkkejä.
 
+Jos verkkoyhtiösi neuvoo toisin, noudata sen ohjetta. Ohjeita nollavian varalle antavat esimerkiksi [Caruna](https://caruna.fi/en/power-cuts/neutral-fault) ja [Elenia](https://www.elenia.fi/en/power-outages/fault-in-the-neutral-conductor).
+
 Saat varoituksen myös puhelimeen, kun luot automaation [valmiista pohjasta](#automaatiot). Valitse sensori ja kaikkien kotona asuvien puhelimet, ja anna vikapalvelun numero. Kuva on hahmotelma, ja sen puhelinnumero on esimerkki.
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/nollavika.png" alt="Nollavikailmoitus lukitulla näytöllä ja avattuna: toimintaohjeet, Soita vikapalveluun ja Kuittaa" width="600">
@@ -289,6 +291,8 @@ Oikeassa viassa ja kokeilussa näkyy eri asioita:
 | Home Assistantin ilmoitukset | Sama teksti kuin puhelimessa | Sama teksti, alussa KOKEILU |
 
 Kortin punainen väri voi siis hävitä, vaikka puhelin soi yhä. Noudata silloinkin ohjeita.
+
+Ilmoituksen ohjeteksti on pohjassa. Jos toit pohjan ennen versiota 0.18.2, tuo se uudelleen: avaa Blueprintit, valitse pohjan valikosta uudelleentuonti ja tarkista kokeilulla, että teksti vaihtui. Automaatiosi valinnat säilyvät.
 
 Ilmoitus tarvitsee toimivan verkkoyhteyden. Jos netti tai Home Assistant on poikki, sitä ei tule.
 

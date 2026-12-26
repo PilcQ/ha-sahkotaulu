@@ -29,8 +29,8 @@
       pick: "Valitse laitteet, jotka haluat päälle yhtä aikaa, ja näe, mitä vaiheita ne kuormittavat.", fitsAll: "Mahtuu", fitsBarely: "Mahtuu niukasti", fitsNot: "Ei mahdu", fitsMaybe: "Mahtuu ehkä", leaves: "Tiukimmalle vaiheelle {p} jää {a} A.", exceedsBy: "{p} ylittyisi {a} ampeerilla.", fullNow: "Nyt on jo täyttä. {p} ylittyisi {a} ampeerilla.",
       paused: "Tauolla, tila varattu", groupFuse: "Laskussa on vain pääsulake. Laitteen oma ryhmäsulake voi rajoittaa aiemmin.", and: "ja",
       own: "Oma tuotanto", ownPart: "Oman tuotannon määrää ei mitata, joten osa kulutuksesta puuttuu kuvasta.",
-      neutral: "Mahdollinen nollavika", neutralWhy: "Yhden vaiheen jännite on käynyt liian korkealla ja toisen liian matalalla. Tämä voi olla hengenvaarallista.", n1: "Älä koske metallisiin laitteisiin äläkä sähkökeskuksen metalliosiin. Niissä voi olla jännite.", n2: "Katkaise sähköt pääkytkimestä yhdellä kädellä. Pidä toinen käsi irti kaikesta.",
-      n3: "Soita verkkoyhtiösi vikapalveluun.", n4: "Pidä sähköt poissa, kunnes verkkoyhtiö antaa luvan kytkeä ne.", n5: "Jos näet savua tai tulta, poistu ja soita 112.", neutralNote: "Tämä kortti ei korvaa mittarin tai verkkoyhtiön valvontaa.", phone: "Verkkoyhtiön vikapalvelun numero",
+      neutral: "Mahdollinen nollavika", neutralWhy: "Yhden vaiheen jännite on käynyt liian korkealla ja toisen liian matalalla. Tämä voi olla hengenvaarallista.", n1: "Älä koske metallikuorisiin sähkölaitteisiin, vesihanoihin, metalliseen tiskipöytään tai sähkökeskuksen metalliosiin. Niissä voi olla vaarallinen jännite.", n2: "Katkaise sähköt pääkytkimestä vain, jos pääset siihen koskematta metalliosiin. Käytä yhtä kättä ja kuivia nahka- tai kumikäsineitä, ja vältä kosteita tiloja. Jos et pääse, älä koske keskukseen.",
+      n3: "Soita verkkoyhtiösi vikapalveluun", n4: "Jos katkaisit sähköt, pidä ne poissa, kunnes vika on korjattu ja verkkoyhtiö antaa luvan kytkeä ne.", n5: "Jos havaitset savua, tulta tai palon hajua, poistu tilasta ja soita 112.", neutralNote: "Tämä kortti ei korvaa mittarin tai verkkoyhtiön valvontaa.", phone: "Verkkoyhtiön vikapalvelun numero",
       clock: "Milloin kannattaa?", peak: "Tuleeko kallis tunti?", receipt: "Päivän sähkökuitti", base: "Mitä talo syö yöllä?",
       clockD: "Vuorokauden kulutus, hinta ja halvin hetki kellotaululla", peakD: "Ennuste, ylittääkö tämä tunti tehorajan",
       receiptD: "Päivän sähkön hinta laitteittain", baseD: "Jatkuva pohjakuorma ja sen hinta vuodessa",
@@ -74,8 +74,8 @@
       pick: "Choose the appliances you want on at the same time and see which phases they load.", fitsAll: "Fits", fitsBarely: "Barely fits", fitsNot: "Does not fit", fitsMaybe: "May fit", leaves: "{a} A is left on the tightest phase, {p}.", exceedsBy: "{p} would be over by {a} A.", fullNow: "It is already full. {p} would be over by {a} A.",
       paused: "Pausing, room reserved", groupFuse: "Only the main fuse is counted. The appliance's own circuit breaker may limit earlier.", and: "and",
       own: "Own production", ownPart: "Your own production is not measured, so part of the consumption is missing here.",
-      neutral: "Possible neutral fault", neutralWhy: "One phase has been too high and another too low. This can be life-threatening.", n1: "Do not touch metal appliances or metal parts of the switchboard. They may be live.", n2: "Turn off the main switch with one hand. Keep the other hand off everything.",
-      n3: "Call the fault service of your grid company.", n4: "Keep the power off until the grid company says you can turn it on.", n5: "If you see smoke or fire, leave and call 112.", neutralNote: "This card does not replace the monitoring of the meter or the grid company.", phone: "Fault service number of the grid company",
+      neutral: "Possible neutral fault", neutralWhy: "One phase has been too high and another too low. This can be life-threatening.", n1: "Do not touch electrical appliances with a metal casing, water taps, a metal sink or metal parts of the switchboard. They may carry a dangerous voltage.", n2: "Turn off the main switch only if you can reach it without touching metal parts. Use one hand and dry leather or rubber gloves, and avoid damp rooms. If you cannot reach it, do not touch the switchboard.",
+      n3: "Call the fault service of your grid company", n4: "If you turned the power off, keep it off until the fault is repaired and the grid company says you can turn it on.", n5: "If you notice smoke, fire or a smell of burning, leave and call 112.", neutralNote: "This card does not replace the monitoring of the meter or the grid company.", phone: "Fault service number of the grid company",
       clock: "When is it cheap?", peak: "Is an expensive hour coming?", receipt: "Electricity receipt", base: "What runs at night?",
       clockD: "The day's use, price and cheapest time on a clock face", peakD: "Forecast whether this hour exceeds the power limit",
       receiptD: "The day's electricity cost by appliance", baseD: "Constant base load and its yearly cost",
@@ -620,7 +620,7 @@
     alarm() { return this.isOn("neutral_fault"); }
     danger(volts) {
       const phone = String(this._config.phone || "").trim(), dial = phone.replace(/[^\d+]/g, "");
-      const steps = [this.t("n1"), this.t("n2"), `${this.t("n3")}${dial ? ` <a href="tel:${dial}">${esc(phone)}</a>` : ""}`, this.t("n4"), this.t("n5")];
+      const steps = [this.t("n1"), this.t("n2"), `${this.t("n3")}${dial ? `: <a href="tel:${dial}">${esc(phone)}</a>` : "."}`, this.t("n4"), this.t("n5")];
       return `<div class="danger" role="alert"><h3>${this.t("neutral")}</h3><p>${this.t("neutralWhy")}</p><ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol><div class="volts">${volts.map((v, n) => `<span>${PHASES[n]} ${v === null ? "–" : `${this.fmt(v, 0)} V`}</span>`).join("")}</div><p class="small">${this.t("neutralNote")}</p></div>`;
     }
     body() {

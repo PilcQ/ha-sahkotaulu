@@ -137,7 +137,9 @@ async def test_neutral_fault(hass, blueprints, phones):
     apple, android = (got[0].data for got in calls.values())
     assert apple["title"] == android["title"] == "Mahdollinen nollavika"
     assert apple["message"].startswith("Tämä voi olla hengenvaarallista.\n1. Älä koske")
-    assert "3. Soita verkkoyhtiösi vikapalveluun. 0800 000 000\n4. " in apple["message"]
+    # Nobody may be told to reach over live metal
+    assert "vain, jos pääset siihen koskematta metalliosiin" in apple["message"]
+    assert "3. Soita verkkoyhtiösi vikapalveluun: 0800 000 000\n4. " in apple["message"]
     assert "KOKEILU" not in str(apple)
     assert apple["data"]["push"]["sound"] == {"name": "default", "critical": 1, "volume": 1.0}
     assert apple["data"]["actions"] == [
@@ -238,4 +240,4 @@ async def test_neutral_fault_says_what_the_card_says(hass, blueprints, phones, l
     assert data["title"] == said["neutral"]
     lines = data["message"].split("\n")
     assert said["neutralWhy"].endswith(lines[0])
-    assert lines[1:6] == [f"{n}. {said[f'n{n}']}" for n in range(1, 6)]
+    assert lines[1:6] == [f"{n}. {said[f'n{n}']}{'.' if n == 3 else ''}" for n in range(1, 6)]
