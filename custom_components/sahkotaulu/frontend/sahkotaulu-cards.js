@@ -30,7 +30,7 @@
       paused: "Tauolla, tila varattu", groupFuse: "Laskussa on vain pääsulake. Laitteen oma ryhmäsulake voi rajoittaa aiemmin.", and: "ja",
       own: "Oma tuotanto", ownPart: "Oman tuotannon määrää ei mitata, joten osa kulutuksesta puuttuu kuvasta.",
       neutral: "Mahdollinen nollavika", neutralWhy: "Yhden vaiheen jännite on käynyt liian korkealla ja toisen liian matalalla. Tämä voi olla hengenvaarallista.", n1: "Älä koske metallikuorisiin sähkölaitteisiin, vesihanoihin, metalliseen tiskipöytään tai sähkökeskuksen metalliosiin. Niissä voi olla vaarallinen jännite.", n2: "Katkaise sähköt pääkytkimestä vain, jos pääset siihen koskematta metalliosiin. Käytä yhtä kättä ja kuivia nahka- tai kumikäsineitä, ja vältä kosteita tiloja. Jos et pääse, älä koske keskukseen.",
-      n3: "Soita verkkoyhtiösi vikapalveluun", n4: "Jos katkaisit sähköt, pidä ne poissa, kunnes vika on korjattu ja verkkoyhtiö antaa luvan kytkeä ne.", n5: "Jos havaitset savua, tulta tai palon hajua, poistu tilasta ja soita 112.", neutralNote: "Tämä kortti ei korvaa mittarin tai verkkoyhtiön valvontaa.", phone: "Verkkoyhtiön vikapalvelun numero",
+      n3: "Soita verkkoyhtiösi vikapalveluun", n4: "Jos katkaisit sähköt, pidä ne poissa, kunnes vika on korjattu ja verkkoyhtiö antaa luvan kytkeä ne.", n5: "Jos havaitset savua, tulta tai palon hajua, poistu tilasta ja soita 112.", neutralNote: "Tämä kortti ei korvaa mittarin tai verkkoyhtiön valvontaa.", phone: "Verkkoyhtiön vikapalvelun numero", phoneHow: "Jätä tyhjäksi, niin kortti näyttää numeron, joka on Sähkötaulun asetuksissa.",
       clock: "Milloin kannattaa?", peak: "Tuleeko kallis tunti?", receipt: "Päivän sähkökuitti", base: "Mitä talo syö yöllä?",
       clockD: "Vuorokauden kulutus, hinta ja halvin hetki kellotaululla", peakD: "Ennuste, ylittääkö tämä tunti tehorajan",
       receiptD: "Päivän sähkön hinta laitteittain", baseD: "Jatkuva pohjakuorma ja sen hinta vuodessa",
@@ -75,7 +75,7 @@
       paused: "Pausing, room reserved", groupFuse: "Only the main fuse is counted. The appliance's own circuit breaker may limit earlier.", and: "and",
       own: "Own production", ownPart: "Your own production is not measured, so part of the consumption is missing here.",
       neutral: "Possible neutral fault", neutralWhy: "One phase has been too high and another too low. This can be life-threatening.", n1: "Do not touch electrical appliances with a metal casing, water taps, a metal sink or metal parts of the switchboard. They may carry a dangerous voltage.", n2: "Turn off the main switch only if you can reach it without touching metal parts. Use one hand and dry leather or rubber gloves, and avoid damp rooms. If you cannot reach it, do not touch the switchboard.",
-      n3: "Call the fault service of your grid company", n4: "If you turned the power off, keep it off until the fault is repaired and the grid company says you can turn it on.", n5: "If you notice smoke, fire or a smell of burning, leave and call 112.", neutralNote: "This card does not replace the monitoring of the meter or the grid company.", phone: "Fault service number of the grid company",
+      n3: "Call the fault service of your grid company", n4: "If you turned the power off, keep it off until the fault is repaired and the grid company says you can turn it on.", n5: "If you notice smoke, fire or a smell of burning, leave and call 112.", neutralNote: "This card does not replace the monitoring of the meter or the grid company.", phone: "Fault service number of the grid company", phoneHow: "Leave empty to show the number in the settings of Sähkötaulu.",
       clock: "When is it cheap?", peak: "Is an expensive hour coming?", receipt: "Electricity receipt", base: "What runs at night?",
       clockD: "The day's use, price and cheapest time on a clock face", peakD: "Forecast whether this hour exceeds the power limit",
       receiptD: "The day's electricity cost by appliance", baseD: "Constant base load and its yearly cost",
@@ -132,7 +132,7 @@
     .idle .plus{color:var(--accent)}.idle ha-icon{border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent)}.panel{grid-column:1/-1;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);padding:12px}.panel b{font-weight:500}.panel p{margin:2px 0 8px}.panel .parts{margin-left:0}
     .more{padding-bottom:12px}[hidden]{display:none!important}
     .parts{margin:0 0 4px 48px}.parts button,.found{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:44px;line-height:1.35;overflow-wrap:anywhere}.parts .on,.found .on{font-weight:500}.ways button{display:block;width:100%;min-height:56px;padding:10px 14px;margin-top:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft)}.ways .dim{display:block}.scroll{max-height:320px;overflow:auto;margin:8px 0 14px}.scroll.loads button{width:100%}
-    .danger{background:#b3161b;color:#fff;margin:-16px;padding:16px;flex:1}.danger h3{font-size:24px;line-height:1.2}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}
+    .danger{background:#b3161b;color:#fff;margin:-16px;padding:16px;flex:1}.danger h3{font-size:24px;line-height:1.2}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700;white-space:nowrap}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}
     .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0;width:100%;line-height:1.35}.row span:last-child{text-align:right}
     .bill .row{grid-template-columns:minmax(0,1fr) minmax(5.5em,auto) minmax(4em,auto);font-variant-numeric:tabular-nums}.bill .row>span:nth-child(n+2){text-align:right;white-space:nowrap}.bill .row>span:first-child{overflow-wrap:break-word}.bill.free .row{grid-template-columns:minmax(0,1fr) auto}
     .v{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;width:100%;font-variant-numeric:tabular-nums}.v b{font-weight:500}
@@ -204,6 +204,7 @@
           ...this.schema(t),
         ],
         computeLabel: (s) => t(s.name),
+        computeHelper: (s) => (s.help ? t(s.help) : undefined),
       };
     }
     getCardSize() { return 4; }
@@ -616,11 +617,15 @@
 
   class Volt extends Base {
     static key = "volt";
-    static schema() { return [{ name: "phone", selector: { text: { type: "tel" } } }]; }
+    static schema() { return [{ name: "phone", help: "phoneHow", selector: { text: { type: "tel" } } }]; }
     alarm() { return this.isOn("neutral_fault"); }
     danger(volts) {
-      const phone = String(this._config.phone || "").trim(), dial = phone.replace(/[^\d+]/g, "");
-      const steps = [this.t("n1"), this.t("n2"), `${this.t("n3")}${dial ? `: <a href="tel:${dial}">${esc(phone)}</a>` : "."}`, this.t("n4"), this.t("n5")];
+      // A number typed for this card goes first. The company is named only with its own number.
+      const known = this._hass.states[this.e.neutral_fault]?.attributes || {}, digits = (s) => String(s || "").replace(/[^\d+]/g, "");
+      const typed = String(this._config.phone || "").trim(), phone = typed || known.fault_service_number || "", dial = digits(phone);
+      const company = !typed || digits(typed) === digits(known.fault_service_number) ? known.grid_company : "";
+      const call = [company && esc(company), dial && `<a href="tel:${dial}">${esc(phone)}</a>`].filter(Boolean).join(", ");
+      const steps = [this.t("n1"), this.t("n2"), `${this.t("n3")}${call ? `: ${call}` : ""}${dial ? "" : "."}`, this.t("n4"), this.t("n5")];
       return `<div class="danger" role="alert"><h3>${this.t("neutral")}</h3><p>${this.t("neutralWhy")}</p><ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol><div class="volts">${volts.map((v, n) => `<span>${PHASES[n]} ${v === null ? "–" : `${this.fmt(v, 0)} V`}</span>`).join("")}</div><p class="small">${this.t("neutralNote")}</p></div>`;
     }
     body() {

@@ -44,8 +44,10 @@ blueprint:
     phone_number:
       name: Verkkoyhtiön vikapalvelun numero / Fault service number of the grid company
       description: >-
-        Näkyy ohjeissa ja soittopainikkeena. Tarkista numero verkkoyhtiösi sivuilta.
-        / Shown in the instructions and as a call button. Check the number on your grid company's site.
+        Jätä tyhjäksi, niin numero tulee Sähkötaulun asetuksista kohdasta Vikapalvelun numero. Tähän annettu numero
+        menee sen edelle. Se näkyy ohjeissa ja soittopainikkeena.
+        / Leave empty to use the Fault service number in the settings of Sähkötaulu. A number given here is used
+        instead. It is shown in the instructions and as a call button.
       default: ""
       selector:
         text:
@@ -88,7 +90,13 @@ variables:
   phones: !input phones
   phone_number: !input phone_number
   language: !input language
-  number: "{{ phone_number | string | trim }}"
+  # A number typed here goes first. The company is named only with its own number.
+  typed: "{{ phone_number | string | trim }}"
+  known: "{{ state_attr(fault, 'fault_service_number') | default('', true) }}"
+  number: "{{ typed if typed else known }}"
+  company: >-
+    {% set own = known | string | regex_replace('[^0-9+]', '') == typed | string | regex_replace('[^0-9+]', '') %}
+    {{ state_attr(fault, 'grid_company') | default('', true) if own or not typed else '' }}
   dial: "{{ number | regex_replace('[^0-9+]', '') }}"
   # Run by hand while the sensor is not on. If it is on, even a run by hand is a real warning.
   trial: "{{ (trigger | default({})).platform | default(none) != 'state' and not is_state(fault, 'on') }}"
@@ -148,7 +156,8 @@ variables:
   instructions: >-
     {{ text.danger }}
     {%- for step in text.steps %}{{ '\n' }}{{ loop.index }}. {{ step }}
-    {%- if loop.index == 3 %}{{ ': ' ~ number if number else '.' }}{% endif %}{% endfor %}
+    {%- if loop.index == 3 %}{% set call = [company, number] | select | join(', ') %}
+    {{- ': ' ~ call if call }}{{ '' if number else '.' }}{% endif %}{% endfor %}
   message: >-
     {% if trial %}{{ text.trial }}{{ '\n\n' }}{% if blind %}{{ text.blind }}{{ '\n\n' }}{% endif %}{% endif -%}
     {{ instructions }}{{ '\n\n' }}{{ text.repeats }}

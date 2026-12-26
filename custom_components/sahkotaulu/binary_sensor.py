@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CONF_CURRENT_PHASES, CONF_ROLE, CONF_SOURCE, CONF_VOLTAGE_PHASES, ROLE_MAIN, SOURCE_COZIFY
+from .const import CONF_COMPANY, CONF_CURRENT_PHASES, CONF_ROLE, CONF_SOURCE, ROLE_MAIN, SOURCE_COZIFY
 from .coordinator import SahkotauluConfigEntry
 from .entity import SahkotauluEntity
+from .fault_services import fault_number, has_voltages
 
 PARALLEL_UPDATES = 0
 
@@ -20,13 +23,10 @@ async def async_setup_entry(
     if entry.data[CONF_ROLE] != ROLE_MAIN:
         return
 
-    def measures(keys: tuple[str, ...]) -> bool:
-        return entry.data[CONF_SOURCE] == SOURCE_COZIFY or all(entry.data.get(key) for key in keys)
-
     entities: list[BinarySensorEntity] = []
-    if measures(CONF_CURRENT_PHASES):
+    if entry.data[CONF_SOURCE] == SOURCE_COZIFY or all(entry.data.get(key) for key in CONF_CURRENT_PHASES):
         entities.append(FuseOverload(entry.runtime_data, "fuse_overload"))
-    if measures(CONF_VOLTAGE_PHASES):
+    if has_voltages(entry):
         entities.append(NeutralFault(entry.runtime_data, "neutral_fault"))
     async_add_entities(entities)
 
@@ -46,6 +46,16 @@ class NeutralFault(SahkotauluEntity, BinarySensorEntity):
     """On when the voltages look like the neutral conductor is broken."""
 
     _attr_device_class = BinarySensorDeviceClass.SAFETY
+    _unrecorded_attributes = frozenset({"grid_company", "fault_service_number"})
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Tell the voltage card and the blueprint whom to call."""
+        options = self.coordinator.config_entry.options
+        return {
+            "grid_company": options.get(CONF_COMPANY) or None,
+            "fault_service_number": fault_number(options) or None,
+        }
 
     @property
     def is_on(self) -> bool | None:

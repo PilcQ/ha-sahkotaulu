@@ -155,6 +155,30 @@ async def test_neutral_fault(hass, blueprints, phones):
     assert "push" not in android["data"]
 
 
+@pytest.mark.parametrize(
+    ("typed", "company", "known", "call"),
+    [
+        ("", "Oma Verkko Oy", "0800 111 111", ": Oma Verkko Oy, 0800 111 111"),
+        ("0800111111", "Oma Verkko Oy", "0800 111 111", ": Oma Verkko Oy, 0800111111"),
+        # The number may be that of another company, so this one is not named with it
+        ("0800 222 222", "Oma Verkko Oy", "0800 111 111", ": 0800 222 222"),
+        ("0800 222 222", "Oma Verkko Oy", None, ": 0800 222 222"),
+        ("", "Oma Verkko Oy", None, ": Oma Verkko Oy."),
+        ("", None, "0800 111 111", ": 0800 111 111"),
+        ("", None, None, "."),
+    ],
+)
+async def test_neutral_fault_calls_the_company_in_the_settings(hass, blueprints, phones, typed, company, known, call):
+    await warn(hass, phones, phone_number=typed)
+    hass.states.async_set("binary_sensor.n", "on", {"grid_company": company, "fault_service_number": known})
+    await settle()
+    data = phones[1][APPLE][0].data
+    assert f"3. Soita verkkoyhtiösi vikapalveluun{call}\n4. " in data["message"]
+    uris = [action.get("uri") for action in data["data"]["actions"]]
+    number = (typed or known or "").replace(" ", "")
+    assert uris == ([f"tel:{number}", None] if number else [None])
+
+
 async def test_neutral_fault_repeats_until_acknowledged(hass, blueprints, phones, freezer):
     apple, android = phones[1].values()
     own = await warn(hass, phones, phone_number="0800 000 000")

@@ -49,11 +49,11 @@ Asetukset, Laitteet ja palvelut, Lisää integraatio, Sähkötaulu.
 - **Cozify HAN** löytyy yleensä itsestään. Muuten anna sen osoite. Pääsulakkeen koko luetaan lukijasta. Lukijan oma sivu avautuu Sähkötaulu-kortin kulmasta ja laitteen sivulta, kun olet samassa verkossa.
 - **Muu mittari:** valitse sensorit, jotka mittarilla on. Anna päämittarille kaikkien kolmen vaiheen teho, virta ja jännite. Asetuksissa pakollinen on vain kokonaisteho, mutta ilman vaiheita suurin osa korteista jää vajaiksi. Valitse myös, mittaako se koko taloa, tuotantoa vai yhtä laitetta tai ryhmää.
 
-Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin tehorajan ja pienimmän uuden laitteen.
+Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin tehorajan, vikapalvelun numeron ja pienimmän uuden laitteen.
 
 ### Sähkön hinta
 
-Integraation asetuksissa on neljä kohtaa: **Sähkön hinta**, **Sähkön siirto ja vero**, **Pääsulake ja tehoraja** sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin.
+Integraation asetuksissa on viisi kohtaa: **Sähkön hinta**, **Sähkön siirto ja vero**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin.
 
 **Mistä sähkön hinta haetaan?**
 
@@ -265,24 +265,42 @@ Paneelit peittävät kuormaa mittarilta: kun aurinko menee pilveen, verkko kanta
 
 ### Mahdollinen nollavika
 
-Jos yhden vaiheen jännite on yli 253 V ja toisen alle 207 V kahdessa lukemassa, jännitekortti muuttuu punaiseksi ja näyttää toimintaohjeet. Lisää kortin asetuksiin verkkoyhtiösi vikapalvelun numero. Raja on tämän integraation oma arvio.
+Nollavika on harvinainen mutta hengenvaarallinen. Jos yhden vaiheen jännite on yli 253 V ja toisen alle 207 V kahdessa lukemassa, Sähkötaulu varoittaa ja näyttää toimintaohjeet. Raja on tämän integraation oma arvio.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/punainen.png" alt="Punainen jännitekortti: mahdollinen nollavika, viisi toimintaohjetta ja vaiheiden jännitteet" width="320">
+#### Ota varoitus käyttöön
 
-Kortti muuttuu itsestään, kunhan jännitekortti on lisätty näkymääsi. Se palaa tavalliseksi, kun jännitteet ovat olleet kunnossa minuutin. Kuvan jännitteet ja puhelinnumero ovat esimerkkejä.
+1. **Valitse verkkoyhtiösi.** Avaa Asetukset, Laitteet ja palvelut, Sähkötaulu, ja valitse asetuksista **Sähkön siirto ja vero**. Yhtiön voi valita, vaikka et anna siirtohintoja.
+2. **Tarkista vikapalvelun numero** saman valikon kohdassa **Vikapalvelun numero**. Se on valmiina 31 yhtiöltä, kun yhtiö on valittu. Muuten kenttä on tyhjä, ja kirjoitat numeron itse. Voit aina vaihtaa numeron.
+3. **Lisää jännitekortti** näkymääsi. Se muuttuu itsestään punaiseksi.
+4. **Luo ilmoitus puhelimeen** [valmiista pohjasta](#automaatiot). Valitse sensori ja kaikkien kotona asuvien puhelimet. Salli iPhonessa kriittiset ilmoitukset Home Assistant -sovellukselle.
+5. **Kokeile:** valitse automaation valikosta **Suorita toiminnot**. Ilmoituksen alussa lukee KOKEILU, ja se soi enintään 3 kertaa. Soittopainike soittaa myös kokeilussa oikeaan numeroon.
+
+Yhtiön nimi ja numero näkyvät ohjeen kohdassa 3 sekä kortissa että ilmoituksessa. Numerot on koottu yhtiöiden omilta sivuilta joulukuussa 2026, joten **tarkista omasi yhtiön sivulta**. Kun vaihdat yhtiötä, numero vaihtuu uuden yhtiön numeroksi tai tyhjenee.
+
+Jos olet antanut numeron jo kortin asetuksiin tai automaatioon, se on yhä käytössä ja menee asetusten numeron edelle. Jos se on eri kuin asetuksissa, yhtiön nimeä ei näytetä. Tyhjennä se, niin käytössä on yksi yhteinen numero.
+
+#### Jännitekortti
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/punainen.png" alt="Punainen jännitekortti: mahdollinen nollavika, viisi toimintaohjetta, verkkoyhtiön nimi ja numero sekä vaiheiden jännitteet" width="320">
+
+Kortti palaa tavalliseksi, kun jännitteet ovat olleet kunnossa minuutin. Kuvan yhtiö, numero ja jännitteet ovat esimerkkejä.
 
 Jos verkkoyhtiösi neuvoo toisin, noudata sen ohjetta. Ohjeita nollavian varalle antavat esimerkiksi [Caruna](https://caruna.fi/en/power-cuts/neutral-fault) ja [Elenia](https://www.elenia.fi/en/power-outages/fault-in-the-neutral-conductor).
 
-Saat varoituksen myös puhelimeen, kun luot automaation [valmiista pohjasta](#automaatiot). Valitse sensori ja kaikkien kotona asuvien puhelimet, ja anna vikapalvelun numero. Kuva on hahmotelma, ja sen puhelinnumero on esimerkki.
+#### Ilmoitus puhelimeen
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/nollavika.png" alt="Nollavikailmoitus lukitulla näytöllä ja avattuna: toimintaohjeet, Soita vikapalveluun ja Kuittaa" width="600">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/nollavika.png" alt="Nollavikailmoitus lukitulla näytöllä ja avattuna: toimintaohjeet, verkkoyhtiön nimi ja numero, Soita vikapalveluun ja Kuittaa" width="600">
 
-- **Kriittinen ilmoitus:** se on tarkoitettu kuulumaan myös äänettömällä. Salli iPhonessa kriittiset ilmoitukset Home Assistant -sovellukselle.
+Kuva on hahmotelma, ja sen yhtiö ja numero ovat esimerkkejä.
+
+- **Kriittinen ilmoitus:** se on tarkoitettu kuulumaan myös äänettömällä.
 - **Toistuu:** ilmoitus soi 2 minuutin välein, kunnes joku painaa **Kuittaa**, enintään tunnin. Yhden kuittaus lopettaa äänen kaikista puhelimista. Ohjeet tulevat vielä kerran ilman ääntä.
 - **Kuittaus lopettaa vain äänen.** Vaara ei ole ohi, ennen kuin verkkoyhtiö antaa luvan kytkeä sähköt.
-- **Kokeile:** valitse automaation valikosta **Suorita toiminnot**. Ilmoituksen alussa lukee KOKEILU, ja se soi enintään 3 kertaa. Soittopainike soittaa myös kokeilussa oikeaan numeroon.
+- **Tarvitsee verkkoyhteyden:** jos netti tai Home Assistant on poikki, ilmoitusta ei tule.
 
-Oikeassa viassa ja kokeilussa näkyy eri asioita:
+**Jos toit pohjan ennen versiota 0.19.0,** tuo se uudelleen, koska ohjeteksti on pohjassa. Avaa Blueprintit, valitse pohjan valikosta uudelleentuonti ja tarkista kokeilulla, että teksti vaihtui. Automaatiosi valinnat säilyvät.
+
+#### Oikea vika ja kokeilu
 
 | Missä | Oikea vika | Kokeilu |
 |---|---|---|
@@ -290,11 +308,7 @@ Oikeassa viassa ja kokeilussa näkyy eri asioita:
 | Jännitekortti | Muuttuu punaiseksi ja näyttää ohjeet | Ei muutu, koska jännitteet ovat kunnossa |
 | Home Assistantin ilmoitukset | Sama teksti kuin puhelimessa | Sama teksti, alussa KOKEILU |
 
-Kortin punainen väri voi siis hävitä, vaikka puhelin soi yhä. Noudata silloinkin ohjeita.
-
-Ilmoituksen ohjeteksti on pohjassa. Jos toit pohjan ennen versiota 0.18.2, tuo se uudelleen: avaa Blueprintit, valitse pohjan valikosta uudelleentuonti ja tarkista kokeilulla, että teksti vaihtui. Automaatiosi valinnat säilyvät.
-
-Ilmoitus tarvitsee toimivan verkkoyhteyden. Jos netti tai Home Assistant on poikki, sitä ei tule.
+Kortin punainen väri voi hävitä, vaikka puhelin soi yhä. Noudata silloinkin ohjeita.
 
 Kortit ja ilmoitukset eivät korvaa sulaketta, suojalaitetta tai verkkoyhtiön valvontaa.
 

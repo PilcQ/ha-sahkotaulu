@@ -116,6 +116,7 @@
           "price": "Price of electricity",
           "transfer": "Transfer and electricity tax",
           "limits": "Main fuse and power limit",
+          "fault_service": "Fault service number",
           "new_appliances": "New appliances"
         }
       },
@@ -263,10 +264,31 @@
         "data_description": {
           "smallest_new": "Smaller unknown appliances are not suggested or shown. They are part of the other use. The limit does not affect appliances that you have taught or added from a sensor."
         }
+      },
+      "fault_service": {
+        "title": "Fault service number",
+        "description": "The fault service number of your grid company is not in Sähkötaulu, or no company is chosen. You can choose the company in Transfer and electricity tax.\n\nFind the number on the company's own site or on your bill. Choose the fault service that answers around the clock.",
+        "data": {
+          "fault_phone": "Fault service number"
+        },
+        "data_description": {
+          "fault_phone": "You can leave this empty. If you change the grid company later, check the number again."
+        }
+      },
+      "fault_service_listed": {
+        "title": "Fault service number",
+        "description": "Your grid company is **{company}**. The number is from the company's own site.\n\nCheck it on [the company's page]({source}). You can always change the number.",
+        "data": {
+          "fault_phone": "Fault service number"
+        },
+        "data_description": {
+          "fault_phone": "You can leave this empty. If you change the grid company later, check the number again."
+        }
       }
     },
     "error": {
-      "next_price": "Enter both the energy charge and the first day of the new price, or leave both empty."
+      "next_price": "Enter both the energy charge and the first day of the new price, or leave both empty.",
+      "phone": "Check the number. It has too few digits."
     }
   },
   "selector": {

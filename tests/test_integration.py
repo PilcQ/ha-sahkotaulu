@@ -458,3 +458,60 @@ async def test_fixed_price_in_parts_and_the_next_one(hass, reader, entry, freeze
     hass.config_entries.options.async_abort(r["flow_id"])
     await options(hass, entry, *steps, {**parts, "price_fixed": 11.0})
     assert entry.options["price_fixed_next"] is None and float(state(hass, "price").state) == pytest.approx(0.1255)
+
+
+async def test_fault_service_number(hass, reader, entry):
+    """The number is empty until the user picks a company or types a number, and never that of another company."""
+    hass.config.country = "FI"
+    await setup(hass, entry)
+
+    def suggested(r):
+        return {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
+
+    def shown():
+        a = state(hass, "neutral_fault", "binary_sensor").attributes
+        return a["grid_company"], a["fault_service_number"]
+
+    async def pick(company):
+        await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "none", "main_fuse": 25} | company)
+        await hass.async_block_till_done()
+
+    async def give(**number):
+        r = await options(hass, entry, {"next_step_id": "fault_service"}, number)
+        await hass.async_block_till_done()
+        return r
+
+    assert shown() == (None, None)
+    r = await options(hass, entry, {"next_step_id": "fault_service"})
+    assert r["step_id"] == "fault_service" and suggested(r)["fault_phone"] == ""
+    hass.config_entries.options.async_abort(r["flow_id"])
+
+    # A known company brings its number, and saving it as it is keeps following the list
+    await pick({"transfer_company": "Elenia Verkko Oyj"})
+    assert shown() == ("Elenia Verkko Oyj", "0800 100 100")
+    r = await options(hass, entry, {"next_step_id": "fault_service"})
+    assert r["step_id"] == "fault_service_listed" and suggested(r)["fault_phone"] == "0800 100 100"
+    hass.config_entries.options.async_abort(r["flow_id"])
+    await give(fault_phone="0800100100")
+    assert entry.options["fault_phone"] is None
+
+    # Another number can always be typed, also none, but not a word
+    r = await give(fault_phone="soita")
+    assert r["errors"] == {"fault_phone": "phone"}
+    hass.config_entries.options.async_abort(r["flow_id"])
+    await give(fault_phone=" 0800 000 000 ")
+    assert shown() == ("Elenia Verkko Oyj", "0800 000 000")
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert "0800" not in str(diagnostics) and "Elenia" not in str(diagnostics)
+    await give()
+    assert shown() == ("Elenia Verkko Oyj", None)
+
+    # A typed number does not follow to another company
+    await give(fault_phone="0800 000 000")
+    await pick({"transfer_company": "Muu Oy"})
+    assert shown() == ("Muu Oy", None)
+    await give(fault_phone="0800 000 000")
+    await pick({"transfer_company": "Muu Oy"})
+    assert shown() == ("Muu Oy", "0800 000 000")
+    await pick({})
+    assert shown() == (None, None)

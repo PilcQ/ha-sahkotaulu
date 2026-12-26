@@ -97,6 +97,7 @@ CONF_TRANSFER_MONTH = "transfer_month"
 CONF_TAX = "electricity_tax"
 CONF_COMPANY = "transfer_company"
 CONF_TRANSFER_LISTED = "transfer_listed"  # follow the price list of the company in transfer_tariffs.py
+CONF_FAULT_PHONE = "fault_phone"  # typed by the user. None or missing: that of the company in fault_services.py
 FINNISH_TAX = 2.92  # class I with VAT 25.5 %, c/kWh, since April 2026
 
 # Finnish network companies, from the list by the ELY Centres of their areas. Any other name can be typed.

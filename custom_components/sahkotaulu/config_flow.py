@@ -21,6 +21,8 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
     TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
 )
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.util import dt as dt_util
@@ -31,6 +33,7 @@ from .const import (
     CONF_CURRENT_PHASES,
     CONF_ENERGY_EXPORT,
     CONF_ENERGY_IMPORT,
+    CONF_FAULT_PHONE,
     CONF_FIXED_FROM,
     CONF_FIXED_MARGIN,
     CONF_FIXED_NEXT,
@@ -76,6 +79,7 @@ from .const import (
     TRANSFERS,
 )
 from .coordinator import SahkotauluConfigEntry
+from .fault_services import FAULT_SERVICES, digits, fault_number, has_voltages
 from .price import FixedPrice, price_source
 from .sources import SourceError
 from .sources.cozify import CozifyHan
@@ -255,12 +259,18 @@ class SahkotauluOptionsFlow(OptionsFlow):
         if self.config_entry.data[CONF_ROLE] != ROLE_MAIN:
             return await self.async_step_limits()
         new = ["new_appliances"] if can_learn(self.config_entry) else []
-        return self.async_show_menu(step_id="init", menu_options=["price", "transfer", "limits", *new])
+        fault = ["fault_service"] if has_voltages(self.config_entry) else []
+        return self.async_show_menu(step_id="init", menu_options=["price", "transfer", "limits", *fault, *new])
 
     def _save(self, *changes: dict[str, Any]) -> ConfigFlowResult:
         options = dict(self.config_entry.options)
+        old = options.get(CONF_COMPANY) or ""
         for change in changes:
             options.update(change)
+        company = options.get(CONF_COMPANY) or ""
+        if company != old and (old or company in FAULT_SERVICES):
+            # A typed number may be that of another company, and calling it would waste time in a real fault
+            options[CONF_FAULT_PHONE] = None
         return self.async_create_entry(data=options)
 
     def _form(self, step: str, fields: dict[Any, Any], suggested: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -348,12 +358,12 @@ class SahkotauluOptionsFlow(OptionsFlow):
         finnish = self.hass.config.country == "FI"
         if user_input is not None:
             self._choice = {**user_input, CONF_TRANSFER_LISTED: False}
-            if user_input[CONF_TRANSFER] == TRANSFER_NONE:
-                return self._save(self._choice)
             if finnish:
                 self._choice[CONF_COMPANY] = _name(user_input.get(CONF_COMPANY))
-                if self._tariffs():
-                    return await self.async_step_transfer_found()
+            if user_input[CONF_TRANSFER] == TRANSFER_NONE:
+                return self._save(self._choice)
+            if self._tariffs():
+                return await self.async_step_transfer_found()
             return await self.async_step_transfer_own()
         select = SelectSelector(
             SelectSelectorConfig(
@@ -444,6 +454,31 @@ class SahkotauluOptionsFlow(OptionsFlow):
     async def async_step_transfer_season(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the prices of winter days and other times."""
         return self._transfer("transfer_season", user_input, CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW)
+
+    async def async_step_fault_service(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the number to call in a neutral fault. That of the chosen company is filled in, if it is known."""
+        options = self.config_entry.options
+        known = FAULT_SERVICES.get(options.get(CONF_COMPANY) or "")
+        errors = {}
+        if user_input is not None:
+            number = (user_input.get(CONF_FAULT_PHONE) or "").strip()[:30]
+            if number and len(digits(number)) < 5:
+                errors[CONF_FAULT_PHONE] = "phone"
+            else:
+                # The number of the company, or nothing when it has none, is not saved, so that it is kept up to date
+                same = digits(number) == digits(known.number) if known else not number
+                return self._save({CONF_FAULT_PHONE: None if same else number})
+        fields = {probatio.Optional(CONF_FAULT_PHONE): TextSelector(TextSelectorConfig(type=TextSelectorType.TEL))}
+        return self.async_show_form(
+            step_id="fault_service_listed" if known else "fault_service",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(fields), user_input or {CONF_FAULT_PHONE: fault_number(options)}
+            ),
+            errors=errors,
+            description_placeholders={"company": options[CONF_COMPANY], "source": known.source} if known else None,
+        )
+
+    async_step_fault_service_listed = async_step_fault_service
 
     async def async_step_new_appliances(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask how small an unknown load is worth showing. The meter does not tell apart much smaller ones."""
