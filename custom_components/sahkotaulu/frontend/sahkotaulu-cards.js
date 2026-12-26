@@ -352,7 +352,7 @@
       }
       // Without data every card would be one line high, and a phone at the end of the page would be thrown far up
       this._gap = this._wait || this.num(this.e.power_import) === null;
-      card.style.minHeight = this._gap && this._tall ? `${this._tall}px` : "";
+      this.hold(card);
       card.innerHTML = `${alarm || this.constructor.ownTitle ? "" : this.corner() ? `<div class="ttl"><h2>${esc(title)}</h2>${this.corner()}</div>` : `<h2>${esc(title)}</h2>`}${body}`;
       for (const icon of this.shadowRoot.querySelectorAll("ha-state-icon")) {
         icon.hass = this._hass;
@@ -361,16 +361,27 @@
       }
       this.after?.();
     }
+    /** Safari cuts the scroll position at once if the page is shorter for a moment, and the page then jumps up.
+     * So the card keeps its height until the new content and the icons in it are drawn. */
+    hold(card) {
+      const tall = Math.ceil(card.getBoundingClientRect().height) || this._tall, turn = (this._turn = {});
+      if (this._gap && this._tall) { this._held = false; card.style.minHeight = `${this._tall}px`; return; }
+      if (tall) card.style.minHeight = `${tall}px`;
+      this._held = true;
+      const free = () => { if (this._turn === turn) { this._held = false; card.style.minHeight = ""; this._measure(); } };
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(free, 100)));
+    }
     /** Keep the last whole height, also for the next visit, when the history is still loading. */
     remember(card) {
       const key = `sahkotaulu-height:${this.constructor.key}:${window.innerWidth}`;
       try { this._tall = Number(localStorage.getItem(key)) || 0; } catch { this._tall = 0; }
-      new ResizeObserver(() => {
+      this._measure = () => {
         const tall = card.offsetHeight;
-        if (this._gap || !tall || tall === this._tall) return;
+        if (this._gap || this._held || !tall || tall === this._tall) return;
         this._tall = tall;
         try { localStorage.setItem(key, tall); } catch { /* the browser keeps nothing */ }
-      }).observe(card);
+      };
+      new ResizeObserver(this._measure).observe(card);
     }
     fuse() { return Number(this._hass.states[this.e.free_current]?.attributes.main_fuse) || null; }
     alarm() { return false; }
