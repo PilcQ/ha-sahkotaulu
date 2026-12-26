@@ -18,6 +18,8 @@ CONF_FUSE = "main_fuse"
 CONF_HOUR_LIMIT = "hour_limit"
 DEFAULT_FUSE = 25
 DEFAULT_HOUR_LIMIT = 8.0
+CONF_SMALLEST_NEW = "smallest_new"
+DEFAULT_SMALLEST_NEW = 500  # watts. A smaller unknown load is seldom recognised well
 
 # Where the price of electricity comes from
 CONF_PRICE_SOURCE = "price_source"

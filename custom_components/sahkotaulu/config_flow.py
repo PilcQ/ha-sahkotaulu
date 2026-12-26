@@ -23,6 +23,7 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
+from .appliances import can_learn
 from .const import (
     CONF_COMPANY,
     CONF_CURRENT_PHASES,
@@ -38,6 +39,7 @@ from .const import (
     CONF_PRICE_FIXED,
     CONF_PRICE_SOURCE,
     CONF_ROLE,
+    CONF_SMALLEST_NEW,
     CONF_SOURCE,
     CONF_TAX,
     CONF_TRANSFER,
@@ -47,6 +49,7 @@ from .const import (
     CONF_VOLTAGE_PHASES,
     DEFAULT_FUSE,
     DEFAULT_HOUR_LIMIT,
+    DEFAULT_SMALLEST_NEW,
     DOMAIN,
     FINNISH_COMPANIES,
     FINNISH_TAX,
@@ -227,7 +230,7 @@ def _number(unit: str, most: float, step: float, least: float = 0) -> NumberSele
 
 
 class SahkotauluOptionsFlow(OptionsFlow):
-    """Price of electricity, transfer, main fuse and hourly power limit."""
+    """Price of electricity, transfer, main fuse, hourly power limit and new appliances."""
 
     _choice: dict[str, Any]
 
@@ -235,7 +238,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
         """Ask what to change. Only the main meter has a price."""
         if self.config_entry.data[CONF_ROLE] != ROLE_MAIN:
             return await self.async_step_limits()
-        return self.async_show_menu(step_id="init", menu_options=["price", "transfer", "limits"])
+        new = ["new_appliances"] if can_learn(self.config_entry) else []
+        return self.async_show_menu(step_id="init", menu_options=["price", "transfer", "limits", *new])
 
     def _save(self, *changes: dict[str, Any]) -> ConfigFlowResult:
         options = dict(self.config_entry.options)
@@ -335,6 +339,13 @@ class SahkotauluOptionsFlow(OptionsFlow):
     async def async_step_transfer_season(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the prices of winter days and other times."""
         return self._transfer("transfer_season", user_input, CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW)
+
+    async def async_step_new_appliances(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask how small an unknown load is worth showing. The meter does not tell apart much smaller ones."""
+        if user_input is not None:
+            return self._save(user_input)
+        field = probatio.Required(CONF_SMALLEST_NEW, default=DEFAULT_SMALLEST_NEW)
+        return self._form("new_appliances", {field: _number("W", 5000, 50, 300)})
 
     async def async_step_limits(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the main fuse and the hourly limit."""

@@ -59,6 +59,7 @@ async def test_teach_rename_and_forget(hass, entry, device, hass_ws_client):
         "questions": [],
         "strangers": [],
         "unknown": [],
+        "smallest": 500,
         "background": [],
         "lesson": None,
     }
@@ -337,3 +338,25 @@ async def test_sensors_of_an_older_version_move_to_the_device(hass, reader, entr
     assert float(hass.states.get("sensor.meter_kettle_energy").state) == 4.5
     assert energy.name == "My kettle" and energy.area_id == hall.id
     assert hass.states.get("sensor.meter_kettle_energy").name == "My kettle"
+
+
+async def test_smallest_new_appliance_is_an_option(hass, entry, device, hass_ws_client):
+    """Smaller unknown loads are left out until the limit is lowered. Taught ones do not care."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry)
+    now = time.time()
+
+    def unknown():
+        return [row["total"] for row in entry.runtime_data.book.state()["unknown"]]
+
+    book = entry.runtime_data.book
+    book.learner.findings = [Load((0.0, watts, 0.0), runs=[(now - 9000, 600)]) for watts in (400.0, 900.0)]
+    book.learner.appliances[0].watts = (350.0, 0.0, 0.0)
+    assert unknown() == [900.0]
+    for limit, shown in ((350, [400.0, 900.0]), (1000, [])):
+        flow = await hass.config_entries.options.async_init(entry.entry_id)
+        flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "new_appliances"})
+        await hass.config_entries.options.async_configure(flow["flow_id"], {"smallest_new": limit})
+        await hass.async_block_till_done()
+        assert unknown() == shown and entry.runtime_data.book.state()["smallest"] == limit
+        assert len(entry.runtime_data.book.state()["appliances"]) == 1

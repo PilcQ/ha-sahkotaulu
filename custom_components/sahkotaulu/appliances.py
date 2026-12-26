@@ -29,7 +29,16 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from .const import CONF_POWER_PHASES, CONF_ROLE, CONF_SOURCE, DOMAIN, ROLE_MAIN, SOURCE_COZIFY
+from .const import (
+    CONF_POWER_PHASES,
+    CONF_ROLE,
+    CONF_SMALLEST_NEW,
+    CONF_SOURCE,
+    DEFAULT_SMALLEST_NEW,
+    DOMAIN,
+    ROLE_MAIN,
+    SOURCE_COZIFY,
+)
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
 from .entity import meter_device
 from .learn import Learner, Load, guess
@@ -90,6 +99,7 @@ class ApplianceBook:
         self.hass = hass
         self.coordinator = coordinator
         self.learner = Learner()
+        self.learner.smallest = coordinator.config_entry.options.get(CONF_SMALLEST_NEW, DEFAULT_SMALLEST_NEW)
         self.signal = f"{DOMAIN}_{coordinator.config_entry.entry_id}_appliances"
         self.add_sensors: Callable[[Load], None] | None = None
         self._store = _store(hass, coordinator.config_entry.entry_id)
@@ -257,8 +267,9 @@ class ApplianceBook:
                     "hidden": load.hidden,
                 }
                 for load in self.learner.findings
-                if not load.muted and (load.runs or load.since is not None)
+                if not load.muted and load.total >= self.learner.smallest and (load.runs or load.since is not None)
             ],
+            "smallest": self.learner.smallest,
             "lesson": lesson
             and {
                 "name": lesson.name,

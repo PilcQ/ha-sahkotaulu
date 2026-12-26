@@ -51,7 +51,7 @@ TOGETHER = 0.7  # share of the runs of an unknown load during an appliance that 
 ASK_TIMES = 3  # how often and on how many days an unknown load must run before it is asked about
 ASK_DAYS = 2
 ASK_SPREAD = 4 * 3600.0  # or how far apart its runs are, for loads that run around the clock
-ASK_WATTS = 500.0
+ASK_WATTS = 500.0  # smaller unknown loads belong to the other use, unless the user sets another limit
 STAYS = 60.0  # an unknown load that is on this long can be named at once
 FINDINGS_MAX = 60
 FORGET_AFTER = 30 * 86400.0
@@ -415,6 +415,7 @@ class Learner:
         """Start knowing nothing."""
         self.appliances: list[Load] = []
         self.findings: list[Load] = []
+        self.smallest = ASK_WATTS  # watts of the smallest unknown load to show
         self.lesson: Lesson | None = None
         self.read: Callable[[Load], float | None] = lambda part: None  # power of a part that is an entity
         self._steps = StepDetector()
@@ -825,7 +826,7 @@ class Learner:
             load
             for load in self.findings
             if not load.hidden
-            and load.total >= ASK_WATTS
+            and load.total >= self.smallest
             and len(load.runs) >= ASK_TIMES
             and (days(load) >= ASK_DAYS or load.runs[-1][0] - load.runs[0][0] >= ASK_SPREAD)
         ]
@@ -847,7 +848,7 @@ class Learner:
         """Unknown loads that are on, biggest first. One that a thermostat rests stays for a while."""
 
         def shown(load: Load) -> bool:
-            if load.hidden or load.muted or load.total < ASK_WATTS:
+            if load.hidden or load.muted or load.total < self.smallest:
                 return False
             if load.since is not None:
                 return now - load.since >= STAYS or self._rested(load, load.since)

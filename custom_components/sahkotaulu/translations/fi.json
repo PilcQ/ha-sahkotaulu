@@ -115,7 +115,8 @@
         "menu_options": {
           "price": "Sähkön hinta",
           "transfer": "Sähkön siirto ja vero",
-          "limits": "Pääsulake ja tehoraja"
+          "limits": "Pääsulake ja tehoraja",
+          "new_appliances": "Uudet laitteet"
         }
       },
       "price": {
@@ -227,6 +228,15 @@
         "data_description": {
           "main_fuse": "Yhden vaiheen pääsulakkeen koko. Merkintä on sähkökeskuksessa ja sähkösopimuksessa.",
           "hour_limit": "Tunnin keskiteho, jonka alla haluat pysyä."
+        }
+      },
+      "new_appliances": {
+        "title": "Uudet laitteet",
+        "data": {
+          "smallest_new": "Pienin uusi laite"
+        },
+        "data_description": {
+          "smallest_new": "Tätä pienempiä tuntemattomia laitteita ei ehdoteta eikä näytetä. Ne ovat mukana muussa kulutuksessa. Raja ei koske laitteita, jotka olet opettanut tai lisännyt sensorista."
         }
       }
     }

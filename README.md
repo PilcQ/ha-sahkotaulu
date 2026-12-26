@@ -49,11 +49,11 @@ Asetukset, Laitteet ja palvelut, Lisää integraatio, Sähkötaulu.
 - **Cozify HAN** löytyy yleensä itsestään. Muuten anna sen osoite. Pääsulakkeen koko luetaan lukijasta. Lukijan oma sivu avautuu Sähkötaulu-kortin kulmasta ja laitteen sivulta, kun olet samassa verkossa.
 - **Muu mittari:** valitse sensorit, jotka mittarilla on. Anna päämittarille kaikkien kolmen vaiheen teho, virta ja jännite. Asetuksissa pakollinen on vain kokonaisteho, mutta ilman vaiheita suurin osa korteista jää vajaiksi. Valitse myös, mittaako se koko taloa, tuotantoa vai yhtä laitetta tai ryhmää.
 
-Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen ja tunnin tehorajan.
+Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin tehorajan ja pienimmän uuden laitteen.
 
 ### Sähkön hinta
 
-Integraation asetuksissa on kolme kohtaa: **Sähkön hinta**, **Sähkön siirto ja vero** sekä **Pääsulake ja tehoraja**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin.
+Integraation asetuksissa on neljä kohtaa: **Sähkön hinta**, **Sähkön siirto ja vero**, **Pääsulake ja tehoraja** sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin.
 
 **Mistä sähkön hinta haetaan?**
 
@@ -154,7 +154,7 @@ Kortti varoittaa tällaisista laitteista. Kun jompikumpi käy, rivillä lukee es
 2. Valitse laite ja varmista, että se on pois päältä.
 3. Käynnistä laite kolmen minuutin kuluessa ja hyväksy hyppy, jonka kortti näyttää.
 
-Kun tuntematon iso laite, vähintään noin 500 wattia, on ollut päällä minuutin, se näkyy kortin yläosassa kohdassa **Tuntematon laite on päällä**. Paina **Anna nimi**, jos tiedät, mikä se on. Laitetta ei tarvitse sammuttaa.
+Kun tuntematon iso laite on ollut päällä minuutin, se näkyy kortin yläosassa kohdassa **Tuntematon laite on päällä**. Paina **Anna nimi**, jos tiedät, mikä se on. Laitetta ei tarvitse sammuttaa.
 
 Lisäksi Sähkötaulu kysyy kuormista, jotka toistuvat eri päivinä tai monta kertaa saman päivän aikana. Kysymyksen alla näet palkkeina, milloin laite on viime päivinä käynyt. Näin löytyy myös laite, jota et voi käynnistää itse, esimerkiksi vakionopeuksinen lämpöpumppu. Sen teho saa hiipiä käynnin aikana. Annat nimen itse, ja voit vastata myös "En tiedä". Jos laite tunnistetaan väärin, katso [Laite näyttää olevan päällä, vaikka ei ole](#laite-näyttää-olevan-päällä-vaikka-ei-ole).
 
@@ -167,6 +167,16 @@ Listassa näkyvät riveinä laitteet, jotka ovat päällä tai tauolla, sekä 10
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/lista.png" alt="Laitelista, avattu laite ja kuvakkeen valinta" width="720">
 
 Kuvake tulee laitteen nimen perusteella. Voit vaihtaa sen: avaa laite, paina **Vaihda kuvake** ja valitse listasta. **Valitse nimen perusteella** palauttaa automaattisen kuvakkeen.
+
+#### Kuinka pieniä laitteita ehdotetaan
+
+Alle 500 watin tuntemattomia laitteita ei ehdoteta eikä näytetä, koska ne tunnistuvat epävarmasti. Ne ovat mukana kohdassa **Muu kulutus**. Raja näkyy Laitteet-kortin alareunassa.
+
+1. Paina rajan vieressä olevaa rataskuvaketta. Integraation sivu avautuu.
+2. Avaa integraation asetukset rataskuvakkeesta ja valitse **Uudet laitteet**.
+3. Anna **Pienin uusi laite** watteina, vähintään 300.
+
+Raja ei koske laitteita, jotka olet opettanut tai lisännyt sensorista. Ne näkyvät aina. Jos ehdotuksia tulee liikaa, nosta rajaa.
 
 #### Osat ja ryhmät
 

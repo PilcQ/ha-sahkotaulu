@@ -115,7 +115,8 @@
         "menu_options": {
           "price": "Price of electricity",
           "transfer": "Transfer and electricity tax",
-          "limits": "Main fuse and power limit"
+          "limits": "Main fuse and power limit",
+          "new_appliances": "New appliances"
         }
       },
       "price": {
@@ -227,6 +228,15 @@
         "data_description": {
           "main_fuse": "Size of the main fuse per phase. It is marked in the switchboard and in the electricity contract.",
           "hour_limit": "The hourly average power you want to stay under."
+        }
+      },
+      "new_appliances": {
+        "title": "New appliances",
+        "data": {
+          "smallest_new": "Smallest new appliance"
+        },
+        "data_description": {
+          "smallest_new": "Smaller unknown appliances are not suggested or shown. They are part of the other use. The limit does not affect appliances that you have taught or added from a sensor."
         }
       }
     }
