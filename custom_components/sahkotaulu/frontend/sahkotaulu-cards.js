@@ -314,7 +314,7 @@
       const rows = (id) => (data[id] || []).map((r) => ({ t: r.start, kwh: id === this.e.power_import ? r.mean / 12000 : Math.max(0, r.change || 0), price: priceAt(r.start), move: moves.get(r.start) ?? null }));
       return { main: rows(main), others: Object.fromEntries(others.map((id) => [id, rows(id)])) };
     }
-    waiting(data) { return `<p class="dim">${this.t(data === null ? "failed" : "loading")}</p>`; }
+    waiting(data) { this._wait = true; return `<p class="dim">${this.t(data === null ? "failed" : "loading")}</p>`; }
     /** Number of an entity, or null. Power is always in watts. */
     num(id) {
       const s = id && this._hass.states[id];
@@ -335,6 +335,7 @@
     paint() {
       const title = this._config.title || this.t(this.constructor.key), alarm = this.alarm();
       let body;
+      this._wait = false;
       if (!Object.keys(this.e).length) body = `<p>${this.t("noMeter")}</p>`;
       else body = this.body();
       // A new ha-card is empty until its own first update. Keep the old one, or the page jumps when the card shrinks for a moment
@@ -342,7 +343,11 @@
       if (!card) {
         this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card></ha-card>`;
         card = this.shadowRoot.querySelector("ha-card");
+        this.remember(card);
       }
+      // Without data every card would be one line high, and a phone at the end of the page would be thrown far up
+      this._gap = this._wait || this.num(this.e.power_import) === null;
+      card.style.minHeight = this._gap && this._tall ? `${this._tall}px` : "";
       card.innerHTML = `${alarm || this.constructor.ownTitle ? "" : this.corner() ? `<div class="ttl"><h2>${esc(title)}</h2>${this.corner()}</div>` : `<h2>${esc(title)}</h2>`}${body}`;
       for (const icon of this.shadowRoot.querySelectorAll("ha-state-icon")) {
         icon.hass = this._hass;
@@ -350,6 +355,17 @@
         if (icon.dataset.icon) icon.icon = icon.dataset.icon;
       }
       this.after?.();
+    }
+    /** Keep the last whole height, also for the next visit, when the history is still loading. */
+    remember(card) {
+      const key = `sahkotaulu-height:${this.constructor.key}:${window.innerWidth}`;
+      try { this._tall = Number(localStorage.getItem(key)) || 0; } catch { this._tall = 0; }
+      new ResizeObserver(() => {
+        const tall = card.offsetHeight;
+        if (this._gap || !tall || tall === this._tall) return;
+        this._tall = tall;
+        try { localStorage.setItem(key, tall); } catch { /* the browser keeps nothing */ }
+      }).observe(card);
     }
     fuse() { return Number(this._hass.states[this.e.free_current]?.attributes.main_fuse) || null; }
     alarm() { return false; }
@@ -548,7 +564,8 @@
       svg.style.display = sum > 0 ? "" : "none";
       if (!sum) return;
       const W = Math.max(240, svg.clientWidth || (this._w || 400) - 32), gap = 38, side = Math.min(118, W * 0.28), wide = Math.min(170, W * 0.38);
-      const H = out.length * gap + 120, k = (H - gap * out.length) / sum, x0 = side, x1 = W - wide;
+      // It does not shrink again when an appliance stops, so that the page below stays where it is
+      const H = Math.max(out.length * gap + 120, this._h || 0), k = (H - gap * out.length) / sum, x0 = side, x1 = W - wide;
       const cut = (s, px) => { const n = Math.floor(px / 7.4); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
       const kw = (v) => `${this.fmt(v / 1000, 2)} kW`;
       let h = "", oy = gap / 2;
