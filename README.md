@@ -118,7 +118,7 @@ Esimerkki: kun kahvinkeitin käynnistyy, mittari näkee "vaihe L2, +1,1 kW". Kun
 | Mikro: L2, 1,1 kW | sama vaihe, sama teho | **Ei varmasti** |
 | Mikro: L1, 1,1 kW | eri vaihe | Kyllä |
 | Vedenkeitin: L2, 2,0 kW | eri teho | Kyllä |
-| Mikro mittaavassa pistorasiassa | oma mittari kertoo | Kyllä |
+| Mikro mittaavassa pistorasiassa | oma mittari kertoo | Yleensä |
 
 Kortti varoittaa tällaisista laitteista. Kun jompikumpi käy, rivillä lukee esimerkiksi "Voi olla myös Mikro".
 
@@ -176,7 +176,7 @@ Jos laitetta ei kannata tunnistaa, esimerkiksi kahvinkeitintä joka sekoittuu mi
 2. Laite katoaa listasta ja muista korteista. Sen kulutus näkyy päivän kohdassa **Muu kulutus**, eikä kortti enää kysy siitä.
 3. Kun haluat laitteen takaisin, avaa listan alta **Taustassa** ja paina **Tunnista taas**. Opetus, nimi ja energia ovat tallessa.
 
-Taustassa oleva laite tunnistetaan yhä hiljaa, jotta sen käyntejä ei merkitä muille laitteille. Jos kaksi laitetta näyttää mittarista aivan samalta, käynti voi silti mennä väärälle. Varma keino on oma mittari.
+Taustassa oleva laite tunnistetaan yhä hiljaa, jotta sen käyntejä ei merkitä muille laitteille. Jos kaksi laitetta näyttää mittarista aivan samalta, käynti voi silti mennä väärälle. Oma mittaus, kuten mittaava pistorasia, voi auttaa.
 
 #### Laite näyttää olevan päällä, vaikka ei ole
 
@@ -189,13 +189,13 @@ Mittari näkee vain tehon, ei laitetta. Jos kaksi laitetta ottaa saman tehon sam
 1. Napauta Laitteet-kortissa laitetta, joka näyttää väärin olevan päällä.
 2. Paina **Ei ole päällä**. Laitteen opetus ja nimi säilyvät.
 
-**Estä sama jatkossa**, jos oikealla laitteella on mittaava pistorasia tai muu tehosensori
+**Vähennä sekaannuksia jatkossa**, jos oikealla laitteella on mittaava pistorasia tai muu tehosensori
 
 1. Paina plus-kuvaketta **Lisää** ja sitten **Luo ryhmä**. Kirjoita nimi, esimerkiksi Pesukone, ja paina **Jatka**.
 2. Paina **Valitse Home Assistantista** ja valitse laitteen tehosensori (kuvassa 3).
 3. Paina **Lisää 1** (kuvassa 4).
 
-Sen jälkeen Sähkötaulu näkee sensorista, milloin teho kuuluu tälle laitteelle.
+Sen jälkeen Sähkötaulu näkee sensorista, milloin teho kuuluu tälle laitteelle. Laitteet, joilla ei ole omaa mittausta, voivat silti sekoittua keskenään.
 
 **Jos oikealla laitteella ei ole omaa mittaria**, opeta sekin Sähkötauluun. Kortti kertoo, jos se näyttää samalta kuin toinen laite. Kahta aivan samanlaista laitetta ei voi silloin erottaa varmasti.
 
