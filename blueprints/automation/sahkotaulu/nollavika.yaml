@@ -1,9 +1,20 @@
 blueprint:
   name: "Sähkötaulu: mahdollinen nollavika"
   description: >-
-    Varoittaa heti, kun yhden vaiheen jännite on liian korkea ja toisen liian matala. Nollavika on hengenvaarallinen.
-    Tämä ei korvaa mittarin tai verkkoyhtiön omaa valvontaa.
-    / Warns at once when one phase is too high and another too low. This does not replace the grid company's monitoring.
+    Lähettää puhelimiin kriittisen ilmoituksen ja toimintaohjeet heti, kun yhden vaiheen jännite on liian korkea ja
+    toisen liian matala. Nollavika on hengenvaarallinen.
+
+
+    **Kokeile:** tallenna automaatio ja valitse sen valikosta Suorita toiminnot. Puhelimiin tulee sama ilmoitus, jonka
+    alussa lukee KOKEILU. iPhonessa kriittiset ilmoitukset pitää sallia Home Assistant -sovellukselle.
+
+
+    Ilmoitus tarvitsee toimivan verkkoyhteyden. Se ei korvaa mittarin tai verkkoyhtiön valvontaa.
+
+
+    / Sends a critical notification with instructions to the phones at once when one phase is too high and another too
+    low. To try it, save the automation and choose Run actions in its menu. It does not replace the monitoring of the
+    meter or the grid company.
   domain: automation
   author: PilcQ
   source_url: https://github.com/PilcQ/ha-sahkotaulu/blob/main/blueprints/automation/sahkotaulu/nollavika.yaml
@@ -19,18 +30,142 @@ blueprint:
             - integration: sahkotaulu
               domain: binary_sensor
               device_class: safety
-    actions:
-      name: Toiminnot / Actions
+    phones:
+      name: Puhelimet / Phones
       description: >-
-        Esimerkiksi kriittinen ilmoitus kaikkiin puhelimiin ja vikapalvelun numero sen tekstiin.
-        / For example a critical notification with the fault service number.
+        Valitse kaikkien kotona asuvien puhelimet. Niissä pitää olla Home Assistant -sovellus.
+        / Choose the phones of everyone at home. They need the Home Assistant app.
       selector:
-        action:
-mode: single
+        device:
+          multiple: true
+          filter:
+            - integration: mobile_app
+    phone_number:
+      name: Verkkoyhtiön vikapalvelun numero / Fault service number of the grid company
+      description: >-
+        Näkyy ohjeissa ja soittopainikkeena. Tarkista numero verkkoyhtiösi sivuilta.
+        / Shown in the instructions and as a call button. Check the number on your grid company's site.
+      default: ""
+      selector:
+        text:
+          type: tel
+    more:
+      name: Lisävalinnat / More options
+      icon: mdi:tune
+      collapsed: true
+      input:
+        language:
+          name: Ilmoituksen kieli / Language of the notification
+          default: fi
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Suomi
+                  value: fi
+                - label: English
+                  value: en
+        actions:
+          name: Muut toiminnot / Other actions
+          description: >-
+            Tehdään ilmoituksen lisäksi oikeassa varoituksessa, ei kokeilussa.
+            / Done in addition to the notification in a real warning, not in a trial.
+          default: []
+          selector:
+            action:
+# A real warning must not be dropped because a trial is still being sent
+mode: queued
+max: 3
 max_exceeded: silent
 triggers:
   # The sensor itself needs two bad readings, so a change from unavailable to on is a real finding as well
   - trigger: state
     entity_id: !input fault
     to: "on"
-actions: !input actions
+variables:
+  fault: !input fault
+  phones: !input phones
+  phone_number: !input phone_number
+  language: !input language
+  number: "{{ phone_number | string | trim }}"
+  dial: "{{ number | regex_replace('[^0-9+]', '') }}"
+  # Run by hand while the sensor is not on. If it is on, even a run by hand is a real warning.
+  trial: "{{ (trigger | default({})).platform | default(none) != 'state' and not is_state(fault, 'on') }}"
+  blind: "{{ not has_value(fault) }}"
+  # The same instructions as in the voltage card (neutral, n1 to n5 in sahkotaulu-cards.js)
+  texts:
+    fi:
+      title: Mahdollinen nollavika
+      danger: Tämä voi olla hengenvaarallista.
+      steps:
+        - Älä koske metallisiin laitteisiin äläkä sähkökeskuksen metalliosiin. Niissä voi olla jännite.
+        - Katkaise sähköt pääkytkimestä yhdellä kädellä. Pidä toinen käsi irti kaikesta.
+        - Soita verkkoyhtiösi vikapalveluun.
+        - Pidä sähköt poissa, kunnes verkkoyhtiö antaa luvan kytkeä ne.
+        - Jos näet savua tai tulta, poistu ja soita 112.
+      call: Soita vikapalveluun
+      trial_title: "KOKEILU: mahdollinen nollavika"
+      trial: Tämä on kokeilu, ei oikea varoitus. Älä soita vikapalveluun. Oikeassa varoituksessa lukee näin.
+      blind: "Huomaa: sensorilla ei ole nyt tietoa jännitteistä, joten oikeaa varoitusta ei voi tulla."
+    en:
+      title: Possible neutral fault
+      danger: This can be life-threatening.
+      steps:
+        - Do not touch metal appliances or metal parts of the switchboard. They may be live.
+        - Turn off the main switch with one hand. Keep the other hand off everything.
+        - Call the fault service of your grid company.
+        - Keep the power off until the grid company says you can turn it on.
+        - If you see smoke or fire, leave and call 112.
+      call: Call the fault service
+      trial_title: "TRIAL: possible neutral fault"
+      trial: This is a trial, not a real warning. Do not call the fault service. A real warning reads like this.
+      blind: "Note: the sensor has no voltage data now, so a real warning cannot come."
+  text: "{{ texts[language] }}"
+  title: "{{ text.trial_title if trial else text.title }}"
+  message: >-
+    {% if trial %}{{ text.trial }}{{ '\n\n' }}{% if blind %}{{ text.blind }}{{ '\n\n' }}{% endif %}{% endif -%}
+    {{ text.danger }}
+    {%- for step in text.steps %}{{ '\n' }}{{ loop.index }}. {{ step }}
+    {%- if loop.index == 3 and number %} {{ number }}{% endif %}{% endfor %}
+  tag: "sahkotaulu_nollavika{{ '_kokeilu' if trial }}"
+  # An unknown notify action stops the loop, so phones that surely have one come first
+  ordered: >-
+    {% set ns = namespace(sure=[], rest=[]) %}
+    {% for phone in phones %}
+      {% if device_entities(phone) | select('match', 'notify[.]') | list %}{% set ns.sure = ns.sure + [phone] %}
+      {% else %}{% set ns.rest = ns.rest + [phone] %}{% endif %}
+    {% endfor %}
+    {{ ns.sure + ns.rest }}
+actions:
+  - parallel:
+      - alias: Ilmoitus puhelimiin
+        repeat:
+          for_each: "{{ ordered }}"
+          sequence:
+            - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+              continue_on_error: true
+              data:
+                title: "{{ title }}"
+                message: "{{ message }}"
+                data: >-
+                  {% set apple = device_attr(repeat.item, 'manufacturer') == 'Apple' %}
+                  {% set common = {'tag': tag} %}
+                  {% if dial %}
+                    {% set common = dict(common, actions=[{
+                      'action': 'CALL' if apple else 'URI', 'title': text.call,
+                      'uri': ('tel:' if apple else 'deep-link://tel:') ~ dial}]) %}
+                  {% endif %}
+                  {% if apple %}
+                    {{ dict(common, push={'sound': {'name': 'default', 'critical': 1, 'volume': 1.0}}) }}
+                  {% else %}
+                    {{ dict(common, ttl=0, priority='high', channel='alarm_stream', sticky='true') }}
+                  {% endif %}
+      - alias: Sama teksti Home Assistantin ilmoituksiin
+        action: persistent_notification.create
+        data:
+          notification_id: "{{ tag }}"
+          title: "{{ title }}"
+          message: "{{ message }}"
+      - alias: Muut toiminnot
+        if: "{{ not trial }}"
+        then: !input actions
