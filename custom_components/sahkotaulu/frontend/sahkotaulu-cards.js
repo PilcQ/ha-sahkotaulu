@@ -29,6 +29,9 @@
       pick: "Valitse laitteet, jotka haluat päälle yhtä aikaa, ja näe, mitä vaiheita ne kuormittavat.", fitsAll: "Mahtuu", fitsBarely: "Mahtuu niukasti", fitsNot: "Ei mahdu", fitsMaybe: "Mahtuu ehkä", leaves: "Tiukimmalle vaiheelle {p} jää {a} A.", exceedsBy: "{p} ylittyisi {a} ampeerilla.", fullNow: "Nyt on jo täyttä. {p} ylittyisi {a} ampeerilla.",
       paused: "Tauolla, tila varattu", groupFuse: "Laskussa on vain pääsulake. Laitteen oma ryhmäsulake voi rajoittaa aiemmin.", and: "ja",
       own: "Oma tuotanto", ownPart: "Oman tuotannon määrää ei mitata, joten osa kulutuksesta puuttuu kuvasta.",
+      tryIt: "Kokeile hälytystä", tryLook: "Etsitään nollavika-automaatiota…", tryAsk: "Kokeillaanko hälytystä?", tryHow: "Kortti muuttuu punaiseksi ja puhelimiin lähtee kriittinen ilmoitus. Molemmissa lukee KOKEILU. Ilmoitus voi soida myös äänettömällä, enintään 3 kertaa.", tryTell: "Kerro ensin muille kotona.", tryGo: "Kokeile nyt", tryCard: "Kokeile vain korttia", tryEnd: "Lopeta kokeilu kortissa",
+      tryNone: "Puhelimiin ei tule vielä hälytystä", tryNoneHow: "Nollavika-automaatiota ei löytynyt. Tuo valmis pohja ja valitse puhelimet.", tryOff: "Nollavika-automaatio on pois päältä", tryOffHow: "Puhelimiin ei tule hälytystä, ennen kuin otat automaation käyttöön.", tryOpen: "Avaa automaatio", tryOld: "Automaation pohja on vanha", tryOldHow: "Vanhaa pohjaa ei voi kokeilla kortista, koska ilmoitus voisi näyttää oikealta. Tuo pohja uudelleen ja valitse puhelimet.", tryImport: "Tuo pohja",
+      trialMark: "KOKEILU", trialCard: "Tämä ei ole oikea varoitus. Älä soita vikapalveluun.", trialPhone: "Tarkista, että puhelin soi, ja kuittaa ilmoitus.", trialNoPhone: "Puhelimiin ei lähetetty ilmoitusta.", trialFailed: "Automaation käynnistys epäonnistui, joten puhelimiin ei ehkä tullut ilmoitusta.", trialSays: "Oikeassa varoituksessa lukee näin:",
       neutral: "Mahdollinen nollavika", neutralWhy: "Yhden vaiheen jännite on käynyt liian korkealla ja toisen liian matalalla. Tämä voi olla hengenvaarallista.", n1: "Älä koske metallikuorisiin sähkölaitteisiin, vesihanoihin, metalliseen tiskipöytään tai sähkökeskuksen metalliosiin. Niissä voi olla vaarallinen jännite.", n2: "Katkaise sähköt pääkytkimestä vain, jos pääset siihen koskematta metalliosiin. Käytä yhtä kättä ja kuivia nahka- tai kumikäsineitä, ja vältä kosteita tiloja. Jos et pääse, älä koske keskukseen.",
       n3: "Soita verkkoyhtiösi vikapalveluun", n4: "Jos katkaisit sähköt, pidä ne poissa, kunnes vika on korjattu ja verkkoyhtiö antaa luvan kytkeä ne.", n5: "Jos havaitset savua, tulta tai palon hajua, poistu tilasta ja soita 112.", neutralNote: "Tämä kortti ei korvaa mittarin tai verkkoyhtiön valvontaa.", phone: "Verkkoyhtiön vikapalvelun numero", phoneHow: "Jätä tyhjäksi, niin kortti näyttää numeron, joka on Sähkötaulun asetuksissa.",
       clock: "Milloin kannattaa?", peak: "Tuleeko kallis tunti?", receipt: "Päivän sähkökuitti", base: "Mitä talo syö yöllä?",
@@ -74,6 +77,9 @@
       pick: "Choose the appliances you want on at the same time and see which phases they load.", fitsAll: "Fits", fitsBarely: "Barely fits", fitsNot: "Does not fit", fitsMaybe: "May fit", leaves: "{a} A is left on the tightest phase, {p}.", exceedsBy: "{p} would be over by {a} A.", fullNow: "It is already full. {p} would be over by {a} A.",
       paused: "Pausing, room reserved", groupFuse: "Only the main fuse is counted. The appliance's own circuit breaker may limit earlier.", and: "and",
       own: "Own production", ownPart: "Your own production is not measured, so part of the consumption is missing here.",
+      tryIt: "Try the alarm", tryLook: "Looking for the neutral fault automation…", tryAsk: "Try the alarm?", tryHow: "The card turns red and the phones get a critical notification. Both say TRIAL. The notification may sound even on silent, 3 times at most.", tryTell: "Tell the others at home first.", tryGo: "Try now", tryCard: "Try only the card", tryEnd: "End the trial in the card",
+      tryNone: "Phones get no alarm yet", tryNoneHow: "No neutral fault automation was found. Import the ready blueprint and choose the phones.", tryOff: "The neutral fault automation is off", tryOffHow: "Phones get no alarm until you turn the automation on.", tryOpen: "Open the automation", tryOld: "The blueprint of the automation is old", tryOldHow: "An old blueprint cannot be tried from the card, because the notification could look real. Import the blueprint again and choose the phones.", tryImport: "Import the blueprint",
+      trialMark: "TRIAL", trialCard: "This is not a real warning. Do not call the fault service.", trialPhone: "Check that the phone sounds, and acknowledge the notification.", trialNoPhone: "No notification was sent to phones.", trialFailed: "The automation could not be started, so the phones may not have got a notification.", trialSays: "A real warning reads like this:",
       neutral: "Possible neutral fault", neutralWhy: "One phase has been too high and another too low. This can be life-threatening.", n1: "Do not touch electrical appliances with a metal casing, water taps, a metal sink or metal parts of the switchboard. They may carry a dangerous voltage.", n2: "Turn off the main switch only if you can reach it without touching metal parts. Use one hand and dry leather or rubber gloves, and avoid damp rooms. If you cannot reach it, do not touch the switchboard.",
       n3: "Call the fault service of your grid company", n4: "If you turned the power off, keep it off until the fault is repaired and the grid company says you can turn it on.", n5: "If you notice smoke, fire or a smell of burning, leave and call 112.", neutralNote: "This card does not replace the monitoring of the meter or the grid company.", phone: "Fault service number of the grid company", phoneHow: "Leave empty to show the number in the settings of Sähkötaulu.",
       clock: "When is it cheap?", peak: "Is an expensive hour coming?", receipt: "Electricity receipt", base: "What runs at night?",
@@ -132,7 +138,8 @@
     .idle .plus{color:var(--accent)}.idle ha-icon{border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent)}.panel{grid-column:1/-1;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);padding:12px}.panel b{font-weight:500}.panel p{margin:2px 0 8px}.panel .parts{margin-left:0}
     .more{padding-bottom:12px}[hidden]{display:none!important}
     .parts{margin:0 0 4px 48px}.parts button,.found{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:44px;line-height:1.35;overflow-wrap:anywhere}.parts .on,.found .on{font-weight:500}.ways button{display:block;width:100%;min-height:56px;padding:10px 14px;margin-top:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft)}.ways .dim{display:block}.scroll{max-height:320px;overflow:auto;margin:8px 0 14px}.scroll.loads button{width:100%}
-    .danger{background:#b3161b;color:#fff;margin:-16px;padding:16px;flex:1}.danger h3{font-size:24px;line-height:1.2}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700;white-space:nowrap}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}
+    .danger{background:#b3161b;color:#fff;margin:-16px;padding:16px;flex:1}.danger h3{font-size:24px;line-height:1.2}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700;white-space:nowrap}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}.danger .mark{background:#fff;color:#8c1014;margin:-16px -16px 16px;padding:12px 16px;border-bottom:4px dashed #b3161b}.mark b{display:block;font-size:22px;line-height:1.3;letter-spacing:.04em}.danger .end{width:100%;min-height:44px;margin-top:8px;border-radius:9999px;background:#fff;color:#8c1014;font-weight:500;text-align:center}
+    .tryit{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:10px;border-top:1px solid var(--divider-color);padding-top:4px;color:var(--accent);font-weight:500}.tryit ha-icon{--mdc-icon-size:20px;color:inherit}.tries{border-top:1px solid var(--divider-color);margin-top:12px;padding-top:12px}.tries b{font-weight:500}.tries p{margin:4px 0 6px}
     .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0;width:100%;line-height:1.35}.row span:last-child{text-align:right}
     .bill .row{grid-template-columns:minmax(0,1fr) minmax(5.5em,auto) minmax(4em,auto);font-variant-numeric:tabular-nums}.bill .row>span:nth-child(n+2){text-align:right;white-space:nowrap}.bill .row>span:first-child{overflow-wrap:break-word}.bill.free .row{grid-template-columns:minmax(0,1fr) auto}
     .v{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;width:100%;font-variant-numeric:tabular-nums}.v b{font-weight:500}
@@ -342,7 +349,7 @@
     kw(id, w, digits = 2) { if (Math.abs(w) < 1000) return this.guessed(id) ? this.t("about", { a: this.watt(w) }) : this.watt(w); return this.guessed(id) ? this.t("about", { a: `${this.fmt(w / 1000)} kW` }) : `${this.fmt(w / 1000, digits)} kW`; }
     three(key) { return PHASES.map((_, n) => this.num(this.e[`${key}_l${n + 1}`])); }
     paint() {
-      const title = this._config.title || this.t(this.constructor.key), alarm = this.alarm();
+      const title = this._config.title || this.t(this.constructor.key), bare = this.bare();
       let body;
       this._wait = false;
       if (!Object.keys(this.e).length) body = `<p>${this.t("noMeter")}</p>`;
@@ -357,7 +364,7 @@
       // Without data every card would be one line high, and a phone at the end of the page would be thrown far up
       this._gap = this._wait || this.num(this.e.power_import) === null;
       this.hold(card);
-      card.innerHTML = `${alarm || this.constructor.ownTitle ? "" : this.corner() ? `<div class="ttl"><h2>${esc(title)}</h2>${this.corner()}</div>` : `<h2>${esc(title)}</h2>`}${body}`;
+      card.innerHTML = `${bare || this.constructor.ownTitle ? "" : this.corner() ? `<div class="ttl"><h2>${esc(title)}</h2>${this.corner()}</div>` : `<h2>${esc(title)}</h2>`}${body}`;
       for (const icon of this.shadowRoot.querySelectorAll("ha-state-icon")) {
         icon.hass = this._hass;
         icon.stateObj = this._hass.states[icon.dataset.i];
@@ -388,7 +395,8 @@
       new ResizeObserver(this._measure).observe(card);
     }
     fuse() { return Number(this._hass.states[this.e.free_current]?.attributes.main_fuse) || null; }
-    alarm() { return false; }
+    /** The body fills the card, without the title. */
+    bare() { return false; }
     /** What is beside the title. */
     corner() { return ""; }
     isOn(key) { return this._hass.states[this.e[key]]?.state === "on"; }
@@ -615,23 +623,33 @@
     }
   }
 
+  const IMPORT = `https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=${encodeURIComponent("https://github.com/PilcQ/ha-sahkotaulu/blob/main/blueprints/automation/sahkotaulu/nollavika.yaml")}`;
+
   class Volt extends Base {
     static key = "volt";
     static schema() { return [{ name: "phone", help: "phoneHow", selector: { text: { type: "tel" } } }]; }
     alarm() { return this.isOn("neutral_fault"); }
-    danger(volts) {
+    /** A trial never hides a real warning. */
+    trial() { return !this.alarm() && this._try?.at === "on"; }
+    bare() { return this.alarm() || this.trial(); }
+    danger(volts, trial = false) {
       // A number typed for this card goes first. The company is named only with its own number.
       const known = this._hass.states[this.e.neutral_fault]?.attributes || {}, digits = (s) => String(s || "").replace(/[^\d+]/g, "");
       const typed = String(this._config.phone || "").trim(), phone = typed || known.fault_service_number || "", dial = digits(phone);
       const company = !typed || digits(typed) === digits(known.fault_service_number) ? known.grid_company : "";
-      const call = [company && esc(company), dial && `<a href="tel:${dial}">${esc(phone)}</a>`].filter(Boolean).join(", ");
+      const call = [company && esc(company), dial && (trial ? esc(phone) : `<a href="tel:${dial}">${esc(phone)}</a>`)].filter(Boolean).join(", ");
       const steps = [this.t("n1"), this.t("n2"), `${this.t("n3")}${call ? `: ${call}` : ""}${dial ? "" : "."}`, this.t("n4"), this.t("n5")];
+      if (trial) {
+        const phones = this.t(this._try.failed ? "trialFailed" : this._try.sent ? "trialPhone" : "trialNoPhone");
+        return `<div class="danger"><div class="mark" role="status"><b>${this.t("trialMark")}</b>${this.t("trialCard")} ${phones}</div><p>${this.t("trialSays")}</p><h3>${this.t("neutral")}</h3><p>${this.t("neutralWhy")}</p><ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol><p class="small">${this.t("neutralNote")}</p><button class="end" data-h="end">${this.t("tryEnd")}</button></div>`;
+      }
       return `<div class="danger" role="alert"><h3>${this.t("neutral")}</h3><p>${this.t("neutralWhy")}</p><ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol><div class="volts">${volts.map((v, n) => `<span>${PHASES[n]} ${v === null ? "–" : `${this.fmt(v, 0)} V`}</span>`).join("")}</div><p class="small">${this.t("neutralNote")}</p></div>`;
     }
     body() {
       if (!this.e.voltage_l1 && !this.e.voltage_l2 && !this.e.voltage_l3) return `<p class="dim">${this.t("noVolt")}</p>`;
       const volts = this.three("voltage"), known = volts.filter((v) => v !== null);
-      if (this.alarm()) return this.danger(volts);
+      if (this.alarm()) { this.endTrial(); return this.danger(volts); }
+      if (this.trial()) return this.danger(volts, true);
       const at = (v) => Math.min(100, Math.max(0, ((v - 190) / 80) * 100)), wrong = (v) => v !== null && (v < 207 || v > 253);
       const rows = volts.map((v, n) => `<button class="v ${wrong(v) ? "bad" : ""}" data-e="${esc(this.e[`voltage_l${n + 1}`])}"><span>${PHASES[n]}</span><span><u></u><s></s>${v === null ? "" : `<i style="left:${at(v)}%"></i>`}</span><b>${v === null ? "–" : `${this.fmt(v)} V`}</b></button>`).join("");
       if (!known.length) return `${rows}<p>${this.t("noData")}</p>`;
@@ -639,8 +657,59 @@
       const notes = [];
       if (out.length) notes.push(this.t("out", { p: this.names(out) }));
       if (gap > 15) notes.push(this.t("skew", { a: this.fmt(gap, 0) }));
-      return `${rows}<div class="scale">${[207, 253].map((v) => `<span style="left:${at(v)}%">${v}</span>`).join("")}</div><p class="${notes.length ? "bad" : "dim"}">${notes.join(" ") || (known.length === 3 ? this.t("ok") : "")}</p>`;
+      return `${rows}<div class="scale">${[207, 253].map((v) => `<span style="left:${at(v)}%">${v}</span>`).join("")}</div><p class="${notes.length ? "bad" : "dim"}">${notes.join(" ") || (known.length === 3 ? this.t("ok") : "")}</p>${this.trying()}`;
     }
+    /** The way to try the alarm. For administrators: it sounds on every phone of the home, and only they can read the blueprints. */
+    trying() {
+      if (!this.e.neutral_fault || !this._hass.user?.is_admin) return "";
+      const at = this._try?.at, button = (what, text, main) => `<ha-button appearance="${main ? "accent" : "filled"}" class="${main ? "go" : ""}" data-h="${what}">${this.t(text)}</ha-button>`;
+      if (!at) return `<button class="tryit" data-h="look"><ha-icon icon="mdi:bell-ring-outline"></ha-icon><span>${this.t("tryIt")}</span></button>`;
+      if (at === "look") return `<div class="tries"><p class="dim">${this.t("tryLook")}</p></div>`;
+      const say = (title, ...lines) => `<b>${this.t(title)}</b>${lines.map((l) => `<p>${this.t(l)}</p>`).join("")}`;
+      const only = `${button("card", "tryCard")}${button("end", "back")}`;
+      if (at === "ask") return `<div class="tries">${say("tryAsk", "tryHow", "tryTell")}${button("go", "tryGo", true)}${button("end", "back")}</div>`;
+      if (at === "off") return `<div class="tries">${say("tryOff", "tryOffHow")}${button("open", "tryOpen", true)}${only}</div>`;
+      return `<div class="tries">${at === "old" ? say("tryOld", "tryOldHow") : say("tryNone", "tryNoneHow")}${button("import", "tryImport", true)}${only}</div>`;
+    }
+    act(what) {
+      if (what === "look") this.look();
+      else if (what === "go") this.startTrial(true);
+      else if (what === "card") this.startTrial(false);
+      else if (what === "import") window.open(IMPORT, "_blank", "noopener");
+      else if (what === "open") this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: this._try.ids[0] }, bubbles: true, composed: true }));
+      else { this.endTrial(); this.paint(); }
+    }
+    /** Find the automations made from our blueprint for this sensor. */
+    async look() {
+      const mine = (this._try = { at: "look" });
+      this.paint();
+      let at = "none", ids = [];
+      try {
+        const ask = (item_type, item_id) => this._hass.callWS({ type: "search/related", item_type, item_id });
+        const [near, prints] = await Promise.all([ask("entity", this.e.neutral_fault), this._hass.callWS({ type: "blueprint/list", domain: "automation" })]);
+        const found = [];
+        for (const id of near.automation || []) {
+          const path = (await ask("automation", id)).automation_blueprint?.[0], meta = prints[path]?.metadata;
+          if (path && /nollavika\.yaml$/.test(meta?.source_url || path)) found.push({ id, fresh: !!meta?.input?.phones });
+        }
+        const on = found.filter((f) => this._hass.states[f.id]?.state === "on"), fresh = on.filter((f) => f.fresh);
+        // An old blueprint has only the user's own actions, and they would not say that this is a trial
+        at = fresh.length ? "ask" : on.length ? "old" : found.length ? "off" : "none";
+        ids = (at === "ask" ? fresh : found).map((f) => f.id);
+      } catch { /* shown as not found */ }
+      if (this._try !== mine) return;
+      this._try = { at, ids };
+      this.paint();
+    }
+    startTrial(send) {
+      if (this.alarm()) return;
+      const mine = (this._try = { at: "on", sent: send, ids: this._try?.ids });
+      // Not awaited: the answer comes only when the notifications have ended
+      if (send) this._hass.callService("automation", "trigger", { entity_id: mine.ids }).catch(() => { mine.failed = true; if (this._try === mine) this.paint(); });
+      this._end = setTimeout(() => { if (this._try === mine) { this.endTrial(); this.paint(); } }, 60000);
+      this.paint();
+    }
+    endTrial() { clearTimeout(this._end); this._try = null; }
   }
 
   const total = (rows) => {

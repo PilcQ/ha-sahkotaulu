@@ -273,7 +273,7 @@ Nollavika on harvinainen mutta hengenvaarallinen. Jos yhden vaiheen jännite on 
 2. **Tarkista vikapalvelun numero** saman valikon kohdassa **Vikapalvelun numero**. Se on valmiina 31 yhtiöltä, kun yhtiö on valittu. Muuten kenttä on tyhjä, ja kirjoitat numeron itse. Voit aina vaihtaa numeron.
 3. **Lisää jännitekortti** näkymääsi. Se muuttuu itsestään punaiseksi.
 4. **Luo ilmoitus puhelimeen** [valmiista pohjasta](#automaatiot). Valitse sensori ja kaikkien kotona asuvien puhelimet. Salli iPhonessa kriittiset ilmoitukset Home Assistant -sovellukselle.
-5. **Kokeile:** valitse automaation valikosta **Suorita toiminnot**. Ilmoituksen alussa lukee KOKEILU, ja se soi enintään 3 kertaa. Soittopainike soittaa myös kokeilussa oikeaan numeroon.
+5. **Kokeile:** paina jännitekortin alareunasta **Kokeile hälytystä**. Painike näkyy ylläpitäjälle. Kortti kysyy ensin vahvistuksen ja kertoo, jos automaatio puuttuu tai on pois päältä. Kortissa ja ilmoituksessa lukee KOKEILU, ja ilmoitus soi enintään 3 kertaa. Puhelimen soittopainike soittaa myös kokeilussa oikeaan numeroon.
 
 Yhtiön nimi ja numero näkyvät ohjeen kohdassa 3 sekä kortissa että ilmoituksessa. Numerot on koottu yhtiöiden omilta sivuilta joulukuussa 2026, joten **tarkista omasi yhtiön sivulta**. Kun vaihdat yhtiötä, numero vaihtuu uuden yhtiön numeroksi tai tyhjenee.
 
@@ -305,8 +305,10 @@ Kuva on hahmotelma, ja sen yhtiö ja numero ovat esimerkkejä.
 | Missä | Oikea vika | Kokeilu |
 |---|---|---|
 | Puhelin | Kriittinen ilmoitus ja ohjeet. Ilmoitus ei ole punainen. | Sama ilmoitus, alussa KOKEILU |
-| Jännitekortti | Muuttuu punaiseksi ja näyttää ohjeet | Ei muutu, koska jännitteet ovat kunnossa |
+| Jännitekortti | Muuttuu punaiseksi ja näyttää ohjeet | Muuttuu minuutiksi punaiseksi, yläreunassa KOKEILU. Vain sillä laitteella, jolla painoit. |
 | Home Assistantin ilmoitukset | Sama teksti kuin puhelimessa | Sama teksti, alussa KOKEILU |
+
+Kokeilu ei muuta sensoria, ja oikea varoitus menee aina sen edelle. Voit kokeilla pelkkää ilmoitusta myös automaation valikosta kohdasta **Suorita toiminnot**.
 
 Kortin punainen väri voi hävitä, vaikka puhelin soi yhä. Noudata silloinkin ohjeita.
 

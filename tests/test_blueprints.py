@@ -265,3 +265,20 @@ async def test_neutral_fault_says_what_the_card_says(hass, blueprints, phones, l
     lines = data["message"].split("\n")
     assert said["neutralWhy"].endswith(lines[0])
     assert lines[1:6] == [f"{n}. {said[f'n{n}']}{'.' if n == 3 else ''}" for n in range(1, 6)]
+
+
+async def test_card_finds_the_neutral_fault_automation(hass, blueprints, phones, hass_ws_client):
+    """The card looks for the automation of the sensor and for the phones in its blueprint."""
+    assert await async_setup_component(hass, "search", {})
+    await warn(hass, phones)
+    client = await hass_ws_client(hass)
+
+    async def ask(message):
+        await client.send_json_auto_id(message)
+        return (await client.receive_json())["result"]
+
+    related = {"type": "search/related"}
+    [automation] = (await ask(related | {"item_type": "entity", "item_id": "binary_sensor.n"}))["automation"]
+    [path] = (await ask(related | {"item_type": "automation", "item_id": automation}))["automation_blueprint"]
+    metadata = (await ask({"type": "blueprint/list", "domain": "automation"}))[path]["metadata"]
+    assert "phones" in metadata["input"] and metadata["source_url"].endswith("/nollavika.yaml")
