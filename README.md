@@ -109,7 +109,7 @@ Aluksi yhtään laitetta ei tunneta. Mittari näkee vain koko talon, mutta kun i
 2. Valitse laite ja varmista, että se on pois päältä.
 3. Käynnistä laite kolmen minuutin kuluessa ja hyväksy hyppy, jonka kortti näyttää.
 
-Lisäksi Sähkötaulu kysyy kuormista, jotka toistuvat eri päivinä tai monta kertaa saman päivän aikana. Kysymyksen alla näet palkkeina, milloin laite on viime päivinä käynyt. Näin löytyy myös laite, jota et voi käynnistää itse, esimerkiksi vakionopeuksinen lämpöpumppu. Sen teho saa hiipiä käynnin aikana. Annat nimen itse, ja voit vastata myös "En tiedä". Jos laite tunnistetaan väärin, avaa se listasta ja paina **Ei ole päällä**.
+Lisäksi Sähkötaulu kysyy kuormista, jotka toistuvat eri päivinä tai monta kertaa saman päivän aikana. Kysymyksen alla näet palkkeina, milloin laite on viime päivinä käynyt. Näin löytyy myös laite, jota et voi käynnistää itse, esimerkiksi vakionopeuksinen lämpöpumppu. Sen teho saa hiipiä käynnin aikana. Annat nimen itse, ja voit vastata myös "En tiedä". Jos laite tunnistetaan väärin, katso [Laite näyttää olevan päällä, vaikka ei ole](#laite-näyttää-olevan-päällä-vaikka-ei-ole).
 
 ![Kysymys ja tunnistetut laitteet](docs/laitteet.png)
 
@@ -136,6 +136,27 @@ Laitteet-kortin toinen välilehti näyttää päivän kulutuksen neljänä osana
 - Käynnit muistetaan noin viikon.
 - Pohjakulutus on arvio päivän pienimmistä viiden minuutin tehoista.
 - Nimetyn laitteen teho- ja energiasensori alkaa nimeämisestä. Aiemmat käynnit näkyvät vain aikajanalla.
+
+#### Laite näyttää olevan päällä, vaikka ei ole
+
+Mittari näkee vain tehon, ei laitetta. Jos kaksi laitetta ottaa saman tehon samalla vaiheella, ne voivat mennä sekaisin. Esimerkiksi pesukoneen lämmitysvastus voi näyttää vedenkeittimeltä.
+
+![Merkitse laite pois päältä ja lisää laite, jolla on oma mittari](docs/ei-paalla.png)
+
+**Korjaa heti**
+
+1. Napauta Laitteet-kortissa laitetta, joka näyttää väärin olevan päällä.
+2. Paina **Ei ole päällä**. Laitteen opetus ja nimi säilyvät.
+
+**Estä sama jatkossa**, jos oikealla laitteella on mittaava pistorasia tai muu tehosensori
+
+1. Paina **Luo ryhmä**, kirjoita nimi, esimerkiksi Pesukone, ja paina **Jatka**.
+2. Paina **Valitse Home Assistantista** ja valitse laitteen tehosensori (kuvassa 3).
+3. Paina **Lisää 1** (kuvassa 4).
+
+Sen jälkeen Sähkötaulu näkee sensorista, milloin teho kuuluu tälle laitteelle.
+
+**Jos oikealla laitteella ei ole omaa mittaria**, opeta sekin Sähkötauluun. Kortti kertoo, jos se näyttää samalta kuin toinen laite. Kahta aivan samanlaista laitetta ei voi silloin erottaa varmasti.
 
 #### Sensorit ja rajat
 
@@ -194,6 +215,7 @@ Cozify HANin paikallinen [rajapinta](https://cozify.github.io/docs/files/han-1.0
 
 ## Vianetsintä
 
+- **Laite näyttää olevan päällä, vaikka ei ole:** katso [kuvallinen ohje](#laite-näyttää-olevan-päällä-vaikka-ei-ole).
 - **Lukijaan ei saada yhteyttä:** avaa selaimessa `http://LUKIJAN-OSOITE/han`. Jos osoite on vaihtunut, valitse integraation valikosta Määritä uudelleen.
 - **Kortti ei näy:** päivitä sivu näppäimillä Ctrl+F5.
 - Liitä vikailmoitukseen integraation vianmääritystiedot. Niissä ei ole osoitteita tai tunnisteita.
