@@ -81,7 +81,7 @@ Sähkötaulu-kortissa yksi ruutu on yksi ampeeri, suurilla pääsulakkeilla usea
 
 ![Miten teho vaihtelee?](docs/teho.png)
 
-Miten teho vaihtelee -kortissa ovat vaiheet nyt, yksi päivä ja viikko. Valitsin **kW / A** vaihtaa luvut ja graafit. Jokaisen vaiheen viisari näyttää virran pääsulaketta vasten: keltainen alkaa 80 prosentista ja punainen pääsulakkeen koosta. Vaiheen napautus näyttää graafeissa vain sen, ja viikonpäivän napautus avaa sen päivän. Päivän graafista luetaan arvo osoittamalla. Ampeereina näytetään kuormitetuin vaihe, koska sulake on jokaisella vaiheella erikseen. Viikossa vaalea pylväs ulottuu pienimmästä suurimpaan ja tumma kattaa 80 % tunneista. `unit: A` avaa kortin ampeereina.
+Miten teho vaihtelee -kortissa ovat vaiheet nyt, yksi päivä ja viikko. Valitsin **kW / A** vaihtaa luvut ja graafit. Jokaisen vaiheen viisari näyttää virran pääsulaketta vasten: keltainen alkaa 80 prosentista ja punainen pääsulakkeen koosta. Vaiheen napautus näyttää graafeissa vain sen, ja viikonpäivän napautus avaa sen päivän. Valitsin **Tänään / Eilen** vaihtaa päivän. Päivän graafista luetaan arvo osoittamalla. Ampeereina näytetään kuormitetuin vaihe, koska sulake on jokaisella vaiheella erikseen. Viikossa vaalea pylväs ulottuu pienimmästä suurimpaan ja tumma kattaa 80 % tunneista. `unit: A` avaa kortin ampeereina.
 
 Mahtuuko vielä -kortissa valitaan laitteet, jotka halutaan päälle yhtä aikaa. Opetetut laitteet tulevat korttiin itsestään, ja niiden teho vaiheittain on se, joka mittarista on nähty. Kortin valmiit esimerkkilaitteet väistyvät, kun ensimmäinen laite on opetettu. Muita laitteita voi lisätä kortin asetuksista tai näin: Jos laitteelle annetaan tehosensori, tila varataan myös silloin, kun termostaatti pitää taukoa.
 

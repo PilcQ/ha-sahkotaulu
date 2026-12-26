@@ -145,9 +145,9 @@
     .ttl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.ttl h2{margin:0;min-width:0}.ttl .page{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-12px;border-radius:50%;color:var(--secondary-text-color);--mdc-icon-size:20px}.ttl .page:focus-visible{outline:2px solid var(--accent)}.ttl .tabs{margin:0;flex:none;grid-auto-columns:48px}.now{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;min-height:62px}.now .home{min-height:44px;padding:0 14px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);font-weight:500}
     .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--soft);border-radius:var(--ha-border-radius-lg,12px);padding:10px;font-variant-numeric:tabular-nums}.tiles [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}.tiles b{display:block;font-weight:500}.tiles .n{display:block;font-size:20px;white-space:nowrap}.tiles small{font-size:13px;margin-left:3px;color:var(--secondary-text-color)}.tiles .dim{display:block;font-size:var(--ha-font-size-s,12px)}.tiles svg{margin:6px 0 4px;height:34px}
     .tiles .top{display:flex;justify-content:space-between;gap:4px;height:26px}.tiles .top svg{flex:none;width:auto;height:auto;margin:0}.tiles .top .needle{fill:var(--primary-text-color)}
-    .two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px}.two h3{font-size:14px;margin:22px 0 6px;display:flex;justify-content:space-between;gap:12px}.two h3 span{font-weight:400;color:var(--secondary-text-color);text-align:right;font-variant-numeric:tabular-nums}.plot{position:relative}.plot text{font-size:12px;fill:var(--secondary-text-color);paint-order:stroke;stroke:var(--ha-card-background,var(--card-background-color,#fff));stroke-width:3px;stroke-linejoin:round}.plot text.s{fill:var(--primary-text-color);font-weight:500}.plot text.bare{stroke:none}.plot svg{overflow:visible}.day{touch-action:pan-y;cursor:crosshair}
+    .two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px}.two h3,.pick{font-size:14px;margin:22px 0 6px;display:flex;justify-content:space-between;gap:12px}.pick{align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px}.pick .tabs{margin:0;grid-auto-columns:auto}.pick .tabs button{padding:0 14px}.pick .read{margin-left:auto}.two h3 span,.pick span{font-weight:400;color:var(--secondary-text-color);text-align:right;font-variant-numeric:tabular-nums}.plot{position:relative}.plot text{font-size:12px;fill:var(--secondary-text-color);paint-order:stroke;stroke:var(--ha-card-background,var(--card-background-color,#fff));stroke-width:3px;stroke-linejoin:round}.plot text.s{fill:var(--primary-text-color);font-weight:500}.plot text.bare{stroke:none}.plot svg{overflow:visible}.day{touch-action:pan-y;cursor:crosshair}
     .week{position:absolute;inset:0 0 0 28px;display:grid;grid-template-columns:repeat(7,1fr)}.week button{border-radius:8px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.key i{display:inline-block;margin-right:6px;vertical-align:middle;background:var(--buy)}
-    @container (min-width:640px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@container (max-width:250px){.tiles{grid-template-columns:minmax(0,1fr)}}
+    @container (min-width:640px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two h3{min-height:40px;margin-bottom:10px;align-items:center}}@container (max-width:250px){.tiles{grid-template-columns:minmax(0,1fr)}}
     @media(hover:hover){.chips button:hover,.rail button:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}}.chips button:active,.rail button:active,.item:active,.idle>button:active,.loads button:active{opacity:.7}
     @container (max-width:240px){.row{grid-template-columns:minmax(0,1fr);gap:2px;overflow-wrap:anywhere}.row span:last-child{text-align:left}.split .kind{gap:6px}}
     @container (max-width:240px){.v{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0 14px}.v>span:nth-child(2){grid-row:2;grid-column:1/-1}.scale{margin:0}.big{font-size:32px}.phase em{display:block;margin:0}}
@@ -1208,7 +1208,7 @@
       const [cmd, arg] = what.split(":");
       if (cmd === "unit") this._unit = arg;
       else if (cmd === "phase") this._phase = arg === "" || Number(arg) === this._phase ? null : Number(arg);
-      else if (cmd === "day") this._day = Number(arg);
+      else if (cmd === "day" || cmd === "show") this._day = Number(arg);
       this._at = null;
       this.paint();
       this.shadowRoot.querySelector(`[data-h="${what}"]`)?.focus({ preventScroll: true });
@@ -1336,9 +1336,11 @@
       const week = this.series(all), rest = day ? [] : dayRows.filter((r) => r.t >= (week.length ? week[week.length - 1].t + 3600000 : from));
       if (rest.length) week.push({ t: rest[0].t, min: Math.min(...rest.map((r) => r.min)), max: Math.max(...rest.map((r) => r.max)), mean: rest.reduce((a, r) => a + r.mean, 0) / rest.length });
       const label = `${esc(who)}, ${unit}`, cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-      const named = day === 0 ? this.t("today") : day === -1 ? this.t("yesterday") : `${cap(new Intl.DateTimeFormat(this._hass.locale?.language, { weekday: "long", timeZone: this.zone() }).format(from))} ${this.dateText(from)}`;
+      // An older day is chosen from the week, and has a place here only while it is on show
+      const older = day < -1 ? [[day, `${cap(new Intl.DateTimeFormat(this._hass.locale?.language, { weekday: "short", timeZone: this.zone() }).format(from))} ${this.dateText(from)}`]] : [];
+      const pick = `<div class="tabs">${[[0, this.t("today")], [-1, this.t("yesterday")], ...older].map(([d, name]) => `<button data-h="show:${d}" aria-pressed="${d === day}">${esc(name)}</button>`).join("")}</div>`;
       const swatch = (w, h, style = "") => `<i style="width:${w}px;height:${h}px;${style}"></i>`;
-      return `${head}${top}${tiles}<div class="two"><div><h3>${esc(named)}<span class="read" data-label="${label}">${label}</span></h3>${this.dayPlot(dayRows, from, to, W, limit)}<div class="key"><span>${swatch(16, 2)}${this.t("mean")}</span><span>${swatch(16, 10, "border-radius:3px;opacity:.3")}${this.t("span")}</span></div></div><div><h3>${this.t("week")}<span>${label}</span></h3>${this.weekPlot(week, days, W, limit)}<div class="key"><span>${swatch(12, 12, "border-radius:3px")}${this.t("usual")}</span><span>${swatch(7, 14, "border-radius:4px;opacity:.3")}${this.t("span")}</span><span>${swatch(16, 2, "background:var(--primary-text-color)")}${this.t("mean")}</span></div></div></div>`;
+      return `${head}${top}${tiles}<div class="two"><div><div class="pick">${pick}<span class="read" data-label="${label}">${label}</span></div>${this.dayPlot(dayRows, from, to, W, limit)}<div class="key"><span>${swatch(16, 2)}${this.t("mean")}</span><span>${swatch(16, 10, "border-radius:3px;opacity:.3")}${this.t("span")}</span></div></div><div><h3>${this.t("week")}<span>${label}</span></h3>${this.weekPlot(week, days, W, limit)}<div class="key"><span>${swatch(12, 12, "border-radius:3px")}${this.t("usual")}</span><span>${swatch(7, 14, "border-radius:4px;opacity:.3")}${this.t("span")}</span><span>${swatch(16, 2, "background:var(--primary-text-color)")}${this.t("mean")}</span></div></div></div>`;
     }
     /** A finger or a mouse on the day reads the value of that moment. */
     after() {
@@ -1349,7 +1351,10 @@
         const { rows, x, W, left, from, to } = this._plot, hair = svg.querySelector(".hair");
         const t = this._at === null || this._at === undefined ? null : from + ((this._at * W - left) / (W - left - 2)) * (to - from) - 150000;
         const r = t === null || !rows.length ? null : rows.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
-        read.textContent = r ? `${this.clock(r.t)}: ${this.value(r.mean)} (${this.fmt(r.min)}–${this.fmt(r.max)})` : read.dataset.label;
+        const row = read.parentElement, tall = row.offsetHeight, short = r && `${this.clock(r.t)}: ${this.value(r.mean)}`;
+        read.textContent = r ? `${short} (${this.fmt(r.min)}–${this.fmt(r.max)})` : read.dataset.label;
+        // A second line would move the graph under the finger
+        if (r && row.offsetHeight > tall) read.textContent = short;
         if (r) hair.setAttribute("d", `M${x(r.t + 150000)} 10V134`); else hair.removeAttribute("d");
       };
       const move = (ev) => { const box = svg.getBoundingClientRect(); this._at = (ev.clientX - box.left) / box.width; show(); };
