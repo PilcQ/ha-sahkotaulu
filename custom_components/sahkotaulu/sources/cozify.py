@@ -161,6 +161,15 @@ class CozifyHan:
         """Return the price message as the reader sends it."""
         return await self._get("/prices")
 
+    async def async_uses_spot(self) -> bool | None:
+        """Tell whether the user chose the spot price in the reader. None if the reader does not tell."""
+        try:
+            data = await self._get("/configuration")
+        except SourceError:
+            return None
+        spot = data.get("s") if isinstance(data, dict) else None
+        return spot if isinstance(spot, bool) else None
+
     async def async_recent_power(self) -> tuple[list[tuple[float, float]], float]:
         """Return the reader's own 10-second history."""
         return parse_history(await self._get("/history/hourly")), 10.0

@@ -111,15 +111,114 @@
     "step": {
       "init": {
         "title": "Settings",
+        "description": "What do you want to change?",
+        "menu_options": {
+          "price": "Price of electricity",
+          "transfer": "Transfer and electricity tax",
+          "limits": "Main fuse and power limit"
+        }
+      },
+      "price": {
+        "title": "Price of electricity",
+        "data": {
+          "price_source": "Where does the price of electricity come from?"
+        },
+        "data_description": {
+          "price_source": "Give only the price of electricity here. Transfer and electricity tax have their own place in the settings."
+        }
+      },
+      "price_cozify": {
+        "title": "Price from the Cozify HAN",
+        "description": "The price you choose on the reader's own page is used: the spot price or a fixed price. A fixed price must not include transfer or electricity tax if you give them here separately.",
+        "data": {
+          "price_extra": "Margin of the seller"
+        },
+        "data_description": {
+          "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none. If this already includes transfer or tax, take them off and enter them under Transfer and electricity tax."
+        }
+      },
+      "price_fixed": {
+        "title": "Fixed price",
+        "data": {
+          "price_fixed": "Price of electricity"
+        },
+        "data_description": {
+          "price_fixed": "The price of your contract in cents including tax, without transfer."
+        }
+      },
+      "price_sensor": {
+        "title": "Another price sensor",
         "data": {
           "price_entity": "Price sensor",
-          "price_extra": "Transfer, tax and margin",
+          "price_extra": "Margin of the seller"
+        },
+        "data_description": {
+          "price_entity": "The unit can be for example c/kWh or €/kWh. The price must not include transfer or electricity tax, or they are counted twice.",
+          "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none. If this already includes transfer or tax, take them off and enter them under Transfer and electricity tax."
+        }
+      },
+      "transfer": {
+        "title": "Transfer and electricity tax",
+        "data": {
+          "transfer_type": "Kind of transfer"
+        },
+        "data_description": {
+          "transfer_type": "The bill of your network company tells the kind of transfer."
+        }
+      },
+      "transfer_general": {
+        "title": "General transfer",
+        "description": "Copy the figures from the price list of your network company, including VAT.",
+        "data": {
+          "transfer_price": "Transfer price",
+          "transfer_month": "Monthly transfer fee",
+          "electricity_tax": "Electricity tax"
+        },
+        "data_description": {
+          "transfer_price": "The price per kilowatt-hour.",
+          "transfer_month": "Depends on the size of the main fuse. The receipt shows it on its own line, not in the price per kilowatt-hour.",
+          "electricity_tax": "The network company usually bills the tax on top of the transfer price. For homes in Finland it is 2.92 c/kWh including VAT. Enter 0 if the transfer price already includes it."
+        }
+      },
+      "transfer_night": {
+        "title": "Night transfer",
+        "description": "Copy the figures from the price list of your network company, including VAT.",
+        "data": {
+          "transfer_price": "Transfer price in the day",
+          "transfer_price_low": "Transfer price at night",
+          "transfer_month": "Monthly transfer fee",
+          "electricity_tax": "Electricity tax"
+        },
+        "data_description": {
+          "transfer_price": "From 7 to 22.",
+          "transfer_price_low": "From 22 to 7.",
+          "transfer_month": "Depends on the size of the main fuse. The receipt shows it on its own line, not in the price per kilowatt-hour.",
+          "electricity_tax": "The network company usually bills the tax on top of the transfer price. For homes in Finland it is 2.92 c/kWh including VAT. Enter 0 if the transfer price already includes it."
+        }
+      },
+      "transfer_season": {
+        "title": "Seasonal transfer",
+        "description": "Copy the figures from the price list of your network company, including VAT.",
+        "data": {
+          "transfer_price": "Transfer price on winter days",
+          "transfer_price_low": "Transfer price at other times",
+          "transfer_month": "Monthly transfer fee",
+          "electricity_tax": "Electricity tax"
+        },
+        "data_description": {
+          "transfer_price": "From November to March, Monday to Saturday, from 7 to 22.",
+          "transfer_price_low": "All other times.",
+          "transfer_month": "Depends on the size of the main fuse. The receipt shows it on its own line, not in the price per kilowatt-hour.",
+          "electricity_tax": "The network company usually bills the tax on top of the transfer price. For homes in Finland it is 2.92 c/kWh including VAT. Enter 0 if the transfer price already includes it."
+        }
+      },
+      "limits": {
+        "title": "Main fuse and power limit",
+        "data": {
           "main_fuse": "Main fuse",
           "hour_limit": "Hourly power limit"
         },
         "data_description": {
-          "price_entity": "Optional. If empty, the price comes from the Cozify HAN. The unit can be for example c/kWh or EUR/kWh.",
-          "price_extra": "Added to every price. Enter cents including tax, so the receipt shows the real price per kilowatt-hour. Monthly fees are not included.",
           "main_fuse": "Size of the main fuse per phase. It is marked in the switchboard and in the electricity contract.",
           "hour_limit": "The hourly average power you want to stay under."
         }
@@ -132,6 +231,22 @@
         "main": "Whole home, main meter",
         "production": "Production, for example solar panels",
         "consumption": "One appliance or circuit"
+      }
+    },
+    "price_source": {
+      "options": {
+        "cozify": "Cozify HAN: the spot price or fixed price chosen in the reader",
+        "fixed": "Fixed price: I enter it myself",
+        "sensor": "Another price sensor, for example Nord Pool",
+        "none": "No price"
+      }
+    },
+    "transfer_type": {
+      "options": {
+        "general": "General: always the same price",
+        "night": "Night: different prices for day and night",
+        "season": "Seasonal: dearer on winter days",
+        "none": "I do not give a transfer price"
       }
     }
   },
@@ -205,6 +320,9 @@
       },
       "price": {
         "name": "Electricity price"
+      },
+      "transfer_price": {
+        "name": "Transfer price"
       },
       "month_peak": {
         "name": "Highest hour of the month"

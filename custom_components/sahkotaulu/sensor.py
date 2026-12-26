@@ -36,7 +36,7 @@ from .const import (
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator, Snapshot
 from .entity import SahkotauluEntity
 from .learn import Load
-from .price import PriceCoordinator
+from .price import PriceCoordinator, Transfer
 
 PARALLEL_UPDATES = 0
 
@@ -148,6 +148,8 @@ async def async_setup_entry(
         entities.append(MonthPeakSensor(coordinator))
         if coordinator.prices:
             entities.append(PriceSensor(coordinator, coordinator.prices))
+            if coordinator.prices.transfer:
+                entities.append(TransferSensor(coordinator, coordinator.prices, coordinator.prices.transfer))
     async_add_entities(entities)
     if book := coordinator.book:
 
@@ -209,9 +211,9 @@ class PriceSensor(SahkotauluEntity, SensorEntity):
     _attr_suggested_display_precision = 4
     _unrecorded_attributes = frozenset({"slots"})
 
-    def __init__(self, coordinator: SahkotauluCoordinator, prices: PriceCoordinator) -> None:
+    def __init__(self, coordinator: SahkotauluCoordinator, prices: PriceCoordinator, key: str = "price") -> None:
         """Follow the prices instead of the meter."""
-        super().__init__(coordinator, "price")
+        super().__init__(coordinator, key)
         self._prices = prices
         currency = prices.data.currency if prices.data else coordinator.hass.config.currency
         self._attr_native_unit_of_measurement = f"{currency}/{UnitOfEnergy.KILO_WATT_HOUR}"
@@ -232,13 +234,42 @@ class PriceSensor(SahkotauluEntity, SensorEntity):
 
     @property
     def native_value(self) -> float | None:
-        """Return the price with the extra."""
+        """Return what is paid for a kilowatt-hour."""
         return self._prices.price
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the known price slots."""
-        return {"slots": self._prices.slots}
+        """Return the known price slots, and what the price is made of."""
+        prices = self._prices
+        return {"slots": prices.slots, "origin": prices.origin, "margin": round(prices.extra, 6)}
+
+
+class TransferSensor(PriceSensor):
+    """What the network company charges now for a kilowatt-hour, without the electricity tax."""
+
+    def __init__(self, coordinator: SahkotauluCoordinator, prices: PriceCoordinator, transfer: Transfer) -> None:
+        """Follow the clock."""
+        super().__init__(coordinator, prices, "transfer_price")
+        self._transfer = transfer
+
+    @property
+    def available(self) -> bool:
+        """The transfer is known also when the price of electricity is not."""
+        return True
+
+    @property
+    def native_value(self) -> float:
+        """Return the transfer price."""
+        return round(self._transfer.at(dt_util.utcnow().timestamp()), 6)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return what is billed with the transfer."""
+        return {
+            "kind": self._transfer.kind,
+            "electricity_tax": round(self._transfer.tax, 6),
+            "month_fee": self._transfer.month,
+        }
 
 
 class MonthPeakSensor(SahkotauluEntity, RestoreSensor):

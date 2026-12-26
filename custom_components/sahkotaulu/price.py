@@ -16,13 +16,31 @@ from homeassistant.helpers.event import async_track_state_change_event, async_tr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_PRICE_ENTITY, CONF_PRICE_EXTRA, DOMAIN
+from .const import (
+    CONF_PRICE_ENTITY,
+    CONF_PRICE_EXTRA,
+    CONF_PRICE_FIXED,
+    CONF_PRICE_SOURCE,
+    CONF_TAX,
+    CONF_TRANSFER,
+    CONF_TRANSFER_LOW,
+    CONF_TRANSFER_MONTH,
+    CONF_TRANSFER_PRICE,
+    DOMAIN,
+    PRICE_FIXED,
+    PRICE_NONE,
+    PRICE_READER,
+    PRICE_SENSOR,
+    TRANSFER_GENERAL,
+    TRANSFER_SEASON,
+    TRANSFERS,
+)
 from .sources import SourceError
 from .sources.cozify import CozifyHan
 
 _LOGGER = logging.getLogger(__name__)
 HOUR = 3600
-FETCH = timedelta(minutes=30)
+FETCH = timedelta(minutes=5)  # a price changed in the reader is seen soon
 CURRENCIES = {"€": "EUR", "kr": "SEK", "£": "GBP"}
 MINOR = {"c": "EUR", "snt": "EUR", "cent": "EUR", "cents": "EUR", "öre": "SEK", "øre": "NOK"}
 PER = {"kwh": 1.0, "mwh": 0.001, "wh": 1000.0}
@@ -51,6 +69,44 @@ class Prices:
         return None
 
 
+@dataclass(frozen=True, slots=True)
+class Transfer:
+    """What the network company charges, in whole currency units with taxes."""
+
+    kind: str
+    high: float
+    low: float = 0.0
+    tax: float = 0.0
+    month: float = 0.0
+
+    def at(self, when: float) -> float:
+        """Transfer price at a moment. Dearer from 7 to 22, in the seasonal tariff only on winter days but Sunday."""
+        if self.kind == TRANSFER_GENERAL:
+            return self.high
+        local = dt_util.as_local(dt_util.utc_from_timestamp(when))
+        dear = 7 <= local.hour < 22
+        if self.kind == TRANSFER_SEASON:
+            dear = dear and local.month in (11, 12, 1, 2, 3) and local.weekday() < 6
+        return self.high if dear else self.low
+
+
+def price_source(options: Mapping[str, Any], reader: bool) -> str:
+    """Tell where the price comes from. Options from before the choice have at most a sensor."""
+    if source := options.get(CONF_PRICE_SOURCE):
+        return str(source)
+    if options.get(CONF_PRICE_ENTITY):
+        return PRICE_SENSOR
+    return PRICE_READER if reader else PRICE_NONE
+
+
+def parse_transfer(options: Mapping[str, Any]) -> Transfer | None:
+    """Read the transfer from the options, where the prices are in cents."""
+    if (kind := options.get(CONF_TRANSFER)) not in TRANSFERS:
+        return None
+    high, low, tax = (float(options.get(key, 0)) / 100 for key in (CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW, CONF_TAX))
+    return Transfer(kind, high, low, tax, float(options.get(CONF_TRANSFER_MONTH, 0)))
+
+
 def _finite(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
@@ -61,8 +117,11 @@ def _finite(value: Any) -> float | None:
     return number if math.isfinite(number) else None
 
 
-def parse_reader(data: Any) -> Prices:
-    """Read the price message of a Cozify HAN. It is in cents or another minor unit."""
+def parse_reader(data: Any, spot: bool | None = None) -> Prices:
+    """Read the price message of a Cozify HAN. It is in cents or another minor unit.
+
+    The reader sends the spot prices also when its user has chosen a fixed price, so the choice has to be known.
+    """
     if not isinstance(data, dict) or not isinstance(data.get("currency"), str):
         raise SourceError("Not a price message")
     current = _finite(data.get("price"))
@@ -72,6 +131,8 @@ def parse_reader(data: Any) -> Prices:
             start, price = _finite(item[0]), _finite(item[1])
             if start is not None and price is not None:
                 slots.append((start / 1000, price / 100))
+    if spot is False:
+        slots = []
     return Prices(data["currency"], None if current is None else current / 100, tuple(sorted(slots)))
 
 
@@ -111,22 +172,39 @@ def parse_state(value: str, attributes: Mapping[str, Any]) -> Prices | None:
 
 
 class PriceCoordinator(DataUpdateCoordinator[Prices]):
-    """Keeps the prices. The extra covers transfer, tax and margin."""
+    """Keeps the prices and adds the margin of the seller, the transfer and the electricity tax."""
 
     def __init__(self, hass: HomeAssistant, entry: Any, reader: CozifyHan | None) -> None:
-        """Choose between a price sensor and the reader."""
-        self.entity_id: str | None = entry.options.get(CONF_PRICE_ENTITY)
-        self.extra = float(entry.options.get(CONF_PRICE_EXTRA, 0)) / 100
+        """Choose between the reader, a fixed price and a price sensor."""
+        source = price_source(entry.options, reader is not None)
+        self.entity_id: str | None = entry.options.get(CONF_PRICE_ENTITY) if source == PRICE_SENSOR else None
+        self.fixed = float(entry.options.get(CONF_PRICE_FIXED, 0)) / 100 if source == PRICE_FIXED else None
+        self.extra = float(entry.options.get(CONF_PRICE_EXTRA, 0)) / 100 if self.fixed is None else 0.0
+        self.transfer = parse_transfer(entry.options)
         self._reader = reader
-        interval = None if self.entity_id else FETCH
+        self._spot: bool | None = None  # the latest known choice in the reader
+        interval = None if self.entity_id or self.fixed is not None else FETCH
         super().__init__(hass, _LOGGER, config_entry=entry, name=f"{DOMAIN} price", update_interval=interval)
+
+    @property
+    def origin(self) -> str:
+        """Where the price comes from, for the card."""
+        if self.fixed is not None:
+            return PRICE_FIXED
+        if self.entity_id:
+            return PRICE_SENSOR
+        return PRICE_READER if self._spot is None else "cozify_spot" if self._spot else "cozify_fixed"
 
     async def _async_update_data(self) -> Prices:
         if self.entity_id:
             return self._from_entity()
+        if self.fixed is not None:
+            return Prices(self.hass.config.currency, self.fixed)
         try:
             assert self._reader is not None
-            return parse_reader(await self._reader.async_prices())
+            if (spot := await self._reader.async_uses_spot()) is not None:
+                self._spot = spot
+            return parse_reader(await self._reader.async_prices(), self._spot)
         except SourceError as err:
             raise UpdateFailed(str(err)) from err
 
@@ -161,13 +239,22 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
 
     @property
     def price(self) -> float | None:
-        """Price now with the extra."""
-        value = self.data.at(time.time()) if self.data else None
-        return None if value is None else round(value + self.extra, 6)
+        """Price now with everything that is paid for a kilowatt-hour."""
+        now = time.time()
+        value = self.data.at(now) if self.data else None
+        return None if value is None else self._whole(now, value)
+
+    def _whole(self, when: float, price: float) -> float:
+        added = self.transfer.at(when) + self.transfer.tax if self.transfer else 0.0
+        return round(price + self.extra + added, 6)
 
     @property
     def slots(self) -> list[list[float]]:
-        """Slots of today and later as (milliseconds, price with the extra)."""
+        """Slots of today and later as (milliseconds, whole price)."""
         today = dt_util.start_of_local_day().timestamp()
         slots = self.data.slots if self.data else ()
-        return [[int(start * 1000), round(price + self.extra, 6)] for start, price in slots if start >= today]
+        if self.data and self.data.current is not None and not slots and not self.entity_id:
+            if self.transfer and self.transfer.kind != TRANSFER_GENERAL:
+                # The electricity costs the same around the clock, but the transfer does not
+                slots = tuple((today + n * HOUR, self.data.current) for n in range(48))
+        return [[int(start * 1000), self._whole(start, price)] for start, price in slots if start >= today]

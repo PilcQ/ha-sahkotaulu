@@ -111,15 +111,114 @@
     "step": {
       "init": {
         "title": "Asetukset",
+        "description": "Mitä haluat muuttaa?",
+        "menu_options": {
+          "price": "Sähkön hinta",
+          "transfer": "Sähkön siirto ja vero",
+          "limits": "Pääsulake ja tehoraja"
+        }
+      },
+      "price": {
+        "title": "Sähkön hinta",
+        "data": {
+          "price_source": "Mistä sähkön hinta haetaan?"
+        },
+        "data_description": {
+          "price_source": "Anna tässä vain sähkön hinta. Siirto ja sähkövero lisätään kohdassa Sähkön siirto ja vero."
+        }
+      },
+      "price_cozify": {
+        "title": "Hinta Cozify HANista",
+        "description": "Käytössä on se hinta, jonka valitset lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Kiinteässä hinnassa ei saa olla siirtoa tai sähköveroa, jos annat ne täällä erikseen.",
+        "data": {
+          "price_extra": "Myyjän marginaali"
+        },
+        "data_description": {
+          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole. Jos tässä on ennestään mukana siirto tai vero, vähennä ne ja anna ne kohdassa Sähkön siirto ja vero."
+        }
+      },
+      "price_fixed": {
+        "title": "Kiinteä hinta",
+        "data": {
+          "price_fixed": "Sähkön hinta"
+        },
+        "data_description": {
+          "price_fixed": "Sähkösopimuksen hinta sentteinä veroineen, ilman siirtoa."
+        }
+      },
+      "price_sensor": {
+        "title": "Muu hintasensori",
         "data": {
           "price_entity": "Hintasensori",
-          "price_extra": "Siirto, vero ja marginaali",
+          "price_extra": "Myyjän marginaali"
+        },
+        "data_description": {
+          "price_entity": "Yksikkö voi olla esimerkiksi c/kWh tai €/kWh. Sensorin hinnassa ei saa olla siirtoa tai sähköveroa, muuten ne lasketaan kahdesti.",
+          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole. Jos tässä on ennestään mukana siirto tai vero, vähennä ne ja anna ne kohdassa Sähkön siirto ja vero."
+        }
+      },
+      "transfer": {
+        "title": "Sähkön siirto ja vero",
+        "data": {
+          "transfer_type": "Siirtotapa"
+        },
+        "data_description": {
+          "transfer_type": "Siirtotapa lukee verkkoyhtiön laskussa."
+        }
+      },
+      "transfer_general": {
+        "title": "Yleissiirto",
+        "description": "Kopioi luvut verkkoyhtiön hinnastosta, arvonlisävero mukana.",
+        "data": {
+          "transfer_price": "Siirtohinta",
+          "transfer_month": "Siirron perusmaksu",
+          "electricity_tax": "Sähkövero"
+        },
+        "data_description": {
+          "transfer_price": "Hinnastossa esimerkiksi Yleissiirto c/kWh.",
+          "transfer_month": "Kuukausimaksu pääsulakkeen koon mukaan. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
+          "electricity_tax": "Verkkoyhtiö laskuttaa veron yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen. Laita 0, jos vero on jo siirtohinnassa."
+        }
+      },
+      "transfer_night": {
+        "title": "Yösiirto",
+        "description": "Kopioi luvut verkkoyhtiön hinnastosta, arvonlisävero mukana.",
+        "data": {
+          "transfer_price": "Siirtohinta päivällä",
+          "transfer_price_low": "Siirtohinta yöllä",
+          "transfer_month": "Siirron perusmaksu",
+          "electricity_tax": "Sähkövero"
+        },
+        "data_description": {
+          "transfer_price": "Klo 7–22.",
+          "transfer_price_low": "Klo 22–7.",
+          "transfer_month": "Kuukausimaksu pääsulakkeen koon mukaan. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
+          "electricity_tax": "Verkkoyhtiö laskuttaa veron yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen. Laita 0, jos vero on jo siirtohinnassa."
+        }
+      },
+      "transfer_season": {
+        "title": "Kausisiirto",
+        "description": "Kopioi luvut verkkoyhtiön hinnastosta, arvonlisävero mukana.",
+        "data": {
+          "transfer_price": "Siirtohinta talvipäivinä",
+          "transfer_price_low": "Siirtohinta muulloin",
+          "transfer_month": "Siirron perusmaksu",
+          "electricity_tax": "Sähkövero"
+        },
+        "data_description": {
+          "transfer_price": "Marraskuusta maaliskuuhun maanantaista lauantaihin klo 7–22.",
+          "transfer_price_low": "Kaikki muut ajat.",
+          "transfer_month": "Kuukausimaksu pääsulakkeen koon mukaan. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
+          "electricity_tax": "Verkkoyhtiö laskuttaa veron yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen. Laita 0, jos vero on jo siirtohinnassa."
+        }
+      },
+      "limits": {
+        "title": "Pääsulake ja tehoraja",
+        "data": {
           "main_fuse": "Pääsulake",
           "hour_limit": "Tunnin tehoraja"
         },
         "data_description": {
-          "price_entity": "Vapaaehtoinen. Jos kenttä on tyhjä, hinta tulee Cozify HANilta. Sensorin yksikkö voi olla esimerkiksi c/kWh tai EUR/kWh.",
-          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, jotta kuitti näyttää todellisen kilowattituntihinnan. Kuukausimaksut eivät ole mukana.",
           "main_fuse": "Yhden vaiheen pääsulakkeen koko. Merkintä on sähkökeskuksessa ja sähkösopimuksessa.",
           "hour_limit": "Tunnin keskiteho, jonka alla haluat pysyä."
         }
@@ -132,6 +231,22 @@
         "main": "Koko talo, päämittari",
         "production": "Tuotanto, esimerkiksi aurinkopaneelit",
         "consumption": "Yksi laite tai ryhmä"
+      }
+    },
+    "price_source": {
+      "options": {
+        "cozify": "Cozify HAN: lukijassa valittu pörssihinta tai kiinteä hinta",
+        "fixed": "Kiinteä hinta: kirjoitan sen itse",
+        "sensor": "Muu hintasensori, esimerkiksi Nord Pool",
+        "none": "Ei hintaa"
+      }
+    },
+    "transfer_type": {
+      "options": {
+        "general": "Yleissiirto: sama hinta aina",
+        "night": "Yösiirto: päivällä ja yöllä eri hinta",
+        "season": "Kausisiirto: talvipäivinä kalliimpi hinta",
+        "none": "En anna siirtohintaa"
       }
     }
   },
@@ -205,6 +320,9 @@
       },
       "price": {
         "name": "Sähkön hinta"
+      },
+      "transfer_price": {
+        "name": "Siirtohinta"
       },
       "month_peak": {
         "name": "Kuukauden korkein tunti"

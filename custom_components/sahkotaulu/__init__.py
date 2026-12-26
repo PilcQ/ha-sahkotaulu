@@ -14,9 +14,9 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .appliances import ApplianceBook, async_forget_all, async_notify, async_register, can_learn
-from .const import CONF_PRICE_ENTITY, CONF_ROLE, CONF_SOURCE, DOMAIN, ROLE_MAIN, SOURCE_COZIFY
+from .const import CONF_ROLE, CONF_SOURCE, DOMAIN, PRICE_NONE, ROLE_MAIN, SOURCE_COZIFY
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
-from .price import PriceCoordinator
+from .price import PriceCoordinator, price_source
 from .sources import Source, SourceError
 from .sources.cozify import CozifyHan
 from .sources.entities import EntitySource
@@ -50,7 +50,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -
     coordinator = SahkotauluCoordinator(hass, entry, source)
     await coordinator.async_config_entry_first_refresh()
     reader = source if isinstance(source, CozifyHan) else None
-    if entry.data[CONF_ROLE] == ROLE_MAIN and (reader or entry.options.get(CONF_PRICE_ENTITY)):
+    if entry.data[CONF_ROLE] == ROLE_MAIN and price_source(entry.options, reader is not None) != PRICE_NONE:
         coordinator.prices = PriceCoordinator(hass, entry, reader)
         # A missing price must not stop the meter
         await coordinator.prices.async_refresh()

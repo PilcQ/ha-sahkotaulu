@@ -1,8 +1,11 @@
 """Prices without Home Assistant running."""
 
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 import pytest
 
-from custom_components.sahkotaulu.price import Prices, parse_reader, parse_state, unit_factor
+from custom_components.sahkotaulu.price import Prices, Transfer, parse_reader, parse_state, unit_factor
 from custom_components.sahkotaulu.sources import SourceError
 
 
@@ -45,3 +48,29 @@ def test_nord_pool_style_slots():
     rows = [{"start": "2026-12-24T00:00:00+02:00", "end": "x", "value": 0.05}, {"start": None, "value": 1}]
     p = parse_state("0.05", {"unit_of_measurement": "EUR/kWh", "raw_today": rows, "raw_tomorrow": None})
     assert p.slots == ((1798063200, 0.05),)
+
+
+def test_reader_choice_of_a_fixed_price():
+    message = {"price": 14, "currency": "EUR", "prices": [[0, 2.4], [900000, 2.6]]}
+    assert parse_reader(message, spot=False).at(100) == 0.14
+    assert parse_reader(message, spot=True).at(100) == 0.024
+
+
+@pytest.mark.parametrize(
+    ("moment", "night", "season"),
+    [
+        ("2026-12-28 06:59", 1, 1),  # Monday
+        ("2026-12-28 07:00", 2, 2),
+        ("2026-12-28 22:00", 1, 1),
+        ("2026-12-26 12:00", 2, 2),  # Saturday
+        ("2026-12-27 12:00", 2, 1),  # Sunday
+        ("2026-07-01 12:00", 2, 1),  # summer
+        ("2026-04-01 12:00", 2, 1),
+        ("2026-03-31 12:00", 2, 2),
+    ],
+)
+async def test_transfer_hours(hass, moment, night, season):
+    await hass.config.async_set_time_zone("Europe/Helsinki")
+    when = datetime.fromisoformat(moment).replace(tzinfo=ZoneInfo("Europe/Helsinki")).timestamp()
+    assert Transfer("night", 2, 1).at(when) == night and Transfer("season", 2, 1).at(when) == season
+    assert Transfer("general", 2).at(when) == 2

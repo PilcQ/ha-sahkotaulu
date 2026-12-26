@@ -139,6 +139,8 @@ async def test_reconfigure_keeps_entities(hass, reader, entry):
 async def test_options_change_fuse(hass, reader, entry):
     await setup(hass, entry)
     r = await hass.config_entries.options.async_init(entry.entry_id)
+    assert r["type"] is FlowResultType.MENU
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "limits"})
     await hass.config_entries.options.async_configure(r["flow_id"], {"main_fuse": 35, "hour_limit": 10})
     await hass.async_block_till_done()
     assert float(state(hass, "free_current").state) == pytest.approx(18.3)
@@ -173,6 +175,77 @@ async def test_reader_price_and_extra(hass, reader, entry):
     assert float(price.state) == pytest.approx(0.205) and price.attributes["unit_of_measurement"] == "EUR/kWh"
 
 
+async def options(hass, entry, *steps):
+    """Walk through the settings."""
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    for step in steps:
+        r = await hass.config_entries.options.async_configure(r["flow_id"], step)
+    await hass.async_block_till_done()
+    return r
+
+
+async def test_fixed_price_of_the_reader_beats_its_spot_prices(hass, reader, entry):
+    """The reader sends spot prices also when its user has chosen a fixed price."""
+    now = int(dt_util.utcnow().timestamp() // 900 * 900 * 1000)
+    reader.clear_requests()
+    base = f"http://{HOST}"
+    for path, answer in {
+        "han": {"uuid": UUID},
+        "meter": METER,
+        "history/hourly": {},
+        "configuration": {"s": False, "p": 14},
+        "prices": {"price": 14.0, "currency": "EUR", "prices": [[now, 2.4], [now + 900000, 2.9]]},
+    }.items():
+        reader.get(f"{base}/{path}", json=answer)
+    reader.get(f"{base}/sse", status=503)
+    await setup(hass, entry)
+    assert float(state(hass, "price").state) == pytest.approx(0.14)
+    assert state(hass, "price").attributes["slots"] == []
+
+
+async def test_transfer_in_settings(hass, reader, entry, freezer):
+    """The transfer has its own sensor, and the price is the whole one."""
+    await hass.config.async_set_time_zone("Europe/Helsinki")
+    freezer.move_to("2026-12-28 21:59:00+02:00")
+    hass.config.country = "FI"
+    await setup(hass, entry)
+    assert state(hass, "transfer_price") is None
+    r = await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "general"})
+    suggested = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
+    assert suggested["electricity_tax"] == 2.92
+    hass.config_entries.options.async_abort(r["flow_id"])
+    prices = {"transfer_price": 5.11, "transfer_price_low": 3.12, "transfer_month": 38.03, "electricity_tax": 2.92}
+    await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "night"}, prices)
+    move = state(hass, "transfer_price")
+    assert float(move.state) == pytest.approx(0.0511)
+    assert move.attributes["electricity_tax"] == pytest.approx(0.0292) and move.attributes["month_fee"] == 38.03
+    price = state(hass, "price")
+    assert float(price.state) == pytest.approx(0.14 + 0.0511 + 0.0292)
+    # A fixed price has hours too, because the transfer changes
+    hours = [round(p, 4) for _, p in price.attributes["slots"][:24]]
+    assert hours == [0.2004] * 7 + [0.2203] * 15 + [0.2004] * 2
+    freezer.move_to("2026-12-28 22:00:01.600+02:00")
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert float(state(hass, "transfer_price").state) == pytest.approx(0.0312)
+    assert float(state(hass, "price").state) == pytest.approx(0.14 + 0.0312 + 0.0292)
+    await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "none"})
+    assert float(state(hass, "price").state) == pytest.approx(0.14)
+
+
+async def test_price_source_in_settings(hass, reader, entry):
+    await setup(hass, entry)
+    await options(hass, entry, {"next_step_id": "price"}, {"price_source": "fixed"}, {"price_fixed": 8.5})
+    assert float(state(hass, "price").state) == pytest.approx(0.085)
+    hass.states.async_set("sensor.price", "3", {"unit_of_measurement": "c/kWh"})
+    sensor = {"price_entity": "sensor.price", "price_extra": 0.5}
+    await options(hass, entry, {"next_step_id": "price"}, {"price_source": "sensor"}, sensor)
+    assert float(state(hass, "price").state) == pytest.approx(0.035)
+    await options(hass, entry, {"next_step_id": "price"}, {"price_source": "cozify"}, {"price_extra": 0})
+    assert float(state(hass, "price").state) == pytest.approx(0.14)
+    assert entry.options["main_fuse"] == 25
+
+
 async def test_price_slot_changes_on_time(hass, reader, entry, freezer):
     freezer.move_to("2026-12-24 10:05:00+00:00")
     t = dt_util.utcnow().timestamp() - 300
@@ -182,6 +255,7 @@ async def test_price_slot_changes_on_time(hass, reader, entry, freezer):
         "han": {"uuid": UUID},
         "meter": METER,
         "history/hourly": {},
+        "configuration": {"s": True},
         "prices": {"price": 1, "currency": "EUR", "prices": [[t * 1000, 5], [(t + 900) * 1000, 9]]},
     }.items():
         reader.get(f"{base}/{path}", json=answer)

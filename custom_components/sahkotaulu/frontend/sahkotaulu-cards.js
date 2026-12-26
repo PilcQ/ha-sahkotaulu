@@ -41,7 +41,7 @@
       readerPage: "Avaa lukijan oma sivu. Toimii vain kotiverkossa.",
       swing: "Miten teho vaihtelee?", swingD: "Vaiheet nyt, päivän teho ja viikon heilahtelu kilowatteina tai ampeereina", unit: "Yksikkö, jossa kortti avautuu", home: "Koko koti", busiest: "Kuormitetuin vaihe", isNow: "{a} nyt", week: "Viikko", mean: "keskiarvo", span: "pienin–suurin", usual: "tavallisesti", mainFuse: "pääsulake {a} A", peakAt: "{a} klo {b}", rangeOf: "{a}: pienin {b}, suurin {c}, keskiarvo {d}", noDayShort: "ei tietoa", lastHours: "Kolme viime tuntia",
       today: "Tänään", yesterday: "Eilen", total: "Yhteensä", rest: "Muu kulutus", noDay: "Tältä päivältä ei ole vielä tietoa.",
-      partPrice: "Osalta päivää puuttuu hinta, joten summa on todellista pienempi.", ownPower: "Laitteet käyttivät myös omaa tuotantoa, joten niille ei lasketa hintaa.", noPrice: "Hintaa ei ole. Valitse hintasensori integraation asetuksista.",
+      fromWhat: "Mistä summa tulee", prices: "Hinnan asetukset", change: "Muuta asetuksia", noTransfer: "Siirtohintaa ei ole annettu", oFrom: "Hinta haetaan", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, pörssihinta", o_cozify_fixed: "Cozify HAN, kiinteä hinta", o_fixed: "Kiinteä hinta", o_sensor: "Hintasensori", sMargin: "Marginaali", k_general: "Yleissiirto", k_night: "Yösiirto", k_season: "Kausisiirto", sMonth: "Siirron perusmaksu", perMonth: "{a}/kk", priceNow: "Hinta nyt {a}", sElec: "Sähkö", sMove: "Siirto", sTax: "Sähkö\u00ADvero", monthFee: "Lisäksi siirron perusmaksu {a} kuussa eli noin {b} päivässä. Se on sama, vaikka sähköä ei kuluisi.", moveShort: "Siirto on mukana siitä alkaen, kun se lisättiin asetuksiin.", partPrice: "Osalta päivää puuttuu hinta, joten summa on todellista pienempi.", ownPower: "Laitteet käyttivät myös omaa tuotantoa, joten niille ei lasketa hintaa.", noPrice: "Hintaa ei ole. Valitse integraation asetuksista, mistä sähkön hinta haetaan.",
       baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön pienin tuntiteho, {a} yötä. Luku on niiden mediaani.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
       loading: "Haetaan historiaa…", failed: "Historiaa ei saatu haettua.",
       sauna: "Kiuas", car: "Auton lataus", water: "Lämminvesivaraaja", oven: "Uuni",
@@ -86,7 +86,7 @@
       readerPage: "Open the reader's own page. Works only in the home network.",
       swing: "How does the power vary?", swingD: "Phases now, the day's power and the swings of the week in kilowatts or amperes", unit: "Unit when the card opens", home: "Whole home", busiest: "Busiest phase", isNow: "{a} now", week: "Week", mean: "average", span: "lowest to highest", usual: "usually", mainFuse: "main fuse {a} A", peakAt: "{a} at {b}", rangeOf: "{a}: lowest {b}, highest {c}, average {d}", noDayShort: "no data", lastHours: "Last three hours",
       today: "Today", yesterday: "Yesterday", total: "Total", rest: "Other use", noDay: "There is no data for this day yet.",
-      partPrice: "The price is missing for part of the day, so the real sum is higher.", ownPower: "Appliances also used your own production, so no cost is shown for them.", noPrice: "There is no price. Choose a price sensor in the integration's options.",
+      fromWhat: "Where the sum comes from", prices: "Price settings", change: "Change settings", noTransfer: "No transfer price given", oFrom: "Price comes from", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, spot price", o_cozify_fixed: "Cozify HAN, fixed price", o_fixed: "Fixed price", o_sensor: "Price sensor", sMargin: "Margin", k_general: "General transfer", k_night: "Night transfer", k_season: "Seasonal transfer", sMonth: "Monthly transfer fee", perMonth: "{a}/month", priceNow: "Price now {a}", sElec: "Electricity", sMove: "Transfer", sTax: "Electricity tax", monthFee: "The monthly transfer fee {a} comes on top, about {b} a day. It is the same even if you use no electricity.", moveShort: "The transfer is included from the time it was added to the settings.", partPrice: "The price is missing for part of the day, so the real sum is higher.", ownPower: "Appliances also used your own production, so no cost is shown for them.", noPrice: "There is no price. Choose in the integration's settings where the price comes from.",
       baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the lowest hourly power of a night, {a} nights. The figure is their median.", baseWait: "At least one measured night is needed.",
       loading: "Loading history…", failed: "Could not load the history.",
       sauna: "Sauna heater", car: "Car charging", water: "Water heater", oven: "Oven",
@@ -102,7 +102,7 @@
 
   const CSS = `
     /* The colours of the Energy dashboard and the theme: blue is bought, orange own production, violet sold */
-    :host{--buy:var(--energy-grid-consumption-color,#488fc2);--sun:var(--energy-solar-color,#ff9800);--sell:var(--energy-grid-return-color,#8353d1);--price:var(--teal-color,#009688);--warn:var(--warning-color,#ffa600);--bad:var(--error-color,#db4437);--load:var(--buy);--accent:var(--primary-color,#009ac7);--soft:color-mix(in srgb,var(--primary-text-color) 7%,transparent);-webkit-tap-highlight-color:transparent}
+    :host{--buy:var(--energy-grid-consumption-color,#488fc2);--sun:var(--energy-solar-color,#ff9800);--sell:var(--energy-grid-return-color,#8353d1);--price:var(--teal-color,#009688);--move:color-mix(in srgb,var(--indigo-color,#3f51b5) 78%,#fff);--warn:var(--warning-color,#ffa600);--bad:var(--error-color,#db4437);--load:var(--buy);--accent:var(--primary-color,#009ac7);--soft:color-mix(in srgb,var(--primary-text-color) 7%,transparent);-webkit-tap-highlight-color:transparent}
     :host(.dark){--soft:color-mix(in srgb,var(--primary-text-color) 11%,transparent)}
     ha-card{padding:16px;font-size:var(--ha-font-size-m,14px);line-height:1.45;height:100%;box-sizing:border-box;color:var(--primary-text-color);display:flex;flex-direction:column;container-type:inline-size;overflow:hidden}
     h2{font-size:var(--ha-font-size-l,16px);font-weight:500;line-height:1.3;margin:0 0 8px;color:var(--secondary-text-color)}
@@ -123,7 +123,7 @@
     .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{min-height:40px;padding:0 14px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color)}
     input{font:inherit;color:inherit;width:100%;box-sizing:border-box;height:48px;font-size:16px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color);background:var(--soft);padding:0 14px}input:focus{outline:2px solid var(--accent);outline-offset:-1px}
     .ask{border-bottom:1px solid var(--divider-color);padding-bottom:16px;margin-bottom:8px}.ask .big{margin-top:8px}.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;line-height:1.35}.item>span:last-child{text-align:right}.item .off{color:var(--secondary-text-color)}.lane{padding:10px 0 12px;width:100%;display:block}.lane .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;line-height:1.35;overflow-wrap:anywhere}.lane .top>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.track{display:block;position:relative;height:14px;margin-top:8px;border-radius:4px;overflow:hidden;background:var(--soft)}.lined{display:block;position:relative}.days{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px 12px;align-items:center;margin:14px 0 18px}.days .track{margin-top:0}.days .hours{grid-column:2;margin-top:-2px}.lined.today .track{background:linear-gradient(90deg,var(--soft) var(--n),color-mix(in srgb,var(--soft) 32%,transparent) var(--n))}.lined.today::after{content:"";position:absolute;left:min(calc(var(--n) + 1.5px),calc(100% - 2px));top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--primary-text-color)}.track i{position:absolute;top:0;bottom:0;min-width:3px;background:var(--c)}.hours b{position:absolute;top:0;transform:translateX(-50%);padding:0 7px;border-radius:9px;background:var(--primary-text-color);color:var(--card-background-color,#fff);font-weight:500;white-space:nowrap}.hours{position:relative;min-height:1.4em;display:grid;grid-template-columns:repeat(4,1fr);font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color);margin-top:4px}
-    .shares{display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden;margin:4px 0 8px}.shares i{background:var(--c);min-width:2px}.kind{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:baseline;margin-top:14px;font-weight:500}.kind::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c);align-self:center}.pager{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:8px;font-weight:500}.pager button{height:44px;text-align:center;font-size:24px;line-height:1}.pager button[disabled]{opacity:.3;cursor:default}
+    .shares{display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden;margin:4px 0 8px}.shares i{background:var(--c);min-width:2px}.kind{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:baseline;margin-top:14px;font-weight:500}.split{margin-top:16px}.split h4{margin:0 0 8px;font-size:inherit;font-weight:500}.split h4{display:flex;align-items:center;justify-content:space-between;gap:8px}.gear{width:44px;height:44px;margin:-10px -12px -10px 0;display:grid;place-items:center;color:var(--secondary-text-color);flex:none}.check{margin-top:12px;padding:10px 12px 12px;border-radius:8px;background:var(--soft)}.check div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:4px 0}.check ha-button{display:block;margin-top:8px}.split .kind{margin-top:6px;font-weight:400;overflow-wrap:anywhere}.split .kind span:last-child{font-variant-numeric:tabular-nums}.kind::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c);align-self:center}.pager{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:8px;font-weight:500}.pager button{height:44px;text-align:center;font-size:24px;line-height:1}.pager button[disabled]{opacity:.3;cursor:default}
     .more{padding-bottom:12px}[hidden]{display:none!important}
     .parts{margin:0 0 4px 48px}.parts button,.found{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:44px;line-height:1.35;overflow-wrap:anywhere}.parts .on,.found .on{font-weight:500}.ways button{display:block;width:100%;min-height:56px;padding:10px 14px;margin-top:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft)}.ways .dim{display:block}.scroll{max-height:320px;overflow:auto;margin:8px 0 14px}.scroll.loads button{width:100%}
     .danger{background:#b3161b;color:#fff;margin:-16px;padding:16px;flex:1}.danger h3{font-size:24px;line-height:1.2}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}
@@ -143,7 +143,7 @@
     .week{position:absolute;inset:0 0 0 28px;display:grid;grid-template-columns:repeat(7,1fr)}.week button{border-radius:8px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.key i{display:inline-block;margin-right:6px;vertical-align:middle;background:var(--buy)}
     @container (min-width:640px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@container (max-width:250px){.tiles{grid-template-columns:minmax(0,1fr)}}
     @media(hover:hover){.chips button:hover,.rail button:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}}.chips button:active,.rail button:active,.item:active,.loads button:active{opacity:.7}
-    @container (max-width:240px){.row{grid-template-columns:minmax(0,1fr);gap:2px;overflow-wrap:anywhere}.row span:last-child{text-align:left}}
+    @container (max-width:240px){.row{grid-template-columns:minmax(0,1fr);gap:2px;overflow-wrap:anywhere}.row span:last-child{text-align:left}.split .kind{gap:6px}}
     @container (max-width:240px){.v{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0 14px}.v>span:nth-child(2){grid-row:2;grid-column:1/-1}.scale{margin:0}.big{font-size:32px}.phase em{display:block;margin:0}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}`;
 
@@ -228,9 +228,9 @@
     money(value, digits = 2) {
       return new Intl.NumberFormat(this.tag(), { style: "currency", currency: this.currency(), minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
     }
-    perKwh(value) {
+    perKwh(value, digits = 1, unit = "/kWh") {
       const minor = { EUR: "c", SEK: "öre", NOK: "øre", DKK: "øre" }[this.currency()];
-      return minor ? `${this.fmt(value * 100)} ${minor}/kWh` : `${this.fmt(value, 3)} ${this.currency()}/kWh`;
+      return minor ? `${this.fmt(value * 100, digits)} ${minor}${unit}` : `${this.fmt(value, digits + 2)} ${this.currency()}${unit}`;
     }
     zone() { return this._hass.locale?.time_zone === "local" ? undefined : this._hass.config.time_zone; }
     local(ms) {
@@ -281,20 +281,31 @@
       }
       return slot.data;
     }
+    /** What the network company charges: the price now and the tax for a kilowatt-hour, and the monthly fee. */
+    transfer() {
+      const now = this.num(this.e.transfer_price), a = this._hass.states[this.e.transfer_price]?.attributes || {};
+      return now === null ? null : { now, kind: a.kind, tax: Number(a.electricity_tax) || 0, month: Number(a.month_fee) || 0 };
+    }
+    /** A price or a sum in its parts: electricity, transfer and tax. */
+    split(title, { elec, move, tax }, text) {
+      const parts = [["sElec", elec, "var(--price)"], ["sMove", move, "var(--move)"], ["sTax", tax, "var(--state-inactive-color,#9e9e9e)"]].filter(([k, v]) => k !== "sTax" || v > 0);
+      const sum = parts.reduce((a, [, v]) => a + Math.max(0, v), 0) || 1;
+      return `<div class="split"><h4>${title}</h4><div class="shares" aria-hidden="true">${parts.filter(([, v]) => v > 0).map(([, v, c]) => `<i style="--c:${c};flex:${(100 * v) / sum}"></i>`).join("")}</div>${parts.map(([k, v, c]) => `<div class="kind" style="--c:${c}"><span>${this.t(k)}</span><span>${esc(text(v))}</span></div>`).join("")}</div>`;
+    }
     slots() { return this._hass.states[this.e.price]?.attributes.slots || []; }
     /** Bought energy and price of a day in five-minute steps, and the energy of other sensors. */
     day(offset, others = []) {
       const main = this.e.energy_import || this.e.power_import;
       const start = this.midnight(offset), end = offset < 0 ? this.midnight(offset + 1) : null;
-      const data = this.stats("day", start, end, "5minute", [main, this.e.price, ...others].filter(Boolean), ["change", "mean"]);
+      const data = this.stats("day", start, end, "5minute", [main, this.e.price, this.e.transfer_price, ...others].filter(Boolean), ["change", "mean"]);
       if (!data) return data;
-      const prices = new Map((data[this.e.price] || []).map((r) => [r.start, r.mean])), slots = this.slots();
+      const means = (id) => new Map((data[id] || []).map((r) => [r.start, r.mean])), prices = means(this.e.price), moves = means(this.e.transfer_price), slots = this.slots();
       const priceAt = (t) => {
         if (prices.has(t)) return prices.get(t);
         for (let i = slots.length - 1; i >= 0; i--) if (slots[i][0] <= t) return t < (slots[i + 1]?.[0] ?? slots[i][0] + 3600000) ? slots[i][1] : null;
         return null;
       };
-      const rows = (id) => (data[id] || []).map((r) => ({ t: r.start, kwh: id === this.e.power_import ? r.mean / 12000 : Math.max(0, r.change || 0), price: priceAt(r.start) }));
+      const rows = (id) => (data[id] || []).map((r) => ({ t: r.start, kwh: id === this.e.power_import ? r.mean / 12000 : Math.max(0, r.change || 0), price: priceAt(r.start), move: moves.get(r.start) ?? null }));
       return { main: rows(main), others: Object.fromEntries(others.map((id) => [id, rows(id)])) };
     }
     waiting(data) { return `<p class="dim">${this.t(data === null ? "failed" : "loading")}</p>`; }
@@ -585,20 +596,44 @@
   }
 
   const total = (rows) => {
-    let kwh = 0, cost = 0, priced = 0;
+    let kwh = 0, cost = 0, priced = 0, move = 0, moved = 0;
     for (const r of rows) {
       kwh += r.kwh;
-      if (r.price !== null && r.price !== undefined) { cost += r.kwh * r.price; priced += r.kwh; }
+      if (r.price !== null && r.price !== undefined) {
+        cost += r.kwh * r.price; priced += r.kwh;
+        if (r.move !== null && r.move !== undefined) { move += r.kwh * r.move; moved += r.kwh; }
+      }
     }
-    return { kwh, cost, priced };
+    return { kwh, cost, priced, move, moved };
   };
 
   class Clock extends Base {
     static key = "clock";
     static schema() { return [{ name: "hours", selector: { number: { min: 1, max: 12, mode: "box" } } }]; }
     getGridOptions() { return { columns: 6, min_columns: 6 }; }
-    watch() { return [this.e.price].filter(Boolean); }
+    watch() { return [this.e.price, this.e.transfer_price].filter(Boolean); }
+    /** The settings that make the price, and for the admin the way to change them. */
+    settings(move) {
+      const a = this._hass.states[this.e.price]?.attributes || {}, two = (v) => this.perKwh(v, 2);
+      const rows = [
+        [this.t("oFrom"), TEXT.en[`o_${a.origin}`] ? this.t(`o_${a.origin}`) : ""],
+        ...(a.margin > 0 ? [[this.t("sMargin"), two(a.margin)]] : []),
+        ...(move ? [[this.t(`k_${move.kind}`), two(move.now)], [this.t("sTax"), two(move.tax)], [this.t("sMonth"), this.t("perMonth", { a: this.money(move.month) })]] : [[this.t("sMove"), this.t("noTransfer")]]),
+      ];
+      return `<div class="check">${rows.map(([k, v]) => `<div><span class="dim">${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}${this._hass.user?.is_admin ? `<ha-button appearance="filled" variant="brand" data-h="change">${this.t("change")}</ha-button>` : ""}</div>`;
+    }
     act(hour) {
+      if (hour === "change") {
+        history.pushState(null, "", `/config/integrations/integration/${DOMAIN}`);
+        window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+        return;
+      }
+      if (hour === "check") {
+        this._check = !this._check;
+        this.paint();
+        this.shadowRoot.querySelector('[data-h="check"]')?.focus({ preventScroll: true });
+        return;
+      }
       this._pick = this._pick === hour ? null : hour;
       this.paint();
       this.shadowRoot.querySelector(`[data-h="${hour}"]`)?.focus({ preventScroll: true });
@@ -651,13 +686,15 @@
         const from = this.local(best.start).hour;
         mark = `<path d="${arc(26, 32, from, from + best.n)}" style="fill:var(--primary-text-color)"/>`;
         head = `<b>${esc(this.clockText(from))}–${esc(this.clockText(from + best.n))}</b><br>${this.t("cheapest")}${best.start >= end ? `, ${this.t("tomorrow")}` : ""}`;
-      } else if (this.num(this.e.price) !== null) head = `<b>${esc(this.perKwh(this.num(this.e.price)))}</b><br>${this.t("now")}`;
-      const hand = now.hour + now.minute / 60;
+      }
+      const hand = now.hour + now.minute / 60, price = this.num(this.e.price), move = this.transfer();
+      const title = price === null ? "" : `<span>${esc(this.t("priceNow", { a: this.perKwh(price, 2) }))}</span><button class="gear" data-h="check" aria-expanded="${!!this._check}" aria-label="${this.t("prices")}" title="${this.t("prices")}"><ha-icon icon="mdi:cog-outline"></ha-icon></button>`;
+      const split = price === null ? "" : (!move ? `<div class="split"><h4>${title}</h4></div>` : this.split(title, { elec: price - move.now - move.tax, move: move.now, tax: move.tax }, (v) => this.perKwh(v, 2, ""))) + (this._check ? this.settings(move) : "");
       const marks = [[0, 150, 13], [6, 288, 156], [12, 150, 298], [18, 12, 156]].map(([h, x, y]) => `<text class="d" x="${x}" y="${y}" text-anchor="middle" style="font-size:19px">${h}</text>`).join("");
-      return `${head ? `<p class="head" aria-live="polite">${head}</p>` : ""}<svg class="dial" viewBox="0 0 300 300">${dial}${mark}<path d="M${at(34, hand)}L${at(134, hand)}" style="stroke:var(--primary-text-color);stroke-width:1.5;pointer-events:none"/>${marks}</svg><p class="dim">${this.t(known.length ? "clockNote" : "clockNoPrice")}</p>`;
+      return `${head ? `<p class="head" aria-live="polite">${head}</p>` : ""}<svg class="dial" viewBox="0 0 300 300">${dial}${mark}<path d="M${at(34, hand)}L${at(134, hand)}" style="stroke:var(--primary-text-color);stroke-width:1.5;pointer-events:none"/>${marks}</svg><p class="dim">${this.t(known.length ? "clockNote" : "clockNoPrice")}</p>${split}`;
     }
     after() {
-      this.shadowRoot.querySelectorAll("[data-h]").forEach((g) => g.addEventListener("keydown", (ev) => {
+      this.shadowRoot.querySelectorAll("g[data-h]").forEach((g) => g.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); this.act(g.dataset.h); }
       }));
     }
@@ -681,7 +718,7 @@
     static key = "receipt";
     static schema() { return [{ name: "entities", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "energy" } } } }]; }
     getGridOptions() { return { columns: 6, min_columns: 6 }; }
-    watch() { return []; }
+    watch() { return [this.e.transfer_price].filter(Boolean); }
     act(offset) { this._offset = Number(offset); this.paint(); }
     body() {
       const offset = this._offset || 0, ids = this.chosen("energy").filter((id) => id !== this.e.energy_import);
@@ -695,7 +732,10 @@
       if (items.length && !own && all.kwh - sum >= 0.005) items.push({ n: this.t("rest"), kwh: all.kwh - sum, cost: Math.max(0, all.cost - items.reduce((a, i) => a + i.cost, 0)) });
       const rows = items.map((i) => `<div class="row"><span>${esc(i.n)}<br><span class="dim">${i.about ? this.t("about", { a: `${this.fmt(i.kwh)} kWh` }) : `${this.fmt(i.kwh)} kWh`}</span></span><span>${hasPrice && !own ? this.money(i.cost) : ""}</span></div>`).join("");
       const note = !hasPrice ? "noPrice" : all.priced < all.kwh * 0.99 ? "partPrice" : own ? "ownPower" : ids.some((id) => this.guessed(id)) ? "estimateShort" : ids.length ? "" : "nothingShort";
-      return `${tabs}${rows}<div class="row sum"><span>${this.t("total")} ${this.fmt(all.kwh)} kWh</span><span>${hasPrice ? this.money(all.cost) : ""}</span></div>${note ? `<p class="dim">${this.t(note)}</p>` : ""}`;
+      const move = this.transfer(), tax = move ? all.moved * move.tax : 0;
+      const split = move && all.moved > 0 ? this.split(esc(this.t("fromWhat")), { elec: all.cost - all.move - tax, move: all.move, tax }, (v) => this.money(v)) + (all.moved < all.priced * 0.99 ? `<p class="dim">${this.t("moveShort")}</p>` : "") : "";
+      const day = this.local(this.midnight(offset)), fee = move?.month > 0 ? `<p class="dim">${this.t("monthFee", { a: this.money(move.month), b: this.money(move.month / new Date(Date.UTC(day.year, day.month, 0)).getUTCDate()) })}</p>` : "";
+      return `${tabs}${rows}<div class="row sum"><span>${this.t("total")} ${this.fmt(all.kwh)} kWh</span><span>${hasPrice ? this.money(all.cost) : ""}</span></div>${split}${fee}${note ? `<p class="dim">${this.t(note)}</p>` : ""}`;
     }
   }
 

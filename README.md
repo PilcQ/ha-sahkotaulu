@@ -33,13 +33,27 @@ Asetukset, Laitteet ja palvelut, Lisää integraatio, Sähkötaulu.
 - **Cozify HAN** löytyy yleensä itsestään. Muuten anna sen osoite. Pääsulakkeen koko luetaan lukijasta. Lukijan oma sivu avautuu Sähkötaulu-kortin kulmasta ja laitteen sivulta, kun olet samassa verkossa.
 - **Muu mittari:** valitse sensorit, jotka mittarilla on. Anna päämittarille kaikkien kolmen vaiheen teho, virta ja jännite. Asetuksissa pakollinen on vain kokonaisteho, mutta ilman vaiheita suurin osa korteista jää vajaiksi. Valitse myös, mittaako se koko taloa, tuotantoa vai yhtä laitetta tai ryhmää.
 
-Integraation asetuksista voi muuttaa pääsulakkeen, tunnin tehorajan ja hinnan.
+Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen ja tunnin tehorajan.
 
 ### Sähkön hinta
 
-Cozify HANin oma hinta on käytössä heti. Muille mittareille valitaan asetuksista hintasensori, esimerkiksi Nord Pool. Yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh.
+Integraation asetuksissa on kolme kohtaa: **Sähkön hinta**, **Sähkön siirto ja vero** sekä **Pääsulake ja tehoraja**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin.
 
-Kenttään **Siirto, vero ja marginaali** laitetaan se, mitä jokaisesta kilowattitunnista maksetaan hinnan päälle. Kuukausimaksut eivät ole kuitissa mukana.
+**Mistä sähkön hinta haetaan?**
+
+- **Cozify HAN:** käytössä heti. Hinta on se, jonka olet valinnut lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Lukijassa tehty muutos näkyy noin viiden minuutin kuluessa.
+- **Kiinteä hinta:** kirjoitat sähkösopimuksen hinnan itse.
+- **Muu hintasensori:** esimerkiksi Nord Pool. Yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh.
+
+**Sähkön siirto ja vero** kopioidaan verkkoyhtiön hinnastosta arvonlisäveroineen:
+
+- **Siirtotapa:** yleissiirto, yösiirto (päivä klo 7–22) tai kausisiirto (talvipäivä marras–maaliskuussa maanantaista lauantaihin klo 7–22).
+- **Siirron perusmaksu:** kuukausimaksu pääsulakkeen koon mukaan. Kuitti näyttää sen omana rivinään, eikä se nosta kilowattitunnin hintaa.
+- **Sähkövero:** verkkoyhtiö laskuttaa sen yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen (1.4.2026 alkaen), ja luku on kentässä valmiina.
+
+![Hinta nyt ja päivän sähkökuitti](docs/hinta.png)
+
+Hinta nyt ja päivän sähkökuitti näyttävät sähkön, siirron ja veron erikseen. **Anna siirto ja vero vain kerran.** Jos kiinteässä hinnassasi tai hintasensorissasi on jo siirto mukana, vaihda siihen pelkkä sähkön hinta tai jätä siirto antamatta.
 
 ## Kortit
 
@@ -149,7 +163,8 @@ Kortit eivät korvaa sulaketta, suojalaitetta tai verkkoyhtiön valvontaa.
 - Vapaa virta vaiheittain ja tiukimman vaiheen mukaan
 - Tunnin ennuste: tunnin keskiteho, jos nykyinen kulutus jatkuu
 - Kuukauden korkein tunti, vain alusta loppuun mitatuista tunneista
-- Sähkön hinta nyt ja tiedossa olevat hinnat
+- Sähkön hinta nyt ja tiedossa olevat hinnat, mukana siirto ja vero, jos ne on annettu
+- Siirtohinta nyt, jos se on annettu
 - Ylikuorma pääsulakkeella, kun vaihe on ollut rajan yli minuutin
 - Mahdollinen nollavika
 - Opetettujen laitteiden arvioitu teho ja energia

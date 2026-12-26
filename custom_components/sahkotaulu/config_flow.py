@@ -18,6 +18,7 @@ from homeassistant.helpers.selector import (
     NumberSelectorMode,
     SelectSelector,
     SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
 )
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
@@ -33,18 +34,34 @@ from .const import (
     CONF_POWER_PHASES,
     CONF_PRICE_ENTITY,
     CONF_PRICE_EXTRA,
+    CONF_PRICE_FIXED,
+    CONF_PRICE_SOURCE,
     CONF_ROLE,
     CONF_SOURCE,
+    CONF_TAX,
+    CONF_TRANSFER,
+    CONF_TRANSFER_LOW,
+    CONF_TRANSFER_MONTH,
+    CONF_TRANSFER_PRICE,
     CONF_VOLTAGE_PHASES,
     DEFAULT_FUSE,
     DEFAULT_HOUR_LIMIT,
     DOMAIN,
+    FINNISH_TAX,
+    PRICE_FIXED,
+    PRICE_NONE,
+    PRICE_READER,
+    PRICE_SENSOR,
     ROLE_MAIN,
     ROLES,
     SOURCE_COZIFY,
     SOURCE_ENTITIES,
+    TRANSFER_GENERAL,
+    TRANSFER_NONE,
+    TRANSFERS,
 )
 from .coordinator import SahkotauluConfigEntry
+from .price import price_source
 from .sources import SourceError
 from .sources.cozify import CozifyHan
 
@@ -201,29 +218,127 @@ class SahkotauluConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
+def _number(unit: str, most: float, step: float, least: float = 0) -> NumberSelector:
+    return NumberSelector(
+        NumberSelectorConfig(min=least, max=most, step=step, unit_of_measurement=unit, mode=NumberSelectorMode.BOX)
+    )
+
+
 class SahkotauluOptionsFlow(OptionsFlow):
-    """Main fuse and hourly power limit."""
+    """Price of electricity, transfer, main fuse and hourly power limit."""
+
+    _choice: dict[str, Any]
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Show the options."""
+        """Ask what to change. Only the main meter has a price."""
+        if self.config_entry.data[CONF_ROLE] != ROLE_MAIN:
+            return await self.async_step_limits()
+        return self.async_show_menu(step_id="init", menu_options=["price", "transfer", "limits"])
+
+    def _save(self, *changes: dict[str, Any]) -> ConfigFlowResult:
+        options = dict(self.config_entry.options)
+        for change in changes:
+            options.update(change)
+        return self.async_create_entry(data=options)
+
+    def _form(self, step: str, fields: dict[Any, Any], suggested: dict[str, Any] | None = None) -> ConfigFlowResult:
+        values = {**(suggested or {}), **self.config_entry.options}
+        schema = self.add_suggested_values_to_schema(probatio.Schema(fields), values)
+        return self.async_show_form(step_id=step, data_schema=schema)
+
+    async def async_step_price(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask where the price comes from."""
+        reader = self.config_entry.data[CONF_SOURCE] == SOURCE_COZIFY
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
-        schema = probatio.Schema(
-            {
-                probatio.Optional(CONF_PRICE_ENTITY): EntitySelector(EntitySelectorConfig(domain="sensor")),
-                probatio.Optional(CONF_PRICE_EXTRA, default=0): NumberSelector(
-                    NumberSelectorConfig(
-                        min=0, max=100, step=0.001, unit_of_measurement="c/kWh", mode=NumberSelectorMode.BOX
-                    )
-                ),
-                probatio.Required(CONF_FUSE, default=DEFAULT_FUSE): NumberSelector(
-                    NumberSelectorConfig(min=6, max=250, step=1, unit_of_measurement="A", mode=NumberSelectorMode.BOX)
-                ),
-                probatio.Required(CONF_HOUR_LIMIT, default=DEFAULT_HOUR_LIMIT): NumberSelector(
-                    NumberSelectorConfig(min=1, max=100, step=0.5, unit_of_measurement="kW", mode=NumberSelectorMode.BOX)
-                ),
-            }
+            self._choice = user_input
+            source = user_input[CONF_PRICE_SOURCE]
+            if source == PRICE_NONE:
+                return self._save(user_input)
+            return await getattr(self, f"async_step_price_{source}")()
+        sources = [*([PRICE_READER] if reader else []), PRICE_FIXED, PRICE_SENSOR, *([] if reader else [PRICE_NONE])]
+        select = SelectSelector(
+            SelectSelectorConfig(options=sources, translation_key=CONF_PRICE_SOURCE, mode=SelectSelectorMode.LIST)
         )
-        return self.async_show_form(
-            step_id="init", data_schema=self.add_suggested_values_to_schema(schema, self.config_entry.options)
+        now = {CONF_PRICE_SOURCE: price_source(self.config_entry.options, reader)}
+        return self._form("price", {probatio.Required(CONF_PRICE_SOURCE): select}, now)
+
+    async def async_step_price_cozify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the margin that the seller adds to the price of the reader."""
+        if user_input is not None:
+            return self._save(self._choice, user_input)
+        fields = {probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001)}
+        return self._form("price_cozify", fields)
+
+    async def async_step_price_fixed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask a price that stays the same."""
+        if user_input is not None:
+            return self._save(self._choice, user_input)
+        return self._form("price_fixed", {probatio.Required(CONF_PRICE_FIXED): _number("c/kWh", 1000, 0.001)})
+
+    async def async_step_price_sensor(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the sensor that knows the price."""
+        if user_input is not None:
+            return self._save(self._choice, user_input)
+        return self._form(
+            "price_sensor",
+            {
+                probatio.Required(CONF_PRICE_ENTITY): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001),
+            },
+        )
+
+    async def async_step_transfer(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the kind of the transfer."""
+        if user_input is not None:
+            self._choice = user_input
+            kind = user_input[CONF_TRANSFER]
+            if kind == TRANSFER_NONE:
+                return self._save(user_input)
+            return await getattr(self, f"async_step_transfer_{kind}")()
+        select = SelectSelector(
+            SelectSelectorConfig(
+                options=[*TRANSFERS, TRANSFER_NONE], translation_key=CONF_TRANSFER, mode=SelectSelectorMode.LIST
+            )
+        )
+        return self._form("transfer", {probatio.Required(CONF_TRANSFER, default=TRANSFER_GENERAL): select})
+
+    def _transfer(self, step: str, user_input: dict[str, Any] | None, *prices: str) -> ConfigFlowResult:
+        if user_input is not None:
+            return self._save(self._choice, user_input)
+        currency = self.hass.config.currency
+        month = _number(
+            f"{'€' if currency == 'EUR' else currency}/{'kk' if self.hass.config.language == 'fi' else 'month'}", 10000, 0.01
+        )
+        return self._form(
+            step,
+            {
+                **{probatio.Required(key): _number("c/kWh", 1000, 0.001) for key in prices},
+                probatio.Required(CONF_TRANSFER_MONTH, default=0): month,
+                probatio.Required(CONF_TAX, default=0): _number("c/kWh", 100, 0.001),
+            },
+            {CONF_TAX: FINNISH_TAX if self.hass.config.country == "FI" else 0},
+        )
+
+    async def async_step_transfer_general(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the one price of the general transfer."""
+        return self._transfer("transfer_general", user_input, CONF_TRANSFER_PRICE)
+
+    async def async_step_transfer_night(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the prices of the day and the night."""
+        return self._transfer("transfer_night", user_input, CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW)
+
+    async def async_step_transfer_season(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the prices of winter days and other times."""
+        return self._transfer("transfer_season", user_input, CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW)
+
+    async def async_step_limits(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the main fuse and the hourly limit."""
+        if user_input is not None:
+            return self._save(user_input)
+        return self._form(
+            "limits",
+            {
+                probatio.Required(CONF_FUSE, default=DEFAULT_FUSE): _number("A", 250, 1, 6),
+                probatio.Required(CONF_HOUR_LIMIT, default=DEFAULT_HOUR_LIMIT): _number("kW", 100, 0.5, 1),
+            },
         )
