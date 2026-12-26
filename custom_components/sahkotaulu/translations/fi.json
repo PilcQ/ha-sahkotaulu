@@ -123,11 +123,13 @@
         "title": "Sähkön hinta",
         "data": {
           "price_source": "Mistä sähkön hinta haetaan?",
-          "price_seller": "Sähköyhtiö"
+          "price_seller": "Sähköyhtiö",
+          "price_month": "Sähkön kuukausimaksu"
         },
         "data_description": {
           "price_source": "Anna tässä vain sähkön hinta. Siirto ja sähkövero lisätään kohdassa Sähkön siirto ja vero.",
-          "price_seller": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se hae tai muuta hintaa. Voit jättää tyhjäksi."
+          "price_seller": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se hae tai muuta hintaa. Voit jättää tyhjäksi.",
+          "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa."
         }
       },
       "price_cozify": {

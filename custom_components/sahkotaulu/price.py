@@ -23,6 +23,7 @@ from .const import (
     CONF_PRICE_FIXED,
     CONF_PRICE_SOURCE,
     CONF_SELLER,
+    CONF_SELLER_MONTH,
     CONF_TAX,
     CONF_TRANSFER,
     CONF_TRANSFER_LOW,
@@ -185,6 +186,7 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         self.extra = float(entry.options.get(CONF_PRICE_EXTRA, 0)) / 100 if self.fixed is None else 0.0
         self.transfer = parse_transfer(entry.options)
         self.seller: str = entry.options.get(CONF_SELLER, "")
+        self.month = float(entry.options.get(CONF_SELLER_MONTH, 0))  # the fee of the seller
         self._reader = reader
         self._spot: bool | None = None  # the latest known choice in the reader
         interval = None if self.entity_id or self.fixed is not None else FETCH

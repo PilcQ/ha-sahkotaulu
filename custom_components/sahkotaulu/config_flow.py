@@ -40,6 +40,7 @@ from .const import (
     CONF_PRICE_SOURCE,
     CONF_ROLE,
     CONF_SELLER,
+    CONF_SELLER_MONTH,
     CONF_SMALLEST_NEW,
     CONF_SOURCE,
     CONF_TAX,
@@ -265,6 +266,11 @@ class SahkotauluOptionsFlow(OptionsFlow):
             return TextSelector()
         return SelectSelector(SelectSelectorConfig(options=finnish, custom_value=True, mode=SelectSelectorMode.DROPDOWN))
 
+    def _per_month(self) -> NumberSelector:
+        """Ask a monthly fee."""
+        currency = self.hass.config.currency
+        return _number("€" if currency == "EUR" else currency, 10000, 0.01)
+
     async def async_step_price(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask where the price comes from."""
         reader = self.config_entry.data[CONF_SOURCE] == SOURCE_COZIFY
@@ -282,6 +288,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
         fields = {
             probatio.Required(CONF_PRICE_SOURCE): select,
             probatio.Optional(CONF_SELLER): self._names(FINNISH_SELLERS),
+            probatio.Required(CONF_SELLER_MONTH, default=0): self._per_month(),
         }
         return self._form("price", fields, now)
 
@@ -328,15 +335,13 @@ class SahkotauluOptionsFlow(OptionsFlow):
     def _transfer(self, step: str, user_input: dict[str, Any] | None, *prices: str) -> ConfigFlowResult:
         if user_input is not None:
             return self._save(self._choice, user_input, {CONF_COMPANY: _name(user_input.get(CONF_COMPANY))})
-        currency = self.hass.config.currency
         finnish = self.hass.config.country == "FI"
-        month = _number("€" if currency == "EUR" else currency, 10000, 0.01)
         return self._form(
             step,
             {
                 probatio.Optional(CONF_COMPANY): self._names(FINNISH_COMPANIES),
                 **{probatio.Required(key): _number("c/kWh", 1000, 0.001) for key in prices},
-                probatio.Required(CONF_TRANSFER_MONTH, default=0): month,
+                probatio.Required(CONF_TRANSFER_MONTH, default=0): self._per_month(),
                 probatio.Required(CONF_TAX, default=0): _number("c/kWh", 100, 0.001),
             },
             {CONF_TAX: FINNISH_TAX if finnish else 0},

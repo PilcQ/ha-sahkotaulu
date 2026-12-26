@@ -63,6 +63,10 @@ Integraation asetuksissa on neljä kohtaa: **Sähkön hinta**, **Sähkön siirto
 
 Samalla voit antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita itse, jos yhtiötä ei ole listalla. Nimi näkyy korteissa sähkön hinnan vieressä, kun siirto on annettu, ja aina hinnan asetuksissa kortin rataskuvakkeen alla. Se ei hae hintaa eikä muuta sitä.
 
+Samaan paikkaan voit antaa **sähkön kuukausimaksun**, jos sopimuksessasi on sellainen. Kuitti näyttää sähkön ja siirron kuukausimaksut omassa kohdassaan. Ne eivät ole mukana päivän summassa eivätkä laitteiden hinnoissa.
+
+**Myyjän marginaali** kysytään seuraavassa ikkunassa, kun hinta tulee Cozify HANista tai sensorista. Lukijan omissa asetuksissa ei ole marginaalia, joten anna se tässä, jos sinulla on pörssisähkö. Jos olet kirjoittanut marginaalin jo mukaan lukijan kiinteään hintaan, jätä kohta nollaksi.
+
 **Sähkön siirto ja vero** kopioidaan verkkoyhtiön hinnastosta arvonlisäveroineen:
 
 - **Siirtoyhtiö:** valitse Suomen verkkoyhtiöiden luettelosta tai kirjoita nimi itse. Nimi näkyy korteissa, jotta muistat, kenen hinnasto on kyseessä. Se ei hae hintoja eikä muuta niitä.
