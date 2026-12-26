@@ -267,7 +267,17 @@ Paneelit peittävät kuormaa mittarilta: kun aurinko menee pilveen, verkko kanta
 
 Jos yhden vaiheen jännite on yli 253 V ja toisen alle 207 V kahdessa lukemassa, jännitekortti näyttää toimintaohjeet. Lisää kortin asetuksiin verkkoyhtiösi vikapalvelun numero. Raja on tämän integraation oma arvio.
 
-Kortit eivät korvaa sulaketta, suojalaitetta tai verkkoyhtiön valvontaa.
+Saat varoituksen myös puhelimeen, kun luot automaation [valmiista pohjasta](#automaatiot). Valitse sensori ja kaikkien kotona asuvien puhelimet, ja anna vikapalvelun numero. Kuva on hahmotelma, ja sen puhelinnumero on esimerkki.
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/nollavika.png" alt="Nollavikailmoitus lukitulla näytöllä ja avattuna: toimintaohjeet, Soita vikapalveluun ja Kuittaa" width="600">
+
+- **Kriittinen ilmoitus:** se on tarkoitettu kuulumaan myös äänettömällä. Salli iPhonessa kriittiset ilmoitukset Home Assistant -sovellukselle.
+- **Toistuu:** ilmoitus soi 2 minuutin välein, kunnes joku painaa **Kuittaa**, enintään tunnin. Yhden kuittaus lopettaa äänen kaikista puhelimista. Ohjeet tulevat vielä kerran ilman ääntä.
+- **Kuittaus lopettaa vain äänen.** Vaara ei ole ohi, ennen kuin verkkoyhtiö antaa luvan kytkeä sähköt.
+- **Kokeile:** valitse automaation valikosta **Suorita toiminnot**. Ilmoituksen alussa lukee KOKEILU, ja se soi enintään 3 kertaa. Soittopainike soittaa myös kokeilussa oikeaan numeroon.
+- Ilmoitus tarvitsee toimivan verkkoyhteyden. Jos netti tai Home Assistant on poikki, sitä ei tule.
+
+Kortit ja ilmoitukset eivät korvaa sulaketta, suojalaitetta tai verkkoyhtiön valvontaa.
 
 ## Sensorit
 
@@ -298,7 +308,7 @@ Sensori puuttuu, jos mittari ei anna sen tietoa.
 
 [![Tuo blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-sahkotaulu%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsahkotaulu%2Ftehohuippu_tulossa.yaml)
 
-Paina painiketta, tuo blueprint, luo siitä automaatio ja valitse sensori ja toiminnot.
+Paina painiketta, tuo blueprint, luo siitä automaatio ja valitse sensori ja toiminnot. Nollavian pohjassa toimintojen tilalla valitaan puhelimet, ja ilmoitus on valmiina.
 
 ## Tietolähde
 

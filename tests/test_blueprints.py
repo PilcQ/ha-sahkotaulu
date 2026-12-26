@@ -1,5 +1,6 @@
 """The blueprints inside Home Assistant."""
 
+import asyncio
 import re
 import shutil
 from pathlib import Path
@@ -71,7 +72,7 @@ APPLE, ANDROID, GONE = "Oma iPhone", "Galaxy A15", "Vanha puhelin"
 
 
 @pytest.fixture
-def phones(hass):
+async def phones(hass):
     """Two phones that can be notified and one that no longer can."""
     entry = MockConfigEntry(domain="mobile_app")
     entry.add_to_hass(hass)
@@ -84,7 +85,14 @@ def phones(hass):
         if name != GONE:
             er.async_get(hass).async_get_or_create("notify", "mobile_app", name, device_id=device.id, config_entry=entry)
             calls[name] = async_mock_service(hass, "notify", f"mobile_app_{slugify(name)}")
-    return ids, calls
+    yield ids, calls
+    await hass.services.async_call("automation", "turn_off", {"entity_id": "all"}, blocking=True)
+
+
+async def settle():
+    """Let the automation run. async_block_till_done would wait for its two minutes as well."""
+    for _ in range(100):
+        await asyncio.sleep(0)
 
 
 async def warn(hass, phones, **inputs):
@@ -96,12 +104,24 @@ async def warn(hass, phones, **inputs):
 
 async def state(hass, value):
     hass.states.async_set("binary_sensor.n", value)
-    await hass.async_block_till_done()
+    await settle()
 
 
 async def try_out(hass):
-    await hass.services.async_call("automation", "trigger", {"entity_id": "all"}, blocking=True)
-    await hass.async_block_till_done()
+    await hass.services.async_call("automation", "trigger", {"entity_id": "all"})
+    await settle()
+
+
+async def later(hass, freezer, minutes=2):
+    freezer.tick(minutes * 60 + 1)
+    async_fire_time_changed(hass)
+    await settle()
+
+
+async def acknowledge(hass, data):
+    """Press the last button of a notification."""
+    hass.bus.async_fire("mobile_app_notification_action", {"action": data["data"]["actions"][-1]["action"]})
+    await settle()
 
 
 async def test_neutral_fault(hass, blueprints, phones):
@@ -120,7 +140,10 @@ async def test_neutral_fault(hass, blueprints, phones):
     assert "3. Soita verkkoyhtiösi vikapalveluun. 0800 000 000\n4. " in apple["message"]
     assert "KOKEILU" not in str(apple)
     assert apple["data"]["push"]["sound"] == {"name": "default", "critical": 1, "volume": 1.0}
-    assert apple["data"]["actions"] == [{"action": "CALL", "title": "Soita vikapalveluun", "uri": "tel:0800000000"}]
+    assert apple["data"]["actions"] == [
+        {"action": "CALL", "title": "Soita vikapalveluun", "uri": "tel:0800000000"},
+        {"action": "SAHKOTAULU_KUITTAA", "title": "Kuittaa"},
+    ]
     assert android["data"]["actions"][0] | {"title": ""} == {
         "action": "URI",
         "title": "",
@@ -130,23 +153,76 @@ async def test_neutral_fault(hass, blueprints, phones):
     assert "push" not in android["data"]
 
 
-async def test_neutral_fault_trial(hass, blueprints, phones):
+async def test_neutral_fault_repeats_until_acknowledged(hass, blueprints, phones, freezer):
+    apple, android = phones[1].values()
+    own = await warn(hass, phones, phone_number="0800 000 000")
+    await state(hass, "on")
+    await later(hass, freezer)
+    # Power cut or the voltages back to normal: it still waits for somebody
+    await state(hass, "unavailable")
+    await later(hass, freezer)
+    assert len(apple) == len(android) == 3 and len(own) == 1
+    hass.bus.async_fire("mobile_app_notification_action", {"action": "SOMETHING_ELSE"})
+    await settle()
+    assert len(apple) == 3
+    await acknowledge(hass, apple[-1].data)
+    assert len(apple) == len(android) == 4
+    quiet = apple[-1].data
+    assert quiet["title"].startswith("Kuitattu") and "Vaara ei ole ohi" in quiet["message"]
+    assert "2. Katkaise" in quiet["message"] and "0800 000 000" in quiet["message"]
+    assert quiet["data"]["push"] == {"sound": "none"}
+    assert [button["action"] for button in quiet["data"]["actions"]] == ["CALL"]
+    assert "channel" not in android[-1].data["data"]
+    await later(hass, freezer)
+    assert len(apple) == 4
+    # A new fault warns again
+    await state(hass, "off")
+    await state(hass, "on")
+    assert len(apple) == 5 and "critical" in str(apple[-1].data)
+
+
+async def test_neutral_fault_ends_within_an_hour(hass, blueprints, phones, freezer):
+    apple = phones[1][APPLE]
+    await warn(hass, phones)
+    await state(hass, "on")
+    for _ in range(40):
+        await later(hass, freezer)
+    assert len(apple) == 30
+
+
+async def test_real_fault_during_a_trial(hass, blueprints, phones, freezer):
+    apple = phones[1][APPLE]
+    own = await warn(hass, phones)
+    await try_out(hass)
+    await state(hass, "on")
+    assert [call.data["title"][:7] for call in apple] == ["KOKEILU", "Mahdoll"] and len(own) == 1
+    await acknowledge(hass, apple[0].data)  # ends only the trial
+    assert apple[-1].data["title"] == "KOKEILU: kuittaus toimii"
+    await later(hass, freezer)
+    assert apple[-1].data["title"] == "Mahdollinen nollavika" and len(apple) == 4
+
+
+async def test_neutral_fault_trial(hass, blueprints, phones, freezer):
     calls = phones[1]
     own = await warn(hass, phones)
     await try_out(hass)
     first = calls[APPLE][0].data
     assert first["title"].startswith("KOKEILU") and first["message"].startswith("Tämä on kokeilu")
-    assert "Huomaa" not in first["message"] and "actions" not in first["data"]
+    assert "Huomaa" not in first["message"] and len(first["data"]["actions"]) == 1
+    for _ in range(5):
+        await later(hass, freezer)
+    assert len(calls[APPLE]) == 3
+    calls[APPLE].clear()
     await state(hass, "unavailable")
     await try_out(hass)
-    assert "sensorilla ei ole nyt tietoa" in calls[APPLE][1].data["message"]
+    assert "sensorilla ei ole nyt tietoa" in calls[APPLE][0].data["message"]
     assert not own
     await state(hass, "on")
     assert len(own) == 1
     # Run by hand during a fault: still a real warning, and a trial never replaces a real one
     await try_out(hass)
-    assert "KOKEILU" not in str(calls[APPLE][3].data)
-    assert first["data"]["tag"] != calls[APPLE][3].data["data"]["tag"]
+    assert "KOKEILU" not in str(calls[APPLE][2].data)
+    assert first["data"]["tag"] != calls[APPLE][2].data["data"]["tag"]
 
 
 @pytest.mark.parametrize("language", ["fi", "en"])
@@ -162,4 +238,4 @@ async def test_neutral_fault_says_what_the_card_says(hass, blueprints, phones, l
     assert data["title"] == said["neutral"]
     lines = data["message"].split("\n")
     assert said["neutralWhy"].endswith(lines[0])
-    assert lines[1:] == [f"{n}. {said[f'n{n}']}" for n in range(1, 6)]
+    assert lines[1:6] == [f"{n}. {said[f'n{n}']}" for n in range(1, 6)]
