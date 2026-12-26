@@ -54,7 +54,6 @@ FINNISH_SELLERS = [
     "Kokkolan Energia",
     "Korpelan Energia",
     "Kronoby Elverk",
-    "KSS Energia",
     "Kuoreveden Sähkö",
     "Köyliön-Säkylän Sähkö",
     "Lammaisten Energia",
