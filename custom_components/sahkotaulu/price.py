@@ -17,6 +17,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_COMPANY,
     CONF_PRICE_ENTITY,
     CONF_PRICE_EXTRA,
     CONF_PRICE_FIXED,
@@ -78,6 +79,7 @@ class Transfer:
     low: float = 0.0
     tax: float = 0.0
     month: float = 0.0
+    company: str = ""
 
     def at(self, when: float) -> float:
         """Transfer price at a moment. Dearer from 7 to 22, in the seasonal tariff only on winter days but Sunday."""
@@ -104,7 +106,7 @@ def parse_transfer(options: Mapping[str, Any]) -> Transfer | None:
     if (kind := options.get(CONF_TRANSFER)) not in TRANSFERS:
         return None
     high, low, tax = (float(options.get(key, 0)) / 100 for key in (CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW, CONF_TAX))
-    return Transfer(kind, high, low, tax, float(options.get(CONF_TRANSFER_MONTH, 0)))
+    return Transfer(kind, high, low, tax, float(options.get(CONF_TRANSFER_MONTH, 0)), options.get(CONF_COMPANY, ""))
 
 
 def _finite(value: Any) -> float | None:

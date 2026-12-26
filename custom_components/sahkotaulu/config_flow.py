@@ -24,6 +24,7 @@ from homeassistant.helpers.selector import (
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .const import (
+    CONF_COMPANY,
     CONF_CURRENT_PHASES,
     CONF_ENERGY_EXPORT,
     CONF_ENERGY_IMPORT,
@@ -47,6 +48,7 @@ from .const import (
     DEFAULT_FUSE,
     DEFAULT_HOUR_LIMIT,
     DOMAIN,
+    FINNISH_COMPANIES,
     FINNISH_TAX,
     PRICE_FIXED,
     PRICE_NONE,
@@ -304,19 +306,22 @@ class SahkotauluOptionsFlow(OptionsFlow):
 
     def _transfer(self, step: str, user_input: dict[str, Any] | None, *prices: str) -> ConfigFlowResult:
         if user_input is not None:
-            return self._save(self._choice, user_input)
+            # An emptied field is missing from the answer
+            company = user_input.get(CONF_COMPANY, "").strip()[:60]
+            return self._save(self._choice, user_input, {CONF_COMPANY: company})
         currency = self.hass.config.currency
-        month = _number(
-            f"{'€' if currency == 'EUR' else currency}/{'kk' if self.hass.config.language == 'fi' else 'month'}", 10000, 0.01
-        )
+        finnish = self.hass.config.country == "FI"
+        month = _number("€" if currency == "EUR" else currency, 10000, 0.01)
+        names = SelectSelectorConfig(options=FINNISH_COMPANIES, custom_value=True, mode=SelectSelectorMode.DROPDOWN)
         return self._form(
             step,
             {
+                probatio.Optional(CONF_COMPANY): SelectSelector(names) if finnish else TextSelector(),
                 **{probatio.Required(key): _number("c/kWh", 1000, 0.001) for key in prices},
                 probatio.Required(CONF_TRANSFER_MONTH, default=0): month,
                 probatio.Required(CONF_TAX, default=0): _number("c/kWh", 100, 0.001),
             },
-            {CONF_TAX: FINNISH_TAX if self.hass.config.country == "FI" else 0},
+            {CONF_TAX: FINNISH_TAX if finnish else 0},
         )
 
     async def async_step_transfer_general(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

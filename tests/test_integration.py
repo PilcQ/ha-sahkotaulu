@@ -214,10 +214,17 @@ async def test_transfer_in_settings(hass, reader, entry, freezer):
     suggested = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
     assert suggested["electricity_tax"] == 2.92
     hass.config_entries.options.async_abort(r["flow_id"])
-    prices = {"transfer_price": 5.11, "transfer_price_low": 3.12, "transfer_month": 38.03, "electricity_tax": 2.92}
+    prices = {
+        "transfer_company": " Oma Verkko Oy ",
+        "transfer_price": 5.11,
+        "transfer_price_low": 3.12,
+        "transfer_month": 38.03,
+        "electricity_tax": 2.92,
+    }
     await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "night"}, prices)
     move = state(hass, "transfer_price")
     assert float(move.state) == pytest.approx(0.0511)
+    assert move.attributes["company"] == "Oma Verkko Oy"
     assert move.attributes["electricity_tax"] == pytest.approx(0.0292) and move.attributes["month_fee"] == 38.03
     price = state(hass, "price")
     assert float(price.state) == pytest.approx(0.14 + 0.0511 + 0.0292)
@@ -229,6 +236,10 @@ async def test_transfer_in_settings(hass, reader, entry, freezer):
     await hass.async_block_till_done()
     assert float(state(hass, "transfer_price").state) == pytest.approx(0.0312)
     assert float(state(hass, "price").state) == pytest.approx(0.14 + 0.0312 + 0.0292)
+    assert "Oma Verkko" not in str(await async_get_config_entry_diagnostics(hass, entry))
+    del prices["transfer_company"]
+    await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "night"}, prices)
+    assert state(hass, "transfer_price").attributes["company"] == ""
     await options(hass, entry, {"next_step_id": "transfer"}, {"transfer_type": "none"})
     assert float(state(hass, "price").state) == pytest.approx(0.14)
 

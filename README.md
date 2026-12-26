@@ -47,6 +47,7 @@ Integraation asetuksissa on kolme kohtaa: **Sähkön hinta**, **Sähkön siirto 
 
 **Sähkön siirto ja vero** kopioidaan verkkoyhtiön hinnastosta arvonlisäveroineen:
 
+- **Siirtoyhtiö:** valitse Suomen verkkoyhtiöiden luettelosta tai kirjoita nimi itse. Nimi näkyy korteissa, jotta muistat, kenen hinnasto on kyseessä. Se ei hae hintoja eikä muuta niitä.
 - **Siirtotapa:** yleissiirto, yösiirto (päivä klo 7–22) tai kausisiirto (talvipäivä marras–maaliskuussa maanantaista lauantaihin klo 7–22).
 - **Siirron perusmaksu:** kuukausimaksu pääsulakkeen koon mukaan. Kuitti näyttää sen omana rivinään, eikä se nosta kilowattitunnin hintaa.
 - **Sähkövero:** verkkoyhtiö laskuttaa sen yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen (1.4.2026 alkaen), ja luku on kentässä valmiina.

@@ -170,11 +170,13 @@
         "title": "Yleissiirto",
         "description": "Kopioi luvut verkkoyhtiön hinnastosta, arvonlisävero mukana.",
         "data": {
+          "transfer_company": "Siirtoyhtiö",
           "transfer_price": "Siirtohinta",
-          "transfer_month": "Siirron perusmaksu",
+          "transfer_month": "Siirron perusmaksu kuukaudessa",
           "electricity_tax": "Sähkövero"
         },
         "data_description": {
+          "transfer_company": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se muuta hintoja. Voit jättää tyhjäksi.",
           "transfer_price": "Hinnastossa esimerkiksi Yleissiirto c/kWh.",
           "transfer_month": "Kuukausimaksu pääsulakkeen koon mukaan. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
           "electricity_tax": "Verkkoyhtiö laskuttaa veron yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen. Laita 0, jos vero on jo siirtohinnassa."
@@ -184,12 +186,14 @@
         "title": "Yösiirto",
         "description": "Kopioi luvut verkkoyhtiön hinnastosta, arvonlisävero mukana.",
         "data": {
+          "transfer_company": "Siirtoyhtiö",
           "transfer_price": "Siirtohinta päivällä",
           "transfer_price_low": "Siirtohinta yöllä",
-          "transfer_month": "Siirron perusmaksu",
+          "transfer_month": "Siirron perusmaksu kuukaudessa",
           "electricity_tax": "Sähkövero"
         },
         "data_description": {
+          "transfer_company": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se muuta hintoja. Voit jättää tyhjäksi.",
           "transfer_price": "Klo 7–22.",
           "transfer_price_low": "Klo 22–7.",
           "transfer_month": "Kuukausimaksu pääsulakkeen koon mukaan. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
@@ -200,12 +204,14 @@
         "title": "Kausisiirto",
         "description": "Kopioi luvut verkkoyhtiön hinnastosta, arvonlisävero mukana.",
         "data": {
+          "transfer_company": "Siirtoyhtiö",
           "transfer_price": "Siirtohinta talvipäivinä",
           "transfer_price_low": "Siirtohinta muulloin",
-          "transfer_month": "Siirron perusmaksu",
+          "transfer_month": "Siirron perusmaksu kuukaudessa",
           "electricity_tax": "Sähkövero"
         },
         "data_description": {
+          "transfer_company": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se muuta hintoja. Voit jättää tyhjäksi.",
           "transfer_price": "Marraskuusta maaliskuuhun maanantaista lauantaihin klo 7–22.",
           "transfer_price_low": "Kaikki muut ajat.",
           "transfer_month": "Kuukausimaksu pääsulakkeen koon mukaan. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",

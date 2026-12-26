@@ -170,11 +170,13 @@
         "title": "General transfer",
         "description": "Copy the figures from the price list of your network company, including VAT.",
         "data": {
+          "transfer_company": "Network company",
           "transfer_price": "Transfer price",
           "transfer_month": "Monthly transfer fee",
           "electricity_tax": "Electricity tax"
         },
         "data_description": {
+          "transfer_company": "Choose from the list or type the name. The cards show it, and it does not change the prices. You can leave it empty.",
           "transfer_price": "The price per kilowatt-hour.",
           "transfer_month": "Depends on the size of the main fuse. The receipt shows it on its own line, not in the price per kilowatt-hour.",
           "electricity_tax": "The network company usually bills the tax on top of the transfer price. For homes in Finland it is 2.92 c/kWh including VAT. Enter 0 if the transfer price already includes it."
@@ -184,12 +186,14 @@
         "title": "Night transfer",
         "description": "Copy the figures from the price list of your network company, including VAT.",
         "data": {
+          "transfer_company": "Network company",
           "transfer_price": "Transfer price in the day",
           "transfer_price_low": "Transfer price at night",
           "transfer_month": "Monthly transfer fee",
           "electricity_tax": "Electricity tax"
         },
         "data_description": {
+          "transfer_company": "Choose from the list or type the name. The cards show it, and it does not change the prices. You can leave it empty.",
           "transfer_price": "From 7 to 22.",
           "transfer_price_low": "From 22 to 7.",
           "transfer_month": "Depends on the size of the main fuse. The receipt shows it on its own line, not in the price per kilowatt-hour.",
@@ -200,12 +204,14 @@
         "title": "Seasonal transfer",
         "description": "Copy the figures from the price list of your network company, including VAT.",
         "data": {
+          "transfer_company": "Network company",
           "transfer_price": "Transfer price on winter days",
           "transfer_price_low": "Transfer price at other times",
           "transfer_month": "Monthly transfer fee",
           "electricity_tax": "Electricity tax"
         },
         "data_description": {
+          "transfer_company": "Choose from the list or type the name. The cards show it, and it does not change the prices. You can leave it empty.",
           "transfer_price": "From November to March, Monday to Saturday, from 7 to 22.",
           "transfer_price_low": "All other times.",
           "transfer_month": "Depends on the size of the main fuse. The receipt shows it on its own line, not in the price per kilowatt-hour.",

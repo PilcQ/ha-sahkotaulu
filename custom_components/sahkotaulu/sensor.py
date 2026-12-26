@@ -266,6 +266,7 @@ class TransferSensor(PriceSensor):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return what is billed with the transfer."""
         return {
+            "company": self._transfer.company,
             "kind": self._transfer.kind,
             "electricity_tax": round(self._transfer.tax, 6),
             "month_fee": self._transfer.month,
