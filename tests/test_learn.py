@@ -729,3 +729,78 @@ def test_running_unknown_load_is_moved_to_a_known_pump():
     home.run(60)
     assert pump.since is None
     assert len(pump.runs) == 2
+
+
+WASHER = (0.0, 1980.0, 0.0)
+
+
+@pytest.fixture
+def laundry():
+    """A kettle that is taught, and a washing machine like it that has a plug with a meter."""
+    home = Home()
+    home.plug = 2.0
+    home.learner.read = lambda part: home.plug
+    kettle = home.teach("Vedenkeitin", KETTLE)
+    home.on.remove(KETTLE)
+    home.run(120)
+    washer = home.learner.gather("Pesukone", {"sensor.plug": None})
+    home.run(60)
+    assert kettle.since is None and washer.since is None
+    return home, kettle, washer
+
+
+@pytest.mark.parametrize("lag", [-10, 0, 10, 20, 40])
+def test_own_meter_tells_two_alike_appliances_apart(laundry, lag):
+    """The heater of a washing machine is not taken for a kettle, also when its plug tells a little early or late."""
+    home, kettle, washer = laundry
+    runs, found = len(kettle.runs), len(home.learner.findings)
+    if lag < 0:
+        home.plug = 1982.0
+        home.run(-lag)
+    home.on.append(WASHER)
+    home.run(max(lag, 0))
+    home.plug = 1982.0
+    home.run(90)
+    assert kettle.since is None and washer.power == 1982
+    # The kettle is still recognised while the machine heats
+    home.on.append(KETTLE)
+    home.run(120)
+    assert kettle.since is not None
+    home.on.remove(KETTLE)
+    home.run(60)
+    assert kettle.since is None and len(kettle.runs) == runs + 1
+    home.on.remove(WASHER)
+    home.plug = 2.0
+    home.run(120)
+    assert kettle.since is None and len(kettle.runs) == runs + 1
+    assert len(home.learner.findings) == found
+
+
+def test_own_meter_and_another_appliance_at_the_same_moment(laundry):
+    home, kettle, _ = laundry
+    home.on += [WASHER, KETTLE]
+    home.plug = 1982.0
+    home.run(60)
+    assert kettle.since is not None
+    home.on.remove(WASHER)
+    home.plug = 2.0
+    home.run(60)
+    assert kettle.since is not None
+
+
+def test_plug_does_not_hide_a_kettle_that_came_first(laundry):
+    home, kettle, _ = laundry
+    home.on.append(KETTLE)
+    home.run(30)
+    home.on.append(WASHER)
+    home.plug = 1982.0
+    home.run(120)
+    assert kettle.since is not None
+
+
+def test_plug_that_goes_silent(laundry):
+    home, kettle, washer = laundry
+    home.plug = None
+    home.on.append(KETTLE)
+    home.run(60)
+    assert kettle.since is not None and washer.power == 0

@@ -43,6 +43,9 @@ SHORTEST_HEAT = 120.0  # and a shorter run is not its heating
 PAUSE = 600.0  # an appliance still runs when thermostats have kept its recognised parts off this long
 MIXED_PARTS = 8  # more recognised parts than this in one appliance are not combined with each other
 MIXED_MOST = 4  # how many parts may switch during one step
+PLUG_SEES = 45.0  # how long before a step the own meter of an appliance may have shown the change
+PLUG_LATE = 25.0  # a change that no step has explained by then may belong to a step that came first
+PLUG_FRESH = 60.0  # and how old that step may be
 IDLE = 2.0  # watts of an entity that count as being off
 TOGETHER = 0.7  # share of the runs of an unknown load during an appliance that hints at a part of it
 ASK_TIMES = 3  # how often and on how many days an unknown load must run before it is asked about
@@ -346,6 +349,60 @@ class Lesson:
         return self.watts is None and now - self.started > TEACH_TIME
 
 
+class Plug:
+    """The latest readings of an appliance that has a meter of its own, such as a plug."""
+
+    def __init__(self) -> None:
+        """Start without readings."""
+        self.seen: deque[tuple[float, float]] = deque()
+        self.phase: int | None = None  # learned from the steps
+
+    def add(self, now: float, power: float | None) -> None:
+        """Add a reading, and forget those that no step can belong to any more."""
+        if power is None:
+            self.seen.clear()
+            return
+        self.seen.append((now, power))
+        while len(self.seen) > 2 and now - self.seen[1][0] > PLUG_SEES:
+            self.seen.popleft()
+
+    @property
+    def change(self) -> float:
+        """How much the power has changed since the last explained step."""
+        return self.seen[-1][1] - self.seen[0][1] if self.seen else 0.0
+
+    @property
+    def since(self) -> float:
+        """When the change was first seen."""
+        start, change = self.seen[0][1], self.change
+        return next(when for when, power in self.seen if abs(power - start) >= 0.8 * abs(change))
+
+    def explained(self) -> None:
+        """Start again from the present power."""
+        while len(self.seen) > 1:
+            self.seen.popleft()
+
+    def rest(self, delta: Watts) -> Watts | None:
+        """Take the change out of a step. None when the step does not contain it."""
+        change = self.change
+        if abs(change) < SMALLEST / 2:
+            return None
+        slack = TOLERANCE * abs(change) + SLACK
+        fits = [n for n in range(3) if delta[n] * change > 0 and abs(delta[n]) >= abs(change) - slack]
+        if self.phase in fits:
+            fits = [self.phase]
+        if fits:
+            n = min(fits, key=lambda n: abs(delta[n] - change))
+            if len(fits) == 1:
+                self.phase = n
+            left = [w - change if k == n else w for k, w in enumerate(delta)]
+            a, b, c = (0.0 if abs(w) <= slack else w for w in left)
+            return (a, b, c)
+        if abs(sum(delta) - change) <= slack and all(w * change > 0 for w in delta):
+            return (0.0, 0.0, 0.0)  # a meter of three phases
+        return None
+
+
 class Learner:
     """Named appliances, findings to ask about and the lesson that is going on."""
 
@@ -358,6 +415,8 @@ class Learner:
         self._steps = StepDetector()
         self._loose: list[tuple[Step, Load]] = []  # latest rises that nothing explained
         self._last: float | None = None
+        self._plugs: dict[str, Plug] = {}
+        self._fresh: tuple[Step, list[Load]] | None = None  # the latest rise and what it switched on
 
     # Readings
 
@@ -365,10 +424,18 @@ class Learner:
         """Add a reading. Whole means that no production hides load. Returns whether something changed."""
         changed = self._count(now)
         step = self._steps.add(now, watts)
+        self._read_plugs(now)
+        if step is not None:
+            step = self._own_meters(step)
+        before = {load.id for load in (*self._leaves(), *self.findings) if load.since is not None}
         if step is not None and not step.sure:
             changed = self._mix(step) or self._together(step.time, step.delta) or changed
         elif step is not None:
             changed = (self._rise(step) if sum(step.delta) > 0 else self._fall(step)) or changed
+            if sum(step.delta) > 0:
+                on = [load for load in (*self._leaves(), *self.findings) if load.since is not None and load.id not in before]
+                self._fresh = (step, on)
+        changed = self._late_meter(now) or changed
         for load in (*self._leaves(), *self.findings):
             if load.since is None:
                 continue
@@ -391,6 +458,43 @@ class Learner:
 
     def _leaves(self) -> list[Load]:
         return [leaf for load in self.appliances for leaf in load.leaves]
+
+    def _read_plugs(self, now: float) -> None:
+        """Follow the appliances whose power is measured. A light with a given power is only an estimate."""
+        parts = [part for load in self.appliances for part in load.parts if part.entity and part.rated is None]
+        self._plugs = {part.id: self._plugs.get(part.id) or Plug() for part in parts}
+        for part in parts:
+            self._plugs[part.id].add(now, self.read(part))
+
+    def _own_meters(self, step: Step) -> Step | None:
+        """Take out of a step what the own meters of appliances explain. None when nothing is left to recognise."""
+        delta, found = step.delta, False
+        for plug in sorted(self._plugs.values(), key=lambda plug: -abs(plug.change)):
+            if (rest := plug.rest(delta)) is not None:
+                delta, found = rest, True
+                plug.explained()
+        if not found:
+            return step
+        return Step(step.time, delta, step.sure) if _largest(delta) >= SMALLEST else None
+
+    def _late_meter(self, now: float) -> bool:
+        """Correct a guess when the own meter of another appliance tells afterwards that the power was its."""
+        if self._fresh is None:
+            return False
+        step, loads = self._fresh
+        for plug in self._plugs.values():
+            if plug.change < SMALLEST or not PLUG_LATE <= now - plug.since <= PLUG_SEES:
+                continue
+            rest = plug.rest(step.delta)
+            if rest is None or _largest(rest) > 0 or not -SLACK <= plug.since - step.time <= PLUG_FRESH:
+                continue
+            for load in loads:
+                load.since = None
+            self.findings = [f for f in self.findings if f.runs or f.since is not None or f.hidden]
+            plug.explained()
+            self._fresh = None
+            return True
+        return False
 
     def _entities(self, load: Load, now: float) -> bool:
         """Read the parts that are entities. Returns whether one went on or off."""
