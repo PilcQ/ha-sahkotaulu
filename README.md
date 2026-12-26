@@ -12,7 +12,9 @@
 [![Stars](https://img.shields.io/github/stars/PilcQ/ha-sahkotaulu)](https://github.com/PilcQ/ha-sahkotaulu/stargazers)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
 
-Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtuu päälle. Se lukee Cozify HANia suoraan kotiverkosta. Myös mikä tahansa muu HAN-mittari tai laite käy, kunhan se pystyy tuomaan tiedot Home Assistantiin. **Kaikkien kolmen vaiheen tiedot tarvitaan.**
+Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtuu päälle. Se lukee Cozify HANia suoraan kotiverkosta. Myös mikä tahansa muu HAN-mittari tai laite käy, kunhan se pystyy tuomaan tiedot Home Assistantiin. **Kaikkien kolmen vaiheen tiedot tarvitaan.
+
+**Millä laitteilla tämä on testattu?** Integraatio on testattu Cozify HAN -lukijalla. Muita lukijoita, esimerkiksi HomeWizardia, ei ole vielä päästy kokeilemaan. Testikohteen sähkömittari on pihalla peltisessä sähkökaapissa, eikä WiFi kanna sinne laitteille, joihin ei saa lisäantennia tai Ethernet-kaapelia kaapin ulkopuolelle. Kokeilut jatkuvat kesällä, kun kaapin ovea voi pitää auki. Silloin HAN-porttia voi testata yksinkertaisemmillakin laitteilla.**
 
 *In English: a switchboard for Home Assistant. Reads a Cozify HAN locally, or any other HAN meter or device that can bring its data to Home Assistant. Data of all three phases is needed. The user interface is in Finnish and English.*
 
