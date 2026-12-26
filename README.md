@@ -265,7 +265,11 @@ Paneelit peittävät kuormaa mittarilta: kun aurinko menee pilveen, verkko kanta
 
 ### Mahdollinen nollavika
 
-Jos yhden vaiheen jännite on yli 253 V ja toisen alle 207 V kahdessa lukemassa, jännitekortti näyttää toimintaohjeet. Lisää kortin asetuksiin verkkoyhtiösi vikapalvelun numero. Raja on tämän integraation oma arvio.
+Jos yhden vaiheen jännite on yli 253 V ja toisen alle 207 V kahdessa lukemassa, jännitekortti muuttuu punaiseksi ja näyttää toimintaohjeet. Lisää kortin asetuksiin verkkoyhtiösi vikapalvelun numero. Raja on tämän integraation oma arvio.
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/punainen.png" alt="Punainen jännitekortti: mahdollinen nollavika, viisi toimintaohjetta ja vaiheiden jännitteet" width="320">
+
+Kortti muuttuu itsestään, kunhan jännitekortti on lisätty näkymääsi. Se palaa tavalliseksi, kun jännitteet ovat olleet kunnossa minuutin. Kuvan jännitteet ja puhelinnumero ovat esimerkkejä.
 
 Saat varoituksen myös puhelimeen, kun luot automaation [valmiista pohjasta](#automaatiot). Valitse sensori ja kaikkien kotona asuvien puhelimet, ja anna vikapalvelun numero. Kuva on hahmotelma, ja sen puhelinnumero on esimerkki.
 
@@ -275,7 +279,18 @@ Saat varoituksen myös puhelimeen, kun luot automaation [valmiista pohjasta](#au
 - **Toistuu:** ilmoitus soi 2 minuutin välein, kunnes joku painaa **Kuittaa**, enintään tunnin. Yhden kuittaus lopettaa äänen kaikista puhelimista. Ohjeet tulevat vielä kerran ilman ääntä.
 - **Kuittaus lopettaa vain äänen.** Vaara ei ole ohi, ennen kuin verkkoyhtiö antaa luvan kytkeä sähköt.
 - **Kokeile:** valitse automaation valikosta **Suorita toiminnot**. Ilmoituksen alussa lukee KOKEILU, ja se soi enintään 3 kertaa. Soittopainike soittaa myös kokeilussa oikeaan numeroon.
-- Ilmoitus tarvitsee toimivan verkkoyhteyden. Jos netti tai Home Assistant on poikki, sitä ei tule.
+
+Oikeassa viassa ja kokeilussa näkyy eri asioita:
+
+| Missä | Oikea vika | Kokeilu |
+|---|---|---|
+| Puhelin | Kriittinen ilmoitus ja ohjeet. Ilmoitus ei ole punainen. | Sama ilmoitus, alussa KOKEILU |
+| Jännitekortti | Muuttuu punaiseksi ja näyttää ohjeet | Ei muutu, koska jännitteet ovat kunnossa |
+| Home Assistantin ilmoitukset | Sama teksti kuin puhelimessa | Sama teksti, alussa KOKEILU |
+
+Kortin punainen väri voi siis hävitä, vaikka puhelin soi yhä. Noudata silloinkin ohjeita.
+
+Ilmoitus tarvitsee toimivan verkkoyhteyden. Jos netti tai Home Assistant on poikki, sitä ei tule.
 
 Kortit ja ilmoitukset eivät korvaa sulaketta, suojalaitetta tai verkkoyhtiön valvontaa.
 
