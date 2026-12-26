@@ -20,7 +20,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .appliances import ApplianceBook, unique_id
+from .appliances import ApplianceBook, icon_of, unique_id
 from .const import (
     CONF_CURRENT_PHASES,
     CONF_ENERGY_EXPORT,
@@ -326,21 +326,6 @@ class MonthPeakSensor(SahkotauluEntity, RestoreSensor):
         return {"hour_start": self._when.isoformat() if self._when else None}
 
 
-ICONS = {
-    "mdi:radiator": ("kiuas", "sauna"),
-    "mdi:water-boiler": ("varaaja", "lämminves", "water heater", "boiler"),
-    "mdi:heat-pump": ("lämpöpump", "heat pump"),
-    "mdi:stove": ("liesi", "uuni", "keittotaso", "cooker", "oven", "stove", "hob"),
-    "mdi:lightbulb-group": ("valais", "valot", "lamp", "light"),
-    "mdi:television": ("viihde", "entertain", "tv"),
-    "mdi:car-electric": ("auto", "lataus", "car", "charg"),
-    "mdi:kettle": ("keitin", "kettle"),
-    "mdi:dishwasher": ("astianpesu", "dishwasher"),
-    "mdi:washing-machine": ("pyykin", "pesukone", "washing"),
-    "mdi:tumble-dryer": ("kuivaus", "dryer"),
-}
-
-
 class ApplianceSensor(SahkotauluEntity, SensorEntity):
     """A value of an appliance that was recognised from the phase powers. It is an estimate."""
 
@@ -353,8 +338,6 @@ class ApplianceSensor(SahkotauluEntity, SensorEntity):
         self._attr_unique_id = unique_id(coordinator, load.id, self._kind)
         name = load.name or ""
         self._attr_translation_placeholders = {"name": name}
-        if self._kind == "power":
-            self._attr_icon = next((i for i, words in ICONS.items() if any(w in name.lower() for w in words)), None)
 
     async def async_added_to_hass(self) -> None:
         """Follow corrections too."""
@@ -375,6 +358,11 @@ class AppliancePower(ApplianceSensor):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.WATT
     _attr_suggested_display_precision = 0
+
+    @property
+    def icon(self) -> str | None:
+        """Return the icon, which the user may change in the card."""
+        return icon_of(self._load)
 
     @property
     def native_value(self) -> float:

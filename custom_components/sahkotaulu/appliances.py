@@ -53,6 +53,33 @@ async def async_forget_all(hass: HomeAssistant, entry_id: str) -> None:
     await _store(hass, entry_id).async_remove()
 
 
+ICONS = {
+    "mdi:radiator": ("kiuas", "sauna"),
+    "mdi:water-boiler": ("varaaja", "lämminves", "water heater", "boiler"),
+    "mdi:heat-pump": ("lämpöpump", "heat pump"),
+    "mdi:microwave": ("mikro", "microwave"),
+    "mdi:stove": ("liesi", "uuni", "keittotaso", "cooker", "oven", "stove", "hob"),
+    "mdi:lightbulb-group": ("valais", "valot", "lamp", "light"),
+    "mdi:television": ("viihde", "entertain", "tv"),
+    "mdi:car-electric": ("auto", "lataus", "car", "charg"),
+    "mdi:coffee-maker": ("kahvi", "coffee", "espresso"),
+    "mdi:kettle": ("keitin", "kettle"),
+    "mdi:dishwasher": ("astianpesu", "dishwasher"),
+    "mdi:washing-machine": ("pyykin", "pesukone", "washing"),
+    "mdi:hair-dryer": ("hius", "hair"),
+    "mdi:tumble-dryer": ("kuivaus", "dryer"),
+    "mdi:fridge": ("jääkaap", "pakast", "fridge", "freezer"),
+    "mdi:toaster-oven": ("paahdin", "toaster"),
+    "mdi:heating-coil": ("lattialämm", "floor heat"),
+}
+
+
+def icon_of(load: Load) -> str | None:
+    """Return the icon that the user chose, or one that fits the name."""
+    name = (load.name or "").lower()
+    return load.icon or next((icon for icon, words in ICONS.items() if any(word in name for word in words)), None)
+
+
 class ApplianceBook:
     """The learner of one meter with its storage and sensors."""
 
@@ -153,6 +180,8 @@ class ApplianceBook:
                 {
                     "id": load.id,
                     "name": load.name,
+                    "icon": icon_of(load),
+                    "own_icon": load.icon is not None,
                     "watts": load.watts,
                     "since": load.since,
                     "power": entity(load, "power"),
@@ -230,6 +259,7 @@ class ApplianceBook:
         parts: bool = False,
         to: str | None = None,
         entities: dict[str, float | None] | None = None,
+        icon: str | None = None,
     ) -> bool:
         """Do what the user asked. Return False when it is not possible."""
         learner = self.learner
@@ -283,6 +313,8 @@ class ApplianceBook:
             elif action == "rename" and name and known:
                 load.name = name
                 self.hass.config_entries.async_schedule_reload(self.coordinator.config_entry.entry_id)
+            elif action == "icon" and known:
+                load.icon = icon
             elif action == "wrong" and known:
                 learner.wrong(load)
             elif action == "forget" and load in learner.findings:
@@ -359,6 +391,7 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
                 "name",
                 "ignore",
                 "rename",
+                "icon",
                 "wrong",
                 "forget",
                 "add_parts",
@@ -371,6 +404,7 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         probatio.Optional("name"): NAME,
         probatio.Optional("parts", default=False): bool,
         probatio.Optional("to"): str,
+        probatio.Optional("icon"): cv.icon,
         probatio.Optional("entities"): {
             cv.entity_domain(["sensor", "light", "switch"]): probatio.Any(
                 None, probatio.All(probatio.Coerce(float), probatio.Range(min=1, max=30000))
@@ -385,7 +419,7 @@ def ws_act(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
     entry = _entry(hass, msg["device_id"])
     book = entry.runtime_data.book if entry and entry.state is ConfigEntryState.LOADED else None
     if book is None or not book.act(
-        msg["action"], msg.get("load_id"), msg.get("name"), msg["parts"], msg.get("to"), msg.get("entities")
+        msg["action"], msg.get("load_id"), msg.get("name"), msg["parts"], msg.get("to"), msg.get("entities"), msg.get("icon")
     ):
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Nothing to change")
         return

@@ -196,6 +196,7 @@ class Load:
     rated: float | None = None  # its power in watts when the entity only tells on or off
     measured: float | None = None  # its power now, None when not known
     drop: Watts | None = None  # the usual fall, when the power creeps during a run
+    icon: str | None = None  # the user chose it, otherwise it comes from the name
     paused: bool = False  # a thermostat probably keeps it off for a moment
 
     @property
@@ -316,6 +317,7 @@ class Load:
             "entity": self.entity,
             "rated": self.rated,
             "drop": self.drop and [round(w, 1) for w in self.drop],
+            "icon": self.icon,
         }
 
     @classmethod

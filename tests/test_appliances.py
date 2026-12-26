@@ -88,6 +88,30 @@ async def test_only_admin_changes(hass, device, hass_ws_client, hass_read_only_a
     assert (await act(client, device, "teach", name="Kiuas"))["error"]["code"] == "unauthorized"
 
 
+async def test_icon_comes_from_the_name_until_the_user_chooses(hass, entry, device, hass_ws_client):
+    """The sensor and the card show the same icon, and it is remembered."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry, "Kahvinkeitin")
+    await hass.async_block_till_done()
+
+    def shown():
+        load = entry.runtime_data.book.state()["appliances"][0]
+        assert hass.states.get(load["power"]).attributes["icon"] == load["icon"]
+        return load["icon"], load["own_icon"]
+
+    load_id = entry.runtime_data.learner.appliances[0].id
+    assert shown() == ("mdi:coffee-maker", False)
+    assert (await act(client, device, "icon", load_id=load_id, icon="mdi:pump"))["success"]
+    await hass.async_block_till_done()
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert shown() == ("mdi:pump", True)
+    assert not (await act(client, device, "icon", load_id=load_id, icon="pump"))["success"]
+    assert (await act(client, device, "icon", load_id=load_id))["success"]
+    await hass.async_block_till_done()
+    assert shown() == ("mdi:coffee-maker", False)
+
+
 async def test_diagnostics_have_no_names(hass, entry, device, hass_ws_client):
     """The names that the user gave stay at home."""
     await teach(await hass_ws_client(hass), device, entry, "Matin huone")

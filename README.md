@@ -106,7 +106,25 @@ Aluksi yhtään laitetta ei tunneta. Mittari näkee vain koko talon, mutta kun i
 
 ![Laitteen opettaminen](docs/opetus.png)
 
-1. Lisää Laitteet-kortti ja paina **Opeta laite**.
+> [!IMPORTANT]
+> **Kahta samanlaista laitetta samalla vaiheella voi olla vaikea erottaa toisistaan.** Mittari näkee vain tehon ja vaiheen, ei laitetta.
+
+Esimerkki: kun kahvinkeitin käynnistyy, mittari näkee "vaihe L2, +1,1 kW". Kun mikro käynnistyy, mittari voi nähdä aivan saman.
+
+| Toinen laite | Kahvinkeitin: L2, 1,1 kW | Erottuuko? |
+|---|---|---|
+| Mikro: L2, 1,1 kW | sama vaihe, sama teho | **Ei varmasti** |
+| Mikro: L1, 1,1 kW | eri vaihe | Kyllä |
+| Vedenkeitin: L2, 2,0 kW | eri teho | Kyllä |
+| Mikro mittaavassa pistorasiassa | oma mittari kertoo | Kyllä |
+
+Kortti varoittaa tällaisista laitteista. Kun jompikumpi käy, rivillä lukee esimerkiksi "Voi olla myös Mikro".
+
+![Varoitus laitteista, jotka voivat sekoittua](docs/sekoittuvat.png)
+
+**Näin opetat laitteen**
+
+1. Lisää Laitteet-kortti ja paina **Opeta laite**. Kun laitteita on jo opetettu, paina ensin plus-kuvaketta **Lisää**.
 2. Valitse laite ja varmista, että se on pois päältä.
 3. Käynnistä laite kolmen minuutin kuluessa ja hyväksy hyppy, jonka kortti näyttää.
 
@@ -114,9 +132,17 @@ Lisäksi Sähkötaulu kysyy kuormista, jotka toistuvat eri päivinä tai monta k
 
 ![Kysymys ja tunnistetut laitteet](docs/laitteet.png)
 
+#### Laitelista ja kuvakkeet
+
+Listassa näkyvät riveinä laitteet, jotka ovat päällä tai tauolla, sekä 10 minuutin ajan ne, jotka juuri sammuivat. Muut lepäävät laitteet ovat kuvakkeina niiden alla. Napauta kuvaketta, niin näet laitteen tiedot ja painikkeet.
+
+![Laitelista, avattu laite ja kuvakkeen valinta](docs/lista.png)
+
+Kuvake tulee laitteen nimen perusteella. Voit vaihtaa sen: avaa laite, paina **Vaihda kuvake** ja valitse listasta. **Valitse nimen perusteella** palauttaa automaattisen kuvakkeen.
+
 #### Osat ja ryhmät
 
-Laitteessa voi olla osia, esimerkiksi lieden levyt, ja ryhmässä voi olla vaikka kodin koko valaistus. Kortilla näkyy yksi rivi, jonka alta osat saa auki, ja koko ryhmällä on yhteinen teho ja energia.
+Uusi laite ja ryhmä lisätään plus-kuvakkeesta **Lisää**. Laitteessa voi olla osia, esimerkiksi lieden levyt, ja ryhmässä voi olla vaikka kodin koko valaistus. Kortilla näkyy yksi rivi, jonka alta osat saa auki, ja koko ryhmällä on yhteinen teho ja energia.
 
 ![Liesi ja valaistus osineen](docs/ryhmat.png)
 
@@ -151,7 +177,7 @@ Mittari näkee vain tehon, ei laitetta. Jos kaksi laitetta ottaa saman tehon sam
 
 **Estä sama jatkossa**, jos oikealla laitteella on mittaava pistorasia tai muu tehosensori
 
-1. Paina **Luo ryhmä**, kirjoita nimi, esimerkiksi Pesukone, ja paina **Jatka**.
+1. Paina plus-kuvaketta **Lisää** ja sitten **Luo ryhmä**. Kirjoita nimi, esimerkiksi Pesukone, ja paina **Jatka**.
 2. Paina **Valitse Home Assistantista** ja valitse laitteen tehosensori (kuvassa 3).
 3. Paina **Lisää 1** (kuvassa 4).
 

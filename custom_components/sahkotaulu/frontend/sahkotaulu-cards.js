@@ -23,7 +23,7 @@
       group: "Luo ryhmä", groupName: "Ryhmän nimi", lights: "Valaistus", media: "Viihdelaitteet", heat: "Lämmitys", addPart: "Lisää osia", addTo: "Lisää osia: {a}", byMeter: "Opeta osat yksi kerrallaan", byMeterHow: "Kytke ne päälle vuorotellen. Sopii isoille kuormille, kuten lieden levyille.", byEntity: "Valitse Home Assistantista", byEntityHow: "Mittaavat pistorasiat, valot ja kytkimet.", byMove: "Siirrä opetettu laite tähän", byMoveHow: "Laitteen omat sensorit ja historia poistuvat.", whichMove: "Mikä laite siirretään?",
       find: "Hae nimellä", pickParts: "Valitse osat", noneHere: "Sopivia valoja, kytkimiä tai tehosensoreita ei ole.", watts: "Teho yhtä valoa tai kytkintä kohti (W)", wattsHow: "Kytkin ja valo eivät kerro tehoaan. Himmennys lasketaan arviona.", addN: "Lisää {n}", meas: "mitattu", isPart: "Onko tämä osa laitetta {a}?", yesPart: "Kyllä, {a}", orPart: "Tai osa laitteesta", sameAs: "Sama laite kuin", orNew: "Tai uusi laite",
       stove: "Liesi tai uuni", kettle: "Vedenkeitin", dish: "Astianpesukone", wash: "Pyykinpesukone", dryer: "Kuivausrumpu", min: "min", h: "h",
-      running: "Käy", pausing: "Tauolla", roomOn: "vapaana, tiukin vaihe {p}", roomMax: "vapaana enintään, tiukin vaihe {p}", sells: "myy", resting: "Lepää", near: "lähellä rajaa", overWord: "yli rajan",
+      running: "Käy", pausing: "Tauolla", roomOn: "vapaana, tiukin vaihe {p}", roomMax: "vapaana enintään, tiukin vaihe {p}", sells: "myy", resting: "Lepää", twins: "{a} voivat sekoittua", twinsWhy: "Mittari näkee vain tehon ja vaiheen, ei laitetta. Nämä näyttävät siitä samalta, joten kortti voi näyttää väärän nimen.", twinsHow: "Varma keino: laita toinen mittaavaan pistorasiaan ja lisää se ryhmäksi plus-kuvakkeesta.", maybe: "Voi olla myös {a}", onePart: "yksi osa: {a}", changeIcon: "Vaihda kuvake", iconFor: "Kuvake: {a}", autoIcon: "Valitse nimen perusteella", noneOn: "Mikään opetettu laite ei ole nyt päällä.", stopped: "Sammui {a} sitten", lastRun: "Viimeksi {d} klo {t}", plus: "Lisää", plusWhat: "Mitä lisätään?", newHow: "Laite, joka kuluttaa paljon. Kytket sen päälle, kun kortti pyytää.", groupHow: "Monta osaa, valoja tai laite, jolla on oma mittari.", near: "lähellä rajaa", overWord: "yli rajan",
       overload: "Ylikuorma: {p} on ollut yli pääsulakkeen koon ainakin minuutin. Sammuta jokin sen kuormista.", brief: "{p} on hetken yli pääsulakkeen koon. Lyhyt ylitys on tavallinen, kun moottori käynnistyy.",
       sunStops: "Luku varautuu siihen, että oma tuotanto loppuu.", sunOver: "Jos oma tuotanto loppuu, {p} ylittää pääsulakkeen {a} ampeerilla.", hidden: "Oma tuotanto voi peittää kuormaa, eikä sen vaiheita tiedetä. Tilaa voi olla vähemmän.",
       pick: "Valitse laitteet, jotka haluat päälle yhtä aikaa, ja näe, mitä vaiheita ne kuormittavat.", fitsAll: "Mahtuu", fitsBarely: "Mahtuu niukasti", fitsNot: "Ei mahdu", fitsMaybe: "Mahtuu ehkä", leaves: "Tiukimmalle vaiheelle {p} jää {a} A.", exceedsBy: "{p} ylittyisi {a} ampeerilla.", fullNow: "Nyt on jo täyttä. {p} ylittyisi {a} ampeerilla.",
@@ -68,7 +68,7 @@
       group: "Create a group", groupName: "Name of the group", lights: "Lighting", media: "Entertainment", heat: "Heating", addPart: "Add parts", addTo: "Add parts: {a}", byMeter: "Teach the parts one by one", byMeterHow: "Switch them on in turn. Good for large loads, such as the plates of a cooker.", byEntity: "Choose from Home Assistant", byEntityHow: "Measuring plugs, lights and switches.", byMove: "Move a taught appliance here", byMoveHow: "The appliance's own sensors and history are removed.", whichMove: "Which appliance is moved?",
       find: "Search by name", pickParts: "Choose the parts", noneHere: "There are no suitable lights, switches or power sensors.", watts: "Power of one light or switch (W)", wattsHow: "A switch and a light do not tell their power. Dimming is estimated.", addN: "Add {n}", meas: "measured", isPart: "Is this a part of {a}?", yesPart: "Yes, {a}", orPart: "Or a part of", sameAs: "The same appliance as", orNew: "Or a new appliance",
       stove: "Cooker or oven", kettle: "Kettle", dish: "Dishwasher", wash: "Washing machine", dryer: "Tumble dryer", min: "min", h: "h",
-      running: "Running", pausing: "Pausing", roomOn: "free on the tightest phase, {p}", roomMax: "free at most, tightest phase {p}", sells: "selling", resting: "Resting", near: "near the limit", overWord: "over the limit",
+      running: "Running", pausing: "Pausing", roomOn: "free on the tightest phase, {p}", roomMax: "free at most, tightest phase {p}", sells: "selling", resting: "Resting", twins: "{a} can be mixed up", twinsWhy: "The meter sees only the power and the phase, not the appliance. These look the same to it, so the card may show the wrong name.", twinsHow: "The sure way: put one of them in a metering plug and add it as a group with the plus icon.", maybe: "May also be {a}", onePart: "one part: {a}", changeIcon: "Change the icon", iconFor: "Icon: {a}", autoIcon: "Choose by the name", noneOn: "No taught appliance is on now.", stopped: "Stopped {a} ago", lastRun: "Last run {d} at {t}", plus: "Add", plusWhat: "What do you want to add?", newHow: "An appliance that uses a lot. You switch it on when the card asks.", groupHow: "Many parts, lights, or an appliance with its own meter.", near: "near the limit", overWord: "over the limit",
       overload: "Overload: {p} has been above the main fuse for at least a minute. Switch off one of its loads.", brief: "{p} is briefly above the main fuse. A short peak is normal when a motor starts.",
       sunStops: "The figure allows for your own production stopping.", sunOver: "If your own production stops, {p} exceeds the main fuse by {a} A.", hidden: "Your own production may hide load and its phases are not known. There may be less room.",
       pick: "Choose the appliances you want on at the same time and see which phases they load.", fitsAll: "Fits", fitsBarely: "Barely fits", fitsNot: "Does not fit", fitsMaybe: "May fit", leaves: "{a} A is left on the tightest phase, {p}.", exceedsBy: "{p} would be over by {a} A.", fullNow: "It is already full. {p} would be over by {a} A.",
@@ -116,7 +116,7 @@
     .strip i{position:absolute;inset:0 auto 0 0;background:var(--load);transition:width .4s,left .4s}.strip i.add{background:var(--buy)}.near .strip i:not(.add){background:linear-gradient(90deg,var(--load) 0 var(--edge),var(--warn) var(--edge))}.sells .strip i{background:var(--sell)!important}.over .strip i{background:var(--bad)!important}.over b,.over em{color:var(--bad)}
     .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:22px}
     .rail button{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 10px;align-items:center;align-content:center;min-height:56px;box-sizing:border-box;background:var(--soft);border-radius:var(--ha-border-radius-lg,12px);padding:8px 10px;line-height:1.35;overflow-wrap:anywhere}
-    .rail ha-state-icon{grid-row:1/3}.rail ha-state-icon,.item ha-state-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;--tile:var(--state-inactive-color,#9e9e9e);color:var(--tile);background:color-mix(in srgb,var(--tile) 20%,transparent)}.on ha-state-icon{--tile:var(--state-active-color,#ffc107)!important}.rail b{font-weight:500}.rail span{font-size:var(--ha-font-size-s,12px)}
+    .rail ha-state-icon{grid-row:1/3}.rail ha-state-icon,.item ha-state-icon,.idle ha-state-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;--tile:var(--state-inactive-color,#9e9e9e);color:var(--tile);background:color-mix(in srgb,var(--tile) 20%,transparent)}.on ha-state-icon{--tile:var(--state-active-color,#ffc107)!important}.rail b{font-weight:500}.rail span{font-size:var(--ha-font-size-s,12px)}
     .loads{display:grid;margin-top:20px}.loads button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;padding:6px 0;line-height:1.35}.loads button[disabled]{cursor:default}.loads .dim{display:block}.loads button>span:last-child{text-align:right;color:var(--secondary-text-color)}.loads button>span.bad:last-child{color:var(--bad)}
     .tick{width:20px;height:20px;border-radius:4px;border:2px solid var(--secondary-text-color);box-sizing:border-box;display:grid;place-items:center}[aria-pressed=true] .tick{background:var(--accent);border-color:var(--accent)}[aria-pressed=true] .tick::after{content:"";width:5px;height:9px;border:solid var(--text-primary-color,#fff);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}[disabled] .tick{border-style:dotted}
     ha-button{display:block;width:100%;min-height:40px;margin-top:8px}ha-button:not(:defined){box-sizing:border-box;min-height:40px;padding:9px 16px;text-align:center;border-radius:9999px;background:var(--soft);font-weight:500;cursor:pointer}ha-button.go:not(:defined){background:var(--accent);color:var(--text-primary-color,#fff)}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 8px}
@@ -124,6 +124,11 @@
     input{font:inherit;color:inherit;width:100%;box-sizing:border-box;height:48px;font-size:16px;border-radius:var(--ha-border-radius-md,8px);border:1px solid var(--divider-color);background:var(--soft);padding:0 14px}input:focus{outline:2px solid var(--accent);outline-offset:-1px}
     .ask{border-bottom:1px solid var(--divider-color);padding-bottom:16px;margin-bottom:8px}.ask .big{margin-top:8px}.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;line-height:1.35}.item>span:last-child{text-align:right}.item .off{color:var(--secondary-text-color)}.lane{padding:10px 0 12px;width:100%;display:block}.lane .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;line-height:1.35;overflow-wrap:anywhere}.lane .top>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.track{display:block;position:relative;height:14px;margin-top:8px;border-radius:4px;overflow:hidden;background:var(--soft)}.lined{display:block;position:relative}.days{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px 12px;align-items:center;margin:14px 0 18px}.days .track{margin-top:0}.days .hours{grid-column:2;margin-top:-2px}.lined.today .track{background:linear-gradient(90deg,var(--soft) var(--n),color-mix(in srgb,var(--soft) 32%,transparent) var(--n))}.lined.today::after{content:"";position:absolute;left:min(calc(var(--n) + 1.5px),calc(100% - 2px));top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--primary-text-color)}.track i{position:absolute;top:0;bottom:0;min-width:3px;background:var(--c)}.hours b{position:absolute;top:0;transform:translateX(-50%);padding:0 7px;border-radius:9px;background:var(--primary-text-color);color:var(--card-background-color,#fff);font-weight:500;white-space:nowrap}.hours{position:relative;min-height:1.4em;display:grid;grid-template-columns:repeat(4,1fr);font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color);margin-top:4px}
     .shares{display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden;margin:4px 0 8px}.shares i{background:var(--c);min-width:2px}.kind{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:baseline;margin-top:14px;font-weight:500}.split{margin-top:16px}.who{display:block;font-size:.85em}.split h4{margin:0 0 8px;font-size:inherit;font-weight:500}.split h4{display:flex;align-items:center;justify-content:space-between;gap:8px}.gear{width:44px;height:44px;margin:-10px -12px -10px 0;display:grid;place-items:center;color:var(--secondary-text-color);flex:none}.check{margin-top:12px;padding:10px 12px 12px;border-radius:8px;background:var(--soft)}.check div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:4px 0}.check ha-button{display:block;margin-top:8px}.split .kind{margin-top:6px;font-weight:400;overflow-wrap:anywhere}.split .kind span:last-child{font-variant-numeric:tabular-nums}.kind::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c);align-self:center}.pager{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:8px;font-weight:500}.pager button{height:44px;text-align:center;font-size:24px;line-height:1}.pager button[disabled]{opacity:.3;cursor:default}
+    .item.waits ha-state-icon{background:none;box-shadow:inset 0 0 0 2px var(--tile)}.rest{border-top:1px solid var(--divider-color);margin-top:12px;padding-top:12px}.rest h4{margin:0 0 10px;font-size:inherit;font-weight:500;color:var(--secondary-text-color)}.rest h4 span{font-weight:400}
+    .idle{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));grid-auto-flow:dense;gap:12px 4px}.idle>button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;text-align:center;font-size:var(--ha-font-size-s,12px);line-height:1.25}.idle>button>span{max-width:100%;overflow-wrap:break-word}.idle ha-state-icon,.idle ha-icon{width:44px;height:44px;flex:none}.idle [aria-expanded=true] ha-state-icon{background:var(--accent);color:var(--text-primary-color,#fff)}
+    .twins{margin-top:16px;padding:4px 12px;border-radius:var(--ha-border-radius-lg,12px);border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}.twins>button{display:grid;grid-template-columns:auto minmax(0,1fr) 24px;gap:10px;align-items:center;width:100%;min-height:48px;line-height:1.35}.twins b{font-weight:500}.twins ha-icon{color:var(--secondary-text-color)}.twins p{margin:8px 0}.pair{display:flex}.pair ha-state-icon{width:32px;height:32px;--mdc-icon-size:20px;border-radius:50%;display:grid;place-items:center;color:var(--secondary-text-color);background:var(--card-background-color,#fff);border:1px solid var(--warn);box-sizing:border-box}.pair ha-state-icon+ha-state-icon{margin-left:-8px}.maybe{font-weight:500}.item:has(.maybe){padding:6px 0}
+    .pics{margin:16px 0 12px}.pics ha-icon{color:var(--secondary-text-color);background:var(--soft)!important}.pics [aria-pressed=true] ha-icon{background:var(--accent)!important;color:var(--text-primary-color,#fff)}
+    .idle .plus{color:var(--accent)}.idle ha-icon{border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent)}.panel{grid-column:1/-1;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);padding:12px}.panel b{font-weight:500}.panel p{margin:2px 0 8px}.panel .parts{margin-left:0}
     .more{padding-bottom:12px}[hidden]{display:none!important}
     .parts{margin:0 0 4px 48px}.parts button,.found{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:44px;line-height:1.35;overflow-wrap:anywhere}.parts .on,.found .on{font-weight:500}.ways button{display:block;width:100%;min-height:56px;padding:10px 14px;margin-top:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft)}.ways .dim{display:block}.scroll{max-height:320px;overflow:auto;margin:8px 0 14px}.scroll.loads button{width:100%}
     .danger{background:#b3161b;color:#fff;margin:-16px;padding:16px;flex:1}.danger h3{font-size:24px;line-height:1.2}.danger ol{margin:16px 0;padding:0 0 0 24px;line-height:1.4}.danger li{padding:5px 0 5px 4px}.danger a{color:#fff;font-weight:700}.danger .volts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-variant-numeric:tabular-nums}.danger p.small{font-size:14px}
@@ -142,7 +147,7 @@
     .two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px}.two h3{font-size:14px;margin:22px 0 6px;display:flex;justify-content:space-between;gap:12px}.two h3 span{font-weight:400;color:var(--secondary-text-color);text-align:right;font-variant-numeric:tabular-nums}.plot{position:relative}.plot text{font-size:12px;fill:var(--secondary-text-color);paint-order:stroke;stroke:var(--ha-card-background,var(--card-background-color,#fff));stroke-width:3px;stroke-linejoin:round}.plot text.s{fill:var(--primary-text-color);font-weight:500}.plot text.bare{stroke:none}.plot svg{overflow:visible}.day{touch-action:pan-y;cursor:crosshair}
     .week{position:absolute;inset:0 0 0 28px;display:grid;grid-template-columns:repeat(7,1fr)}.week button{border-radius:8px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.key i{display:inline-block;margin-right:6px;vertical-align:middle;background:var(--buy)}
     @container (min-width:640px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@container (max-width:250px){.tiles{grid-template-columns:minmax(0,1fr)}}
-    @media(hover:hover){.chips button:hover,.rail button:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}}.chips button:active,.rail button:active,.item:active,.loads button:active{opacity:.7}
+    @media(hover:hover){.chips button:hover,.rail button:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}}.chips button:active,.rail button:active,.item:active,.idle>button:active,.loads button:active{opacity:.7}
     @container (max-width:240px){.row{grid-template-columns:minmax(0,1fr);gap:2px;overflow-wrap:anywhere}.row span:last-child{text-align:left}.split .kind{gap:6px}}
     @container (max-width:240px){.v{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0 14px}.v>span:nth-child(2){grid-row:2;grid-column:1/-1}.scale{margin:0}.big{font-size:32px}.phase em{display:block;margin:0}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}`;
@@ -341,6 +346,7 @@
       for (const icon of this.shadowRoot.querySelectorAll("ha-state-icon")) {
         icon.hass = this._hass;
         icon.stateObj = this._hass.states[icon.dataset.i];
+        if (icon.dataset.icon) icon.icon = icon.dataset.icon;
       }
       this.after?.();
     }
@@ -766,6 +772,11 @@
   }
 
   const GROUPS = ["lights", "media", "heat"];
+  /** Ready icons for appliances, with their names in Finnish and English. */
+  const PICTURES = [["coffee-maker", "Kahvinkeitin", "Coffee maker"], ["kettle", "Vedenkeitin", "Kettle"], ["microwave", "Mikro", "Microwave"], ["stove", "Liesi tai uuni", "Cooker or oven"], ["toaster-oven", "Paahdin", "Toaster"], ["fridge", "Jääkaappi", "Fridge"], ["dishwasher", "Astianpesukone", "Dishwasher"], ["washing-machine", "Pyykinpesukone", "Washing machine"], ["tumble-dryer", "Kuivausrumpu", "Tumble dryer"], ["iron", "Silitysrauta", "Iron"], ["hair-dryer", "Hiustenkuivaaja", "Hair dryer"], ["robot-vacuum", "Imuri", "Vacuum"], ["radiator", "Kiuas tai patteri", "Sauna heater or radiator"], ["hot-tub", "Palju", "Hot tub"], ["shower", "Suihku", "Shower"], ["water-boiler", "Lämminvesivaraaja", "Water heater"], ["heat-pump", "Lämpöpumppu", "Heat pump"], ["air-conditioner", "Ilmalämpöpumppu", "Air conditioner"], ["heating-coil", "Lattialämmitys", "Floor heating"], ["fan", "Tuuletin", "Fan"], ["pump", "Pumppu", "Pump"], ["car-electric", "Sähköauto", "Electric car"], ["engine", "Moottorinlämmitin", "Engine heater"], ["ev-station", "Latausasema", "Charging station"], ["lightbulb-group", "Valot", "Lights"], ["television", "Televisio", "Television"], ["desktop-tower-monitor", "Tietokone", "Computer"], ["server", "Palvelin", "Server"], ["saw-blade", "Saha", "Saw"], ["tools", "Työkalut", "Tools"], ["greenhouse", "Kasvihuone", "Greenhouse"], ["power-socket-eu", "Pistorasia", "Socket"]];
+  const RECENT = 600000; // an appliance that has just stopped stays in the list for ten minutes
+  /** Soft hyphens before a consonant and a vowel, as Finnish divides words, so that a long name fits under an icon. */
+  const hyphenate = (name) => name.replace(/[a-zåäö]{10,}/gi, (word) => word.replace(/(?<=.{3})(?=[bcdfghjklmnpqrstvwxz][aeiouyåäö].{2})/gi, "\u00AD"));
   const NAMES = ["sauna", "pump", "water", "stove", "car", "kettle", "dish", "wash", "dryer"];
   class Appliances extends Base {
     static key = "appl";
@@ -777,6 +788,7 @@
     disconnectedCallback() { this.leave(); }
     leave() {
       this._subscribed = null;
+      clearInterval(this._clock);
       this._unsub?.then((stop) => stop()).catch(() => {});
       this._unsub = null;
     }
@@ -787,6 +799,8 @@
       this._subscribed = device;
       this._unsub = this._hass.connection.subscribeMessage((data) => { this._data = data; this.paint(); }, { type: "sahkotaulu/appliances/subscribe", device_id: device });
       this._unsub.catch(() => { this._subscribed = null; });
+      // The minutes go on, and an appliance leaves the list, also when nothing new comes from the meter
+      this._clock = setInterval(() => { if (!this._view && !this._data?.lesson && this._tab !== "past" && this._data?.appliances.some((a) => this.shows(a) || this._listed?.has(a.id))) this.paint(); }, 30000);
     }
     async send(action, more = {}) {
       this._error = false;
@@ -801,10 +815,11 @@
     /** Buttons say what to do as "command" or "command:id". */
     act(what) {
       const [cmd, arg] = what.split(/:(.*)/s), view = this._view;
-      if (cmd === "new" || cmd === "other" || cmd === "rename" || cmd === "group" || cmd === "add" || cmd === "move") { this._view = { cmd, id: arg }; this._drafts = {}; }
+      if (cmd === "new" || cmd === "plus" || cmd === "icons" || cmd === "other" || cmd === "rename" || cmd === "group" || cmd === "add" || cmd === "move") { this._view = { cmd, id: arg }; this._drafts = {}; }
       else if (cmd === "entities") { this._view = { cmd, id: arg, name: view.name, picked: new Set() }; this._drafts = {}; }
       else if (cmd === "toggle") { const p = view.picked; if (!p.delete(arg)) p.add(arg); }
       else if (cmd === "gather") return this.gather();
+      else if (cmd === "twins") this._twins = this._twins === arg ? null : arg;
       else if (cmd === "tab") this._tab = arg;
       else if (cmd === "day") this._offset = Math.min(0, Math.max(-7, (this._offset || 0) + Number(arg)));
       else if (cmd === "lane") { this._lane = this._lane === arg ? null : arg; this._view = null; }
@@ -819,6 +834,7 @@
       else if (cmd === "same") return this.send("merge", { load_id: view.id, to: arg });
       else if (cmd === "from") return this.send("join", { load_id: arg, to: view.id });
       else if (cmd === "ispart") { const q = this._data.questions[0]; return this.send("join", { load_id: q.id, to: q.part_of.id }); }
+      else if (cmd === "icon") return this.send("icon", { load_id: view.id, ...(arg ? { icon: arg } : {}) });
       else if (cmd === "again") return this.send("teach", { name: this._data.lesson.name });
       else if (cmd === "guess") { const q = this._data.questions[0]; return this.send("name", { load_id: q.id, name: this.t(q.guess) }); }
       else return this.send(cmd, arg ? { load_id: arg } : {});
@@ -993,15 +1009,73 @@
       if (q.part_of) return `<div class="ask"><h3>${this.t("foundNew")}</h3><b class="big">${this.kilo(q.watts)}</b><p>${this.history(q)}</p>${this.latest(q)}<p style="font-weight:500">${esc(this.t("isPart", { a: q.part_of.name }))}</p>${this.button("ispart", this.t("yesPart", { a: q.part_of.name }), "go")}<div class="duo">${this.button(`other:${q.id}`, this.t("otherOne"))}${this.button(`ignore:${q.id}`, this.t("dunno"))}</div></div>`;
       return `<div class="ask"><h3>${this.t("foundNew")}</h3><b class="big">${this.kilo(q.watts)}</b><p>${this.history(q)}</p>${this.latest(q)}<p style="font-weight:500">${this.t("what")}</p>${q.guess ? this.button("guess", this.t(q.guess), "go") : ""}<div class="duo">${this.button(`other:${q.id}`, this.t(q.guess ? "otherOne" : "go"), q.guess ? "" : "go")}${this.button(`ignore:${q.id}`, this.t("dunno"))}</div></div>`;
     }
+    /** What to add: an appliance to teach or a group. */
+    adder() {
+      const way = (what, name, how, first = "") => `<button data-h="${what}" ${first}>${this.t(name)}<span class="dim">${this.t(how)}</span></button>`;
+      return `<h3>${this.t("plusWhat")}</h3><div class="ways" style="margin-top:12px">${way("new", "teach", "newHow", "data-first")}${way("group", "group", "groupHow")}</div>${this.button("back", this.t("back"))}`;
+    }
+    icons() {
+      const a = this._data.appliances.find((x) => x.id === this._view.id), fi = lang(this._hass) === "fi";
+      if (!a) return this.button("back", this.t("back"));
+      const chosen = Math.max(0, PICTURES.findIndex(([icon]) => a.icon === `mdi:${icon}`));
+      return `<h3>${esc(this.t("iconFor", { a: a.name }))}</h3><div class="idle pics">${PICTURES.map(([icon, finnish, english], i) => `<button data-h="icon:mdi:${icon}" aria-pressed="${a.icon === `mdi:${icon}`}" ${i === chosen ? "data-first" : ""}><ha-icon icon="mdi:${icon}"></ha-icon><span>${esc(hyphenate(fi ? finnish : english))}</span></button>`).join("")}</div>${a.own_icon ? this.button("icon", this.t("autoIcon")) : ""}${this.button("back", this.t("back"))}`;
+    }
+    /** Appliances that the meter cannot tell apart, as groups of two or more. */
+    alike() {
+      const all = this._data.appliances, groups = [];
+      for (const a of all.filter((x) => x.similar)) {
+        const pair = [a, all.find((x) => x !== a && x.name === a.similar)].filter(Boolean), old = groups.filter((g) => pair.some((x) => g.has(x)));
+        const whole = new Set([...pair, ...old.flatMap((g) => [...g])]);
+        for (const g of old) groups.splice(groups.indexOf(g), 1);
+        if (whole.size > 1) groups.push(whole);
+      }
+      return groups.map((g) => [...g].sort((a, b) => a.name.localeCompare(b.name)));
+    }
+    /** A clear warning for each such group, with the appliances themselves as the example. */
+    twins() {
+      const sum = (x) => x.watts.reduce((a, b) => a + b, 0);
+      const load = (x) => `${this.names(this.phasesOf(x.watts))}, ${this.t("about", { a: `${this.fmt(sum(x) / 1000)} kW` })}`;
+      return this.alike().map((g) => {
+        const id = g[0].id, open = this._twins === id, plain = g.find((a) => !a.parts.length);
+        const what = (a) => {
+          const parts = a.parts.filter((x) => !x.entity);
+          if (!parts.length) return load(a);
+          const near = plain ? parts.reduce((x, y) => (Math.abs(sum(y) - sum(plain)) < Math.abs(sum(x) - sum(plain)) ? y : x)) : parts[0];
+          return this.t("onePart", { a: load(near) });
+        };
+        const icon = (a) => `<ha-state-icon data-i="${esc(a.power || "")}" data-icon="${esc(a.icon || "")}"></ha-state-icon>`;
+        const more = open ? `${g.map((a) => `<div class="row"><span>${esc(a.name)}</span><span>${esc(what(a))}</span></div>`).join("")}<p>${this.t("twinsWhy")}</p><p>${this.t("twinsHow")}</p>` : "";
+        return `<div class="twins"><button data-h="twins:${id}" aria-expanded="${open}"><span class="pair">${g.slice(0, 3).map(icon).join("")}</span><b>${esc(this.t("twins", { a: this.names(g.map((a) => a.name)) }))}</b><ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button>${more}</div>`;
+      }).join("");
+    }
+    /** When an appliance last stopped, in milliseconds. */
+    ended(a) { return Math.max(0, ...a.runs.map(([start, length]) => (start + length) * 1000)); }
+    /** Whether an appliance has a row of its own: it runs, pauses or has just stopped. */
+    shows(a) { return !!a.since || a.paused || Date.now() - this.ended(a) < RECENT; }
+    sub(a) {
+      const many = a.parts.length, now = a.estimated ? this.t("about", { a: this.watt(a.now) }) : this.watt(a.now);
+      return many ? `${many > 1 ? this.t("partsN", { n: many }) : this.t("part1")}${a.now >= 1 ? `, ${now}` : ""}` : `${this.names(this.phasesOf(a.watts))}, ${this.t("about", { a: `${this.fmt(a.watts.reduce((x, y) => x + y, 0) / 1000)} kW` })}`;
+    }
+    more(a, admin) {
+      const many = a.parts.length, sure = this._view?.cmd === "sure" && this._view.id === a.id;
+      const edit = admin ? `${this.button(`add:${a.id}`, this.t("addPart"))}${a.since && (!many || a.parts.some((p) => !p.entity)) ? this.button(`wrong:${a.id}`, this.t("wasNot")) : ""}${this.button(`rename:${a.id}`, this.t("rename"))}${this.button(`icons:${a.id}`, this.t("changeIcon"))}${this.button(`${sure ? "forget" : "sure"}:${a.id}`, this.t(sure ? "forgetSure" : "forget"))}` : "";
+      return `${many ? this.partList(a, admin) : ""}${a.similar ? `<p style="margin:0 0 4px" class="dim">${esc(this.t("mixes", { a: a.similar }))}</p>` : ""}<div class="duo">${a.power ? `<ha-button appearance="filled" variant="brand" data-e="${esc(a.power)}">${this.t("details")}</ha-button>` : ""}${edit}</div>`;
+    }
+    /** The resting appliances as icons with names. The opened one tells more under its own line of icons. */
+    idle(list, admin) {
+      const icon = (a) => {
+        const open = this._open === a.id, end = this.ended(a), p = this.local(end), day = end >= this.midnight(0) ? this.t("today") : end >= this.midnight(-1) ? this.t("yesterday") : this.dateText(end);
+        const last = end ? `. ${this.t("lastRun", { d: day.toLowerCase(), t: this.timeText(p.hour, p.minute) })}` : "";
+        const panel = open ? `<div class="panel"><b>${esc(a.name)}</b><p class="dim">${this.sub(a)}${last}</p>${this.more(a, admin)}</div>` : "";
+        return `<button data-h="open:${a.id}" aria-expanded="${open}" title="${esc(a.name)}" aria-label="${esc(`${a.name}, ${this.t("resting")}`)}"><ha-state-icon data-i="${esc(a.power || "")}" data-icon="${esc(a.icon || "")}"></ha-state-icon><span>${esc(hyphenate(a.name))}</span></button>${panel}`;
+      };
+      const plus = admin ? `<button class="plus" data-h="plus"><ha-icon icon="mdi:plus"></ha-icon><span>${this.t("plus")}</span></button>` : "";
+      return `<div class="rest">${list.length ? `<h4>${this.t("resting")} <span>${list.length}</span></h4>` : ""}<div class="idle">${list.map(icon).join("")}${plus}</div></div>`;
+    }
     item(a, admin) {
-      const w = a.watts.reduce((x, y) => x + y, 0), open = this._open === a.id, many = a.parts.length;
-      const now = a.estimated ? this.t("about", { a: this.watt(a.now) }) : this.watt(a.now);
-      const sub = many ? `${many > 1 ? this.t("partsN", { n: many }) : this.t("part1")}${a.now >= 1 ? `, ${now}` : ""}` : `${this.names(this.phasesOf(a.watts))}, ${this.t("about", { a: `${this.fmt(w / 1000)} kW` })}`;
-      const row = `<button class="item ${a.since || a.paused ? "on" : ""}" data-h="open:${a.id}" aria-expanded="${open}"><ha-state-icon data-i="${esc(a.power || "")}"></ha-state-icon><span>${esc(a.name)}<br><span class="dim">${sub}</span></span><span class="${a.since || a.paused ? "" : "off"}">${this.t(a.paused ? "pausing" : a.since ? "running" : "resting")}</span></button>`;
-      if (!open) return row;
-      const sure = this._view?.cmd === "sure" && this._view.id === a.id;
-      const edit = admin ? `${this.button(`add:${a.id}`, this.t("addPart"))}${a.since && (!many || a.parts.some((p) => !p.entity)) ? this.button(`wrong:${a.id}`, this.t("wasNot")) : ""}${this.button(`rename:${a.id}`, this.t("rename"))}${this.button(`${sure ? "forget" : "sure"}:${a.id}`, this.t(sure ? "forgetSure" : "forget"))}` : "";
-      return `${row}<div class="more">${many ? this.partList(a, admin) : ""}${a.similar ? `<p style="margin:0 0 4px" class="dim">${esc(this.t("mixes", { a: a.similar }))}</p>` : ""}<div class="duo">${a.power ? `<ha-button appearance="filled" variant="brand" data-e="${esc(a.power)}">${this.t("details")}</ha-button>` : ""}${edit}</div></div>`;
+      const open = this._open === a.id, on = a.since || a.paused, state = a.paused ? this.t("pausing") : a.since ? this.t("running") : this.t("stopped", { a: this.span((Date.now() - this.ended(a)) / 1000) });
+      const long = a.since && !a.paused ? `, ${this.span(Date.now() / 1000 - a.since)}` : "";
+      return `<button class="item ${on ? "on" : ""} ${a.paused ? "waits" : ""}" data-h="open:${a.id}" aria-expanded="${open}"><ha-state-icon data-i="${esc(a.power || "")}" data-icon="${esc(a.icon || "")}"></ha-state-icon><span>${esc(a.name)}<br><span class="dim">${this.sub(a)}${long}</span>${a.similar && a.since && !a.parts.length ? `<br><span class="maybe">${esc(this.t("maybe", { a: a.similar }))}</span>` : ""}</span><span class="${on ? "" : "off"}">${state}</span></button>${open ? `<div class="more">${this.more(a, admin)}</div>` : ""}`;
     }
     body() {
       const d = this._data, admin = !!this._hass.user?.is_admin;
@@ -1009,12 +1083,16 @@
       if (d === null) return `<p class="dim">${this.t("noLearn")}</p>`;
       const failed = this._error ? `<p class="bad" role="alert">${this.t("actFailed")}</p>` : "";
       if (admin && d.lesson) return (d.lesson.parts ? this.round(d.lesson) : this.lesson(d.lesson)) + failed;
-      if (admin && this._view && this._view.cmd !== "sure") return ({ entities: () => this.picker(), add: () => this.ways(), move: () => this.mover() }[this._view.cmd] || (() => this.chooser()))() + failed;
+      if (admin && this._view && this._view.cmd !== "sure") return ({ entities: () => this.picker(), add: () => this.ways(), move: () => this.mover(), plus: () => this.adder(), icons: () => this.icons() }[this._view.cmd] || (() => this.chooser()))() + failed;
       const tabs = `<div class="tabs">${[["now", "nowTab"], ["past", "pastTab"]].map(([k, name]) => `<button data-h="tab:${k}" aria-pressed="${k === (this._tab || "now")}">${this.t(name)}</button>`).join("")}</div>`;
       if (this._tab === "past") return tabs + this.past() + failed;
       const ask = admin && d.questions.length ? this.question(d.questions[0]) : "";
-      const list = d.appliances.length ? `<div>${[...d.appliances].sort((a, b) => !!b.since - !!a.since || a.name.localeCompare(b.name)).map((a) => this.item(a, admin)).join("")}</div>` : ask ? "" : `<h3>${this.t("nothing")}</h3><p>${this.t("nothingHow")}</p>`;
-      return `${tabs}${ask}${list}${admin ? `<div style="margin-top:8px">${this.button("new", this.t("teach"), ask ? "" : "go")}${this.button("group", this.t("group"))}</div>` : `<p class="dim">${this.t("adminOnly")}</p>`}${failed}${d.appliances.length ? `<p class="dim">${this.t("estimate")}</p>` : ""}`;
+      const known = d.appliances.length, rank = (a) => (a.since && !a.paused ? 0 : a.since || a.paused ? 1 : 2);
+      const sorted = [...d.appliances].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)), rows = sorted.filter((a) => this.shows(a));
+      this._listed = new Set(rows.map((a) => a.id));
+      const list = known ? `${rows.length ? `<div>${rows.map((a) => this.item(a, admin)).join("")}</div>` : `<p>${this.t("noneOn")}</p>`}${this.idle(sorted.filter((a) => !this._listed.has(a.id)).sort((a, b) => a.name.localeCompare(b.name)), admin)}${this.twins()}` : ask ? "" : `<h3>${this.t("nothing")}</h3><p>${this.t("nothingHow")}</p>`;
+      const buttons = known ? "" : `<div style="margin-top:8px">${this.button("new", this.t("teach"), ask ? "" : "go")}${this.button("group", this.t("group"))}</div>`;
+      return `${tabs}${ask}${list}${admin ? buttons : `<p class="dim">${this.t("adminOnly")}</p>`}${failed}${known ? `<p class="dim">${this.t("estimate")}</p>` : ""}`;
     }
     paint() {
       this._drafts ??= {};
