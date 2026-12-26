@@ -246,11 +246,16 @@ async def test_transfer_in_settings(hass, reader, entry, freezer):
 
 async def test_price_source_in_settings(hass, reader, entry):
     await setup(hass, entry)
-    await options(hass, entry, {"next_step_id": "price"}, {"price_source": "fixed"}, {"price_fixed": 8.5})
+    hass.config.country = "FI"
+    source = {"price_source": "fixed", "price_seller": " Oma Sähkö Oy "}
+    await options(hass, entry, {"next_step_id": "price"}, source, {"price_fixed": 8.5})
+    assert state(hass, "price").attributes["company"] == "Oma Sähkö Oy"
+    assert "Oma Sähkö" not in str(await async_get_config_entry_diagnostics(hass, entry))
     assert float(state(hass, "price").state) == pytest.approx(0.085)
     hass.states.async_set("sensor.price", "3", {"unit_of_measurement": "c/kWh"})
     sensor = {"price_entity": "sensor.price", "price_extra": 0.5}
     await options(hass, entry, {"next_step_id": "price"}, {"price_source": "sensor"}, sensor)
+    assert state(hass, "price").attributes["company"] == ""
     assert float(state(hass, "price").state) == pytest.approx(0.035)
     await options(hass, entry, {"next_step_id": "price"}, {"price_source": "cozify"}, {"price_extra": 0})
     assert float(state(hass, "price").state) == pytest.approx(0.14)

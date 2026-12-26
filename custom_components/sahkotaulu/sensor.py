@@ -241,7 +241,7 @@ class PriceSensor(SahkotauluEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the known price slots, and what the price is made of."""
         prices = self._prices
-        return {"slots": prices.slots, "origin": prices.origin, "margin": round(prices.extra, 6)}
+        return {"slots": prices.slots, "origin": prices.origin, "margin": round(prices.extra, 6), "company": prices.seller}
 
 
 class TransferSensor(PriceSensor):

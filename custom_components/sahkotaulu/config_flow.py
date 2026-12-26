@@ -39,6 +39,7 @@ from .const import (
     CONF_PRICE_FIXED,
     CONF_PRICE_SOURCE,
     CONF_ROLE,
+    CONF_SELLER,
     CONF_SMALLEST_NEW,
     CONF_SOURCE,
     CONF_TAX,
@@ -52,6 +53,7 @@ from .const import (
     DEFAULT_SMALLEST_NEW,
     DOMAIN,
     FINNISH_COMPANIES,
+    FINNISH_SELLERS,
     FINNISH_TAX,
     PRICE_FIXED,
     PRICE_NONE,
@@ -229,6 +231,11 @@ def _number(unit: str, most: float, step: float, least: float = 0) -> NumberSele
     )
 
 
+def _name(value: str | None) -> str:
+    """Tidy a name that the user gave. An emptied field is missing from the answer."""
+    return (value or "").strip()[:60]
+
+
 class SahkotauluOptionsFlow(OptionsFlow):
     """Price of electricity, transfer, main fuse, hourly power limit and new appliances."""
 
@@ -252,21 +259,31 @@ class SahkotauluOptionsFlow(OptionsFlow):
         schema = self.add_suggested_values_to_schema(probatio.Schema(fields), values)
         return self.async_show_form(step_id=step, data_schema=schema)
 
+    def _names(self, finnish: list[str]) -> SelectSelector | TextSelector:
+        """Ask a company. In Finland there is a list, and any other name can be typed."""
+        if self.hass.config.country != "FI":
+            return TextSelector()
+        return SelectSelector(SelectSelectorConfig(options=finnish, custom_value=True, mode=SelectSelectorMode.DROPDOWN))
+
     async def async_step_price(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask where the price comes from."""
         reader = self.config_entry.data[CONF_SOURCE] == SOURCE_COZIFY
         if user_input is not None:
-            self._choice = user_input
+            self._choice = {**user_input, CONF_SELLER: _name(user_input.get(CONF_SELLER))}
             source = user_input[CONF_PRICE_SOURCE]
             if source == PRICE_NONE:
-                return self._save(user_input)
+                return self._save(self._choice)
             return await getattr(self, f"async_step_price_{source}")()
         sources = [*([PRICE_READER] if reader else []), PRICE_FIXED, PRICE_SENSOR, *([] if reader else [PRICE_NONE])]
         select = SelectSelector(
             SelectSelectorConfig(options=sources, translation_key=CONF_PRICE_SOURCE, mode=SelectSelectorMode.LIST)
         )
         now = {CONF_PRICE_SOURCE: price_source(self.config_entry.options, reader)}
-        return self._form("price", {probatio.Required(CONF_PRICE_SOURCE): select}, now)
+        fields = {
+            probatio.Required(CONF_PRICE_SOURCE): select,
+            probatio.Optional(CONF_SELLER): self._names(FINNISH_SELLERS),
+        }
+        return self._form("price", fields, now)
 
     async def async_step_price_cozify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the margin that the seller adds to the price of the reader."""
@@ -310,17 +327,14 @@ class SahkotauluOptionsFlow(OptionsFlow):
 
     def _transfer(self, step: str, user_input: dict[str, Any] | None, *prices: str) -> ConfigFlowResult:
         if user_input is not None:
-            # An emptied field is missing from the answer
-            company = user_input.get(CONF_COMPANY, "").strip()[:60]
-            return self._save(self._choice, user_input, {CONF_COMPANY: company})
+            return self._save(self._choice, user_input, {CONF_COMPANY: _name(user_input.get(CONF_COMPANY))})
         currency = self.hass.config.currency
         finnish = self.hass.config.country == "FI"
         month = _number("€" if currency == "EUR" else currency, 10000, 0.01)
-        names = SelectSelectorConfig(options=FINNISH_COMPANIES, custom_value=True, mode=SelectSelectorMode.DROPDOWN)
         return self._form(
             step,
             {
-                probatio.Optional(CONF_COMPANY): SelectSelector(names) if finnish else TextSelector(),
+                probatio.Optional(CONF_COMPANY): self._names(FINNISH_COMPANIES),
                 **{probatio.Required(key): _number("c/kWh", 1000, 0.001) for key in prices},
                 probatio.Required(CONF_TRANSFER_MONTH, default=0): month,
                 probatio.Required(CONF_TAX, default=0): _number("c/kWh", 100, 0.001),

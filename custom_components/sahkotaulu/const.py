@@ -30,6 +30,55 @@ PRICE_SENSOR = "sensor"
 CONF_PRICE_FIXED = "price_fixed"
 CONF_PRICE_ENTITY = "price_entity"
 CONF_PRICE_EXTRA = "price_extra"
+CONF_SELLER = "price_seller"
+
+# Companies that sell electricity to homes in Finland, from the open data of eSett and price comparisons, December 2026.
+# Any other name can be typed.
+FINNISH_SELLERS = [
+    "Aalto Energia",
+    "Alajärven Sähkö",
+    "Cheap Energy Finland",
+    "Esse Elektro-Kraft",
+    "Fortum",
+    "Greenely",
+    "Hehku Energia",
+    "Helen",
+    "Herrfors",
+    "Iin Energia",
+    "Imatran Seudun Sähkö",
+    "Jylhän Sähköosuuskunta",
+    "Keravan Energia",
+    "Keuruun Sähkö",
+    "Koillis-Satakunnan Sähkö",
+    "Kokkolan Energia",
+    "Korpelan Energia",
+    "Kronoby Elverk",
+    "KSS Energia",
+    "Kuoreveden Sähkö",
+    "Köyliön-Säkylän Sähkö",
+    "Lammaisten Energia",
+    "Lankosken Sähkö",
+    "Lehtimäen Sähkö",
+    "Lännen Omavoima",
+    "Nordic Green Energy",
+    "Nurmijärven Sähkö",
+    "Nykarleby Kraftverk",
+    "Oomi",
+    "Paneliankosken Voima",
+    "Parikkalan Valo",
+    "Pohjois-Karjalan Sähkö",
+    "Porvoon Energia",
+    "Raaseporin Energia",
+    "Sallila Energia",
+    "Seinäjoen Energia",
+    "Turku Energia",
+    "Vaasan Sähkö",
+    "Vattenfall",
+    "Vetelin Energia",
+    "Vihreä Älyenergia",
+    "Vimpelin Voima",
+    "Äänekosken Energia",
+]
 
 # What the network company charges on top of it
 CONF_TRANSFER = "transfer_type"

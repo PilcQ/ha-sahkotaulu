@@ -122,10 +122,12 @@
       "price": {
         "title": "Sähkön hinta",
         "data": {
-          "price_source": "Mistä sähkön hinta haetaan?"
+          "price_source": "Mistä sähkön hinta haetaan?",
+          "price_seller": "Sähköyhtiö"
         },
         "data_description": {
-          "price_source": "Anna tässä vain sähkön hinta. Siirto ja sähkövero lisätään kohdassa Sähkön siirto ja vero."
+          "price_source": "Anna tässä vain sähkön hinta. Siirto ja sähkövero lisätään kohdassa Sähkön siirto ja vero.",
+          "price_seller": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se hae tai muuta hintaa. Voit jättää tyhjäksi."
         }
       },
       "price_cozify": {

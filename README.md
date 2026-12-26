@@ -61,6 +61,8 @@ Integraation asetuksissa on neljä kohtaa: **Sähkön hinta**, **Sähkön siirto
 - **Kiinteä hinta:** kirjoitat sähkösopimuksen hinnan itse.
 - **Muu hintasensori:** esimerkiksi Nord Pool. Yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh.
 
+Samalla voit antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita itse, jos yhtiötä ei ole listalla. Nimi näkyy korteissa sähkön hinnan vieressä, kun siirto on annettu, ja aina hinnan asetuksissa kortin rataskuvakkeen alla. Se ei hae hintaa eikä muuta sitä.
+
 **Sähkön siirto ja vero** kopioidaan verkkoyhtiön hinnastosta arvonlisäveroineen:
 
 - **Siirtoyhtiö:** valitse Suomen verkkoyhtiöiden luettelosta tai kirjoita nimi itse. Nimi näkyy korteissa, jotta muistat, kenen hinnasto on kyseessä. Se ei hae hintoja eikä muuta niitä.

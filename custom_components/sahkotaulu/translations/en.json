@@ -122,10 +122,12 @@
       "price": {
         "title": "Price of electricity",
         "data": {
-          "price_source": "Where does the price of electricity come from?"
+          "price_source": "Where does the price of electricity come from?",
+          "price_seller": "Electricity company"
         },
         "data_description": {
-          "price_source": "Give only the price of electricity here. Transfer and electricity tax have their own place in the settings."
+          "price_source": "Give only the price of electricity here. Transfer and electricity tax have their own place in the settings.",
+          "price_seller": "Choose from the list or type the name. The cards show it, and it does not fetch or change the price. You can leave it empty."
         }
       },
       "price_cozify": {
