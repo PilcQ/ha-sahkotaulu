@@ -302,6 +302,8 @@ Kuva on hahmotelma, ja sen yhtiö ja numero ovat esimerkkejä.
 
 #### Oikea vika ja kokeilu
 
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kokeilu.png" alt="Kokeile hälytystä: kortti kysyy vahvistuksen ja muuttuu sitten punaiseksi, yläreunassa lukee KOKEILU" width="600">
+
 | Missä | Oikea vika | Kokeilu |
 |---|---|---|
 | Puhelin | Kriittinen ilmoitus ja ohjeet. Ilmoitus ei ole punainen. | Sama ilmoitus, alussa KOKEILU |
