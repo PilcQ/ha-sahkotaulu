@@ -18,6 +18,10 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_COMPANY,
+    CONF_FIXED_FROM,
+    CONF_FIXED_MARGIN,
+    CONF_FIXED_NEXT,
+    CONF_FIXED_OTHER,
     CONF_PRICE_ENTITY,
     CONF_PRICE_EXTRA,
     CONF_PRICE_FIXED,
@@ -92,6 +96,51 @@ class Transfer:
         if self.kind == TRANSFER_SEASON:
             dear = dear and local.month in (11, 12, 1, 2, 3) and local.weekday() < 6
         return self.high if dear else self.low
+
+
+@dataclass(frozen=True, slots=True)
+class FixedPrice:
+    """The price of a contract in cents, as the parts of the bill, and the energy price that comes next."""
+
+    energy: float
+    margin: float = 0.0
+    other: float = 0.0
+    coming: float | None = None
+    day: str | None = None
+
+    @classmethod
+    def from_options(cls, options: Mapping[str, Any]) -> FixedPrice:
+        """Read the options. Those from before the parts have only one price."""
+        energy, margin, other = (
+            float(options.get(key) or 0) for key in (CONF_PRICE_FIXED, CONF_FIXED_MARGIN, CONF_FIXED_OTHER)
+        )
+        return cls(energy, margin, other, options.get(CONF_FIXED_NEXT), options.get(CONF_FIXED_FROM))
+
+    @property
+    def begins(self) -> float | None:
+        """When the next price begins, at midnight in the time zone of Home Assistant."""
+        day = dt_util.parse_date(self.day) if self.day and self.coming is not None else None
+        return None if day is None else dt_util.start_of_local_day(day).timestamp()
+
+    def at(self, when: float) -> float:
+        """Price of a kilowatt-hour in whole currency units at a moment."""
+        begins = self.begins
+        energy = self.coming if begins is not None and self.coming is not None and when >= begins else self.energy
+        return (energy + self.margin + self.other) / 100
+
+    def form(self) -> dict[str, Any]:
+        """Return what the settings show. A price that has begun is the present one."""
+        begins = self.begins
+        begun = begins is not None and time.time() >= begins
+        now = {CONF_FIXED_MARGIN: self.margin, CONF_FIXED_OTHER: self.other}
+        if begun:
+            return {**now, CONF_PRICE_FIXED: self.coming}
+        # Zero is the empty field of a contract that has not been given
+        return {
+            **now,
+            **({CONF_PRICE_FIXED: self.energy} if self.energy else {}),
+            **({} if begins is None else {CONF_FIXED_NEXT: self.coming, CONF_FIXED_FROM: self.day}),
+        }
 
 
 def price_source(options: Mapping[str, Any], reader: bool) -> str:
@@ -182,7 +231,7 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         """Choose between the reader, a fixed price and a price sensor."""
         source = price_source(entry.options, reader is not None)
         self.entity_id: str | None = entry.options.get(CONF_PRICE_ENTITY) if source == PRICE_SENSOR else None
-        self.fixed = float(entry.options.get(CONF_PRICE_FIXED, 0)) / 100 if source == PRICE_FIXED else None
+        self.fixed = FixedPrice.from_options(entry.options) if source == PRICE_FIXED else None
         self.extra = float(entry.options.get(CONF_PRICE_EXTRA, 0)) / 100 if self.fixed is None else 0.0
         self.transfer = parse_transfer(entry.options)
         self.seller: str = entry.options.get(CONF_SELLER, "")
@@ -205,7 +254,7 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         if self.entity_id:
             return self._from_entity()
         if self.fixed is not None:
-            return Prices(self.hass.config.currency, self.fixed)
+            return Prices(self.hass.config.currency, self.fixed.at(time.time()))
         try:
             assert self._reader is not None
             if (spot := await self._reader.async_uses_spot()) is not None:
@@ -247,7 +296,7 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
     def price(self) -> float | None:
         """Price now with everything that is paid for a kilowatt-hour."""
         now = time.time()
-        value = self.data.at(now) if self.data else None
+        value = self.fixed.at(now) if self.fixed else self.data.at(now) if self.data else None
         return None if value is None else self._whole(now, value)
 
     def _whole(self, when: float, price: float) -> float:
@@ -255,12 +304,23 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         return round(price + self.extra + added, 6)
 
     @property
+    def coming(self) -> dict[str, float] | None:
+        """The next fixed price, whole, and when it begins in milliseconds."""
+        begins = self.fixed.begins if self.fixed else None
+        if self.fixed is None or begins is None or begins <= time.time():
+            return None
+        return {"from": int(begins * 1000), "price": self._whole(begins, self.fixed.at(begins))}
+
+    @property
     def slots(self) -> list[list[float]]:
         """Slots of today and later as (milliseconds, whole price)."""
         today = dt_util.start_of_local_day().timestamp()
         slots = self.data.slots if self.data else ()
         if self.data and self.data.current is not None and not slots and not self.entity_id:
-            if self.transfer and self.transfer.kind != TRANSFER_GENERAL:
-                # The electricity costs the same around the clock, but the transfer does not
-                slots = tuple((today + n * HOUR, self.data.current) for n in range(48))
+            hours = [today + n * HOUR for n in range(48)]
+            begins = self.fixed.begins if self.fixed else None
+            changes = begins is not None and hours[0] < begins <= hours[-1]
+            if changes or (self.transfer and self.transfer.kind != TRANSFER_GENERAL):
+                # The electricity costs the same around the clock, but the transfer does not, or a new price begins
+                slots = tuple((when, self.fixed.at(when) if self.fixed else self.data.current) for when in hours)
         return [[int(start * 1000), self._whole(start, price)] for start, price in slots if start >= today]

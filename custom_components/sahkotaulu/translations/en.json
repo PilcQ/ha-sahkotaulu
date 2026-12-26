@@ -145,11 +145,20 @@
       "price_fixed": {
         "title": "Fixed price",
         "data": {
-          "price_fixed": "Price of electricity"
+          "price_fixed": "Energy charge",
+          "price_fixed_margin": "Margin of the seller",
+          "price_fixed_other": "Other charge",
+          "price_fixed_next": "New energy charge",
+          "price_fixed_from": "New price begins"
         },
         "data_description": {
-          "price_fixed": "The price of your contract in cents including tax, without transfer."
-        }
+          "price_fixed": "The price of electricity for a kilowatt-hour.",
+          "price_fixed_margin": "0 if the energy charge already includes it.",
+          "price_fixed_other": "For example the volume fee of the transmission grid. 0 if there is none.",
+          "price_fixed_next": "If the price will change, you can enter the new one now. The margin and the other charge stay the same.",
+          "price_fixed_from": "The price changes by itself at the start of this day."
+        },
+        "description": "Enter the figures of your contract or bill in cents including VAT, without transfer and electricity tax. Sähkötaulu adds them up. If you know only one price, enter it as the energy charge."
       },
       "price_sensor": {
         "title": "Another price sensor",
@@ -243,6 +252,9 @@
           "smallest_new": "Smaller unknown appliances are not suggested or shown. They are part of the other use. The limit does not affect appliances that you have taught or added from a sensor."
         }
       }
+    },
+    "error": {
+      "next_price": "Enter both the energy charge and the first day of the new price, or leave both empty."
     }
   },
   "selector": {

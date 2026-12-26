@@ -58,7 +58,7 @@ Integraation asetuksissa on neljä kohtaa: **Sähkön hinta**, **Sähkön siirto
 **Mistä sähkön hinta haetaan?**
 
 - **Cozify HAN:** käytössä heti. Hinta on se, jonka olet valinnut lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Lukijassa tehty muutos näkyy noin viiden minuutin kuluessa.
-- **Kiinteä hinta:** kirjoitat sähkösopimuksen hinnan itse.
+- **Kiinteä hinta:** kirjoitat sopimuksen hinnan itse. Energiamaksulle, marginaalille ja muulle maksulle on omat kentät, ja Sähkötaulu laskee ne yhteen. Jos hinta muuttuu ajoittain, voit antaa uuden energiamaksun ja sen alkamispäivän etukäteen. Hinta vaihtuu silloin itsestään, ja aiemmat päivät säilyvät vanhalla hinnalla.
 - **Muu hintasensori:** esimerkiksi Nord Pool. Yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh.
 
 Samalla voit antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita itse, jos yhtiötä ei ole listalla. Nimi näkyy korteissa sähkön hinnan vieressä, kun siirto on annettu, ja aina hinnan asetuksissa kortin rataskuvakkeen alla. Se ei hae hintaa eikä muuta sitä.

@@ -145,11 +145,20 @@
       "price_fixed": {
         "title": "Kiinteä hinta",
         "data": {
-          "price_fixed": "Sähkön hinta"
+          "price_fixed": "Energiamaksu",
+          "price_fixed_margin": "Myyjän marginaali",
+          "price_fixed_other": "Muu maksu",
+          "price_fixed_next": "Uusi energiamaksu",
+          "price_fixed_from": "Uusi hinta alkaa"
         },
         "data_description": {
-          "price_fixed": "Sähkösopimuksen hinta sentteinä veroineen, ilman siirtoa."
-        }
+          "price_fixed": "Sähkön hinta kilowattitunnilta.",
+          "price_fixed_margin": "0, jos marginaali on jo energiamaksussa.",
+          "price_fixed_other": "Esimerkiksi Fingridin volyymimaksu. 0, jos sellaista ei ole.",
+          "price_fixed_next": "Jos hinta muuttuu, voit antaa uuden hinnan jo nyt. Marginaali ja muu maksu pysyvät samoina.",
+          "price_fixed_from": "Hinta vaihtuu itsestään tämän päivän alussa."
+        },
+        "description": "Kirjoita luvut sopimuksesta tai laskulta sentteinä arvonlisäveroineen, ilman siirtoa ja sähköveroa. Sähkötaulu laskee ne yhteen. Jos tiedät vain yhden hinnan, anna se energiamaksuna."
       },
       "price_sensor": {
         "title": "Muu hintasensori",
@@ -243,6 +252,9 @@
           "smallest_new": "Tätä pienempiä tuntemattomia laitteita ei ehdoteta eikä näytetä. Ne ovat mukana muussa kulutuksessa. Raja ei koske laitteita, jotka olet opettanut tai lisännyt sensorista."
         }
       }
+    },
+    "error": {
+      "next_price": "Anna uudelle hinnalle sekä energiamaksu että alkamispäivä, tai jätä molemmat tyhjiksi."
     }
   },
   "selector": {

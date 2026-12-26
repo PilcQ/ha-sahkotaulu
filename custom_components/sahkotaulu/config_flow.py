@@ -11,6 +11,7 @@ from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    DateSelector,
     EntitySelector,
     EntitySelectorConfig,
     NumberSelector,
@@ -29,6 +30,10 @@ from .const import (
     CONF_CURRENT_PHASES,
     CONF_ENERGY_EXPORT,
     CONF_ENERGY_IMPORT,
+    CONF_FIXED_FROM,
+    CONF_FIXED_MARGIN,
+    CONF_FIXED_NEXT,
+    CONF_FIXED_OTHER,
     CONF_FUSE,
     CONF_HOUR_LIMIT,
     CONF_POWER,
@@ -69,7 +74,7 @@ from .const import (
     TRANSFERS,
 )
 from .coordinator import SahkotauluConfigEntry
-from .price import price_source
+from .price import FixedPrice, price_source
 from .sources import SourceError
 from .sources.cozify import CozifyHan
 
@@ -300,10 +305,28 @@ class SahkotauluOptionsFlow(OptionsFlow):
         return self._form("price_cozify", fields)
 
     async def async_step_price_fixed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask a price that stays the same."""
+        """Ask a price that stays the same until the next one, in the parts of the bill."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self._save(self._choice, user_input)
-        return self._form("price_fixed", {probatio.Required(CONF_PRICE_FIXED): _number("c/kWh", 1000, 0.001)})
+            coming = {key: user_input.get(key) for key in (CONF_FIXED_NEXT, CONF_FIXED_FROM)}
+            if (coming[CONF_FIXED_NEXT] is None) == (coming[CONF_FIXED_FROM] is None):
+                # Emptied fields are missing from the answer
+                return self._save(self._choice, user_input, coming)
+            errors["base"] = "next_price"
+        cents = _number("c/kWh", 1000, 0.001)
+        schema = probatio.Schema(
+            {
+                probatio.Required(CONF_PRICE_FIXED): cents,
+                probatio.Required(CONF_FIXED_MARGIN, default=0): cents,
+                probatio.Required(CONF_FIXED_OTHER, default=0): cents,
+                probatio.Optional(CONF_FIXED_NEXT): cents,
+                probatio.Optional(CONF_FIXED_FROM): DateSelector(),
+            }
+        )
+        now = user_input or FixedPrice.from_options(self.config_entry.options).form()
+        return self.async_show_form(
+            step_id="price_fixed", data_schema=self.add_suggested_values_to_schema(schema, now), errors=errors
+        )
 
     async def async_step_price_sensor(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the sensor that knows the price."""
