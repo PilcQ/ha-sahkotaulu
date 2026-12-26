@@ -53,7 +53,7 @@ Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin teh
 
 ### Sähkön hinta
 
-Integraation asetuksissa on viisi kohtaa: **Sähkön hinta**, **Sähkön siirto ja vero**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin.
+Integraation asetuksissa on viisi kohtaa: **Sähkön hinta**, **Sähkön siirto ja vero**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin. Päivän sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
 
 **Mistä sähkön hinta haetaan?**
 
@@ -215,17 +215,17 @@ Laitteet-kortin toinen välilehti näyttää päivän kulutuksen neljänä osana
 - Pohjakulutus on arvio päivän pienimmistä viiden minuutin tehoista.
 - Nimetyn laitteen teho- ja energiasensori alkaa nimeämisestä. Aiemmat käynnit näkyvät vain aikajanalla.
 
-#### Laitteen jättäminen taustaan
+#### Laitteen jättäminen taustalle
 
-Jos laitetta ei kannata tunnistaa, esimerkiksi kahvinkeitintä joka sekoittuu mikroon, jätä se taustaan.
+Jos laitetta ei kannata tunnistaa, esimerkiksi kahvinkeitintä joka sekoittuu mikroon, jätä se taustalle.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tausta.png" alt="Laitteen jättäminen taustaan ja palautus" width="600">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tausta.png" alt="Laitteen jättäminen taustalle ja palautus" width="600">
 
-1. Avaa laite ja paina **Jätä taustaan**. Tuntemattoman kuorman voit jättää taustaan välilehdellä Mitä on käynyt.
+1. Avaa laite ja paina **Jätä taustalle**. Tuntemattoman kuorman voit jättää taustalle välilehdellä Mitä on käynyt.
 2. Laite katoaa listasta ja muista korteista. Sen kulutus näkyy päivän kohdassa **Muu kulutus**, eikä kortti enää kysy siitä.
-3. Kun haluat laitteen takaisin, avaa listan alta **Taustassa** ja paina **Tunnista taas**. Opetus, nimi ja energia ovat tallessa.
+3. Kun haluat laitteen takaisin, avaa listan alta **Taustalla** ja paina **Tunnista taas**. Opetus, nimi ja energia ovat tallessa.
 
-Taustassa oleva laite tunnistetaan yhä hiljaa, jotta sen käyntejä ei merkitä muille laitteille. Jos kaksi laitetta näyttää mittarista aivan samalta, käynti voi silti mennä väärälle. Oma mittaus, kuten mittaava pistorasia, voi auttaa.
+Taustalla oleva laite tunnistetaan yhä hiljaa, jotta sen käyntejä ei merkitä muille laitteille. Jos kaksi laitetta näyttää mittarista aivan samalta, käynti voi silti mennä väärälle. Oma mittaus, kuten mittaava pistorasia, voi auttaa.
 
 #### Laite näyttää olevan päällä, vaikka ei ole
 
