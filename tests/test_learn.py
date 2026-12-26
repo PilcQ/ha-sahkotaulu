@@ -146,6 +146,24 @@ def test_unknown_load_left_in_the_background_can_be_asked_again():
     assert home.learner.questions(UTC) == [load]
 
 
+@pytest.mark.parametrize("levels", [(500.0, 1000.0, 2200.0), (500.0, 1000.0, 1500.0), (750.0, 1250.0, 2000.0)])
+def test_appliance_with_power_levels_as_a_group(levels):
+    """Levels taught one by one give the right power also when one changes straight to another."""
+    home = Home()
+    home.run(60)
+    home.learner.teach("Ilmastointi", home.now, parts=True)
+    for level in levels:
+        home.use((level, 0.0, 0.0), 40)
+    unit = home.learner.confirm()
+    assert unit
+    home.run(60)
+    for n in (1, 2, 1, None, 2, 0, 1, 0, 2, None):
+        home.on[:] = [] if n is None else [(levels[n], 0.0, 0.0)]
+        home.run(1200)
+        assert abs(unit.power - (0 if n is None else levels[n])) < 1
+    assert home.learner.findings == []
+
+
 def test_wrong_takes_back_the_energy_of_this_run():
     """A correction undoes the current run only."""
     home = Home()
