@@ -23,6 +23,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -30,6 +31,7 @@ from homeassistant.util.unit_conversion import PowerConverter
 
 from .const import CONF_POWER_PHASES, CONF_ROLE, CONF_SOURCE, DOMAIN, ROLE_MAIN, SOURCE_COZIFY
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
+from .entity import meter_device
 from .learn import Learner, Load, guess
 
 VERSION = 1
@@ -119,6 +121,23 @@ class ApplianceBook:
         for item in er.async_entries_for_config_entry(registry, self.coordinator.config_entry.entry_id):
             if (item.translation_key or "").startswith("appliance_") and item.unique_id not in known:
                 registry.async_remove(item.entity_id)
+        devices, meter = dr.async_get(self.hass), meter_device(self.coordinator)["identifiers"]
+        own = meter.union(*(appliance_device(self.coordinator, a.id) for a in self.learner.appliances))
+        for device in dr.async_entries_for_config_entry(devices, self.coordinator.config_entry.entry_id):
+            if not device.identifiers & own:
+                devices.async_remove_device(device.id)
+
+    def device(self, load: Load) -> DeviceInfo:
+        """Return the device of an appliance. It is behind the meter, whose device must be there first."""
+        meter = dr.async_get(self.hass).async_get_or_create(
+            config_entry_id=self.coordinator.config_entry.entry_id, **meter_device(self.coordinator)
+        )
+        return DeviceInfo(
+            identifiers=appliance_device(self.coordinator, load.id),
+            name=load.name,
+            manufacturer="Sähkötaulu",
+            via_device_id=meter.id,
+        )
 
     def _read(self, part: Load) -> float | None:
         """Return the power of an entity in watts. A light or a switch uses the power that the user gave."""
@@ -342,6 +361,16 @@ class ApplianceBook:
         for kind in ("power", "energy"):
             if entity_id := registry.async_get_entity_id("sensor", DOMAIN, unique_id(self.coordinator, load.id, kind)):
                 registry.async_remove(entity_id)
+        devices = dr.async_get(self.hass)
+        for device in dr.async_entries_for_config_entry(devices, self.coordinator.config_entry.entry_id):
+            if device.identifiers & appliance_device(self.coordinator, load.id):
+                devices.async_remove_device(device.id)
+
+
+def appliance_device(coordinator: SahkotauluCoordinator, load_id: str) -> set[tuple[str, str]]:
+    """Return the identifiers of an appliance's device."""
+    entry = coordinator.config_entry
+    return {(DOMAIN, f"{entry.unique_id or entry.entry_id}_appliance_{load_id}")}
 
 
 def unique_id(coordinator: SahkotauluCoordinator, load_id: str, kind: str) -> str:

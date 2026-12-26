@@ -36,8 +36,8 @@
       receiptD: "Päivän sähkön hinta laitteittain", baseD: "Jatkuva pohjakuorma ja sen hinta vuodessa",
       cheapest: "halvin aika", tomorrow: "huomenna", now: "nyt", hour: "Klo {a}", used: "{a} kWh", hours: "Halvimman jakson pituus tunteina",
       clockNote: "Palkki on kulutus. Sisäkehä on hinta: mitä vahvempi väri, sitä kalliimpi.", clockNoPrice: "Palkki on kulutus. Hintaa ei ole.",
-      stays: "Pysyy {a} kW:n rajan alla.", exceeds: "Ylittää {a} kW:n rajan. Siirrä jokin kuorma seuraavaan tuntiin.", limitMark: "raja {a} kW",
-      peakNote: "Tumma osa on jo kulunut tänä tuntina. Haalea on ennuste, jos nykyinen teho jatkuu.", monthPeak: "Kuukauden korkein tunti", noPeak: "Ei vielä kokonaista tuntia",
+      stays: "Pysyy {a}\u00a0kW:n rajan alla.", exceeds: "Tämä tunti on ylittämässä {a}\u00a0kW:n rajan.", moveLoad: "Siirrä jokin kuorma seuraavaan tuntiin", roomLeft: "Rajaan on {a}\u00a0kW.", nextHour: "Uusi tunti alkaa {m}\u00a0min päästä.", canWait: "Voisiko {n} odottaa {m}\u00a0min?", takesMost: "Se ottaa nyt eniten, {a}.", waitGives: "Ilman sitä tunti jäisi noin {a}\u00a0kW:iin.", waitOver: "Ilman sitä tunti olisi noin {a}\u00a0kW, silti yli rajan.", hours: "Tämän päivän tunnit", hoursTop: "Tämän päivän tunnit. Korkein {a}\u00a0kW, {b}.", limitMark: "raja {a}\u00a0kW",
+      peakNote: "Haalea palkki on ennuste. Verkkoyhtiö voi laskuttaa kuukauden korkeimmasta tunnista.", monthPeak: "Kuukauden korkein tunti", noPeak: "Ei vielä kokonaista tuntia",
       readerPage: "Avaa lukijan oma sivu. Toimii vain kotiverkossa.",
       swing: "Miten teho vaihtelee?", swingD: "Vaiheet nyt, päivän teho ja viikon heilahtelu kilowatteina tai ampeereina", unit: "Yksikkö, jossa kortti avautuu", home: "Koko koti", busiest: "Kuormitetuin vaihe", isNow: "{a} nyt", week: "Viikko", mean: "keskiarvo", span: "pienin–suurin", usual: "tavallisesti", mainFuse: "pääsulake {a} A", peakAt: "{a} klo {b}", rangeOf: "{a}: pienin {b}, suurin {c}, keskiarvo {d}", noDayShort: "ei tietoa", lastHours: "Kolme viime tuntia",
       today: "Tänään", yesterday: "Eilen", total: "Yhteensä", rest: "Muu kulutus", noDay: "Tältä päivältä ei ole vielä tietoa.",
@@ -81,8 +81,8 @@
       receiptD: "The day's electricity cost by appliance", baseD: "Constant base load and its yearly cost",
       cheapest: "cheapest time", tomorrow: "tomorrow", now: "now", hour: "At {a}", used: "{a} kWh", hours: "Length of the cheapest period in hours",
       clockNote: "The bar is consumption. The inner ring is price: the stronger the colour, the more expensive.", clockNoPrice: "The bar is consumption. There is no price.",
-      stays: "Stays under the {a} kW limit.", exceeds: "Exceeds the {a} kW limit. Move a load to the next hour.", limitMark: "limit {a} kW",
-      peakNote: "The dark part is already used this hour. The pale part is the forecast if the present power goes on.", monthPeak: "Highest hour of the month", noPeak: "No full hour yet",
+      stays: "Stays under the {a}\u00a0kW limit.", exceeds: "This hour is about to exceed the {a}\u00a0kW limit.", moveLoad: "Move a load to the next hour", roomLeft: "{a}\u00a0kW below the limit.", nextHour: "The next hour starts in {m}\u00a0min.", canWait: "Could {n} wait {m}\u00a0min?", takesMost: "It takes the most now, {a}.", waitGives: "Without it the hour would end at about {a}\u00a0kW.", waitOver: "Without it the hour would be about {a}\u00a0kW, still over the limit.", hours: "Today's hours", hoursTop: "Today's hours. Highest {a}\u00a0kW, {b}.", limitMark: "limit {a}\u00a0kW",
+      peakNote: "The pale bar is a forecast. The network company may charge for the highest hour of the month.", monthPeak: "Highest hour of the month", noPeak: "No full hour yet",
       readerPage: "Open the reader's own page. Works only in the home network.",
       swing: "How does the power vary?", swingD: "Phases now, the day's power and the swings of the week in kilowatts or amperes", unit: "Unit when the card opens", home: "Whole home", busiest: "Busiest phase", isNow: "{a} now", week: "Week", mean: "average", span: "lowest to highest", usual: "usually", mainFuse: "main fuse {a} A", peakAt: "{a} at {b}", rangeOf: "{a}: lowest {b}, highest {c}, average {d}", noDayShort: "no data", lastHours: "Last three hours",
       today: "Today", yesterday: "Yesterday", total: "Total", rest: "Other use", noDay: "There is no data for this day yet.",
@@ -138,7 +138,10 @@
     .v>span:nth-child(2){height:12px;border-radius:6px;background:var(--soft);position:relative}.v u{position:absolute;top:0;bottom:0;left:21.25%;width:57.5%;background:color-mix(in srgb,var(--primary-text-color) 16%,transparent)}.v s{position:absolute;top:-4px;bottom:-4px;left:50%;width:1px;background:var(--secondary-text-color)}.v i{position:absolute;width:18px;height:18px;border-radius:50%;top:-6px;margin-left:-12px;border:3px solid var(--card-background-color,#fff);background:var(--success-color,#43a047);transition:left .4s}.v.bad i{background:var(--bad)}
     .scale{position:relative;height:18px;margin:0 66px 0 36px;font-size:13px;color:var(--secondary-text-color)}.scale span{position:absolute;transform:translateX(-50%)}
     svg{display:block;width:100%}svg text{fill:var(--primary-text-color);font-size:14px;font-family:inherit}svg .d{fill:var(--secondary-text-color)}
-    .bar{position:relative;margin:18px 0 36px}.bar .strip{display:block}.strip i.ahead{opacity:.38}.bar u{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--primary-text-color)}.bar u span{position:absolute;top:42px;right:0;transform:translateX(50%);white-space:nowrap;font-size:13px;color:var(--secondary-text-color)}
+    .daily{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;height:104px;align-items:end}.daily i{--c:var(--buy);background:color-mix(in srgb,var(--c) 60%,transparent);border-radius:3px 3px 0 0;min-height:2px;display:flex;align-items:end;overflow:hidden}.daily .over{--c:var(--bad)}.daily .none{background:var(--soft)}.daily .here{background:color-mix(in srgb,var(--c) 38%,transparent)}.daily .here b{width:100%;background:var(--buy)}
+    .daily u{position:absolute;left:0;right:0;border-top:1.5px dashed var(--secondary-text-color)}.daily u span{position:absolute;left:0;bottom:2px;font-size:var(--ha-font-size-s,12px);line-height:1.3;color:var(--secondary-text-color)}.daymarks{position:relative;height:20px;margin:2px 0 10px;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.daymarks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.daymarks span:first-child{transform:none;left:0!important}
+    h4{font-size:inherit;font-weight:500;margin:18px 0 6px}.row.top{border-top:1px solid var(--divider-color)}.wait{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 10px;padding:12px}.wait ha-icon{color:var(--warn)!important}.wait p{grid-column:1/-1;margin:0}
+    .drove{display:flex;flex-wrap:wrap;gap:4px 16px}.drove button{display:flex;align-items:center;gap:8px;min-height:40px;line-height:1.25}.drove ha-state-icon{width:32px;height:32px;flex:none;--mdc-icon-size:20px;border-radius:50%;display:grid;place-items:center;color:var(--state-inactive-color,#9e9e9e);background:color-mix(in srgb,var(--state-inactive-color,#9e9e9e) 20%,transparent)}
     .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-bottom:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);overflow:hidden}.tabs button{min-height:40px;text-align:center;font-weight:500;border-radius:var(--ha-border-radius-lg,12px)}.tabs [aria-pressed=true]{background:var(--accent);color:var(--text-primary-color,#fff)}
     .head{margin:0 0 8px;min-height:2.8em}.head b{font-size:20px;font-weight:500}.sum{font-weight:500;border-top:1px solid var(--divider-color)}.dial{max-width:340px;margin:0 auto}.dial [data-h]{cursor:pointer;outline:0}.dial [data-h]:focus-visible .hit{stroke:var(--accent);stroke-width:2}
     .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:72px;align-items:end;margin-top:14px}.nights i{background:var(--buy);border-radius:4px 4px 0 0;min-height:2px}
@@ -162,6 +165,8 @@
   };
   const mainMeter = (hass) =>
     Object.values(hass.entities || {}).find((e) => e.platform === DOMAIN && e.translation_key === "power_import")?.device_id;
+  /** The meter of a device: a taught appliance is a device behind its meter. */
+  const meterOf = (hass, device) => (device ? hass.devices?.[device]?.via_device_id || device : mainMeter(hass));
   const ofKind = (hass, key) => Object.keys(hass.entities || {}).filter((id) => {
     const e = hass.entities[id];
     return e.platform === DOMAIN && e.translation_key === key && !hass.states[id]?.attributes.background;
@@ -209,7 +214,7 @@
     set hass(hass) {
       this._hass = hass;
       if (!this._config) return;
-      const device = this._config.device || mainMeter(hass);
+      const device = meterOf(hass, this._config.device);
       this.e = device ? entitiesOf(hass, device) : {};
       const ids = this.watch();
       const seen = [Math.floor(Date.now() / 300000), device, hass.locale, hass.themes?.darkMode, ...ids, ...ids.map((id) => hass.states[id])];
@@ -391,7 +396,7 @@
     extra() { return this.chosen(); }
     /** The reader's own page. Meters that are only entities have none. */
     corner() {
-      const url = this._hass.devices?.[this._config.device || mainMeter(this._hass)]?.configuration_url;
+      const url = this._hass.devices?.[meterOf(this._hass, this._config.device)]?.configuration_url;
       return /^https?:\/\//.test(url || "") ? `<a class="page" href="${esc(url)}" target="_blank" rel="noreferrer" title="${esc(this.t("readerPage"))}" aria-label="${esc(this.t("readerPage"))}"><ha-icon icon="mdi:open-in-new"></ha-icon></a>` : "";
     }
     body() {
@@ -441,8 +446,8 @@
     /** Appliances taught to this meter whose phases are known, the biggest first. */
     taught() {
       if (this._config.taught === false) return [];
-      const device = this._config.device || mainMeter(this._hass), sum = (id) => this.needs(id).reduce((a, w) => a + w);
-      return ofKind(this._hass, "appliance_power").filter((id) => this._hass.entities[id].device_id === device && this.needs(id)).sort((a, b) => sum(b) - sum(a));
+      const device = meterOf(this._hass, this._config.device), sum = (id) => this.needs(id).reduce((a, w) => a + w);
+      return ofKind(this._hass, "appliance_power").filter((id) => meterOf(this._hass, this._hass.entities[id].device_id) === device && this.needs(id)).sort((a, b) => sum(b) - sum(a));
     }
     /** Taught appliances with their measured power, then those of the settings. The examples step aside. */
     rows() {
@@ -725,20 +730,6 @@
     }
   }
 
-  class Peak extends Base {
-    static key = "peak";
-    getGridOptions() { return { columns: 6, min_columns: 6 }; }
-    watch() { return [this.e.hour_forecast, this.e.month_peak].filter(Boolean); }
-    body() {
-      const f = this.num(this.e.hour_forecast), a = this._hass.states[this.e.hour_forecast]?.attributes || {}, limit = Number(a.limit);
-      if (f === null || !(limit > 0)) return `<p>${this.t("noData")}</p>`;
-      const peak = this.num(this.e.month_peak), when = Date.parse(this._hass.states[this.e.month_peak]?.attributes.hour_start), over = f > limit;
-      const top = Math.max(limit * 1.25, f), used = ((a.average_so_far ?? f) * (Date.now() % 3600000)) / 3600000, w = (v) => Math.min(100, (v / top) * 100), lim = this.fmt(limit / 1000, limit % 1000 ? 1 : 0);
-      const start = Number.isFinite(when) ? this.local(when).hour : 0;
-      return `<button class="big ${over ? "bad" : ""}" data-e="${esc(this.e.hour_forecast)}">${this.fmt(f / 1000)}<small>kW</small></button><p class="${over ? "bad" : ""}" style="margin-top:4px">${this.t(over ? "exceeds" : "stays", { a: lim })}</p><div class="bar"><span class="strip" style="--n:${top / (500 * Math.ceil(top / 15000))}"><i class="add" style="width:${w(Math.min(used, f))}%"></i><i class="add ahead" style="width:${w(f)}%"></i></span><u style="left:${w(limit)}%"><span>${this.t("limitMark", { a: lim })}</span></u></div><button class="row" data-e="${esc(this.e.month_peak)}" style="border-top:1px solid var(--divider-color)"><span>${this.t("monthPeak")}${peak !== null && Number.isFinite(when) ? `<br><span class="dim">${esc(this.dateText(when))} ${esc(this.clockText(start))}–${esc(this.clockText(start + 1))}</span>` : ""}</span><span>${peak === null ? this.t("noPeak") : `${this.fmt(peak / 1000)} kW`}</span></button><p class="dim">${this.t("peakNote")}</p>`;
-    }
-  }
-
   class Receipt extends Base {
     static key = "receipt";
     static schema() { return [{ name: "entities", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "energy" } } } }]; }
@@ -779,7 +770,7 @@
       this._unsub = null;
     }
     listen() {
-      const device = this._config?.device || (this._hass && mainMeter(this._hass));
+      const device = this._hass && meterOf(this._hass, this._config?.device);
       if (!this.isConnected || !device || this._subscribed === device) return;
       this.leave();
       this._subscribed = device;
@@ -849,6 +840,56 @@
       const year = w * 8.76, top = Math.max(1, ...sorted);
       const text = price === null ? this.t("baseYear", { a: this.fmt(year, 0) }) : this.t("baseCost", { a: this.fmt(year, 0), b: this.money(year * price, 0), c: this.money(876 * price, 0) });
       return `<button class="big" data-e="${esc(this.e.power_import)}">${this.fmt(w, 0)}<small>W</small></button><p style="margin-top:4px">${text}</p>${list.length > 1 ? `<div class="nights">${list.map((n) => `<i style="height:${(n.w / top) * 100}%" title="${esc(this.dateText(n.t))}: ${this.fmt(n.w, 0)} W"></i>`).join("")}</div>` : ""}<p class="dim">${this.t(list.length > 1 ? "baseNote" : "baseOne", { a: list.length })}</p>${this.ran()}`;
+    }
+  }
+
+  class Peak extends Learned {
+    static key = "peak";
+    getGridOptions() { return { columns: 6, min_columns: 6 }; }
+    watch() { return [this.e.hour_forecast, this.e.month_peak].filter(Boolean); }
+    /** Average power of the day's hours so far, with the present hour and its forecast. */
+    hours(now, used, forecast, limit) {
+      const from = this.midnight(), count = Math.round((this.midnight(1) - from) / 3600000), present = Math.floor((now - from) / 3600000);
+      const data = this.stats("hours", from, null, "5minute", [this.e.power_import], ["mean"]), all = Array.from({ length: count }, () => []);
+      for (const r of data?.[this.e.power_import] || []) if (r.mean !== null) all[Math.floor((r.start - from) / 3600000)]?.push(r.mean);
+      const list = all.map((v, n) => (n === present ? forecast : v.length ? v.reduce((a, b) => a + b) / v.length : null));
+      const top = Math.max(limit * 1.2, ...list.map((v) => v ?? 0)), h = (v) => `${Math.max(0, (v / top) * 100).toFixed(1)}%`, at = (n) => this.local(from + n * 3600000).hour;
+      const twelve = this._hass.locale?.time_format === "12", short = (hour) => (twelve ? (hour % 12 ? `${hour % 12} ${hour < 12 ? "AM" : "PM"}` : 12) : hour);
+      const best = list.reduce((a, v, n) => ((v ?? -1) > (list[a] ?? -1) ? n : a), present), text = this.t("hoursTop", { a: this.fmt(list[best] / 1000), b: this.hourText(at(best)) });
+      const bar = (v, n) => {
+        if (v === null) return "<i class=\"none\"></i>";
+        const title = `title="${esc(this.hourText(at(n)))}: ${this.fmt(v / 1000)} kW"`, over = v > limit ? "over" : "";
+        return n === present ? `<i class="here ${over}" style="height:${h(v)}" ${title}><b style="height:${v > 0 ? Math.min(100, (used / v) * 100).toFixed(1) : 0}%"></b></i>` : `<i class="${over}" style="height:${h(v)}" ${title}></i>`;
+      };
+      const marks = Array.from({ length: count }, (_, n) => n).filter((n) => at(n) % 6 === 0 && (n === 0 || at(n) !== at(n - 1)));
+      return `<h4 class="dim">${this.t("hours")}</h4><div class="daily" role="img" aria-label="${esc(text)}">${list.map(bar).join("")}<u style="bottom:${h(limit)}"><span>${this.t("limitMark", { a: this.limitText(limit) })}</span></u></div><div class="daymarks" aria-hidden="true">${marks.map((n) => `<span style="left:${((n + 0.5) / count) * 100}%">${short(at(n))}</span>`).join("")}</div>`;
+    }
+    limitText(limit) { return this.fmt(limit / 1000, limit % 1000 ? 1 : 0); }
+    hourText(hour) { return `${this.clockText(hour)}–${this.clockText(hour + 1)}`; }
+    /** What to do when the hour goes over the limit: the taught appliance that takes the most now could wait for the next hour. */
+    advice(forecast, used, limit, left) {
+      const minutes = Math.ceil(left / 60000), on = (this._data?.appliances || []).filter((a) => a.since && a.now >= 500).sort((a, b) => b.now - a.now)[0];
+      let title = this.t("moveLoad"), text = "";
+      if (on && minutes > 1) {
+        const without = Math.max(used, forecast - (on.now * left) / 3600000);
+        title = this.t("canWait", { n: on.name, m: minutes });
+        text = `${this.t("takesMost", { a: this.kw(on.power, on.now, 1) })} ${this.t(without > limit ? "waitOver" : "waitGives", { a: this.fmt(without / 1000) })}`;
+      }
+      return `<div class="twins wait"><ha-icon icon="mdi:alert-outline"></ha-icon><b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ""}</div>`;
+    }
+    /** The appliances that ran in the highest hour. Without the meter's own list they are looked up in the runs. */
+    ran(from, ids) {
+      const span = (a) => this.spans(a, from, from + 3600000).reduce((sum, [x, y]) => sum + y - x, 0), all = this._data?.appliances || [];
+      const list = Array.isArray(ids) ? ids.map((id) => all.find((a) => a.id === id)).filter(Boolean) : all.filter((a) => span(a) >= 60000).sort((a, b) => span(b) - span(a));
+      return list.length ? `<div class="drove">${list.slice(0, 3).map((a) => `<button data-e="${esc(a.power || "")}"><ha-state-icon data-i="${esc(a.power || "")}" data-icon="${esc(a.icon || "")}"></ha-state-icon><span>${esc(hyphenate(a.name))}</span></button>`).join("")}</div>` : "";
+    }
+    body() {
+      const f = this.num(this.e.hour_forecast), a = this._hass.states[this.e.hour_forecast]?.attributes || {}, limit = Number(a.limit);
+      if (f === null || !(limit > 0)) return `<p>${this.t("noData")}</p>`;
+      const top = this._hass.states[this.e.month_peak]?.attributes || {}, peak = this.num(this.e.month_peak), when = Date.parse(top.hour_start), known = peak !== null && Number.isFinite(when), over = f > limit;
+      const now = Date.now(), gone = now % 3600000, left = 3600000 - gone, used = Math.min(f, ((a.average_so_far ?? f) * gone) / 3600000), minutes = Math.ceil(left / 60000);
+      const next = this.t("nextHour", { m: minutes }), room = over ? next : `${this.t("roomLeft", { a: this.fmt((limit - f) / 1000) })} ${next}`;
+      return `<button class="big ${over ? "bad" : ""}" data-e="${esc(this.e.hour_forecast)}">${this.fmt(f / 1000)}<small>kW</small></button><p class="${over ? "bad" : ""}" style="margin-top:4px">${this.t(over ? "exceeds" : "stays", { a: this.limitText(limit) })}</p><p class="dim" style="margin-top:4px">${room}</p>${over ? this.advice(f, used, limit, left) : ""}${this.hours(now, used, f, limit)}<button class="row top" data-e="${esc(this.e.month_peak)}"><span>${this.t("monthPeak")}${known ? `<br><span class="dim">${esc(this.dateText(when))} ${esc(this.hourText(this.local(when).hour))}</span>` : ""}</span><span>${peak === null ? this.t("noPeak") : `${this.fmt(peak / 1000)} kW`}</span></button>${known ? this.ran(when, top.appliances) : ""}<p class="dim">${this.t("peakNote")}</p>`;
     }
   }
 
@@ -1394,8 +1435,9 @@
       documentationURL: "https://github.com/PilcQ/ha-sahkotaulu",
       getEntitySuggestion: (hass, id) => {
         const e = hass.entities?.[id];
-        if (e?.platform !== DOMAIN || !entitiesOf(hass, e.device_id)[trait]) return null;
-        return { config: { type: `custom:${tag}`, ...cls.getStubConfig(hass), device: e.device_id } };
+        const device = e?.platform === DOMAIN && meterOf(hass, e.device_id);
+        if (!device || !entitiesOf(hass, device)[trait]) return null;
+        return { config: { type: `custom:${tag}`, ...cls.getStubConfig(hass), device } };
       },
     });
   }

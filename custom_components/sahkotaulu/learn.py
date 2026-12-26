@@ -970,6 +970,17 @@ class Learner:
         """What the user has left in the background."""
         return [load for load in (*self.appliances, *self.findings) if load.muted]
 
+    def ran(self, start: float, end: float) -> list[str]:
+        """Ids of the taught appliances that ran for at least a minute between two times, the largest use first."""
+        found = []
+        for load in self.appliances:
+            runs = [*load.runs, *([[load.since, end - load.since]] if load.since is not None else [])]
+            seconds = sum(max(0.0, min(end, a + length) - max(start, a)) for a, length in runs)
+            if seconds >= 60 and not load.muted:
+                size = load.total or sum(part.rated or part.total for part in load.parts)
+                found.append((seconds * size, load.id))
+        return [load_id for _, load_id in sorted(found, reverse=True)]
+
     def owner(self, part: Load) -> Load | None:
         """Return the appliance that this is a part of."""
         return next((a for a in self.appliances if any(p is part for p in a.parts)), None)

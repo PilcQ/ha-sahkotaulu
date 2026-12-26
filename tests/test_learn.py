@@ -857,3 +857,24 @@ def test_plug_that_goes_silent(laundry):
     home.on.append(KETTLE)
     home.run(60)
     assert kettle.since is not None and washer.power == 0
+
+
+def test_appliances_that_ran_in_an_hour():
+    """The largest use comes first. What is left in the background or only touched the hour is not told."""
+    home = Home()
+    kettle = home.teach("Vedenkeitin", KETTLE)
+    home.on.clear()
+    home.run(120)
+    sauna = home.teach("Kiuas", SAUNA)
+    home.run(600)
+    home.on.clear()
+    home.run(120)
+    learner = home.learner
+    assert learner.ran(START, START + 3600) == [sauna.id, kettle.id]
+    assert learner.ran(START, kettle.runs[0][0] + 30) == []
+    home.use(KETTLE, 30)
+    home.on.append(SAUNA)
+    home.run(300)
+    assert learner.ran(home.now - 200, home.now) == [sauna.id]  # it is still on
+    sauna.muted = True
+    assert learner.ran(START, START + 3600) == [kettle.id]

@@ -286,6 +286,7 @@ class MonthPeakSensor(SahkotauluEntity, RestoreSensor):
         super().__init__(coordinator, "month_peak")
         self._peak: float | None = None
         self._when: datetime | None = None
+        self._ran: list[str] | None = None
 
     async def async_added_to_hass(self) -> None:
         """Bring back this month's peak after a restart."""
@@ -294,6 +295,7 @@ class MonthPeakSensor(SahkotauluEntity, RestoreSensor):
         when = dt_util.parse_datetime(str(state.attributes.get("hour_start"))) if state else None
         if when and data and isinstance(data.native_value, int | float) and self._this_month(when):
             self._peak, self._when = float(data.native_value), when
+            self._ran = state.attributes.get("appliances") if state else None
         self._take()
 
     @staticmethod
@@ -303,11 +305,13 @@ class MonthPeakSensor(SahkotauluEntity, RestoreSensor):
 
     def _take(self) -> None:
         if self._when and not self._this_month(self._when):
-            self._peak = self._when = None
+            self._peak = self._when = self._ran = None
         for start, watts in self.coordinator.data.finished_hours:
             when = dt_util.utc_from_timestamp(start)
             if self._this_month(when) and (self._peak is None or watts > self._peak):
                 self._peak, self._when = round(watts, 1), when
+                learner = self.coordinator.learner
+                self._ran = learner.ran(start, start + 3600) if learner else None
 
     @callback
     def _handle_coordinator_update(self) -> None:
@@ -322,8 +326,8 @@ class MonthPeakSensor(SahkotauluEntity, RestoreSensor):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return when the peak hour began."""
-        return {"hour_start": self._when.isoformat() if self._when else None}
+        """Return when the peak hour began and the ids of the taught appliances that ran in it."""
+        return {"hour_start": self._when.isoformat() if self._when else None, "appliances": self._ran}
 
 
 class ApplianceSensor(SahkotauluEntity, SensorEntity):
@@ -336,8 +340,7 @@ class ApplianceSensor(SahkotauluEntity, SensorEntity):
         super().__init__(coordinator, f"appliance_{self._kind}")
         self._book, self._load = book, load
         self._attr_unique_id = unique_id(coordinator, load.id, self._kind)
-        name = load.name or ""
-        self._attr_translation_placeholders = {"name": name}
+        self._attr_device_info = book.device(load)
 
     async def async_added_to_hass(self) -> None:
         """Follow corrections too."""
@@ -354,6 +357,7 @@ class AppliancePower(ApplianceSensor):
     """Power of a recognised appliance: its usual power while it is on."""
 
     _kind = "power"
+    _attr_name = None  # the main feature of the appliance has the appliance's name
     _attr_device_class = SensorDeviceClass.POWER
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.WATT

@@ -22,6 +22,20 @@ Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtu
 
 Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: nimetyt laitteet ovat joko Home Assistantin omia sensoreita, jotka valitset korttiin, tai [laitteita, jotka olet opettanut](#laitteiden-tunnistus).
 
+## Mitkä laitteet tunnistetaan parhaiten?
+
+**Suuret tehot ja suuret, äkilliset muutokset.** Mittari näkee vain koko kodin tehon vaiheittain, joten pieni laite hukkuu muuhun kulutukseen.
+
+| Tunnistus | Millainen laite | Esimerkkejä |
+|---|---|---|
+| **Hyvä** | yli noin 500 W, käynnistyy ja sammuu kerralla | kiuas, lämminvesivaraaja, auton lataus, liesi, vedenkeitin |
+| **Epävarma** | noin 300–500 W, tai lähes sama teho ja sama vaihe kuin toisella laitteella | pieni lämmitin; kahvinkeitin ja mikro |
+| **Vain omalla tehosensorilla** | alle noin 300 W, tai teho muuttuu liukuen | valot, televisio, pieni ilmanvaihtokone, invertterilämpöpumppu |
+
+Laite, jolla on monta tehoa, sopii [ryhmäksi](#osat-ja-ryhmät), kun tehot eroavat toisistaan vähintään noin 500 W. Rajat on kokeiltu jäljitellyllä mittarilla, ja kotona niihin vaikuttaa muu kulutus. Laitteen oma tehosensori, esimerkiksi mittaava pistorasia, voi auttaa: [lisää se ryhmään](#osat-ja-ryhmät).
+
+*In English: large loads that switch on and off at once are recognised best, above about 500 W. From 300 to 500 W it is uncertain. Smaller loads, and loads whose power changes gradually, need a power sensor of their own.*
+
 ## Asennus
 
 **Marketplace:** avaa Asetukset, Marketplace, ja lisää mukautettu repositorio `https://github.com/PilcQ/ha-sahkotaulu` tyypillä Integration. Asenna Sähkötaulu ja käynnistä Home Assistant uudelleen.
@@ -103,6 +117,14 @@ loads:
 Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1, ja se laskee vain pääsulakkeen. Kuitti ja vuorokausikello käyttävät Home Assistantin tilastoja, joten ne täyttyvät asennuksesta alkaen. Pohjakuorma tarvitsee vähintään yhden yön. Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yönä.
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/yo.png" alt="Yön pohjakuorma ja yöllä käyneet laitteet" width="210">
+
+### Tuleeko kallis tunti?
+
+Osa verkkoyhtiöistä laskuttaa kuukauden korkeimmasta tunnista. Kortti näyttää päivän tunnit rajaa vasten, ennusteen tälle tunnille ja kuukauden korkeimman tunnin. Rajan voi muuttaa integraation asetuksista kohdasta **Pääsulake ja tehoraja**, ja se on aluksi 8 kW.
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kallis.png" alt="Rauhallinen tunti ja tunti, joka on ylittämässä rajan" width="600">
+
+Kun tunti on ylittämässä rajan, kortti kertoo, mikä opetettu laite ottaa eniten tehoa ja kuinka kauan se voisi odottaa. Korkeimman tunnin alla ovat opetetut laitteet, jotka silloin kävivät.
 
 ### Laitteiden tunnistus
 
@@ -206,8 +228,9 @@ Sen jälkeen Sähkötaulu näkee sensorista, milloin teho kuuluu tälle laitteel
 
 Laite saa oman teho- ja energiasensorin. Sähkötaulu-, Mihin sähkö menee- ja Päivän sähkökuitti -kortit käyttävät opetettuja laitteita, jos et ole valinnut niihin omia sensoreita.
 
+- Jokainen opetettu laite on Home Assistantissa oma laitteensa mittarin alla. Alueen, esimerkiksi Keittiö, voit valita laitteen sivulta kynäkuvakkeesta. Energianäkymä käyttää samaa aluetta.
 - Tunnistetut luvut ovat arvioita, ja korteissa niiden edessä lukee "noin". Niitä ei käytetä vapaan virran laskemiseen eikä varoituksiin.
-- Tunnistus sopii laitteille, jotka ottavat paljon tehoa ja käynnistyvät kerralla: kiuas, varaaja, auton lataus, liesi. Invertterilämpöpumppu ja pienet laitteet tarvitsevat oman mittarin.
+- Katso myös, [mitkä laitteet tunnistetaan parhaiten](#mitkä-laitteet-tunnistetaan-parhaiten).
 - Kaksi samantehoista laitetta samalla vaiheella voi sekoittua. Kortti varoittaa siitä.
 - Mittarin pitää antaa kaikkien kolmen vaiheen tehot. Vain päämittari tunnistaa laitteita.
 - Opitut tiedot pysyvät Home Assistantissasi. Vain ylläpitäjä voi muuttaa niitä.

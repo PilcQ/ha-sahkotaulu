@@ -1,15 +1,20 @@
 """The card's commands, sensors, storage and removal of appliances."""
 
 import time
+from dataclasses import replace
 
 import pytest
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import flush_store
 
 from custom_components.sahkotaulu.diagnostics import async_get_config_entry_diagnostics
 from custom_components.sahkotaulu.learn import Load
+
+from .conftest import UUID
 
 LOW, HIGH = (300.0, 200.0, 200.0), (2300.0, 2200.0, 2200.0)
 
@@ -256,3 +261,78 @@ async def test_restart_keeps_the_energy_of_a_run(hass, entry, device, hass_ws_cl
     await hass.async_block_till_done()
     (stored,) = (row for key, row in hass_storage.items() if key.startswith("sahkotaulu."))
     assert stored["data"]["appliances"][0]["kwh"] == 1.25
+
+
+async def test_highest_hour_tells_what_ran(hass, entry, device, hass_ws_client):
+    """The month's highest hour keeps the ids of the appliances that ran in it."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry)
+    coordinator = entry.runtime_data
+    load = coordinator.learner.appliances[0]
+    hour = int(dt_util.start_of_local_day().timestamp()) + 3600
+    load.runs = [[hour + 600, 1800.0]]
+    peak = er.async_get(hass).async_get_entity_id("sensor", "sahkotaulu", f"{UUID}_month_peak")
+    coordinator.async_set_updated_data(replace(coordinator.data, finished_hours=((hour, 7300.0),)))
+    assert hass.states.get(peak).attributes["appliances"] == [load.id]
+    coordinator.async_set_updated_data(replace(coordinator.data, finished_hours=((hour + 3600, 7400.0),)))
+    assert hass.states.get(peak).attributes["appliances"] == []
+    coordinator.async_set_updated_data(replace(coordinator.data, finished_hours=((hour + 7200, 900.0),)))
+    assert float(hass.states.get(peak).state) == 7400
+
+
+async def test_appliance_is_a_device_behind_the_meter(hass, entry, device, hass_ws_client):
+    """Names begin with the appliance, not with the meter. The device goes with the appliance."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry)
+    await hass.async_block_till_done()
+    load = entry.runtime_data.learner.appliances[0]
+    registry, devices = er.async_get(hass), dr.async_get(hass)
+    power, energy = (
+        registry.async_get_entity_id("sensor", "sahkotaulu", f"{UUID}_appliance_{load.id}_{kind}")
+        for kind in ("power", "energy")
+    )
+    own = registry.async_get(power).device_id
+    assert registry.async_get(energy).device_id == own != device
+    assert devices.async_get(own).via_device_id == device
+    assert hass.states.get(power).name == "Kiuas"
+    assert hass.states.get(energy).name == "Kiuas Energy"
+    assert (await act(client, device, "rename", load_id=load.id, name="Sauna"))["success"]
+    await hass.async_block_till_done()
+    assert hass.states.get(energy).name == "Sauna Energy"
+    assert (await act(client, device, "forget", load_id=load.id))["success"]
+    await hass.async_block_till_done()
+    assert devices.async_get(own) is None and registry.async_get(power) is None
+    assert devices.async_get(device)
+
+
+async def test_sensors_of_an_older_version_move_to_the_device(hass, reader, entry, hass_storage):
+    """Entity ids, and the names and areas that the user has chosen, stay when the sensors get a device of their own."""
+    registry, devices = er.async_get(hass), dr.async_get(hass)
+    meter = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("sahkotaulu", UUID)}, name="Meter")
+    hall = ar.async_get(hass).async_create("Hall")
+    for kind in ("power", "energy"):
+        registry.async_get_or_create(
+            "sensor",
+            "sahkotaulu",
+            f"{UUID}_appliance_a1_{kind}",
+            suggested_object_id=f"meter_kettle_{kind}",
+            config_entry=entry,
+            device_id=meter.id,
+            translation_key=f"appliance_{kind}",
+        )
+    registry.async_update_entity("sensor.meter_kettle_energy", name="My kettle", area_id=hall.id)
+    kettle = Load((0.0, 2000.0, 0.0), id="a1", name="Kettle", kwh=4.5)
+    hass_storage[f"sahkotaulu.{entry.entry_id}"] = {
+        "version": 1,
+        "key": f"sahkotaulu.{entry.entry_id}",
+        "data": {"saved": time.time(), "appliances": [kettle.as_dict()], "findings": []},
+    }
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    power, energy = registry.async_get("sensor.meter_kettle_power"), registry.async_get("sensor.meter_kettle_energy")
+    assert power.device_id == energy.device_id != meter.id
+    assert devices.async_get(power.device_id).via_device_id == meter.id
+    assert hass.states.get("sensor.meter_kettle_power").name == "Kettle"
+    assert float(hass.states.get("sensor.meter_kettle_energy").state) == 4.5
+    assert energy.name == "My kettle" and energy.area_id == hall.id
+    assert hass.states.get("sensor.meter_kettle_energy").name == "My kettle"

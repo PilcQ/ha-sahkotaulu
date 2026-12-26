@@ -333,11 +333,8 @@
       "month_peak": {
         "name": "Highest hour of the month"
       },
-      "appliance_power": {
-        "name": "{name}"
-      },
       "appliance_energy": {
-        "name": "{name} energy"
+        "name": "Energy"
       }
     },
     "binary_sensor": {

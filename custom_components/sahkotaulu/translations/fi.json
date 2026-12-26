@@ -333,11 +333,8 @@
       "month_peak": {
         "name": "Kuukauden korkein tunti"
       },
-      "appliance_power": {
-        "name": "{name}"
-      },
       "appliance_energy": {
-        "name": "{name} energia"
+        "name": "Energia"
       }
     },
     "binary_sensor": {
