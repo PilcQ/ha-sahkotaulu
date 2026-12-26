@@ -68,7 +68,9 @@ Integraation asetuksissa on neljä kohtaa: **Sähkön hinta**, **Sähkön siirto
 - **Siirron perusmaksu:** kuukausimaksu pääsulakkeen koon mukaan. Kuitti näyttää sen omana rivinään, eikä se nosta kilowattitunnin hintaa.
 - **Sähkövero:** verkkoyhtiö laskuttaa sen yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen (1.4.2026 alkaen), ja luku on kentässä valmiina.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/hinta.png" alt="Hinta nyt ja päivän sähkökuitti" width="320">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/hinta.png" alt="Hinta nyt ja mistä se tulee" width="200"> <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kuitti.png" alt="Päivän sähkökuitti: laitteiden kilowattitunnit ja eurot" width="320">
+
+Kuitissa merkki ≈ tarkoittaa arviota. Jokainen tunti lasketaan sillä hinnalla, joka silloin oli käytössä. Jos lisäät siirron tai vaihdat hinnan kesken päivän, päivän aiemmat tunnit eivät muutu.
 
 Hinta nyt ja päivän sähkökuitti näyttävät sähkön, siirron ja veron erikseen. **Anna siirto ja vero vain kerran.** Jos kiinteässä hinnassasi tai hintasensorissasi on jo siirto mukana, vaihda siihen pelkkä sähkön hinta tai jätä siirto antamatta.
 
