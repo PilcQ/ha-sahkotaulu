@@ -36,6 +36,11 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 SOLD_BEFORE = 1.0  # kWh sold so far that shows a home with production
 POLL = timedelta(seconds=30)  # only runs when the live readings pause
+# A meter tells its power about every ten seconds, and a reader serves only a few live streams at a time.
+# Without a stream the next reading is asked for just before it is due, and soon again if it was not there yet.
+POLL_NEW = timedelta(seconds=9)
+POLL_AGAIN = timedelta(seconds=2)
+AGAIN_MOST = 3
 
 type SahkotauluConfigEntry = ConfigEntry[SahkotauluCoordinator]
 
@@ -70,6 +75,8 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
         self.learner: Learner | None = None
         self.book: ApplianceBook | None = None
         self.on_learned: Callable[[], None] | None = None
+        self.live = False  # whether the latest reading came from the stream
+        self._same = 0  # how many times in a row the reading was the previous one
 
     @property
     def fuse(self) -> float:
@@ -92,9 +99,17 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
 
     async def _async_update_data(self) -> Snapshot:
         try:
-            return self._snapshot(await self.source.async_read())
+            reading = await self.source.async_read()
         except SourceError as err:
+            self.update_interval = POLL_NEW if self.last_update_success else POLL
             raise UpdateFailed(str(err)) from err
+        self.live = False
+        self._same = 0 if self._is_new(reading) else self._same + 1
+        if reading.stamp is None:
+            self.update_interval = POLL
+        else:
+            self.update_interval = POLL_AGAIN if 0 < self._same <= AGAIN_MOST else POLL_NEW
+        return self._snapshot(reading)
 
     async def async_listen(self) -> None:
         """Follow the live readings until the entry is unloaded."""
@@ -102,6 +117,7 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
 
     @callback
     def _on_reading(self, reading: Reading) -> None:
+        self.live, self._same, self.update_interval = True, 0, POLL
         self.async_set_updated_data(self._snapshot(reading))
 
     def _production(self, reading: Reading) -> Phases | None:

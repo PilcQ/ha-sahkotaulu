@@ -410,6 +410,7 @@ Cozify HANin paikallinen [rajapinta](https://cozify.github.io/docs/files/han-1.0
 
 - **Laite näyttää olevan päällä, vaikka ei ole:** katso [kuvallinen ohje](#laite-näyttää-olevan-päällä-vaikka-ei-ole).
 - **Lukijaan ei saada yhteyttä:** avaa selaimessa `http://LUKIJAN-OSOITE/han`. Jos osoite on vaihtunut, valitse integraation valikosta Määritä uudelleen.
+- **Laitteet tunnistuvat huonosti päivityksen tai uudelleenkäynnistyksen jälkeen:** varmista, että käytössä on vähintään versio 0.22.1. Cozify HAN antaa suoran yhteyden vain muutamalle ohjelmalle kerrallaan. Jos muut ovat varanneet ne, Sähkötaulu kysyy lukemat itse noin 10 sekunnin välein eli yhtä usein kuin mittari ne antaa. Näet varatut yhteydet osoitteesta `http://LUKIJAN-OSOITE/health` kohdasta `sse`: `c` on käytössä ja `m` on enimmäismäärä.
 - **Kortti ei näy:** päivitä sivu näppäimillä Ctrl+F5.
 - Liitä vikailmoitukseen integraation vianmääritystiedot. Niissä ei ole osoitteita tai tunnisteita.
 

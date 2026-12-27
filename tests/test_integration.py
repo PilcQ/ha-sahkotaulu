@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.sahkotaulu.diagnostics import async_get_config_entry_diagnostics
-from custom_components.sahkotaulu.sources.cozify import CozifyHan
+from custom_components.sahkotaulu.sources.cozify import CozifyHan, parse_meter
 
 from .conftest import HOST, METER, UUID
 
@@ -44,6 +44,36 @@ async def test_sensors(hass, reader, entry):
     assert state(hass, "fuse_overload", "binary_sensor").state == "off"
     assert state(hass, "month_peak").state == "unknown"
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_without_a_stream_no_reading_is_missed(hass, reader, entry):
+    """The reader gives its stream to a few programs only. Then the readings are asked for as often as they come."""
+    await setup(hass, entry)
+    coordinator = entry.runtime_data
+    assert not coordinator.live
+    assert coordinator.update_interval == timedelta(seconds=9)
+
+    waits = []
+    for _ in range(5):
+        await coordinator.async_refresh()
+        waits.append(coordinator.update_interval.total_seconds())
+    assert waits == [2, 2, 2, 9, 9]  # a meter that is silent is not asked all the time
+
+    reader.clear_requests()
+    reader.get(f"http://{HOST}/meter", json={**METER, "ts": METER["ts"] + 10000})
+    await coordinator.async_refresh()
+    assert coordinator.update_interval == timedelta(seconds=9)
+
+    coordinator._on_reading(parse_meter({**METER, "ts": METER["ts"] + 20000}))
+    assert coordinator.live
+    assert coordinator.update_interval == timedelta(seconds=30)
+
+    reader.clear_requests()
+    reader.get(f"http://{HOST}/meter", status=500)
+    await coordinator.async_refresh()
+    assert coordinator.update_interval == timedelta(seconds=9)
+    await coordinator.async_refresh()
+    assert coordinator.update_interval == timedelta(seconds=30)
 
 
 async def test_unavailable_and_back(hass, reader, entry):
