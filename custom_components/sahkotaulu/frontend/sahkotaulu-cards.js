@@ -108,7 +108,7 @@
 
   const CSS = `
     /* The colours of the Energy dashboard and the theme: blue is bought, orange own production, violet sold */
-    :host{--buy:var(--energy-grid-consumption-color,#488fc2);--sun:var(--energy-solar-color,#ff9800);--sell:var(--energy-grid-return-color,#8353d1);--price:var(--teal-color,#009688);--move:color-mix(in srgb,var(--indigo-color,#3f51b5) 78%,#fff);--warn:var(--warning-color,#ffa600);--bad:var(--error-color,#db4437);--load:var(--buy);--accent:var(--primary-color,#009ac7);--soft:color-mix(in srgb,var(--primary-text-color) 7%,transparent);-webkit-tap-highlight-color:transparent}
+    :host{scroll-margin-top:calc(var(--header-height,56px) + var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 8px);--buy:var(--energy-grid-consumption-color,#488fc2);--sun:var(--energy-solar-color,#ff9800);--sell:var(--energy-grid-return-color,#8353d1);--price:var(--teal-color,#009688);--move:color-mix(in srgb,var(--indigo-color,#3f51b5) 78%,#fff);--warn:var(--warning-color,#ffa600);--bad:var(--error-color,#db4437);--load:var(--buy);--accent:var(--primary-color,#009ac7);--soft:color-mix(in srgb,var(--primary-text-color) 7%,transparent);-webkit-tap-highlight-color:transparent}
     :host(.dark){--soft:color-mix(in srgb,var(--primary-text-color) 11%,transparent)}
     ha-card{padding:16px;font-size:var(--ha-font-size-m,14px);line-height:1.45;height:100%;box-sizing:border-box;color:var(--primary-text-color);display:flex;flex-direction:column;container-type:inline-size;overflow:hidden}
     h2{font-size:var(--ha-font-size-l,16px);font-weight:500;line-height:1.3;margin:0 0 8px;color:var(--secondary-text-color)}
@@ -1012,6 +1012,7 @@
     }
     async send(action, more = {}) {
       this._error = false;
+      if (action === "teach" || action === "add_parts") this._mine = true;
       try {
         await this._hass.callWS({ type: "sahkotaulu/appliances/act", device_id: this._subscribed, action, ...more });
         this._view = null;
@@ -1317,6 +1318,7 @@
       if (this._shown === this._view) for (const input of this.shadowRoot.querySelectorAll("input")) this._drafts[input.dataset.k] = input.value;
       this._shown = this._view;
       super.paint();
+      this.follow();
       for (const input of this.shadowRoot.querySelectorAll("input")) input.value = this._drafts[input.dataset.k] ?? "";
       this.filter();
       const list = this.shadowRoot.querySelector(".scroll");
@@ -1327,6 +1329,27 @@
     filter() {
       const text = this.shadowRoot.querySelector('[data-k="find"]')?.value.trim().toLowerCase() || "";
       for (const row of this.shadowRoot.querySelectorAll("[data-n]")) row.hidden = !row.dataset.n.includes(text);
+    }
+    /** What fills the card instead of the list: a step of teaching or a choice. */
+    step() {
+      const l = this._data?.lesson, v = this._view;
+      if (l) return `lesson ${!!l.expired} ${!!l.watts} ${l.parts?.length} ${l.parts?.findLastIndex((p) => p.on)} ${!!l.familiar}`;
+      return v && v.cmd !== "sure" ? v.cmd : "";
+    }
+    /** A step is much shorter than the list, so on a phone its text would be left above the screen. */
+    follow() {
+      const was = this._step, now = (this._step = this._hass.user?.is_admin ? this.step() : "");
+      if (was === undefined || was === now || !(now || this._mine)) return;
+      // Someone else may be teaching on another device: this page then stays where it is
+      if (now.startsWith("lesson") && !this._mine) return;
+      if (!now) this._mine = false;
+      const show = () => {
+        const box = this.getBoundingClientRect();
+        if (box.height && box.top < (parseFloat(getComputedStyle(this).scrollMarginTop) || 0) - 1) this.scrollIntoView({ block: "start", behavior: "instant" });
+      };
+      show();
+      // Once more when the card has its new height
+      setTimeout(show, 250);
     }
     /** A new ha-card shows its content only after its own first update. */
     async focusOn(el, then) {
