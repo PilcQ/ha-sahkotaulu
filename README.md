@@ -301,6 +301,16 @@ Mittari näkee vain tehon, ei laitetta. Jos kaksi laitetta ottaa saman tehon sam
 
 Sen jälkeen Sähkötaulu näkee sensorista, milloin teho kuuluu tälle laitteelle. Laitteet, joilla ei ole omaa mittausta, voivat silti sekoittua keskenään.
 
+**Sähkötaulu ehdottaa liittämistä myös itse** versiosta 0.23.0 alkaen. Se vertaa tunnistettuja käyntejä Home Assistantin tehosensoreihin. Kun käynti alkaa ja loppuu samaan aikaan ja lähes samalla teholla kuin jokin sensori, kortti näyttää molemmat allekkain.
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/mittarin-ehdotus.png" alt="Kortti ehdottaa tiskikoneen mittarin liittämistä, koska uunille merkitty käynti näkyy samaan aikaan mittarissa" width="320">
+
+- **Liitä:** laite saa oman rivin, ja sen teho tulee mittarista.
+- **Mittaa laitetta Uuni:** sensori kuuluu laitteelle, jonka kortti jo tuntee. Laitteen teho tulee sen jälkeen mittarista eikä arviona.
+- **Ei ole sama laite:** samaa paria ei ehdoteta uudelleen.
+
+Mitään ei liitetä ilman lupaasi. Jo kertyneet kilowattitunnit eivät muutu. Ainakin viiden minuutin käynti riittää ehdotukseen, lyhyempiä tarvitaan kaksi. Ehdotus näkyy järjestelmänvalvojalle.
+
 **Jos oikealla laitteella ei ole omaa mittaria**, opeta sekin Sähkötauluun. Kortti kertoo, jos se näyttää samalta kuin toinen laite. Kahta aivan samanlaista laitetta ei voi silloin erottaa varmasti.
 
 #### Sensorit ja rajat

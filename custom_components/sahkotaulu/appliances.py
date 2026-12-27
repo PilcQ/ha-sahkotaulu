@@ -9,8 +9,10 @@ from typing import Any
 
 import probatio
 from homeassistant.components import websocket_api
+from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
+    ATTR_DEVICE_CLASS,
     ATTR_UNIT_OF_MEASUREMENT,
     EVENT_HOMEASSISTANT_STOP,
     STATE_ON,
@@ -42,9 +44,11 @@ from .const import (
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
 from .entity import meter_device
 from .learn import Learner, Load, guess
+from .meters import Match, MeterWatch
 
 VERSION = 1
 SAVE_SOON, SAVE_LATER = 10, 300  # seconds
+LOOK_AGAIN = 300  # seconds between looking for new power meters
 NAME = probatio.All(str, str.strip, probatio.Length(min=1, max=60))
 
 
@@ -91,6 +95,12 @@ def icon_of(load: Load) -> str | None:
     return load.icon or next((icon for icon, words in ICONS.items() if any(word in name for word in words)), None)
 
 
+def _same_name(one: str, other: str) -> bool:
+    """Tell whether all words of one name are in the other."""
+    a, b = set(one.lower().split()), set(other.lower().split())
+    return a <= b or b <= a
+
+
 class ApplianceBook:
     """The learner of one meter with its storage and sensors."""
 
@@ -107,11 +117,15 @@ class ApplianceBook:
         self._shown: list[float] = []
         self._found = 0.0
         self._strangers: list[tuple[str, bool]] = []
+        self.meters = MeterWatch()
+        self._meters: list[str] = []
+        self._looked = 0.0
 
     async def async_start(self) -> None:
         """Load what is known and begin to learn."""
         if data := await self._store.async_load():
             self.learner.restore(data, time.time())
+            self.meters.restore(data.get("meters", {}))
         self._drop_strays()
         self.learner.read = self._read
         self.coordinator.learner = self.learner
@@ -137,6 +151,107 @@ class ApplianceBook:
         for device in dr.async_entries_for_config_entry(devices, self.coordinator.config_entry.entry_id):
             if not device.identifiers & own:
                 devices.async_remove_device(device.id)
+
+    def _free_meters(self) -> list[str]:
+        """Return the power sensors that are not part of an appliance yet."""
+        registry = er.async_get(self.hass)
+        taken = {part.entity for load in self.learner.appliances for part in load.parts}
+        found = []
+        for state in self.hass.states.async_all("sensor"):
+            item = registry.async_get(state.entity_id)
+            own = item is not None and (item.platform == DOMAIN or item.hidden_by is not None)
+            if (
+                state.attributes.get(ATTR_DEVICE_CLASS) == SensorDeviceClass.POWER
+                and not own
+                and state.entity_id not in taken
+            ):
+                found.append(state.entity_id)
+        return found
+
+    def _comparable(self) -> dict[str, Load]:
+        """Return what is recognised from the meter of the home and could have a meter of its own."""
+        learner = self.learner
+        leaves = [leaf for load in learner.appliances if not load.muted for leaf in load.leaves]
+        strange = [f for f in learner.findings if not f.muted and not f.hidden and f.total >= learner.smallest]
+        return {load.id: load for load in (*leaves, *strange)}
+
+    @callback
+    def _compare_meters(self) -> None:
+        """Look whether an own meter in Home Assistant tells of the same run as the meter of the home."""
+        now, data = time.time(), self.coordinator.data
+        if now - self._looked >= LOOK_AGAIN:
+            self._looked, self._meters = now, self._free_meters()
+        if data is None:
+            return
+        watts = [power for power in data.reading.phase_power if power is not None]
+        powers = {entity: self._read(Load((0.0, 0.0, 0.0), entity=entity)) for entity in self._meters}
+        self.meters.add(now, powers, (*watts, sum(watts)))
+        if self.meters.check(now, [(load.id, load.total, load.runs) for load in self._comparable().values()]):
+            self._save()
+            async_notify(self.hass)
+
+    def _offer(self) -> tuple[Match, Load] | None:
+        """Return the meter that the user could link, and the load whose run it measured."""
+        loads = self._comparable()
+        match = self.meters.best({load.id: load.total for load in loads.values()})
+        return (match, loads[match.load]) if match and match.entity in self._meters else None
+
+    def _meter_name(self, entity_id: str) -> str:
+        """Name an appliance after the device of its meter, without the maker's name."""
+        state = self.hass.states.get(entity_id)
+        name = state.name if state else entity_id
+        registry = er.async_get(self.hass)
+        item = registry.async_get(entity_id)
+        device = dr.async_get(self.hass).async_get(item.device_id) if item and item.device_id else None
+        if device and (whole := device.name_by_user or device.name):
+            others = er.async_entries_for_device(registry, device.id)
+            if sum(e.entity_id in self._meters for e in others) == 1:  # not one channel of many
+                name = whole
+        maker = (device.manufacturer or "") if device else ""
+        if maker and name.lower().startswith(f"{maker.lower()} "):
+            name = name[len(maker) :]
+        name = name.strip()[:60].strip() or entity_id[:60]
+        return name[0].upper() + name[1:]
+
+    def _meter_state(self) -> dict[str, Any] | None:
+        """Return the meter that the card offers to link."""
+        if (offer := self._offer()) is None:
+            return None
+        match, load = offer
+        name, owner = self._meter_name(match.entity), self.learner.owner(load)
+        known = load.name or (owner.name if owner else None)
+        return {
+            "entity": match.entity,
+            "name": name,
+            "icon": icon_of(Load((0.0, 0.0, 0.0), name=name)),
+            "now": self._read(Load((0.0, 0.0, 0.0), entity=match.entity)),
+            "load": load.id,
+            "known": known,
+            "load_watts": load.total,
+            "watts": match.watts,
+            "run": [match.start, match.length],
+            "metered": [match.metered_start, match.metered_length],
+            "same": known is not None and _same_name(name, known),
+        }
+
+    def _link(self, action: str, load: Load, entity: str | None) -> tuple[bool, Load | None]:
+        """Answer the offer. Returns whether it was possible and an appliance that was made."""
+        offer, new = self._offer(), None
+        if offer is None or offer[1] is not load or offer[0].entity != entity:
+            return False, None
+        strange = load in self.learner.findings
+        if action == "link_same" and strange:
+            return False, None
+        if action == "link":
+            new = self.learner.gather(self._meter_name(entity), {entity: None})
+            if strange:
+                self.learner.findings.remove(load)  # it is this appliance
+        elif action == "link_same":
+            self.learner.measure(load, entity)
+        self.meters.settle(entity, load.id, action != "not_same")
+        self._looked = 0.0
+        self._meters = self._free_meters()
+        return True, new
 
     def device(self, load: Load) -> DeviceInfo:
         """Return the device of an appliance. It is behind the meter, whose device must be there first."""
@@ -177,6 +292,7 @@ class ApplianceBook:
         if strangers != self._strangers:
             self._strangers = strangers
             async_notify(self.hass)
+        self._compare_meters()
         found = sum(load.runs[-1][0] for load in self.learner.findings if load.runs)
         if found != self._found:  # an unknown load has run
             self._found = found
@@ -184,14 +300,17 @@ class ApplianceBook:
         if time.time() - self._saved > SAVE_LATER and any(load.since for load in self.learner.appliances):
             self._save()
 
+    def _stored(self) -> dict[str, Any]:
+        return {**self.learner.as_dict(), "meters": self.meters.as_dict()}
+
     @callback
     def _save(self) -> None:
         self._saved = time.time()
-        self._store.async_delay_save(self.learner.as_dict, SAVE_SOON)
+        self._store.async_delay_save(self._stored, SAVE_SOON)
 
     async def async_save(self) -> None:
         """Store at once, before the entry is loaded again."""
-        await self._store.async_save(self.learner.as_dict())
+        await self._store.async_save(self._stored())
 
     @callback
     def changed(self) -> None:
@@ -269,6 +388,7 @@ class ApplianceBook:
                 for load in self.learner.findings
                 if not load.muted and load.total >= self.learner.smallest and (load.runs or load.since is not None)
             ],
+            "meter": self._meter_state(),
             "smallest": self.learner.smallest,
             "lesson": lesson
             and {
@@ -332,7 +452,11 @@ class ApplianceBook:
                 return False
             known = load in learner.appliances
             owner = learner.owner(load)
-            if action == "name" and name and not known and owner is None:
+            if action in ("link", "link_same", "not_same"):
+                done, new = self._link(action, load, to)
+                if not done:
+                    return False
+            elif action == "name" and name and not known and owner is None:
                 new = learner.name(load.id, name)
             elif action == "add_parts" and known:
                 learner.teach(load.name or "", time.time(), parts=True, load_id=load.id)
@@ -453,6 +577,9 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
                 "join",
                 "merge",
                 "gather",
+                "link",
+                "link_same",
+                "not_same",
             ]
         ),
         probatio.Optional("load_id"): str,

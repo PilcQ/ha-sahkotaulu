@@ -1512,6 +1512,21 @@ class Learner:
         to.follow(now)
         return to
 
+    def measure(self, load: Load, entity: str) -> None:
+        """Take the power of an appliance, or of a part of one, from its own meter instead of recognising it."""
+        meter = Load((0.0, 0.0, 0.0), entity=entity)
+        whole = self.owner(load)
+        if whole is None:
+            whole = load
+            whole.parts = [meter]
+            load.since, load.twins, load.drop, load.low, load.levels = None, 0, None, None, []
+        else:
+            meter.name = load.name
+            whole.parts = [meter if part is load else part for part in whole.parts]
+        now = self._last or 0.0
+        self._entities(whole, now)
+        whole.follow(now)
+
     def mute(self, load: Load, muted: bool) -> bool:
         """Leave a load in the background, or take it back.
 

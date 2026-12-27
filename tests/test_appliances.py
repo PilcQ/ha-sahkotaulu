@@ -62,6 +62,7 @@ async def test_teach_rename_and_forget(hass, entry, device, hass_ws_client):
         "smallest": 500,
         "background": [],
         "lesson": None,
+        "meter": None,
     }
     assert not (await act(client, device, "confirm"))["success"]
 
