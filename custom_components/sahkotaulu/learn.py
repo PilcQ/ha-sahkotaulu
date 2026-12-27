@@ -53,6 +53,9 @@ ASK_DAYS = 2
 ASK_SPREAD = 4 * 3600.0  # or how far apart its runs are, for loads that run around the clock
 ASK_WATTS = 500.0  # smaller unknown loads belong to the other use, unless the user sets another limit
 STAYS = 60.0  # an unknown load that is on this long can be named at once
+PULSES = 3  # a kettle boils in one go: this many short runs in a row are a thermostat, such as that of a plate
+PULSE = 120.0  # the longest of such runs and of the rests between them
+KETTLES = ("vedenkeit", "kettle")
 FINDINGS_MAX = 60
 FORGET_AFTER = 30 * 86400.0
 
@@ -332,6 +335,22 @@ class Load:
         return cls(**{**data, "watts": (float(a), float(b), float(c)), "parts": parts, "drop": drop})
 
 
+def boils(load: Load) -> bool:
+    """Whether the user calls it a kettle, which stays on until the water boils."""
+    return not load.parts and any(word in (load.name or "").lower() for word in KETTLES)
+
+
+def pulses(runs: list[list[float]]) -> int:
+    """Count the short runs with short rests at the end of the list. A kettle does not run so."""
+    count = 0
+    for n in range(len(runs) - 1, -1, -1):
+        start, length = runs[n]
+        if length >= PULSE or (count and runs[n + 1][0] - start - length > PULSE):
+            break
+        count += 1
+    return count if count >= PULSES else 0
+
+
 def _three_phase(load: Load) -> bool:
     return min(load.watts) > 0.5 * _largest(load.watts)
 
@@ -423,6 +442,7 @@ class Learner:
         self._last: float | None = None
         self._plugs: dict[str, Plug] = {}
         self._fresh: tuple[Step, list[Load]] | None = None  # the latest rise and what it switched on
+        self._kettles: dict[str, tuple[float, Watts, int, list[Watts]]] = {}  # before a row of runs, and its rises
 
     # Readings
 
@@ -460,7 +480,47 @@ class Learner:
                 changed = self._too_many(load, watts, now) or changed
             changed = load.follow(now) or changed
             changed = load.pause(now) or changed
+            changed = self._not_a_kettle(load) or changed
         return changed
+
+    def _not_a_kettle(self, load: Load) -> bool:
+        """Move the runs of a thermostat from a kettle to an unknown load, and forget what they taught."""
+        if not boils(load) or load.since is not None or not (count := pulses(load.runs)):
+            return False
+        runs, load.runs = load.runs[-count:], load.runs[:-count]
+        if not load.muted:
+            load.kwh = max(0.0, load.kwh - load.total * sum(length for _, length in runs) / 3.6e6)
+        load.run, watts = 0.0, load.watts
+        if (kept := self._kettles.pop(load.id, None)) and kept[0] == runs[0][0]:
+            _, load.watts, load.seen, rises = kept
+            watts = _mean(rises)
+        near = [f for f in self.findings if f.since is None and distance(watts, f.watts) is not None]
+        one = min(near, key=lambda f: distance(watts, f.watts) or 0.0, default=None)
+        if one is None:
+            self._tidy(runs[-1][0])
+            one = Load(watts, seen=count)
+            self.findings.append(one)
+        one.runs = sorted([*one.runs, *runs])[-RUNS_MAX:]
+        return True
+
+    def _pulsing(self, load: Load, step: Step) -> bool:
+        """Whether a rise that would fit a kettle continues the pulses of an unknown load that fits better."""
+        if not boils(load) or (own := distance(step.delta, load.watts)) is None:
+            return False
+        return any(
+            (away := distance(step.delta, finding.watts)) is not None
+            and away < own
+            and step.time - sum(finding.runs[-1]) <= PULSE
+            for finding in self.findings
+            if finding.since is None and pulses(finding.runs)
+        )
+
+    def _kettle_starts(self, load: Load, step: Step) -> None:
+        """Remember a kettle as it was before a row of runs, in case it is not the kettle after all."""
+        kept = self._kettles.get(load.id)
+        if kept is None or not load.runs or step.time - sum(load.runs[-1]) > PULSE:
+            kept = self._kettles[load.id] = (step.time, load.watts, load.seen, [])
+        kept[3].append(step.delta)
 
     def _leaves(self) -> list[Load]:
         return [leaf for load in self.appliances for leaf in load.leaves]
@@ -563,7 +623,8 @@ class Learner:
                 return True
             if self._part_rise(self.lesson, step):
                 return True
-        found = self._best(step.delta, [load for load in self._leaves() if load.since is None])
+        idle = [load for load in self._leaves() if load.since is None and not self._pulsing(load, step)]
+        found = self._best(step.delta, idle)
         if not found:
             # Two equal plates on one phase cannot be told apart, but both use power
             twins = [
@@ -581,6 +642,8 @@ class Learner:
         if not found and self._mix(step):
             return True
         for load in found:
+            if boils(load):
+                self._kettle_starts(load, step)
             load.start(step.time)
             if len(found) == 1:
                 load.refine(step.delta)
@@ -653,7 +716,12 @@ class Learner:
 
     def _together(self, now: float, delta: Watts) -> bool:
         """Find a known appliance that switched on in stages or together with something else."""
-        self._loose = [(step, load) for step, load in self._loose if now - step.time <= STAGES and load in self.findings]
+        # What has already switched off is not a stage of something that is on
+        self._loose = [
+            (step, load)
+            for step, load in self._loose
+            if now - step.time <= STAGES and load.since is not None and load in self.findings
+        ]
         a, b, c = (delta[n] + sum(step.delta[n] for step, _ in self._loose) for n in range(3))
         for rise, stages in ((delta, []), ((a, b, c), self._loose)):
             if (pair := self._part_of_rise(rise)) is None:
@@ -1038,6 +1106,8 @@ class Learner:
         """Bring back what was stored. After a longer break nobody knows what is on."""
         self.appliances = [Load.from_dict(row) for row in data.get("appliances", [])]
         self.findings = [Load.from_dict(row) for row in data.get("findings", [])]
+        for load in self.appliances:
+            self._not_a_kettle(load)  # what an older version took for a kettle
         if now - (data.get("saved") or 0) > 600:
             parts = [part for load in self.appliances for part in load.parts]
             for load in (*self.appliances, *parts, *self.findings):

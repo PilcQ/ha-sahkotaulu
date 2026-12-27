@@ -914,3 +914,51 @@ def test_strangers_leave_after_the_rest_and_when_the_user_does_not_know_them():
     home.on.append((0.0, 400.0, 0.0))
     home.run(120)
     assert home.learner.strangers(home.now) == []
+
+
+PLATE = (0.0, 2190.0, 0.0)
+
+
+def pulse(home: Home, times: int) -> None:
+    """Let the thermostat of a plate switch it on and off."""
+    for _ in range(times):
+        home.on.append(PLATE)
+        home.run(40)
+        home.on.remove(PLATE)
+        home.run(30)
+
+
+def test_pulses_of_a_plate_are_not_a_kettle():
+    """A plate with nearly the power of a kettle switches on again and again. A kettle boils in one go."""
+    home = Home()
+    kettle = home.teach("Vedenkeitin", KETTLE)
+    home.on.remove(KETTLE)
+    home.run(600)
+    home.use(KETTLE, 180)
+    home.run(600)
+    watts, kwh, runs = kettle.watts, kettle.kwh, list(kettle.runs)
+    pulse(home, 6)
+    assert kettle.runs == runs and kettle.watts == watts and kettle.since is None
+    assert kettle.kwh == pytest.approx(kwh, abs=0.02)
+    (plate,) = home.learner.findings
+    assert len(plate.runs) == 6 and plate.watts[1] == pytest.approx(2190, abs=5)
+    assert guess(plate, UTC) == "stove"
+    # The kettle itself is known in the middle of the cooking and after it
+    home.use(KETTLE, 180)
+    pulse(home, 4)
+    home.run(600)
+    home.use(KETTLE, 60)
+    home.use(KETTLE, 150)
+    assert len(kettle.runs) == len(runs) + 3 and len(plate.runs) == 10
+
+
+def test_pulses_stored_for_a_kettle_are_moved_at_start():
+    """What an older version took for a kettle is corrected when it is read."""
+    learner = Learner()
+    row = Load(KETTLE, name="Kettle", kwh=1.0, runs=[[START, 180], *([START + 9000 + 70 * n, 40] for n in range(6))])
+    coffee = Load((0.0, 1100.0, 0.0), name="Kahvinkeitin", runs=list(row.runs))
+    data = {"saved": START + 9999, "appliances": [row.as_dict(), coffee.as_dict()]}
+    learner.restore(data, START + 9999)
+    kettle, maker = learner.appliances
+    assert kettle.runs == [[START, 180]] and kettle.kwh == pytest.approx(1 - 2000 * 240 / 3.6e6)
+    assert len(maker.runs) == 7 and len(learner.findings[0].runs) == 6
