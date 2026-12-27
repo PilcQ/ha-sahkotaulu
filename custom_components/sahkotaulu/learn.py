@@ -59,6 +59,8 @@ KETTLES = ("vedenkeit", "kettle")
 COOKERS = ("liesi", "hella", "levy", "keittotaso", "cooker", "stove", "hob", "cooktop", "hot plate")
 BREW = 2700.0  # a coffee maker heats long first, and then keeps the coffee warm with short runs this long
 LONG_HEAT = 150.0  # a plate at half power is not on this long in one go, but a coffee maker is
+COOKING = 600  # s, another plate was on so lately that cooking goes on
+ABOUT = 40  # W, two known powers are about as near to a step
 FINDINGS_MAX = 60
 FORGET_AFTER = 30 * 86400.0
 
@@ -531,6 +533,7 @@ class Learner:
             changed = load.follow(now) or changed
             changed = load.pause(now) or changed
             changed = self._not_its_pulses(load) or changed
+        changed = self._first_heat() or changed
         return self._long_heat(now, watts) or changed
 
     def _plates(self) -> list[tuple[Load, Load]]:
@@ -546,23 +549,55 @@ class Learner:
     def _resumes(self, step: Step) -> bool:
         """Go on with a plate that was on a moment ago, with the same power or with half of it."""
         near: list[tuple[bool, float, Load]] = []
+        others: list[float] = []  # how far the plates are that have not been on
         for leaf, _ in self._plates():
             if leaf.since is not None:
                 continue
             fresh = bool(leaf.runs) and step.time - sum(leaf.runs[-1]) <= PULSE
             if (away := distance(step.delta, leaf.watts)) is not None:
-                if not fresh:
-                    return False  # another plate fits as such
-                near.append((False, away, leaf))
+                if fresh:
+                    near.append((False, away, leaf))
+                else:
+                    others.append(away)
             elif fresh and (away := distance(step.delta, half(leaf))) is not None:
                 near.append((True, away, leaf))
         if not near:
-            return False
-        lower, _, plate = min(near, key=lambda row: row[:2])
+            return self._swapped(step)
+        lower, away, plate = min(near, key=lambda row: row[1])
+        if min(others, default=away) < away:
+            return False  # another plate fits better
         plate.start(step.time)
         plate.low = clean(step.delta) if lower else None
         self._resumed = (step.time, clean(step.delta))
         return True
+
+    def _swapped(self, step: Step) -> bool:
+        """Notice that one plate had taken the place of another with almost the same power, which made no step."""
+        plates = [leaf for leaf, _ in self._plates()]
+        for on in plates:
+            if on.since is None or distance(step.delta, on.level) is None:
+                continue
+            for off in plates:
+                fresh = off.since is None and off.runs and step.time - sum(off.runs[-1]) <= COOKING
+                if fresh and _largest(_minus(on.level, off.watts)) < SMALLEST:
+                    off.start(step.time)
+                    return True
+        return False
+
+    def _likely(self, now: float, delta: Watts, found: list[Load]) -> list[Load]:
+        """Prefer a plate to something else that is about as near while another plate is on or was on a moment ago."""
+        if len(found) != 1 or (own := distance(delta, found[0].watts)) is None:
+            return found
+        plates = [leaf for leaf, _ in self._plates()]
+        if any(found[0] is leaf for leaf in plates) or found[0].parts:
+            return found
+        cooking = any(leaf.since is not None or (leaf.runs and now - sum(leaf.runs[-1]) <= COOKING) for leaf in plates)
+        near = [
+            (away, leaf)
+            for leaf in plates
+            if leaf.since is None and (away := distance(delta, leaf.watts)) is not None and away <= own + ABOUT
+        ]
+        return [min(near, key=lambda row: row[0])[1]] if cooking and near else found
 
     def _long_heat(self, now: float, watts: Watts) -> bool:
         """Give a long run to the appliance that it fits better, such as a coffee maker right after cooking."""
@@ -665,6 +700,37 @@ class Learner:
             self.findings.append(one)
         one.runs = sorted([*one.runs, *runs])[-RUNS_MAX:]
         return True
+
+    def _first_heat(self) -> bool:
+        """Move the first heating of a plate to it when it was taken for something alike, such as a hair dryer.
+
+        The pulses that follow it at once tell that it was the plate.
+        """
+        changed = False
+        for plate, whole in self._plates():
+            if not (count := pulses(plate.runs)):
+                continue
+            first = plate.runs[-count][0]
+            for load in self.appliances:
+                if load is whole or load.parts or load.since is not None or not load.runs:
+                    continue
+                start, length = load.runs[-1]
+                # A coffee maker has short runs of its own after a long one
+                own = any(pulses(load.runs[: n + 1]) for n in range(len(load.runs)))
+                if own or not 0 <= first - start - length <= PULSE or distance(load.watts, plate.watts) is None:
+                    continue
+                if any(start < a + b and a < start + length for a, b in plate.runs):
+                    continue
+                load.runs = load.runs[:-1]
+                kwh = 0.0 if load.muted else load.total * length / 3.6e6
+                load.kwh, load.run = max(0.0, load.kwh - kwh), 0.0
+                if (kept := self._rows.pop(load.id, None)) and kept[0] == start:
+                    _, load.watts, load.seen, _ = kept
+                whole.kwh += kwh
+                for one in {id(x): x for x in (plate, whole)}.values():
+                    one.runs = sorted([*one.runs, [start, length]])[-RUNS_MAX:]
+                changed = True
+        return changed
 
     def _pulsing(self, load: Load, step: Step) -> bool:
         """Whether a rise that would fit a kettle continues the pulses of an unknown load that fits better."""
@@ -789,7 +855,7 @@ class Learner:
         if self._resumes(step):
             return True
         idle = [load for load in self._leaves() if load.since is None and not self._pulsing(load, step)]
-        found = self._best(step.delta, idle)
+        found = self._likely(step.time, step.delta, self._best(step.delta, idle))
         if not found:
             # Two equal plates on one phase cannot be told apart, but both use power
             twins = [
@@ -828,14 +894,15 @@ class Learner:
         if self.lesson and self.lesson.parts is not None:
             return False
         best: tuple[float, list[tuple[Load, int]]] | None = None
-        for load in self.appliances:
-            parts = load.leaves if load.parts else []
+        # Plates that were taught one by one are a cooker too
+        plates = [leaf for leaf, whole in self._plates() if leaf is whole]
+        for parts in (plates, *(load.leaves for load in self.appliances if load.parts)):
             if not 1 <= len(parts) <= MIXED_PARTS:
                 continue
             # Another known appliance may have switched at the same moment too
-            others = [other for whole in self.appliances if whole is not load for other in whole.leaves]
+            others = [leaf for leaf in self._leaves() if not any(leaf is part for part in parts)]
             for more in ([], *([other] for other in others)):
-                mix = self._mixture(step.delta, [*parts, *more])
+                mix = self._mixture(step.delta, [*parts, *more], [load for load in self.appliances if not load.parts])
                 if mix and (best is None or mix[0] < best[0]):
                     best = mix
         if best is None:
@@ -844,6 +911,12 @@ class Learner:
         known = [finding for finding in self.findings if len(finding.runs) >= 2 or finding.since is not None]
         if any((away := distance(rise, finding.watts)) is not None and away < best[0] for finding in known):
             return False  # an unknown load that has been seen before explains it better
+        cooking = [leaf for leaf, _ in self._plates()]
+        off = [part for part, change in best[1] if change < 0 and any(part is leaf for leaf in cooking)]
+        on = [part for part, change in best[1] if change > 0 and not any(part is leaf for leaf in cooking)]
+        if len(best[1]) == 2 and off and on and off[0].low is None and distance(on[0].level, half(off[0])) is not None:
+            off[0].low = half(off[0])  # what is left is the plate itself, not a coffee maker that went on just then
+            return True
         for part, change in best[1]:
             for _ in range(abs(change)):
                 if change < 0:
@@ -855,8 +928,11 @@ class Learner:
         return True
 
     @staticmethod
-    def _mixture(delta: Watts, parts: list[Load]) -> tuple[float, list[tuple[Load, int]]] | None:
-        """Find the changes of parts that add up to a step. Two equal plates may be one part that is on twice."""
+    def _mixture(delta: Watts, parts: list[Load], single: list[Load]) -> tuple[float, list[tuple[Load, int]]] | None:
+        """Find the changes of parts that add up to a step. Two equal plates may be one part that is on twice.
+
+        An appliance without parts is there only once.
+        """
         found: list[tuple[float, list[tuple[Load, int]]]] = []
 
         def look(at: int, rest: Watts, left: int, taken: list[tuple[Load, int]], moved: float) -> None:
@@ -869,7 +945,8 @@ class Learner:
                 return
             part = parts[at]
             count = 0 if part.since is None else 1 + part.twins
-            for change in range(-count, max(2 - count, 0) + 1):
+            most = 1 if any(part is one for one in single) else 2
+            for change in range(-count, max(most - count, 0) + 1):
                 if abs(change) <= left:
                     a, b, c = (rest[n] - change * part.level[n] for n in range(3))
                     more = [*taken, (part, change)] if change else taken
@@ -975,13 +1052,9 @@ class Learner:
         on = [load for load in self._leaves() if load.since is not None]
         found = self._best(drop, on)
         unknown = [load for load in self.findings if load.since is not None]
-        if not found and not self._best(drop, unknown) and self._mix(step):
-            return True
         if not found and not self._best(drop, unknown):
-            for plate, _ in self._plates():
-                if plate.since is not None and plate.low is None and distance(drop, half(plate)) is not None:
-                    plate.low = half(plate)  # one of its coils went off
-                    return True
+            if self._halves(drop, alone=True) or self._mix(step) or self._halves(drop):
+                return True
         if not found and not self._best(drop, unknown) and (crept := self._crept(drop, [*on, *unknown])):
             asked = {load.id for load in self.questions()}
             known = any(crept is load for load in on)
@@ -997,6 +1070,16 @@ class Learner:
         for load in found:
             self._off(load, step.time)
         return True
+
+    def _halves(self, drop: Watts, alone: bool = False) -> bool:
+        """Go on with half of a plate's power when one of its coils goes off. Alone means taught one by one."""
+        for plate, whole in self._plates():
+            if alone and plate is not whole:
+                continue
+            if plate.since is not None and plate.low is None and distance(drop, half(plate)) is not None:
+                plate.low = half(plate)
+                return True
+        return False
 
     def _split(self, now: float, drop: Watts, unknown: list[Load]) -> bool:
         """Find a known appliance in what is left on of an unknown load: the two had switched on together."""

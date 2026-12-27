@@ -1095,3 +1095,122 @@ def test_two_plates_that_pulse_on_different_phases(seed):
     assert [coffee.runs, dryer.runs] == before
     assert left.since is None and right.since is None
     assert wrong / seconds < 0.4  # every change is seen one reading late
+
+
+@pytest.mark.parametrize(("rear", "low"), [((0.0, 1230.0, 0.0), 1100.0), ((0.0, 1180.0, 0.0), 1050.0)])
+def test_half_power_of_one_plate_near_the_full_power_of_another(rear, low):
+    """The nearest plate is chosen, and both keep their runs."""
+    home, coffee, front = kitchen()
+    back = home.teach("Hella vasen taka", rear)
+    home.on.clear()
+    home.run(3600)
+    runs = [len(load.runs) for load in (coffee, front, back)]
+    simmer(home, LEFT, 1, on=200)
+    simmer(home, (0.0, low, 0.0), 5)
+    simmer(home, rear, 1, on=200)
+    simmer(home, rear, 3)
+    home.run(300)
+    assert [len(load.runs) for load in (coffee, front, back)] == [runs[0], runs[1] + 6, runs[2] + 4]
+
+
+@pytest.mark.parametrize("between", [0, 10])
+def test_pump_starts_as_a_plate_goes_off(between):
+    """A plate that was taught alone is told apart from a pump that switches at the same moment."""
+    home, coffee, front = kitchen()
+    pump = home.teach("Lämpöpumppu", (1090.0, 1290.0, 1210.0))
+    home.on.clear()
+    home.run(3600)
+    back = home.teach("Hella vasen taka", (0.0, 1233.0, 0.0))
+    home.on.clear()
+    home.run(3600)
+    home.on.append((0.0, 1233.0, 0.0))
+    home.run(60)
+    assert back.since is not None
+    start = (1060.0, 1110.0, 1025.0)
+    if between:
+        home.on.append((600.0, 630.0, 580.0))
+        home.run(between)
+        home.on.pop()
+    home.on[:] = [start]
+    home.run(60)
+    assert pump.since is not None and back.since is None and coffee.since is None and front.since is None
+
+
+def test_first_heat_of_a_plate_is_not_a_hair_dryer():
+    """The hair dryer is nearer at first, but the pulses that follow tell that it was the plate."""
+    home, _, _ = kitchen()
+    dryer = home.teach("Hiustenkuivaaja", (0.0, 0.0, 1240.0))
+    home.on.clear()
+    home.run(3600)
+    right = home.teach("Hella etu oikea", RIGHT)
+    home.on.clear()
+    home.run(3600)
+    before = (list(dryer.runs), dryer.watts, len(right.runs))
+    energy = dryer.kwh
+    simmer(home, (0.0, 0.0, 1250.0), 1, on=200)
+    assert len(dryer.runs) == len(before[0]) + 1
+    simmer(home, RIGHT, 4)
+    home.run(300)
+    assert (dryer.runs, dryer.watts, len(right.runs)) == (before[0], before[1], before[2] + 5)
+    assert dryer.kwh == pytest.approx(energy, abs=0.001)
+    # Drying hair later is still drying hair
+    home.run(1800)
+    simmer(home, (0.0, 0.0, 1240.0), 1, on=300)
+    home.run(600)
+    assert len(dryer.runs) == len(before[0]) + 1
+
+
+def test_plate_starts_beside_another_one():
+    """A step between a plate and a hair dryer is the plate while the stove is in use."""
+    home, _, left = kitchen()
+    dryer = home.teach("Hiustenkuivaaja", (0.0, 0.0, 1238.0))
+    home.on.clear()
+    home.run(3600)
+    right = home.teach("Hella etu oikea", (0.0, 0.0, 1275.0))
+    home.on.clear()
+    home.run(3600)
+    home.on[:] = [LEFT, (0.0, 0.0, 1255.0)]
+    home.run(60)
+    assert left.since is not None and right.since is not None and dryer.since is None
+    home.on.clear()
+    home.run(1800)
+    home.on[:] = [(0.0, 0.0, 1240.0)]
+    home.run(60)
+    assert dryer.since is not None and right.since is None
+
+
+def test_plates_that_change_places_without_a_step():
+    """Half of one plate goes off as another with almost the same power goes on."""
+    home, coffee, front = kitchen()
+    back = home.teach("Hella vasen taka", (0.0, 1233.0, 0.0))
+    home.on.clear()
+    home.run(3600)
+    simmer(home, LEFT, 1, on=200)
+    simmer(home, (0.0, 1233.0, 0.0), 1, on=60, off=20)
+    home.on[:] = [LEFT_LOW]
+    home.run(40)
+    home.on[:] = [(0.0, 1233.0, 0.0)]
+    home.run(30)
+    home.on.append(LEFT_LOW)
+    home.run(30)
+    assert front.since is not None and back.since is not None and coffee.since is None
+    home.on.clear()
+    home.run(60)
+    assert front.since is None and back.since is None
+
+
+def test_two_plates_that_looked_like_one():
+    """Half of one plate and another plate together look like the first at full power, until the other goes off."""
+    home, coffee, front = kitchen()
+    home.teach("Hella vasen taka", (0.0, 1233.0, 0.0))
+    home.on.clear()
+    home.run(3600)
+    runs = list(coffee.runs)
+    home.on[:] = [LEFT_LOW, (0.0, 1233.0, 0.0)]
+    home.run(40)
+    home.on[:] = [LEFT_LOW]
+    home.run(40)
+    assert front.since is not None and front.low is not None and coffee.since is None
+    home.on.clear()
+    home.run(60)
+    assert front.since is None and coffee.runs == runs
