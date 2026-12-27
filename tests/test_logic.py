@@ -2,8 +2,10 @@
 
 import pytest
 
+from custom_components.sahkotaulu.appliances import icon_of
 from custom_components.sahkotaulu.guard import NeutralWatch, OverloadWatch
 from custom_components.sahkotaulu.hour import HourTracker
+from custom_components.sahkotaulu.learn import Load
 from custom_components.sahkotaulu.models import Reading, production_current
 from custom_components.sahkotaulu.sources import SourceError
 from custom_components.sahkotaulu.sources.cozify import EventParser, parse_history, parse_meter
@@ -130,3 +132,8 @@ def test_seed_uses_only_this_hour():
     t = HourTracker()
     t.seed([(H - 10, 9999), (H, 1000), (H + 10, 2000), (H + 20, 5000)], 10, H + 25)
     assert t.measured == 20 and t.average() == 1500
+
+
+@pytest.mark.parametrize("name", ["Tiskikone", "Astianpesukone", "Dishwasher"])
+def test_dishwasher_gets_its_icon_by_any_of_its_names(name):
+    assert icon_of(Load((0.0, 0.0, 0.0), name=name)) == "mdi:dishwasher"

@@ -75,7 +75,7 @@ ICONS = {
     "mdi:car-electric": ("auto", "lataus", "car", "charg"),
     "mdi:coffee-maker": ("kahvi", "coffee", "espresso"),
     "mdi:kettle": ("keitin", "kettle"),
-    "mdi:dishwasher": ("astianpesu", "dishwasher"),
+    "mdi:dishwasher": ("astianpesu", "tiski", "dishwasher"),
     "mdi:washing-machine": ("pyykin", "pesukone", "washing"),
     "mdi:hair-dryer": ("hius", "hair"),
     "mdi:tumble-dryer": ("kuivaus", "dryer"),
