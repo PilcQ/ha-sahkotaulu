@@ -158,6 +158,8 @@ Esimerkki: kun kahvinkeitin käynnistyy, mittari näkee "vaihe L2, +1,1 kW". Kun
 
 Keittolevy voi viedä lähes saman tehon kuin vedenkeitin, mutta termostaatti katkoo sitä. Vedenkeitin on päällä yhtäjaksoisesti. Jos Vedenkeitin-niminen laite näyttää käyvän vähintään kolme lyhyttä kertaa peräkkäin, Sähkötaulu siirtää käynnit tuntemattomalle laitteelle. Opeta liesi levyineen, niin levyt saavat heti oman nimensä.
 
+Opeta levy täydellä teholla. Pienemmällä asetuksella levy voi toimia puolella teholla, joka muistuttaa esimerkiksi kahvinkeitintä. Kun laitteen nimessä on **liesi**, **hella**, **levy** tai **keittotaso**, Sähkötaulu tietää, että puolikas teho juuri käyneellä levyllä on yhä sama levy. Kahvinkeitin erottuu siitä, että se lämmittää ensin pitkään yhtäjaksoisesti. Jos levy ja kahvinkeitin ovat päällä samaan aikaan samalla vaiheella, ne voivat silti sekoittua.
+
 Kortti varoittaa tällaisista laitteista. Kun jompikumpi käy, rivillä lukee esimerkiksi "Voi olla myös Mikro".
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/sekoittuvat.png" alt="Varoitus laitteista, jotka voivat sekoittua" width="320">

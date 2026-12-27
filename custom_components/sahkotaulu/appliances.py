@@ -69,7 +69,7 @@ ICONS = {
     "mdi:water-boiler": ("varaaja", "lämminves", "water heater", "boiler"),
     "mdi:heat-pump": ("lämpöpump", "heat pump"),
     "mdi:microwave": ("mikro", "microwave"),
-    "mdi:stove": ("liesi", "uuni", "keittotaso", "cooker", "oven", "stove", "hob"),
+    "mdi:stove": ("liesi", "hella", "levy", "uuni", "keittotaso", "cooker", "oven", "stove", "hob"),
     "mdi:lightbulb-group": ("valais", "valot", "lamp", "light"),
     "mdi:television": ("viihde", "entertain", "tv"),
     "mdi:car-electric": ("auto", "lataus", "car", "charg"),

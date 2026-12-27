@@ -56,6 +56,9 @@ STAYS = 60.0  # an unknown load that is on this long can be named at once
 PULSES = 3  # a kettle boils in one go: this many short runs in a row are a thermostat, such as that of a plate
 PULSE = 120.0  # the longest of such runs and of the rests between them
 KETTLES = ("vedenkeit", "kettle")
+COOKERS = ("liesi", "hella", "levy", "keittotaso", "cooker", "stove", "hob", "cooktop", "hot plate")
+BREW = 2700.0  # a coffee maker heats long first, and then keeps the coffee warm with short runs this long
+LONG_HEAT = 150.0  # a plate at half power is not on this long in one go, but a coffee maker is
 FINDINGS_MAX = 60
 FORGET_AFTER = 30 * 86400.0
 
@@ -88,8 +91,9 @@ def _mean(rows: list[Watts]) -> Watts:
 class StepDetector:
     """Finds steps in a stream of readings."""
 
-    def __init__(self) -> None:
-        """Start without a level."""
+    def __init__(self, known: Callable[[Watts], bool] = lambda delta: False) -> None:
+        """Start without a level. Known tells whether a change of one phase is that of a known appliance."""
+        self._known = known
         self._level: deque[Watts] = deque(maxlen=3)
         self._last_time: float | None = None
         self._last: Watts | None = None
@@ -121,6 +125,8 @@ class StepDetector:
             self._since, self._before = now, level
             return None
         if change > max(SETTLED, 0.03 * _largest(watts)):
+            if (step := self._one_phase(now, watts, previous)) is not None:
+                return step
             self._sure = self._sure and now - self._since <= RAMP
             if now - self._since > LONG_RAMP:
                 self._restart(now, watts)
@@ -131,6 +137,23 @@ class StepDetector:
         self._restart(now, watts)
         self._level.append(previous)
         return Step(since, delta, sure) if _largest(delta) >= SMALLEST else None
+
+    def _one_phase(self, now: float, watts: Watts, previous: Watts) -> Step | None:
+        """Finish the step of a known appliance on one phase although another phase has begun to change."""
+        assert self._before is not None and self._since is not None
+        limit = max(SETTLED, 0.03 * _largest(watts))
+        moving = [n for n in range(3) if abs(watts[n] - previous[n]) > limit]
+        done = [n for n in range(3) if abs(previous[n] - self._before[n]) > JUMP]
+        if not self._sure or len(done) != 1 or done[0] in moving:
+            return None
+        settled = _mean([previous, watts])
+        delta = _only(_minus(settled, self._before), done)
+        if _largest(delta) < SMALLEST or not self._known(delta):
+            return None
+        since = self._since
+        a, b, c = (settled[n] if n in done else self._before[n] for n in range(3))
+        self._since, self._before = now, (a, b, c)
+        return Step(since, delta)
 
     def _restart(self, now: float, watts: Watts) -> None:
         self._level.clear()
@@ -203,6 +226,12 @@ class Load:
     muted: bool = False  # the user left it in the background: its steps are explained but it is not shown
     icon: str | None = None  # the user chose it, otherwise it comes from the name
     paused: bool = False  # a thermostat probably keeps it off for a moment
+    low: Watts | None = None  # a plate: its power now while it runs at half power
+
+    @property
+    def level(self) -> Watts:
+        """Power now of each phase when it is on."""
+        return self.low or self.watts
 
     @property
     def total(self) -> float:
@@ -229,7 +258,9 @@ class Load:
     @property
     def recognised(self) -> float:
         """Power now of what is recognised. Zero while a thermostat pauses every part."""
-        return sum(leaf.total * (1 + leaf.twins) for leaf in self.leaves if leaf.since is not None)
+        return sum(
+            (sum(leaf.low) if leaf.low else leaf.total) * (1 + leaf.twins) for leaf in self.leaves if leaf.since is not None
+        )
 
     @property
     def power(self) -> float:
@@ -301,7 +332,7 @@ class Load:
         if self.since is not None:
             runs = [*self.runs[1 - RUNS_MAX :], [self.since, now - self.since]]
             self.runs = [run for n, run in enumerate(runs) if n >= len(runs) - 30 or now - run[0] < RUNS_KEPT]
-            self.since, self.twins = None, 0
+            self.since, self.twins, self.low = None, 0, None
 
     def as_dict(self) -> dict[str, Any]:
         """Return what is stored."""
@@ -324,6 +355,7 @@ class Load:
             "drop": self.drop and [round(w, 1) for w in self.drop],
             "icon": self.icon,
             "muted": self.muted,
+            "low": self.low and [round(w, 1) for w in self.low],
         }
 
     @classmethod
@@ -332,12 +364,25 @@ class Load:
         a, b, c = data["watts"]
         parts = [cls.from_dict(part) for part in data.get("parts", [])]
         drop = tuple(float(w) for w in data["drop"]) if data.get("drop") else None
-        return cls(**{**data, "watts": (float(a), float(b), float(c)), "parts": parts, "drop": drop})
+        low = tuple(float(w) for w in data["low"]) if data.get("low") else None
+        return cls(**{**data, "watts": (float(a), float(b), float(c)), "parts": parts, "drop": drop, "low": low})
 
 
 def boils(load: Load) -> bool:
     """Whether the user calls it a kettle, which stays on until the water boils."""
     return not load.parts and any(word in (load.name or "").lower() for word in KETTLES)
+
+
+def _only(watts: Watts, phases: list[int]) -> Watts:
+    """Leave the other phases out."""
+    a, b, c = (w if n in phases else 0.0 for n, w in enumerate(watts))
+    return (a, b, c)
+
+
+def half(load: Load) -> Watts:
+    """Half of its power. Many plates have two heating coils and use one of them on the lower settings."""
+    a, b, c = load.watts
+    return (a / 2, b / 2, c / 2)
 
 
 def pulses(runs: list[list[float]]) -> int:
@@ -437,12 +482,13 @@ class Learner:
         self.smallest = ASK_WATTS  # watts of the smallest unknown load to show
         self.lesson: Lesson | None = None
         self.read: Callable[[Load], float | None] = lambda part: None  # power of a part that is an entity
-        self._steps = StepDetector()
+        self._steps = StepDetector(self._alone)
         self._loose: list[tuple[Step, Load]] = []  # latest rises that nothing explained
         self._last: float | None = None
         self._plugs: dict[str, Plug] = {}
         self._fresh: tuple[Step, list[Load]] | None = None  # the latest rise and what it switched on
-        self._kettles: dict[str, tuple[float, Watts, int, list[Watts]]] = {}  # before a row of runs, and its rises
+        self._resumed: tuple[float, Watts] | None = None  # when a plate last went on after a rest, and its power
+        self._rows: dict[str, tuple[float, Watts, int, list[Watts]]] = {}  # before a row of runs, and its rises
 
     # Readings
 
@@ -453,6 +499,10 @@ class Learner:
         self._read_plugs(now)
         if step is not None:
             step = self._own_meters(step)
+        parts = [] if step is None else self._apart(step)
+        for part in parts[:-1]:
+            changed = (self._rise(part) if sum(part.delta) > 0 else self._fall(part)) or changed
+        step = parts[-1] if parts else None
         before = {load.id for load in (*self._leaves(), *self.findings) if load.since is not None}
         if step is not None and not step.sure:
             changed = self._mix(step) or self._together(step.time, step.delta) or changed
@@ -469,7 +519,7 @@ class Learner:
             missing = (
                 whole
                 and self._steps.settled
-                and any(full > SMALLEST and now_ < 0.85 * full - SLACK for full, now_ in zip(load.watts, watts, strict=True))
+                and any(full > SMALLEST and now_ < 0.85 * full - SLACK for full, now_ in zip(load.level, watts, strict=True))
             )
             if missing or now - load.since > LONGEST_RUN:
                 load.stop(now)
@@ -480,20 +530,133 @@ class Learner:
                 changed = self._too_many(load, watts, now) or changed
             changed = load.follow(now) or changed
             changed = load.pause(now) or changed
-            changed = self._not_a_kettle(load) or changed
-        return changed
+            changed = self._not_its_pulses(load) or changed
+        return self._long_heat(now, watts) or changed
 
-    def _not_a_kettle(self, load: Load) -> bool:
-        """Move the runs of a thermostat from a kettle to an unknown load, and forget what they taught."""
-        if not boils(load) or load.since is not None or not (count := pulses(load.runs)):
+    def _plates(self) -> list[tuple[Load, Load]]:
+        """Return the plates of cookers with the appliance that each belongs to."""
+        return [
+            (leaf, load)
+            for load in self.appliances
+            if not load.muted and any(word in (load.name or "").lower() for word in COOKERS)
+            for leaf in load.leaves
+            if not _three_phase(leaf)
+        ]
+
+    def _resumes(self, step: Step) -> bool:
+        """Go on with a plate that was on a moment ago, with the same power or with half of it."""
+        near: list[tuple[bool, float, Load]] = []
+        for leaf, _ in self._plates():
+            if leaf.since is not None:
+                continue
+            fresh = bool(leaf.runs) and step.time - sum(leaf.runs[-1]) <= PULSE
+            if (away := distance(step.delta, leaf.watts)) is not None:
+                if not fresh:
+                    return False  # another plate fits as such
+                near.append((False, away, leaf))
+            elif fresh and (away := distance(step.delta, half(leaf))) is not None:
+                near.append((True, away, leaf))
+        if not near:
+            return False
+        lower, _, plate = min(near, key=lambda row: row[:2])
+        plate.start(step.time)
+        plate.low = clean(step.delta) if lower else None
+        self._resumed = (step.time, clean(step.delta))
+        return True
+
+    def _long_heat(self, now: float, watts: Watts) -> bool:
+        """Give a long run to the appliance that it fits better, such as a coffee maker right after cooking."""
+        if self._resumed is None:
+            return False
+        since, power = self._resumed
+        plate, whole = next(((leaf, load) for leaf, load in self._plates() if leaf.since == since), (None, None))
+        if (
+            plate is None
+            or whole is None
+            or any(p > SMALLEST and w < 0.85 * p - SLACK for p, w in zip(power, watts, strict=True))
+        ):
+            self._resumed = None  # it went off, if only for one reading: a thermostat
+            return False
+        if now - since < LONG_HEAT:
+            return False
+        self._resumed = None
+        own = distance(power, plate.watts)
+        idle = [a for a in self.appliances if a is not whole and not a.parts and a.since is None and not a.muted]
+        fits = [(away, a) for a in idle if (away := distance(power, a.watts)) is not None and (own is None or away < own)]
+        if not fits:
+            return False
+        kwh = whole.run if whole is plate else sum(plate.level) * (now - since) / 3.6e6
+        whole.kwh, whole.run = max(0.0, whole.kwh - kwh), max(0.0, whole.run - kwh)
+        other = min(fits, key=lambda fit: fit[0])[1]
+        other.start(since)
+        other.kwh, other.run = other.kwh + kwh, kwh
+        plate.since, plate.low = None, None
+        return True
+
+    def _alone(self, delta: Watts) -> bool:
+        """Whether a change of one phase is a known appliance that goes on or off."""
+        rise = sum(delta) > 0
+        change = delta if rise else _minus((0.0, 0.0, 0.0), delta)
+        plates = [leaf for leaf, _ in self._plates()]
+        for leaf in self._leaves():
+            if _three_phase(leaf) or (leaf.since is None) != rise:
+                continue
+            if distance(change, leaf.level) is not None:
+                return True
+            if leaf.low is None and any(leaf is plate for plate in plates) and distance(change, half(leaf)) is not None:
+                return True
+        return False
+
+    def _apart(self, step: Step) -> list[Step]:
+        """Take apart what known appliances did on different phases at the same moment, such as two plates."""
+        phases = [n for n in range(3) if abs(step.delta[n]) >= SMALLEST]
+        if not step.sure or len(phases) < 2 or self.lesson:
+            return [step]
+        rise = sum(step.delta) > 0
+        change = step.delta if rise else _minus((0.0, 0.0, 0.0), step.delta)
+        loads = [load for load in (*self._leaves(), *self.findings) if (load.since is None) == rise]
+        if any(distance(change, load.level) is not None or varies(change, load) for load in loads):
+            return [step]
+        parts = [_only(step.delta, [n]) for n in phases]
+        known = [self._alone(part) for part in parts]
+        against = min(step.delta[n] for n in phases) < 0 < max(step.delta[n] for n in phases)
+        if all(known) or (against and any(known)):
+            return [Step(step.time, part) for part in parts]
+        return [step]
+
+    def _not_its_pulses(self, load: Load) -> bool:
+        """Move the runs of a thermostat to the plate or the unknown load that they are from.
+
+        They were taken for a kettle or for another appliance with the power of a plate.
+        """
+        if load.parts or load.since is not None or not (count := pulses(load.runs)):
+            return False
+        cooking = self._plates()
+        if any(load is leaf for leaf, _ in cooking):
+            return False
+        plates = [
+            (away, leaf, whole)
+            for leaf, whole in cooking
+            for power in (leaf.watts, half(leaf))
+            if (away := distance(load.watts, power)) is not None
+        ]
+        first = load.runs[-count][0]
+        brewed = any(length >= PULSE and first - start - length <= BREW for start, length in load.runs[:-count])
+        if not boils(load) and (not plates or brewed):
             return False
         runs, load.runs = load.runs[-count:], load.runs[:-count]
-        if not load.muted:
-            load.kwh = max(0.0, load.kwh - load.total * sum(length for _, length in runs) / 3.6e6)
-        load.run, watts = 0.0, load.watts
-        if (kept := self._kettles.pop(load.id, None)) and kept[0] == runs[0][0]:
+        kwh = 0.0 if load.muted else load.total * sum(length for _, length in runs) / 3.6e6
+        load.kwh, load.run, watts = max(0.0, load.kwh - kwh), 0.0, load.watts
+        if (kept := self._rows.pop(load.id, None)) and kept[0] == runs[0][0]:
             _, load.watts, load.seen, rises = kept
             watts = _mean(rises)
+        if plates:
+            _, plate, whole = min(plates, key=lambda row: row[0])
+            whole.kwh += kwh
+            for one in {id(x): x for x in (plate, whole)}.values():
+                new = [run for run in runs if all(run[0] >= a + b or sum(run) <= a for a, b in one.runs)]
+                one.runs = sorted([*one.runs, *new])[-RUNS_MAX:]
+            return True
         near = [f for f in self.findings if f.since is None and distance(watts, f.watts) is not None]
         one = min(near, key=lambda f: distance(watts, f.watts) or 0.0, default=None)
         if one is None:
@@ -515,11 +678,11 @@ class Learner:
             if finding.since is None and pulses(finding.runs)
         )
 
-    def _kettle_starts(self, load: Load, step: Step) -> None:
-        """Remember a kettle as it was before a row of runs, in case it is not the kettle after all."""
-        kept = self._kettles.get(load.id)
+    def _row_starts(self, load: Load, step: Step) -> None:
+        """Remember an appliance as it was before a row of runs, in case it is not that one after all."""
+        kept = self._rows.get(load.id)
         if kept is None or not load.runs or step.time - sum(load.runs[-1]) > PULSE:
-            kept = self._kettles[load.id] = (step.time, load.watts, load.seen, [])
+            kept = self._rows[load.id] = (step.time, load.watts, load.seen, [])
         kept[3].append(step.delta)
 
     def _leaves(self) -> list[Load]:
@@ -581,12 +744,12 @@ class Learner:
         changed = False
         for n in range(3):
             while True:
-                on = [part for part in load.parts if part.since is not None and part.watts[n] > SMALLEST]
-                over = sum(part.watts[n] * (1 + part.twins) for part in on) * 0.85 - SLACK - watts[n]
+                on = [part for part in load.parts if part.since is not None and part.level[n] > SMALLEST]
+                over = sum(part.level[n] * (1 + part.twins) for part in on) * 0.85 - SLACK - watts[n]
                 if not on or over <= 0:
                     break
-                enough = [part for part in on if part.watts[n] * 0.85 >= over]
-                off = min(enough, key=lambda part: part.watts[n]) if enough else max(on, key=lambda part: part.watts[n])
+                enough = [part for part in on if part.level[n] * 0.85 >= over]
+                off = min(enough, key=lambda part: part.level[n]) if enough else max(on, key=lambda part: part.level[n])
                 if off.twins:
                     off.twins -= 1
                 else:
@@ -607,11 +770,11 @@ class Learner:
     @staticmethod
     def _best(delta: Watts, loads: list[Load]) -> list[Load]:
         """Find the load nearest to a rise, or two that switched together."""
-        near = [(away, [load]) for load in loads if (away := distance(delta, load.watts)) is not None]
+        near = [(away, [load]) for load in loads if (away := distance(delta, load.level)) is not None]
         if not near:
             for i, a in enumerate(loads):
                 for b in loads[i + 1 :]:
-                    both = (a.watts[0] + b.watts[0], a.watts[1] + b.watts[1], a.watts[2] + b.watts[2])
+                    both = (a.level[0] + b.level[0], a.level[1] + b.level[1], a.level[2] + b.level[2])
                     if (away := distance(delta, both)) is not None:
                         near.append((away, [a, b]))
         return min(near, key=lambda pair: pair[0])[1] if near else []
@@ -623,6 +786,8 @@ class Learner:
                 return True
             if self._part_rise(self.lesson, step):
                 return True
+        if self._resumes(step):
+            return True
         idle = [load for load in self._leaves() if load.since is None and not self._pulsing(load, step)]
         found = self._best(step.delta, idle)
         if not found:
@@ -642,8 +807,7 @@ class Learner:
         if not found and self._mix(step):
             return True
         for load in found:
-            if boils(load):
-                self._kettle_starts(load, step)
+            self._row_starts(load, step)
             load.start(step.time)
             if len(found) == 1:
                 load.refine(step.delta)
@@ -707,7 +871,7 @@ class Learner:
             count = 0 if part.since is None else 1 + part.twins
             for change in range(-count, max(2 - count, 0) + 1):
                 if abs(change) <= left:
-                    a, b, c = (rest[n] - change * part.watts[n] for n in range(3))
+                    a, b, c = (rest[n] - change * part.level[n] for n in range(3))
                     more = [*taken, (part, change)] if change else taken
                     look(at + 1, (a, b, c), left - abs(change), more, moved + abs(change) * part.total)
 
@@ -813,6 +977,11 @@ class Learner:
         unknown = [load for load in self.findings if load.since is not None]
         if not found and not self._best(drop, unknown) and self._mix(step):
             return True
+        if not found and not self._best(drop, unknown):
+            for plate, _ in self._plates():
+                if plate.since is not None and plate.low is None and distance(drop, half(plate)) is not None:
+                    plate.low = half(plate)  # one of its coils went off
+                    return True
         if not found and not self._best(drop, unknown) and (crept := self._crept(drop, [*on, *unknown])):
             asked = {load.id for load in self.questions()}
             known = any(crept is load for load in on)
@@ -1107,7 +1276,7 @@ class Learner:
         self.appliances = [Load.from_dict(row) for row in data.get("appliances", [])]
         self.findings = [Load.from_dict(row) for row in data.get("findings", [])]
         for load in self.appliances:
-            self._not_a_kettle(load)  # what an older version took for a kettle
+            self._not_its_pulses(load)  # what an older version took for a kettle
         if now - (data.get("saved") or 0) > 600:
             parts = [part for load in self.appliances for part in load.parts]
             for load in (*self.appliances, *parts, *self.findings):

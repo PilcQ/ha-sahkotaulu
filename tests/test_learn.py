@@ -1,6 +1,7 @@
 """Recognising appliances: jumps, teaching, questions and corrections."""
 
 from datetime import UTC, datetime
+from random import Random
 
 import pytest
 
@@ -962,3 +963,135 @@ def test_pulses_stored_for_a_kettle_are_moved_at_start():
     kettle, maker = learner.appliances
     assert kettle.runs == [[START, 180]] and kettle.kwh == pytest.approx(1 - 2000 * 240 / 3.6e6)
     assert len(maker.runs) == 7 and len(learner.findings[0].runs) == 6
+
+
+LEFT = (0.0, 2170.0, 0.0)
+LEFT_LOW = (0.0, 1080.0, 0.0)
+RIGHT = (0.0, 0.0, 1270.0)
+COFFEE = (0.0, 1090.0, 0.0)
+
+
+def simmer(home: Home, load, times: int, on: float = 30, off: float = 40) -> None:
+    """Let a thermostat switch a load on and off."""
+    for _ in range(times):
+        home.on.append(load)
+        home.run(on)
+        home.on.remove(load)
+        home.run(off)
+
+
+def kitchen() -> tuple[Home, Load, Load]:
+    """Teach a coffee maker and a plate that has half of its power at the lower settings."""
+    home = Home()
+    coffee = home.teach("Kahvinkeitin", COFFEE)
+    home.on.remove(COFFEE)
+    home.run(3600)
+    plate = home.teach("Hella etu vasen", LEFT)
+    home.on.remove(LEFT)
+    home.run(3600)
+    return home, coffee, plate
+
+
+def test_plate_at_half_power_is_not_a_coffee_maker():
+    """A plate heats with full power first and goes on with half of it."""
+    home, coffee, plate = kitchen()
+    before, watts = [list(coffee.runs), coffee.kwh], coffee.watts
+    home.on.append(RIGHT)
+    home.run(60)
+    home.on.append(LEFT)
+    home.run(210)
+    home.on.remove(LEFT)
+    home.run(40)
+    home.on.append(LEFT_LOW)
+    home.run(30)
+    assert plate.since is not None and coffee.since is None
+    assert plate.power == pytest.approx(1080, abs=5) and plate.watts[1] == pytest.approx(2170, abs=5)
+    home.on.remove(LEFT_LOW)
+    home.run(40)
+    simmer(home, LEFT_LOW, 8)
+    assert [coffee.runs, coffee.kwh] == before and coffee.watts == watts
+    assert len(plate.runs) == 11
+    # Coffee is made in the afternoon: a long heating and short ones after it
+    home.run(1800)
+    simmer(home, COFFEE, 1, on=240)
+    simmer(home, COFFEE, 5)
+    home.run(600)
+    assert len(coffee.runs) == 7 and len(plate.runs) == 11
+
+
+def test_plate_goes_to_half_power_without_a_break():
+    """One of its two coils goes off while the other stays on."""
+    home, coffee, plate = kitchen()
+    home.on.append(LEFT)
+    home.run(120)
+    home.on[:] = [LEFT_LOW]
+    home.run(60)
+    assert plate.since is not None and plate.power == pytest.approx(1085, abs=10) and coffee.since is None
+    home.on.clear()
+    home.run(60)
+    assert plate.since is None and len(plate.runs) == 2 and plate.low is None
+
+
+def test_low_setting_from_the_start_is_corrected_to_the_plate():
+    """Without the full power the pulses first look like a coffee maker."""
+    home, coffee, plate = kitchen()
+    runs, kwh, watts = list(coffee.runs), coffee.kwh, coffee.watts
+    energy = plate.kwh
+    simmer(home, LEFT_LOW, 6)
+    assert coffee.runs == runs and coffee.watts == watts and len(plate.runs) == 7
+    assert coffee.kwh == pytest.approx(kwh, abs=0.003)
+    assert plate.kwh - energy == pytest.approx(1080 * 180 / 3.6e6, abs=0.01)
+
+
+def test_coffee_right_after_cooking():
+    """A long heating is the coffee maker even when the plate has just been switched off."""
+    home, coffee, plate = kitchen()
+    home.use(LEFT, 300)
+    runs, energy = len(plate.runs), plate.kwh
+    home.on.append(COFFEE)
+    home.run(300)
+    assert coffee.since is not None and plate.since is None
+    home.on.remove(COFFEE)
+    home.run(60)
+    assert len(plate.runs) == runs and plate.kwh == pytest.approx(energy, abs=0.002)
+    assert coffee.runs[-1][1] == pytest.approx(300, abs=20)
+
+
+def test_half_power_is_stored():
+    """A restart in the middle of cooking keeps the level."""
+    load = Load(LEFT, name="Liesi", since=START, low=LEFT_LOW)
+    again = Load.from_dict(load.as_dict())
+    assert again.low == LEFT_LOW and again.power == 1080
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_two_plates_that_pulse_on_different_phases(seed):
+    """The thermostats of two plates switch at the same moment or during each other's steps."""
+    home, coffee, left = kitchen()
+    dryer = home.teach("Hiustenkuivaaja", (0.0, 0.0, 1245.0))
+    home.on.clear()
+    home.run(3600)
+    right = home.teach("Hella etu oikea", RIGHT)
+    home.on.clear()
+    home.run(3600)
+    before = [list(coffee.runs), list(dryer.runs)]
+    home.on = [LEFT, RIGHT]
+    home.run(200)
+    chance = Random(seed)
+    states, ends = [True, True], [home.now, home.now + 20]
+    seconds = wrong = 0
+    for _ in range(90):
+        for n in (0, 1):
+            if home.now >= ends[n]:
+                states[n] = not states[n]
+                ends[n] = home.now + chance.choice([30, 40, 50] if states[n] else [20, 30])
+        home.on = [load for load, on in zip((LEFT_LOW, RIGHT), states, strict=True) if on]
+        home.run(10)
+        seconds += 10
+        shown = (left.since is not None, right.since is not None)
+        wrong += sum(a != b for a, b in zip(shown, states, strict=True)) * 5
+    home.on = []
+    home.run(300)
+    assert [coffee.runs, dryer.runs] == before
+    assert left.since is None and right.since is None
+    assert wrong / seconds < 0.4  # every change is seen one reading late
