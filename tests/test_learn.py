@@ -1214,3 +1214,54 @@ def test_two_plates_that_looked_like_one():
     home.on.clear()
     home.run(60)
     assert front.since is None and coffee.runs == runs
+
+
+@pytest.mark.parametrize(
+    ("full", "low"),
+    [(2170, 1085), (1800, 900), (2300, 1090), (1500, 1500), (1800, 600), (1650, 1100), (1700, 700), (2200, 1470)],
+)
+@pytest.mark.parametrize("grouped", [False, True])
+def test_stoves_of_different_homes(full, low, grouped):
+    """The lower power of a plate may be half of it, a third, two thirds or a smaller zone."""
+    home = Home()
+    coffee = home.teach("Kahvinkeitin", COFFEE)
+    home.on.clear()
+    home.run(3600)
+    stove = home.teach("Liesi", (0.0, float(full), 0.0))
+    home.on.clear()
+    home.run(3600)
+    if grouped:
+        other = home.teach("Toinen levy", RIGHT)
+        home.on.clear()
+        home.run(3600)
+        assert home.learner.join(other, stove)
+    before, watts = (list(coffee.runs), pytest.approx(coffee.kwh, abs=0.001)), coffee.watts
+    for _ in range(2):  # the second time the power is known from the start
+        energy = stove.kwh
+        simmer(home, (0.0, float(full), 0.0), 1, on=180)
+        simmer(home, (0.0, float(low), 0.0), 10)
+        home.run(1200)
+        assert (coffee.runs, coffee.kwh) == before and coffee.watts == watts
+        assert not home.learner.findings
+        assert stove.kwh - energy == pytest.approx((full * 180 + low * 300) / 3.6e6, rel=0.05)
+    again = Load.from_dict(stove.as_dict())
+    assert again.leaves[0].levels == [tuple(round(w, 1) for w in level) for level in stove.leaves[0].levels]
+    # Coffee is still coffee
+    simmer(home, COFFEE, 1, on=240)
+    simmer(home, COFFEE, 4)
+    home.run(600)
+    assert len(coffee.runs) == len(before[0]) + 5
+
+
+def test_unknown_load_that_pulses_by_itself_is_not_a_plate():
+    """It has run without the stove before, so it is not a lower power of a plate."""
+    home, _, plate = kitchen()
+    other = (0.0, 700.0, 0.0)
+    simmer(home, other, 5)
+    home.run(3600)
+    runs = len(plate.runs)
+    simmer(home, LEFT, 1, on=180)
+    simmer(home, other, 5)
+    home.run(600)
+    assert len(plate.runs) == runs + 1 and not plate.levels
+    assert [len(finding.runs) for finding in home.learner.findings] == [10]

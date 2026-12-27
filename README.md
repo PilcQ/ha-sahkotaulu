@@ -28,13 +28,13 @@ Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: n
 
 | Tunnistus | Millainen laite | Esimerkkejä |
 |---|---|---|
-| **Hyvä** | yli noin 500 W, käynnistyy ja sammuu kerralla | kiuas, lämminvesivaraaja, auton lataus, liesi, vedenkeitin |
+| **Hyvä** | yli noin 500 W, käynnistyy ja sammuu kerralla | kiuas, lämminvesivaraaja, auton lataus, liesi (ei induktio), vedenkeitin |
 | **Epävarma** | noin 300–500 W, tai lähes sama teho ja sama vaihe kuin toisella laitteella | pieni lämmitin; kahvinkeitin ja mikro |
-| **Vain omalla tehosensorilla** | alle noin 300 W, tai teho muuttuu liukuen | valot, televisio, pieni ilmanvaihtokone, invertterilämpöpumppu |
+| **Vain omalla tehosensorilla** | alle noin 300 W, tai teho muuttuu liukuen | valot, televisio, pieni ilmanvaihtokone, invertterilämpöpumppu, induktioliesi |
 
 Laite, jolla on monta tehoa, sopii [ryhmäksi](#osat-ja-ryhmät), kun tehot eroavat toisistaan vähintään noin 500 W. Rajat on kokeiltu jäljitellyllä mittarilla, ja kotona niihin vaikuttaa muu kulutus. Laitteen oma tehosensori, esimerkiksi mittaava pistorasia, voi auttaa: [lisää se ryhmään](#osat-ja-ryhmät).
 
-*In English: large loads that switch on and off at once are recognised best, above about 500 W. From 300 to 500 W it is uncertain. Smaller loads, and loads whose power changes gradually, need a power sensor of their own.*
+*In English: large loads that switch on and off at once are recognised best, above about 500 W. From 300 to 500 W it is uncertain. Smaller loads, and loads whose power changes gradually, such as an induction hob, need a power sensor of their own.*
 
 ## Asennus
 
@@ -158,7 +158,9 @@ Esimerkki: kun kahvinkeitin käynnistyy, mittari näkee "vaihe L2, +1,1 kW". Kun
 
 Keittolevy voi viedä lähes saman tehon kuin vedenkeitin, mutta termostaatti katkoo sitä. Vedenkeitin on päällä yhtäjaksoisesti. Jos Vedenkeitin-niminen laite näyttää käyvän vähintään kolme lyhyttä kertaa peräkkäin, Sähkötaulu siirtää käynnit tuntemattomalle laitteelle. Opeta liesi levyineen, niin levyt saavat heti oman nimensä.
 
-Opeta levy täydellä teholla. Pienemmällä asetuksella levy voi toimia puolella teholla, joka muistuttaa esimerkiksi kahvinkeitintä. Kun laitteen nimessä on **liesi**, **hella**, **levy** tai **keittotaso**, Sähkötaulu tietää, että puolikas teho juuri käyneellä levyllä on yhä sama levy. Kahvinkeitin erottuu siitä, että se lämmittää ensin pitkään yhtäjaksoisesti. Jos levy ja kahvinkeitin ovat päällä samaan aikaan samalla vaiheella, ne voivat silti sekoittua.
+Opeta levy täydellä teholla. Liedet ovat erilaisia: pienemmällä asetuksella levy voi katkoa täyttä tehoa tai toimia pienemmällä teholla, joka muistuttaa esimerkiksi kahvinkeitintä. Kun laitteen nimessä on **liesi**, **hella**, **levy** tai **keittotaso**, Sähkötaulu oppii levyn omat tehot käytöstä. Jos levy on juuri ollut täydellä teholla ja sen jälkeen samalla vaiheella alkaa toistuva katkominen pienemmällä teholla, se on yhä sama levy. Uuden tehon oppiminen vie kolme lyhyttä jaksoa, ja kortti korjaa käynnit sen jälkeen levylle. Jos aloitat heti pienellä asetuksella, uutta tehoa ei vielä opita. Kahvinkeitin erottuu siitä, että se lämmittää ensin pitkään yhtäjaksoisesti. Jos levy ja kahvinkeitin ovat päällä samaan aikaan samalla vaiheella, ne voivat silti sekoittua.
+
+**Induktioliettä** ei tunnisteta luotettavasti koko kodin kulutuksesta, koska sen teho muuttuu portaattomasti. Sen kulutus jää silloin suurimmaksi osaksi tuntemattomaksi tai muulle laitteelle. Lieden oma tehosensori voi auttaa: [lisää se ryhmään](#osat-ja-ryhmät). Liesi on yleensä kytketty kiinteästi, joten mittarin asentaa sähköasentaja.
 
 Kortti varoittaa tällaisista laitteista. Kun jompikumpi käy, rivillä lukee esimerkiksi "Voi olla myös Mikro".
 
@@ -207,7 +209,7 @@ Uusi laite ja ryhmä lisätään plus-kuvakkeesta **Lisää**. Laitteessa voi ol
 - **Laite, jolla on oma mittari, esimerkiksi pesukone mittaavassa pistorasiassa:** paina **Luo ryhmä**, anna nimi ja valitse pistorasian tehosensori. Sähkötaulu näkee siitä, milloin teho kuuluu tälle laitteelle, eikä sekoita sitä toiseen yhtä tehokkaaseen, kuten vedenkeittimeen.
 - **Laite, jolla on monta tehoa, esimerkiksi ilmalämpöpumppu tai lämpöpuhallin:** paina **Luo ryhmä**, anna nimeksi vaikka Ilmastointi ja valitse **Opeta osat yksi kerrallaan**. Käynnistä laite jokaisella teholla erikseen, kuten Kotona ja Tehostettu, ja sammuta se välissä. Tehon voi sen jälkeen vaihtaa myös suoraan toiseen. Tämä toimii, kun tehot ovat selvästi erilaiset, vähintään noin 500 wattia toisistaan. Kortti laskee tehon ja energian, mutta voi näyttää väärän osan nimen. Jos teho muuttuu liukuen tai laite on pieni, kuten useimmat ilmanvaihtokoneet, valitse ryhmään sen oma tehosensori.
 
-Samassa ryhmässä voi olla opetettuja ja Home Assistantista valittuja osia. Kun termostaatti katkoo opetettua osaa, laite näkyy käynnissä vielä 10 minuuttia viimeisen osan sammumisesta. Usea levy voi olla päällä yhtä aikaa, samalla tai eri vaiheella, myös silloin kun ne syttyvät samalla hetkellä tai termostaatit katkovat niitä vuorotellen. Muutos näkyy kortilla 10–20 sekunnin viiveellä. Kaksi yhtä tehokasta levyä samalla vaiheella näkyy yhtenä osana, mutta molempien teho lasketaan. Induktiolieden teho vaihtelee, joten sen osia ei välttämättä tunnisteta. Jos tuntematon kuorma toistuu lieden aikana, kortti kysyy, onko se lieden osa.
+Samassa ryhmässä voi olla opetettuja ja Home Assistantista valittuja osia. Kun termostaatti katkoo opetettua osaa, laite näkyy käynnissä vielä 10 minuuttia viimeisen osan sammumisesta. Usea levy voi olla päällä yhtä aikaa, samalla tai eri vaiheella, myös silloin kun ne syttyvät samalla hetkellä tai termostaatit katkovat niitä vuorotellen. Muutos näkyy kortilla 10–20 sekunnin viiveellä. Kaksi yhtä tehokasta levyä samalla vaiheella näkyy yhtenä osana, mutta molempien teho lasketaan. Induktiolieden teho vaihtelee, joten sen osia ei tunnisteta luotettavasti. Jos tuntematon kuorma toistuu lieden aikana, kortti kysyy, onko se lieden osa.
 
 #### Mitä on käynyt
 

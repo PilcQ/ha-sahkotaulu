@@ -61,6 +61,8 @@ BREW = 2700.0  # a coffee maker heats long first, and then keeps the coffee warm
 LONG_HEAT = 150.0  # a plate at half power is not on this long in one go, but a coffee maker is
 COOKING = 600  # s, another plate was on so lately that cooking goes on
 ABOUT = 40  # W, two known powers are about as near to a step
+LEVELS = (0.2, 0.93)  # a lower power of a plate as a share of all of it
+LEVELS_MAX = 3  # how many of them are remembered for a plate
 FINDINGS_MAX = 60
 FORGET_AFTER = 30 * 86400.0
 
@@ -228,7 +230,8 @@ class Load:
     muted: bool = False  # the user left it in the background: its steps are explained but it is not shown
     icon: str | None = None  # the user chose it, otherwise it comes from the name
     paused: bool = False  # a thermostat probably keeps it off for a moment
-    low: Watts | None = None  # a plate: its power now while it runs at half power
+    low: Watts | None = None  # a plate: its power now while it runs with less than all of it
+    levels: list[Watts] = field(default_factory=list)  # a plate: the lower powers that it has been seen to use
 
     @property
     def level(self) -> Watts:
@@ -281,7 +284,8 @@ class Load:
     def split(self) -> None:
         """Make an appliance without parts the first part of itself. Its id, name and energy stay."""
         if not self.parts:
-            self.parts = [Load(self.watts, seen=self.seen, since=self.since)]
+            self.parts = [Load(self.watts, seen=self.seen, since=self.since, low=self.low, levels=self.levels)]
+            self.low, self.levels = None, []
             self.last = self.held = self.since
 
     def follow(self, now: float) -> bool:
@@ -358,6 +362,7 @@ class Load:
             "icon": self.icon,
             "muted": self.muted,
             "low": self.low and [round(w, 1) for w in self.low],
+            "levels": [[round(w, 1) for w in level] for level in self.levels],
         }
 
     @classmethod
@@ -367,7 +372,9 @@ class Load:
         parts = [cls.from_dict(part) for part in data.get("parts", [])]
         drop = tuple(float(w) for w in data["drop"]) if data.get("drop") else None
         low = tuple(float(w) for w in data["low"]) if data.get("low") else None
-        return cls(**{**data, "watts": (float(a), float(b), float(c)), "parts": parts, "drop": drop, "low": low})
+        levels = [(float(x), float(y), float(z)) for x, y, z in data.get("levels", [])]
+        watts = (float(a), float(b), float(c))
+        return cls(**{**data, "watts": watts, "parts": parts, "drop": drop, "low": low, "levels": levels})
 
 
 def boils(load: Load) -> bool:
@@ -381,10 +388,19 @@ def _only(watts: Watts, phases: list[int]) -> Watts:
     return (a, b, c)
 
 
-def half(load: Load) -> Watts:
-    """Half of its power. Many plates have two heating coils and use one of them on the lower settings."""
+def lower(load: Load) -> list[Watts]:
+    """Return the lower powers of a plate: those that it has used, and half until more is known.
+
+    Many plates have two heating coils and use one of them on the lower settings, but the shares differ.
+    """
     a, b, c = load.watts
-    return (a / 2, b / 2, c / 2)
+    return [*load.levels, (a / 2, b / 2, c / 2)]
+
+
+def nearest(delta: Watts, load: Load) -> tuple[float, Watts] | None:
+    """Find the lower power of a plate that a change fits, and how far it is."""
+    near = [(away, level) for level in lower(load) if (away := distance(delta, level)) is not None]
+    return min(near, key=lambda row: row[0], default=None)
 
 
 def pulses(runs: list[list[float]]) -> int:
@@ -533,6 +549,7 @@ class Learner:
             changed = load.follow(now) or changed
             changed = load.pause(now) or changed
             changed = self._not_its_pulses(load) or changed
+        changed = self._plate_pulses() or changed
         changed = self._first_heat() or changed
         return self._long_heat(now, watts) or changed
 
@@ -559,15 +576,15 @@ class Learner:
                     near.append((False, away, leaf))
                 else:
                     others.append(away)
-            elif fresh and (away := distance(step.delta, half(leaf))) is not None:
-                near.append((True, away, leaf))
+            elif fresh and (less := nearest(step.delta, leaf)):
+                near.append((True, less[0], leaf))
         if not near:
             return self._swapped(step)
-        lower, away, plate = min(near, key=lambda row: row[1])
+        less, away, plate = min(near, key=lambda row: row[1])
         if min(others, default=away) < away:
             return False  # another plate fits better
         plate.start(step.time)
-        plate.low = clean(step.delta) if lower else None
+        plate.low = clean(step.delta) if less else None
         self._resumed = (step.time, clean(step.delta))
         return True
 
@@ -638,7 +655,9 @@ class Learner:
                 continue
             if distance(change, leaf.level) is not None:
                 return True
-            if leaf.low is None and any(leaf is plate for plate in plates) and distance(change, half(leaf)) is not None:
+            if leaf.low is not None or not any(leaf is plate for plate in plates):
+                continue
+            if any(distance(change, level if rise else _minus(leaf.watts, level)) is not None for level in lower(leaf)):
                 return True
         return False
 
@@ -672,10 +691,13 @@ class Learner:
         plates = [
             (away, leaf, whole)
             for leaf, whole in cooking
-            for power in (leaf.watts, half(leaf))
+            for power in (leaf.watts, *lower(leaf))
             if (away := distance(load.watts, power)) is not None
         ]
         first = load.runs[-count][0]
+        used = any(first - start - length <= BREW for start, length in load.runs[:-count])
+        if not plates and not used and (after := self._new_level(load, first)):
+            plates = [(0.0, *after)]
         brewed = any(length >= PULSE and first - start - length <= BREW for start, length in load.runs[:-count])
         if not boils(load) and (not plates or brewed):
             return False
@@ -687,6 +709,7 @@ class Learner:
             watts = _mean(rises)
         if plates:
             _, plate, whole = min(plates, key=lambda row: row[0])
+            self._learn_level(plate, watts)
             whole.kwh += kwh
             for one in {id(x): x for x in (plate, whole)}.values():
                 new = [run for run in runs if all(run[0] >= a + b or sum(run) <= a for a, b in one.runs)]
@@ -700,6 +723,57 @@ class Learner:
             self.findings.append(one)
         one.runs = sorted([*one.runs, *runs])[-RUNS_MAX:]
         return True
+
+    def _new_level(self, load: Load, first: float) -> tuple[Load, Load] | None:
+        """Find the plate that heated right before a row of short runs with less power on the same phase."""
+        phase = max(range(3), key=lambda n: load.watts[n])
+        near = [
+            (first - start - length, plate, whole)
+            for plate, whole in self._plates()
+            for start, length in plate.runs[-PULSES:]
+            if 0 <= first - start - length <= PULSE
+            and _largest(_minus(load.watts, _only(load.watts, [phase]))) < SLACK
+            and LEVELS[0] * plate.watts[phase] <= load.watts[phase] <= LEVELS[1] * plate.watts[phase]
+        ]
+        return min(near, key=lambda row: row[0])[1:] if near else None
+
+    @staticmethod
+    def _learn_level(plate: Load, watts: Watts) -> None:
+        """Remember a lower power that a plate uses."""
+        if distance(watts, plate.watts) is not None:
+            return
+        for n, level in enumerate(plate.levels):
+            if distance(watts, level) is not None:
+                plate.levels[n] = _mean([level, watts])
+                return
+        plate.levels = [*plate.levels, clean(watts)][-LEVELS_MAX:]
+
+    def _plate_pulses(self) -> bool:
+        """Give the pulses of an unknown load to the plate that they are from."""
+        changed = False
+        for finding in list(self.findings):
+            if finding.since is not None or not (count := pulses(finding.runs)):
+                continue
+            first = finding.runs[-count][0]
+            found = None
+            near = [(less[0], leaf, whole) for leaf, whole in self._plates() if (less := nearest(finding.watts, leaf))]
+            if near:
+                found = min(near, key=lambda row: row[0])[1:]
+            elif len(finding.runs) == count:  # what has run before without the stove is something else
+                found = self._new_level(finding, first)
+            if found is None:
+                continue
+            plate, whole = found
+            self._learn_level(plate, finding.watts)
+            runs, finding.runs = finding.runs[-count:], finding.runs[:-count]
+            whole.kwh += finding.total * sum(length for _, length in runs) / 3.6e6
+            for one in {id(x): x for x in (plate, whole)}.values():
+                new = [run for run in runs if all(run[0] >= a + b or sum(run) <= a for a, b in one.runs)]
+                one.runs = sorted([*one.runs, *new])[-RUNS_MAX:]
+            if not finding.runs:
+                self.findings = [other for other in self.findings if other is not finding]
+            changed = True
+        return changed
 
     def _first_heat(self) -> bool:
         """Move the first heating of a plate to it when it was taken for something alike, such as a hair dryer.
@@ -914,8 +988,8 @@ class Learner:
         cooking = [leaf for leaf, _ in self._plates()]
         off = [part for part, change in best[1] if change < 0 and any(part is leaf for leaf in cooking)]
         on = [part for part, change in best[1] if change > 0 and not any(part is leaf for leaf in cooking)]
-        if len(best[1]) == 2 and off and on and off[0].low is None and distance(on[0].level, half(off[0])) is not None:
-            off[0].low = half(off[0])  # what is left is the plate itself, not a coffee maker that went on just then
+        if len(best[1]) == 2 and off and on and off[0].low is None and (less := nearest(on[0].level, off[0])):
+            off[0].low = less[1]  # what is left is the plate itself, not a coffee maker that went on just then
             return True
         for part, change in best[1]:
             for _ in range(abs(change)):
@@ -1053,7 +1127,7 @@ class Learner:
         found = self._best(drop, on)
         unknown = [load for load in self.findings if load.since is not None]
         if not found and not self._best(drop, unknown):
-            if self._halves(drop, alone=True) or self._mix(step) or self._halves(drop):
+            if self._lowers(drop, alone=True) or self._mix(step) or self._lowers(drop):
                 return True
         if not found and not self._best(drop, unknown) and (crept := self._crept(drop, [*on, *unknown])):
             asked = {load.id for load in self.questions()}
@@ -1071,13 +1145,16 @@ class Learner:
             self._off(load, step.time)
         return True
 
-    def _halves(self, drop: Watts, alone: bool = False) -> bool:
-        """Go on with half of a plate's power when one of its coils goes off. Alone means taught one by one."""
+    def _lowers(self, drop: Watts, alone: bool = False) -> bool:
+        """Go on with a lower power of a plate when a part of it goes off. Alone means taught one by one."""
         for plate, whole in self._plates():
             if alone and plate is not whole:
                 continue
-            if plate.since is not None and plate.low is None and distance(drop, half(plate)) is not None:
-                plate.low = half(plate)
+            if plate.since is None or plate.low is not None:
+                continue
+            near = [(away, x) for x in lower(plate) if (away := distance(drop, _minus(plate.watts, x))) is not None]
+            if near:
+                plate.low = min(near, key=lambda row: row[0])[1]
                 return True
         return False
 
