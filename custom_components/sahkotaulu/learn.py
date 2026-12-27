@@ -92,6 +92,16 @@ def _mean(rows: list[Watts]) -> Watts:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class Blip:
+    """A load that went on and off again so soon that no step was seen."""
+
+    time: float
+    end: float
+    peak: Watts
+    kwh: Watts  # of each phase
+
+
 class StepDetector:
     """Finds steps in a stream of readings."""
 
@@ -104,6 +114,8 @@ class StepDetector:
         self._since: float | None = None
         self._before: Watts | None = None
         self._sure = True
+        self._path: list[tuple[float, Watts]] = []  # the readings of a step that is going on
+        self.blip: Blip | None = None  # what went on and off again before the readings settled
 
     @property
     def settled(self) -> bool:
@@ -112,35 +124,56 @@ class StepDetector:
 
     def add(self, now: float, watts: Watts) -> Step | None:
         """Add a reading and return the step that it completes."""
+        self.blip = None
         if self._last is None or self._last_time is None or now - self._last_time > GAP:
             pause = None if self._last_time is None else now - self._last_time
             before = self._before if self._since is not None else _mean(list(self._level)) if self._level else None
             self._restart(now, watts)
             if before is not None and pause is not None and pause <= LONG_GAP:
-                self._since, self._before, self._sure = now, before, False
+                self._since, self._before, self._sure, self._path = now, before, False, [(now, watts)]
             return None
-        previous, self._last, self._last_time = self._last, watts, now
+        previous, previous_time = self._last, self._last_time
+        self._last, self._last_time = watts, now
         change = _largest(_minus(watts, previous))
         if self._since is None:
             level = _mean(list(self._level))
             if _largest(_minus(watts, level)) <= JUMP:
                 self._level.append(watts)
                 return None
-            self._since, self._before = now, level
+            self._since, self._before, self._path = now, level, [(now, watts)]
             return None
         if change > max(SETTLED, 0.03 * _largest(watts)):
+            if _largest(_minus(watts, self._before or watts)) <= JUMP and previous_time == self._since:
+                self._back(now)
+                self._restart(now, watts)
+                return None
             if (step := self._one_phase(now, watts, previous)) is not None:
                 return step
             self._sure = self._sure and now - self._since <= RAMP
             if now - self._since > LONG_RAMP:
                 self._restart(now, watts)
+            self._path.append((now, watts))
             return None
         assert self._before is not None
         delta = _minus(_mean([previous, watts]), self._before)
         since, sure = self._since, self._sure
+        if sure and _largest(_minus(previous, self._before)) <= JUMP:
+            self._path.pop()  # the last one is already the level
+            self._back(previous_time)
         self._restart(now, watts)
         self._level.append(previous)
         return Step(since, delta, sure) if _largest(delta) >= SMALLEST else None
+
+    def _back(self, now: float) -> None:
+        """Tell what was on for a moment when the readings are back where they were before it."""
+        assert self._before is not None and self._since is not None
+        rows = [(time, _minus(watts, self._before)) for time, watts in self._path]
+        peak = (max(r[0] for _, r in rows), max(r[1] for _, r in rows), max(r[2] for _, r in rows))
+        if _largest(peak) < SMALLEST or min(min(r) for _, r in rows) < -JUMP or now - self._since > PULSE:
+            return
+        ends = [*(time for time, _ in rows[1:]), now]
+        a, b, c = (sum(r[n] * (end - time) for (time, r), end in zip(rows, ends, strict=True)) / 3.6e6 for n in range(3))
+        self.blip = Blip(self._since, now, peak, (a, b, c))
 
     def _one_phase(self, now: float, watts: Watts, previous: Watts) -> Step | None:
         """Finish the step of a known appliance on one phase although another phase has begun to change."""
@@ -156,7 +189,7 @@ class StepDetector:
             return None
         since = self._since
         a, b, c = (settled[n] if n in done else self._before[n] for n in range(3))
-        self._since, self._before = now, (a, b, c)
+        self._since, self._before, self._path = now, (a, b, c), [(now, watts)]
         return Step(since, delta)
 
     def _restart(self, now: float, watts: Watts) -> None:
@@ -507,6 +540,7 @@ class Learner:
         self._fresh: tuple[Step, list[Load]] | None = None  # the latest rise and what it switched on
         self._resumed: tuple[float, Watts] | None = None  # when a plate last went on after a rest, and its power
         self._rows: dict[str, tuple[float, Watts, int, list[Watts]]] = {}  # before a row of runs, and its rises
+        self._lowered: dict[str, float] = {}  # when a plate went on with less power
 
     # Readings
 
@@ -515,6 +549,8 @@ class Learner:
         changed = self._count(now)
         step = self._steps.add(now, watts)
         self._read_plugs(now)
+        if self._steps.blip is not None:
+            changed = self._short_heat(self._steps.blip) or changed
         if step is not None:
             step = self._own_meters(step)
         parts = [] if step is None else self._apart(step)
@@ -588,11 +624,54 @@ class Learner:
         self._resumed = (step.time, clean(step.delta))
         return True
 
+    def _short_heat(self, blip: Blip) -> bool:
+        """Count heatings that are too short to settle. The low settings of plates have such, if cooking goes on."""
+        phases = [n for n in range(3) if blip.peak[n] > JUMP]
+        cooking = any(
+            leaf.since is not None or (leaf.runs and blip.time - sum(leaf.runs[-1]) <= COOKING) for leaf, _ in self._plates()
+        )
+        if self.lesson or not cooking or len(phases) == 3:
+            return False
+        found = []
+        for n in phases:
+            idle = [(leaf, whole) for leaf, whole in self._plates() if leaf.since is None and leaf.watts[n] >= SMALLEST]
+            # A reading may be an average over the time before it, so it can be less than the power of the plate
+            if blip.peak[n] > (1 + TOLERANCE) * sum(leaf.watts[n] for leaf, _ in idle) + SLACK:
+                return False
+            found.append((n, *min(idle, key=lambda row: abs(row[0].watts[n] - blip.peak[n]))))
+        for n, plate, whole in found:
+            whole.kwh += blip.kwh[n]
+            plate.runs = [*plate.runs, [blip.time, blip.end - blip.time]][-RUNS_MAX:]
+            if whole is not plate:
+                if whole.since is None:
+                    whole.start(blip.time)
+                whole.last = whole.held = blip.end
+        return bool(found)
+
     def _swapped(self, step: Step) -> bool:
         """Notice that one plate had taken the place of another with almost the same power, which made no step."""
         plates = [leaf for leaf, _ in self._plates()]
         for on in plates:
-            if on.since is None or distance(step.delta, on.level) is None:
+            if on.since is None:
+                continue
+            if on.low is not None and (own := distance(step.delta, on.watts)) is not None:
+                # What looked like less of this plate was another one, and now this one goes on
+                others = [a for a in self._leaves() if a.since is None and not any(a is leaf for leaf in plates)]
+                lately = step.time - self._lowered.get(on.id, 0.0) <= PULSE
+                if not lately and any(
+                    (away := distance(step.delta, a.watts)) is not None and away + ABOUT < own for a in others
+                ):
+                    continue
+                near = [
+                    (away, leaf)
+                    for leaf in plates
+                    if leaf.since is None and (away := _largest(_minus(on.low, leaf.watts))) < SMALLEST
+                ]
+                if near:
+                    min(near, key=lambda row: row[0])[1].start(on.since)
+                    on.low, on.since = None, step.time
+                    return True
+            if distance(step.delta, on.level) is None:
                 continue
             for off in plates:
                 fresh = off.since is None and off.runs and step.time - sum(off.runs[-1]) <= COOKING
@@ -603,9 +682,14 @@ class Learner:
 
     def _likely(self, now: float, delta: Watts, found: list[Load]) -> list[Load]:
         """Prefer a plate to something else that is about as near while another plate is on or was on a moment ago."""
+        plates = [leaf for leaf, _ in self._plates()]
+        if len(found) == 2:
+            # Thermostats switch often, so two at once are more likely two plates than a plate and something else
+            idle = [leaf for leaf in plates if leaf.since is None]
+            some = [any(load is leaf for leaf in plates) for load in found]
+            return (self._best(delta, idle) or found) if any(some) and not all(some) else found
         if len(found) != 1 or (own := distance(delta, found[0].watts)) is None:
             return found
-        plates = [leaf for leaf, _ in self._plates()]
         if any(found[0] is leaf for leaf in plates) or found[0].parts:
             return found
         cooking = any(leaf.since is not None or (leaf.runs and now - sum(leaf.runs[-1]) <= COOKING) for leaf in plates)
@@ -659,7 +743,13 @@ class Learner:
                 continue
             if any(distance(change, level if rise else _minus(leaf.watts, level)) is not None for level in lower(leaf)):
                 return True
-        return False
+        # Two plates of one phase
+        able = [leaf for leaf in plates if (leaf.since is None) == rise]
+        return any(
+            distance(change, _minus(a.level, _minus((0.0, 0.0, 0.0), b.level))) is not None
+            for n, a in enumerate(able)
+            for b in able[n + 1 :]
+        )
 
     def _apart(self, step: Step) -> list[Step]:
         """Take apart what known appliances did on different phases at the same moment, such as two plates."""
@@ -977,6 +1067,8 @@ class Learner:
             others = [leaf for leaf in self._leaves() if not any(leaf is part for part in parts)]
             for more in ([], *([other] for other in others)):
                 mix = self._mixture(step.delta, [*parts, *more], [load for load in self.appliances if not load.parts])
+                if mix and more and not _three_phase(more[0]) and parts is plates:
+                    mix = (mix[0] + ABOUT, mix[1])  # plates switch often, so they alone explain it better
                 if mix and (best is None or mix[0] < best[0]):
                     best = mix
         if best is None:
@@ -989,7 +1081,9 @@ class Learner:
         off = [part for part, change in best[1] if change < 0 and any(part is leaf for leaf in cooking)]
         on = [part for part, change in best[1] if change > 0 and not any(part is leaf for leaf in cooking)]
         if len(best[1]) == 2 and off and on and off[0].low is None and (less := nearest(on[0].level, off[0])):
-            off[0].low = less[1]  # what is left is the plate itself, not a coffee maker that went on just then
+            self._lowered[off[0].id] = step.time
+            # What is left is the plate itself, not a coffee maker that went on just then
+            off[0].low = less[1]
             return True
         for part, change in best[1]:
             for _ in range(abs(change)):
@@ -1012,6 +1106,12 @@ class Learner:
         def look(at: int, rest: Watts, left: int, taken: list[tuple[Load, int]], moved: float) -> None:
             if at == len(parts):
                 away = _largest(rest)
+                # On a phase that did not change, one may cancel another only if it shows on the other phases
+                quiet = [n for n in range(3) if abs(delta[n]) < JUMP]
+                for n in quiet:
+                    there = [part for part, _ in taken if part.level[n] >= SMALLEST]
+                    if there and all(part.level[m] < SMALLEST for part in there for m in range(3) if m not in quiet):
+                        return
                 if taken and away <= SLACK + 0.03 * moved:
                     # The simplest explanation wins when two are about as near
                     twice = sum(part.twins + (part.since is not None) + change > 1 for part, change in taken)
@@ -1127,7 +1227,7 @@ class Learner:
         found = self._best(drop, on)
         unknown = [load for load in self.findings if load.since is not None]
         if not found and not self._best(drop, unknown):
-            if self._lowers(drop, alone=True) or self._mix(step) or self._lowers(drop):
+            if self._lowers(step.time, drop, alone=True) or self._mix(step) or self._lowers(step.time, drop):
                 return True
         if not found and not self._best(drop, unknown) and (crept := self._crept(drop, [*on, *unknown])):
             asked = {load.id for load in self.questions()}
@@ -1145,7 +1245,7 @@ class Learner:
             self._off(load, step.time)
         return True
 
-    def _lowers(self, drop: Watts, alone: bool = False) -> bool:
+    def _lowers(self, now: float, drop: Watts, alone: bool = False) -> bool:
         """Go on with a lower power of a plate when a part of it goes off. Alone means taught one by one."""
         for plate, whole in self._plates():
             if alone and plate is not whole:
@@ -1155,6 +1255,7 @@ class Learner:
             near = [(away, x) for x in lower(plate) if (away := distance(drop, _minus(plate.watts, x))) is not None]
             if near:
                 plate.low = min(near, key=lambda row: row[0])[1]
+                self._lowered[plate.id] = now
                 return True
         return False
 

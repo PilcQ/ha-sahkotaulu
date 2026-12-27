@@ -1265,3 +1265,82 @@ def test_unknown_load_that_pulses_by_itself_is_not_a_plate():
     home.run(600)
     assert len(plate.runs) == runs + 1 and not plate.levels
     assert [len(finding.runs) for finding in home.learner.findings] == [10]
+
+
+def cooking_home() -> tuple[Home, Load, Load, dict[str, Load]]:
+    """A stove with parts beside a coffee maker and a kettle."""
+    home = Home()
+    loads = {}
+    for name, watts in {
+        "Kahvinkeitin": COFFEE,
+        "Vedenkeitin": (0.0, 2100.0, 0.0),
+        "Hella": LEFT,
+        "Oikea": RIGHT,
+        "Taka": (0.0, 1230.0, 0.0),
+    }.items():
+        loads[name] = home.teach(name, watts)
+        home.on.clear()
+        home.run(3600)
+    stove = loads["Hella"]
+    assert home.learner.join(loads["Oikea"], stove) and home.learner.join(loads["Taka"], stove)
+    plates = dict(zip(("front", "right", "rear"), stove.parts, strict=True))
+    return home, stove, loads["Kahvinkeitin"], {**plates, "kettle": loads["Vedenkeitin"]}
+
+
+def test_lowest_setting_is_on_for_one_reading_at_a_time():
+    """Such short heatings are counted while cooking goes on, and the stove shows as running."""
+    home, stove, coffee, others = cooking_home()
+    simmer(home, LEFT, 1, on=180)
+    energy, runs = stove.kwh, [len(coffee.runs), len(others["kettle"].runs)]
+    for watts in (2150.0, 1400.0, 2170.0, 1900.0, 2170.0):
+        home.on.append((0.0, watts, 0.0))
+        home.run(10)
+        home.on.clear()
+        home.run(50)
+        assert stove.since is not None
+    assert stove.kwh - energy == pytest.approx(9790 * 10 / 3.6e6, rel=0.02)
+    assert [len(coffee.runs), len(others["kettle"].runs)] == runs and not home.learner.findings
+    home.run(700)
+    assert stove.since is None
+
+
+def test_one_reading_without_cooking_is_not_a_plate():
+    """Nothing tells that the stove is in use."""
+    home, stove, _, _ = cooking_home()
+    energy = stove.kwh
+    simmer(home, LEFT, 4, on=10, off=50)
+    assert stove.since is None and stove.kwh == energy
+
+
+def test_plates_on_for_three_readings_that_do_not_settle():
+    """One phase is still changing when another plate goes off already."""
+    home, stove, _, _ = cooking_home()
+    simmer(home, LEFT, 1, on=180)
+    energy = stove.kwh
+    for _ in range(4):
+        home.on[:] = [(0.0, 3230.0, 570.0)]
+        home.run(10)
+        home.on[:] = [(0.0, 3180.0, 1270.0)]
+        home.run(10)
+        home.on[:] = [(0.0, 1180.0, 1270.0)]
+        home.run(10)
+        home.on.clear()
+        home.run(30)
+    assert stove.kwh - energy == pytest.approx(4 * 10700 * 10 / 3.6e6, rel=0.1)
+
+
+def test_plate_that_looked_like_half_of_another_is_not_a_kettle():
+    """The first plate goes off as the rear one goes on, and comes back while that is still on."""
+    home, _, coffee, others = cooking_home()
+    runs = [len(coffee.runs), len(others["kettle"].runs)]
+    home.on[:] = [LEFT]
+    home.run(60)
+    home.on[:] = [(0.0, 1130.0, 0.0)]
+    home.run(30)
+    home.on[:] = [(0.0, 1130.0, 0.0), (0.0, 2100.0, 0.0)]
+    home.run(30)
+    assert others["front"].since is not None and others["rear"].since is not None
+    assert others["kettle"].since is None and coffee.since is None
+    home.on.clear()
+    home.run(60)
+    assert [len(coffee.runs), len(others["kettle"].runs)] == runs

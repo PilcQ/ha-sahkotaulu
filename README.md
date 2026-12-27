@@ -156,11 +156,7 @@ Esimerkki: kun kahvinkeitin käynnistyy, mittari näkee "vaihe L2, +1,1 kW". Kun
 | Vedenkeitin: L2, 2,0 kW | eri teho | Kyllä |
 | Mikro mittaavassa pistorasiassa | oma mittari kertoo | Yleensä |
 
-Keittolevy voi viedä lähes saman tehon kuin vedenkeitin, mutta termostaatti katkoo sitä. Vedenkeitin on päällä yhtäjaksoisesti. Jos Vedenkeitin-niminen laite näyttää käyvän vähintään kolme lyhyttä kertaa peräkkäin, Sähkötaulu siirtää käynnit tuntemattomalle laitteelle. Opeta liesi levyineen, niin levyt saavat heti oman nimensä.
-
-Opeta levy täydellä teholla. Liedet ovat erilaisia: pienemmällä asetuksella levy voi katkoa täyttä tehoa tai toimia pienemmällä teholla, joka muistuttaa esimerkiksi kahvinkeitintä. Kun laitteen nimessä on **liesi**, **hella**, **levy** tai **keittotaso**, Sähkötaulu oppii levyn omat tehot käytöstä. Jos levy on juuri ollut täydellä teholla ja sen jälkeen samalla vaiheella alkaa toistuva katkominen pienemmällä teholla, se on yhä sama levy. Uuden tehon oppiminen vie kolme lyhyttä jaksoa, ja kortti korjaa käynnit sen jälkeen levylle. Jos aloitat heti pienellä asetuksella, uutta tehoa ei vielä opita. Kahvinkeitin erottuu siitä, että se lämmittää ensin pitkään yhtäjaksoisesti. Jos levy ja kahvinkeitin ovat päällä samaan aikaan samalla vaiheella, ne voivat silti sekoittua.
-
-**Induktioliettä** ei tunnisteta luotettavasti koko kodin kulutuksesta, koska sen teho muuttuu portaattomasti. Sen kulutus jää silloin suurimmaksi osaksi tuntemattomaksi tai muulle laitteelle. Lieden oma tehosensori voi auttaa: [lisää se ryhmään](#osat-ja-ryhmät). Liesi on yleensä kytketty kiinteästi, joten mittarin asentaa sähköasentaja.
+Myös keittolevy sekoittuu helposti muihin laitteisiin. Katso [Liesi ja sen levyt](#liesi-ja-sen-levyt).
 
 Kortti varoittaa tällaisista laitteista. Kun jompikumpi käy, rivillä lukee esimerkiksi "Voi olla myös Mikro".
 
@@ -177,6 +173,41 @@ Kun tuntematon iso laite on ollut päällä minuutin, se näkyy kortin yläosass
 Lisäksi Sähkötaulu kysyy kuormista, jotka toistuvat eri päivinä tai monta kertaa saman päivän aikana. Kysymyksen alla näet palkkeina, milloin laite on viime päivinä käynyt. Näin löytyy myös laite, jota et voi käynnistää itse, esimerkiksi vakionopeuksinen lämpöpumppu. Sen teho saa hiipiä käynnin aikana. Annat nimen itse, ja voit vastata myös "En tiedä". Jos laite tunnistetaan väärin, katso [Laite näyttää olevan päällä, vaikka ei ole](#laite-näyttää-olevan-päällä-vaikka-ei-ole).
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/laitteet.png" alt="Kysymys ja tunnistetut laitteet" width="320">
+
+#### Liesi ja sen levyt
+
+Liesi on tunnistukselle vaikea laite, koska levyn teho ei pysy samana. Termostaatti katkoo sitä, ja pienellä asetuksella levy voi toimia vain osalla tehostaan. Silloin se voi näyttää mittarissa samalta kuin kahvinkeitin, vedenkeitin tai hiustenkuivaaja.
+
+**Näin saat koko lieden kulutuksen yhdelle riville**
+
+1. Paina **Opeta laite** ja valitse **Liesi tai uuni**.
+2. Kytke yksi levy kerrallaan **täydelle teholle**, myös silloin, kun käytät yleensä pienempää asetusta. Sammuta levy, kun kortti pyytää.
+3. Kun kaikki levyt on opetettu, paina **Valmis**.
+
+Pidä laitteen nimessä sana **liesi**, **hella**, **levy** tai **keittotaso**. Siitä Sähkötaulu tietää, että laite katkoo tehoaan.
+
+**Oletko jo opettanut levyt erikseen?** Avaa yksi levyistä listasta, paina **Lisää osia** ja **Siirrä opetettu laite tähän**, ja valitse toinen levy. Toista tämä jokaiselle levylle ja anna ryhmälle lopuksi nimeksi vaikka Hella.
+
+> [!NOTE]
+> Kun siirrät levyn ryhmään, sen omat sensorit, historia ja tähän asti laskettu energia poistuvat. Sen levyn energia, johon muut siirretään, säilyy ryhmällä. Levyt näkyvät jatkossa ryhmän osina.
+
+**Mitä voit odottaa**
+
+| Tilanne | Tunnistuuko? |
+|---|---|
+| Levy täydellä teholla | Yleensä hyvin |
+| Levy ensin täydellä ja sitten pienemmällä | Yleensä hyvin. Uuden tehon oppiminen vie kolme lyhyttä jaksoa, ja kortti korjaa ne sen jälkeen levylle |
+| Monta levyä yhtä aikaa | Koko lieden kulutus yleensä hyvin, mutta kortti voi näyttää väärän levyn |
+| Levy heti pienellä asetuksella | Epävarmaa, ennen kuin levyn pienempi teho on opittu |
+| Aivan pienin asetus | Osittain. Levy lämpenee vain muutaman sekunnin kerrallaan, eikä mittari aina ehdi nähdä sitä |
+| Kahvinkeitin samaan aikaan samalla vaiheella | Voi sekoittua |
+| Induktioliesi | Ei luotettavasti, koska teho muuttuu portaattomasti |
+
+Liedet ovat erilaisia, joten tulos vaihtelee kodeittain. Lieden oma tehosensori voi auttaa, varsinkin induktiolla: [lisää se ryhmään](#osat-ja-ryhmät). Liesi on yleensä kytketty kiinteästi, joten mittarin asentaa sähköasentaja.
+
+Jos **Vedenkeitin** näyttää käyvän vähintään kolme lyhyttä kertaa peräkkäin, kyse on todennäköisesti levystä. Sähkötaulu siirtää käynnit silloin levylle tai tuntemattomalle laitteelle.
+
+*In English: teach every plate at full power and keep the word cooker, stove, hob or hot plate in the name. Plates taught one by one can be moved into one appliance, but the moved ones lose their own sensors, history and energy so far. Induction hobs are not recognised reliably.*
 
 #### Laitelista ja kuvakkeet
 
