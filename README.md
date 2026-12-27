@@ -53,7 +53,7 @@ Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin teh
 
 ### Sähkön hinta
 
-Integraation asetuksissa on viisi kohtaa: **Sähkön hinta**, **Sähkön siirto ja vero**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin. Päivän sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
+Integraation asetuksissa on viisi kohtaa: **Sähkön hinta**, **Sähkön siirto ja vero**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
 
 **Mistä sähkön hinta haetaan?**
 
@@ -63,7 +63,7 @@ Integraation asetuksissa on viisi kohtaa: **Sähkön hinta**, **Sähkön siirto 
 
 Samalla voit antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita itse, jos yhtiötä ei ole listalla. Nimi näkyy korteissa sähkön hinnan vieressä, kun siirto on annettu, ja aina hinnan asetuksissa kortin rataskuvakkeen alla. Se ei hae hintaa eikä muuta sitä.
 
-Samaan paikkaan voit antaa **sähkön kuukausimaksun**, jos sopimuksessasi on sellainen. Kuitti näyttää sähkön ja siirron kuukausimaksut omassa kohdassaan. Ne eivät ole mukana päivän summassa eivätkä laitteiden hinnoissa.
+Samaan paikkaan voit antaa **sähkön kuukausimaksun**, jos sopimuksessasi on sellainen. Kuitti näyttää sähkön ja siirron kuukausimaksut omassa kohdassaan. Ne ovat mukana kuukauden ja vuoden summassa, mutta eivät päivän ja viikon summassa eivätkä laitteiden hinnoissa.
 
 **Myyjän marginaali** kysytään seuraavassa ikkunassa, kun hinta tulee Cozify HANista tai sensorista. Lukijan omissa asetuksissa ei ole marginaalia, joten anna se tässä, jos sinulla on pörssisähkö. Jos olet kirjoittanut marginaalin jo mukaan lukijan kiinteään hintaan, jätä kohta nollaksi.
 
@@ -78,11 +78,11 @@ Muiden yhtiöiden hinnat kopioidaan hinnastosta arvonlisäveroineen:
 - **Siirron perusmaksu:** kuukausimaksu pääsulakkeen koon mukaan. Kuitti näyttää sen omana rivinään, eikä se nosta kilowattitunnin hintaa.
 - **Sähkövero:** verkkoyhtiö laskuttaa sen yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen (1.4.2026 alkaen), ja luku on kentässä valmiina.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/hinta.png" alt="Hinta nyt ja mistä se tulee" width="200"> <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kuitti.png" alt="Päivän sähkökuitti: laitteiden kilowattitunnit ja eurot" width="320">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/hinta.png" alt="Hinta nyt ja mistä se tulee" width="200"> <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kuitti.png" alt="Kuukauden sähkökuitti: laitteiden kilowattitunnit ja eurot" width="320">
 
 Kuitissa merkki ≈ tarkoittaa arviota. Jokainen tunti lasketaan sillä hinnalla, joka silloin oli käytössä. Jos lisäät siirron tai vaihdat hinnan kesken päivän, päivän aiemmat tunnit eivät muutu.
 
-Hinta nyt ja päivän sähkökuitti näyttävät sähkön, siirron ja veron erikseen. **Anna siirto ja vero vain kerran.** Jos kiinteässä hinnassasi tai hintasensorissasi on jo siirto mukana, vaihda siihen pelkkä sähkön hinta tai jätä siirto antamatta.
+Hinta nyt ja sähkökuitti näyttävät sähkön, siirron ja veron erikseen. **Anna siirto ja vero vain kerran.** Jos kiinteässä hinnassasi tai hintasensorissasi on jo siirto mukana, vaihda siihen pelkkä sähkön hinta tai jätä siirto antamatta.
 
 ## Kortit
 
@@ -98,7 +98,7 @@ Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
 | Onko sähkö kunnossa? | `custom:sahkotaulu-voltage-card` |
 | Milloin kannattaa? | `custom:sahkotaulu-clock-card` |
 | Tuleeko kallis tunti? | `custom:sahkotaulu-peak-card` |
-| Päivän sähkökuitti | `custom:sahkotaulu-receipt-card` |
+| Sähkökuitti | `custom:sahkotaulu-receipt-card` |
 | Mitä talo syö yöllä? | `custom:sahkotaulu-base-card` |
 
 Kortit käyttävät Home Assistantin teemaa ja Energia-näkymän värejä: sininen on ostettua, oranssi omaa tuotantoa ja violetti myytyä sähköä. Puhelimessa ne toimivat Home Assistantin omassa sovelluksessa, erillistä sovellusta ei ole.
@@ -141,6 +141,20 @@ Osa verkkoyhtiöistä laskuttaa kuukauden korkeimmasta tunnista. Kortti näyttä
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kallis.png" alt="Rauhallinen tunti ja tunti, joka on ylittämässä rajan" width="600">
 
 Kun tunti on ylittämässä rajan, kortti kertoo, mikä opetettu laite ottaa eniten tehoa ja kuinka kauan se voisi odottaa. Korkeimman tunnin alla ovat opetetut laitteet, jotka silloin kävivät.
+
+### Sähkökuitti
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kuitti-jaksot.png" alt="Sähkökuitti viikolta, kuukaudelta ja vuodelta" width="720">
+
+Kuitti näyttää **päivän, viikon, kuukauden tai vuoden** sähkön laitteittain. Nuolilla pääset aiempiin jaksoihin, vaikka edelliseen kuukauteen. Pylväät kertovat, mikä päivä tai kuukausi maksoi eniten, ja pylvään napautus avaa sen.
+
+- **Kuukausimaksut:** kuukauden ja vuoden summassa ovat mukana sähkön ja siirron kuukausimaksut. Silloin summaa voi verrata laskuun. Kuluvasta kuukaudesta lasketaan koko kuukauden maksu.
+- **Mistä alkaen:** kuitti laskee Home Assistantin tilastoista, jotka alkavat integraation asennuksesta. Jos jakso jää vajaaksi, kuitti kertoo, mistä päivästä alkaen on laskettu.
+- **Opetetut laitteet:** laite on mukana siitä päivästä, jona se opetettiin. Sitä ennen sen sähkö on kohdassa *Muu kulutus*.
+- **Hinnan muutokset:** jokainen tunti lasketaan sillä hinnalla, joka oli silloin voimassa. Kuukausimaksut ja sähkövero ovat kuitissa nykyisen suuruisina myös vanhoissa jaksoissa.
+- **Pörssisähkö:** viikko, kuukausi ja vuosi lasketaan tunnin keskihinnalla, joten summa voi poiketa laskusta hieman.
+
+Kuitti on arvio. Laskusi perustuu aina verkkoyhtiön mittariin.
 
 ### Laitteiden tunnistus
 
@@ -291,7 +305,7 @@ Sen jälkeen Sähkötaulu näkee sensorista, milloin teho kuuluu tälle laitteel
 
 #### Sensorit ja rajat
 
-Laite saa oman teho- ja energiasensorin. Sähkötaulu-, Mihin sähkö menee- ja Päivän sähkökuitti -kortit käyttävät opetettuja laitteita, jos et ole valinnut niihin omia sensoreita.
+Laite saa oman teho- ja energiasensorin. Sähkötaulu-, Mihin sähkö menee- ja Sähkökuitti-kortit käyttävät opetettuja laitteita, jos et ole valinnut niihin omia sensoreita.
 
 - Jokainen opetettu laite on Home Assistantissa oma laitteensa mittarin alla. Alueen, esimerkiksi Keittiö, voit valita laitteen sivulta kynäkuvakkeesta. Energianäkymä käyttää samaa aluetta.
 - Tunnistetut luvut ovat arvioita, ja korteissa niiden edessä lukee "noin". Niitä ei käytetä vapaan virran laskemiseen eikä varoituksiin.
