@@ -1344,3 +1344,23 @@ def test_plate_that_looked_like_half_of_another_is_not_a_kettle():
     home.on.clear()
     home.run(60)
     assert [len(coffee.runs), len(others["kettle"].runs)] == runs
+
+
+def test_steady_plate_after_cooking_is_not_a_coffee_maker():
+    """A plate that was just in use heats steadily at full power, a little less than when it was taught."""
+    home, stove, coffee, others = cooking_home()
+    simmer(home, LEFT, 1, on=180)
+    simmer(home, (0.0, 1230.0, 0.0), 2, on=60)
+    simmer(home, LEFT, 1, on=60)
+    runs, energy, cups = len(coffee.runs), stove.kwh, coffee.kwh
+    home.on[:] = [(0.0, 1130.0, 0.0)]
+    home.run(400)
+    assert others["rear"].since is not None and others["front"].since is None and coffee.since is None
+    home.on.clear()
+    home.run(60)
+    assert len(coffee.runs) == runs and coffee.kwh == cups
+    assert stove.kwh - energy == pytest.approx(1130 * 400 / 3.6e6, rel=0.12)
+    # Coffee without cooking is coffee
+    home.run(1800)
+    simmer(home, COFFEE, 1, on=240)
+    assert len(coffee.runs) == runs + 1

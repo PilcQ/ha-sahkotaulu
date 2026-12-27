@@ -717,6 +717,23 @@ class Learner:
             return False
         self._resumed = None
         own = distance(power, plate.watts)
+        # A plate at full power is also on this long, and one that was just in use is likelier than a coffee maker
+        used = [
+            (away, leaf, load)
+            for leaf, load in self._plates()
+            if leaf.since is None
+            and leaf.runs
+            and since - sum(leaf.runs[-1]) <= COOKING
+            and (away := distance(power, leaf.watts)) is not None
+        ]
+        if used and own is None:
+            _, leaf, load = min(used, key=lambda row: row[0])
+            plate.since, plate.low = None, None
+            leaf.start(since)
+            if load is not whole:
+                kwh = sum(power) * (now - since) / 3.6e6
+                whole.kwh, load.kwh = max(0.0, whole.kwh - kwh), load.kwh + kwh
+            return True
         idle = [a for a in self.appliances if a is not whole and not a.parts and a.since is None and not a.muted]
         fits = [(away, a) for a in idle if (away := distance(power, a.watts)) is not None and (own is None or away < own)]
         if not fits:

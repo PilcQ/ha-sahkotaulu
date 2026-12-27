@@ -200,7 +200,7 @@ Pidä laitteen nimessä sana **liesi**, **hella**, **levy** tai **keittotaso**. 
 | Monta levyä yhtä aikaa | Koko lieden kulutus yleensä hyvin, mutta kortti voi näyttää väärän levyn |
 | Levy heti pienellä asetuksella | Epävarmaa, ennen kuin levyn pienempi teho on opittu |
 | Aivan pienin asetus | Osittain. Levy lämpenee vain muutaman sekunnin kerrallaan, eikä mittari aina ehdi nähdä sitä |
-| Kahvinkeitin samaan aikaan samalla vaiheella | Voi sekoittua |
+| Kahvinkeitin samalla vaiheella ruoanlaiton aikana tai heti sen jälkeen | Voi sekoittua |
 | Induktioliesi | Ei luotettavasti, koska teho muuttuu portaattomasti |
 
 Liedet ovat erilaisia, joten tulos vaihtelee kodeittain. Lieden oma tehosensori voi auttaa, varsinkin induktiolla: [lisää se ryhmään](#osat-ja-ryhmät). Liesi on yleensä kytketty kiinteästi, joten mittarin asentaa sähköasentaja.
