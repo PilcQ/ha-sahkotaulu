@@ -1364,3 +1364,38 @@ def test_steady_plate_after_cooking_is_not_a_coffee_maker():
     home.run(1800)
     simmer(home, COFFEE, 1, on=240)
     assert len(coffee.runs) == runs + 1
+
+
+@pytest.mark.parametrize("pump_starts", [True, False])
+@pytest.mark.parametrize("plate_goes_on", [True, False])
+@pytest.mark.parametrize("share", [1.0, 0.5])
+def test_heat_pump_and_a_plate_switch_at_the_same_moment(pump_starts, plate_goes_on, share):
+    """Two phases tell of the pump, and what is left on the third is the plate."""
+    pump, plate = (1000.0, 1060.0, 1040.0), (0.0, 2100.0, 0.0)
+    heat = tuple(share * watts for watts in plate)
+    home = Home()
+    heater = Load(pump, name="Lämpöpumppu", seen=3)
+    front, rear = Load(plate, seen=3), Load((0.0, 0.0, 1070.0), seen=3)
+    stove = Load((0.0, 0.0, 0.0), name="Liesi", parts=[front, rear])
+    home.learner.appliances = [heater, stove]
+    home.run(60)
+    # The plate has been in use, so its lower power is familiar too
+    home.on.append(plate)
+    home.run(60)
+    home.on.remove(plate)
+    home.run(40)
+    if not pump_starts:
+        home.on.append(pump)
+        home.run(40)
+    if not plate_goes_on:
+        home.on.append(heat)
+        home.run(40)
+        assert front.since is not None
+
+    (home.on.append if pump_starts else home.on.remove)(pump)
+    (home.on.append if plate_goes_on else home.on.remove)(heat)
+    home.run(40)
+    assert (heater.since is not None) is pump_starts
+    assert (front.since is not None) is plate_goes_on
+    assert rear.since is None
+    assert home.learner.findings == []

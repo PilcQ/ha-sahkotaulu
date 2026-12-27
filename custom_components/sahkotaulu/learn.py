@@ -768,11 +768,35 @@ class Learner:
             for b in able[n + 1 :]
         )
 
+    def _beside_three(self, step: Step) -> list[Step]:
+        """Take a three-phase appliance apart from something of one phase that switched at the same moment.
+
+        A heat pump may start just as a plate goes off. The two phases that the plate does not use tell of the pump.
+        """
+        found: list[tuple[float, list[Step]]] = []
+        for load in self._leaves():
+            if not _three_phase(load):
+                continue
+            a, b, c = load.watts if load.since is None else _minus((0.0, 0.0, 0.0), load.drop or load.watts)
+            ratios = [now / usual for now, usual in zip(step.delta, (a, b, c), strict=True)]
+            for n in range(3):
+                x, y = (ratios[m] for m in range(3) if m != n)
+                share = (x + y) / 2
+                if abs(x - y) >= 0.1 or not STARTS[0] <= share <= STARTS[1]:
+                    continue
+                three = (a * share, b * share, c * share)
+                rest = _only(_minus(step.delta, three), [n])
+                if abs(rest[n]) >= SMALLEST and self._alone(rest):
+                    found.append((abs(x - y), [Step(step.time, three), Step(step.time, rest)]))
+        return min(found, key=lambda row: row[0])[1] if found else []
+
     def _apart(self, step: Step) -> list[Step]:
         """Take apart what known appliances did on different phases at the same moment, such as two plates."""
         phases = [n for n in range(3) if abs(step.delta[n]) >= SMALLEST]
         if not step.sure or len(phases) < 2 or self.lesson:
             return [step]
+        if pair := self._beside_three(step):
+            return pair
         rise = sum(step.delta) > 0
         change = step.delta if rise else _minus((0.0, 0.0, 0.0), step.delta)
         loads = [load for load in (*self._leaves(), *self.findings) if (load.since is None) == rise]
