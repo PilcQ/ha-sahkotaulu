@@ -109,6 +109,10 @@ Sähkötaulu-kortissa yksi ruutu on yksi ampeeri, suurilla pääsulakkeilla usea
 
 Miten teho vaihtelee -kortissa ovat vaiheet nyt, yksi päivä ja viikko. Valitsin **kW / A** vaihtaa luvut ja graafit. Jokaisen vaiheen viisari näyttää virran pääsulaketta vasten: keltainen alkaa 80 prosentista ja punainen pääsulakkeen koosta. Vaiheen napautus näyttää graafeissa vain sen, ja viikonpäivän napautus avaa sen päivän. Valitsin **Tänään / Eilen** vaihtaa päivän. Päivän graafista luetaan arvo osoittamalla. Ampeereina näytetään kuormitetuin vaihe, koska sulake on jokaisella vaiheella erikseen. Viikossa vaalea pylväs ulottuu pienimmästä suurimpaan ja tumma kattaa 80 % tunneista. `unit: A` avaa kortin ampeereina.
 
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/virta.png" alt="Mihin sähkö menee?" width="320">
+
+Mihin sähkö menee -kortin yläreunassa on viisari jokaiselle vaiheelle. Se näyttää vaiheen virran pääsulaketta vasten, ja alla on vaiheen teho. Viisareita on kolme, koska yhden vaiheen sulake voi olla täynnä, vaikka talon kokonaisteho on pieni. Koko talon teho on kohdassa *Verkko*. Viisarin napautus avaa vaiheen virran historian. Jos et halua viisareita, avaa kortin asetukset ja ota pois valinta **Näytä vaiheiden mittarit**, tai kirjoita korttiin `gauges: false`.
+
 Mahtuuko vielä -kortissa valitaan laitteet, jotka halutaan päälle yhtä aikaa. Opetetut laitteet tulevat korttiin itsestään, ja niiden teho vaiheittain on se, joka mittarista on nähty. Kortin valmiit esimerkkilaitteet väistyvät, kun ensimmäinen laite on opetettu. Muita laitteita voi lisätä kortin asetuksista tai näin: Jos laitteelle annetaan tehosensori, tila varataan myös silloin, kun termostaatti pitää taukoa.
 
 ```yaml

@@ -2,7 +2,7 @@
 {
   const TEXT = {
     fi: {
-      board: "Sähkötaulu", fit: "Mahtuuko vielä?", flow: "Mihin sähkö menee?", volt: "Onko sähkö kunnossa?",
+      board: "Sähkötaulu", fit: "Mahtuuko vielä?", gauges: "Näytä vaiheiden mittarit", gaugesHow: "Virta verrattuna pääsulakkeeseen", flow: "Mihin sähkö menee?", volt: "Onko sähkö kunnossa?",
       boardD: "Vaiheet pääsulaketta vasten ja talon teho nyt", fitD: "Kertoo, mitkä laitteet voi vielä laittaa päälle",
       flowD: "Sähkön kulku verkosta ja paneeleista laitteisiin", voltD: "Vaiheiden jännitteet ja poikkeamat",
       buying: "Osto verkosta", selling: "Myynti verkkoon", fuse: "Pääsulake 3 × {a} A", noMeter: "Lisää ensin mittari: Asetukset, Laitteet ja palvelut, Sähkötaulu.",
@@ -50,7 +50,7 @@
       sauna: "Kiuas", car: "Auton lataus", water: "Lämminvesivaraaja", oven: "Uuni",
     },
     en: {
-      board: "Switchboard", fit: "Does it still fit?", flow: "Where does the power go?", volt: "Is the supply healthy?",
+      board: "Switchboard", fit: "Does it still fit?", gauges: "Show the phase gauges", gaugesHow: "Current against the main fuse", flow: "Where does the power go?", volt: "Is the supply healthy?",
       boardD: "Phases against the main fuse and the home's power now", fitD: "Tells which appliances you can still switch on",
       flowD: "Power from the grid and panels to appliances", voltD: "Phase voltages and deviations",
       buying: "Buying from the grid", selling: "Selling to the grid", fuse: "Main fuse 3 × {a} A", noMeter: "Add a meter first: Settings, Devices & services, Sähkötaulu.",
@@ -156,7 +156,7 @@
     .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:72px;align-items:end;margin-top:14px}.nights i{background:var(--buy);border-radius:4px 4px 0 0;min-height:2px}
     .ttl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.ttl h2{margin:0;min-width:0}.ttl .page{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-12px;border-radius:50%;color:var(--secondary-text-color);--mdc-icon-size:20px}.ttl .page:focus-visible{outline:2px solid var(--accent)}.ttl .tabs{margin:0;flex:none;grid-auto-columns:48px}.now{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;min-height:62px}.now .home{min-height:44px;padding:0 14px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);font-weight:500}
     .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--soft);border-radius:var(--ha-border-radius-lg,12px);padding:10px;font-variant-numeric:tabular-nums}.tiles [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}.tiles b{display:block;font-weight:500}.tiles .n{display:block;font-size:20px;white-space:nowrap}.tiles small{font-size:13px;margin-left:3px;color:var(--secondary-text-color)}.tiles .dim{display:block;font-size:var(--ha-font-size-s,12px)}.tiles svg{margin:6px 0 4px;height:34px}
-    .tiles .top{display:flex;justify-content:space-between;gap:4px;height:26px}.tiles .top svg{flex:none;width:auto;height:auto;margin:0}.tiles .top .needle{fill:var(--primary-text-color)}
+    .tiles .top{display:flex;justify-content:space-between;gap:4px;height:26px}.tiles .top svg{flex:none;width:auto;height:auto;margin:0}.needle{fill:var(--primary-text-color)}.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}.dials button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;line-height:1.35;white-space:nowrap;color:var(--secondary-text-color)}.dials b{font-weight:500;color:var(--primary-text-color)}.dials svg{flex:none;width:auto;height:auto;margin:0}
     .two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px}.two h3,.pick{font-size:14px;margin:22px 0 6px;display:flex;justify-content:space-between;gap:12px}.pick{align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px}.pick .tabs{margin:0;grid-auto-columns:auto}.pick .tabs button{padding:0 14px}.pick .read{margin-left:auto}.two h3 span,.pick span{font-weight:400;color:var(--secondary-text-color);text-align:right;font-variant-numeric:tabular-nums}.plot{position:relative}.plot text{font-size:12px;fill:var(--secondary-text-color);paint-order:stroke;stroke:var(--ha-card-background,var(--card-background-color,#fff));stroke-width:3px;stroke-linejoin:round}.plot text.s{fill:var(--primary-text-color);font-weight:500}.plot text.bare{stroke:none}.plot svg{overflow:visible}.day{touch-action:pan-y;cursor:crosshair}
     .week{position:absolute;inset:0 0 0 28px;display:grid;grid-template-columns:repeat(7,1fr)}.week button{border-radius:8px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.key i{display:inline-block;margin-right:6px;vertical-align:middle;background:var(--buy)}
     @container (min-width:640px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two h3{min-height:40px;margin-bottom:10px;align-items:center}}@container (max-width:250px){.tiles{grid-template-columns:minmax(0,1fr)}}
@@ -395,6 +395,13 @@
       };
       new ResizeObserver(this._measure).observe(card);
     }
+    /** Current against the main fuse: green, near the limit from 80 % and red over the fuse, up to 120 %. */
+    gauge(amps, fuse, W) {
+      const w = W * 0.17, r = (W - w) / 2, c = W / 2, hub = W * 0.055, most = 1.2, at = (share, far = r) => `${(c - far * Math.cos(Math.PI * share)).toFixed(2)} ${(c - far * Math.sin(Math.PI * share)).toFixed(2)}`;
+      const arc = (a, b, colour) => `<path d="M${at(a)}A${r} ${r} 0 0 1 ${at(b)}" fill="none" style="stroke:${colour};stroke-width:${w}"/>`, near = NEAR / most, full = 1 / most, gap = 0.012;
+      const now = Math.min(1, amps / fuse / most), x = Math.sin(Math.PI * now) * hub, y = Math.cos(Math.PI * now) * hub;
+      return `<svg width="${W}" height="${c + hub + 1}" viewBox="0 0 ${W} ${c + hub + 1}" aria-hidden="true">${arc(0, near - gap, "var(--success-color,#43a047)")}${arc(near + gap, full - gap, "var(--warn)")}${arc(full + gap, 1, "var(--bad)")}<path class="needle" d="M${at(now, r)}L${c + x} ${c - y}L${c - x} ${c + y}Z"/><circle class="needle" cx="${c}" cy="${c}" r="${hub * 1.15}"/></svg>`;
+    }
     fuse() { return Number(this._hass.states[this.e.free_current]?.attributes.main_fuse) || null; }
     /** The body fills the card, without the title. */
     bare() { return false; }
@@ -552,7 +559,7 @@
 
   class Flow extends Base {
     static key = "flow";
-    static schema() { return [{ name: "entities", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "power" } } } }]; }
+    static schema() { return [{ name: "entities", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "power" } } } }, { name: "gauges", help: "gaugesHow", default: true, selector: { boolean: {} } }]; }
     extra() { return [...this.chosen(), ...ofKind(this._hass, "power_production"), ...ofKind(this._hass, "power_consumption")]; }
     connectedCallback() {
       this._ro ??= new ResizeObserver(([r]) => {
@@ -564,9 +571,18 @@
     disconnectedCallback() { this._ro?.disconnect(); }
     device(id) { return this._hass.devices?.[this._hass.entities[id]?.device_id]; }
     label(id) { const d = this.device(id); return d ? d.name_by_user || d.name : this.nameOf(id); }
-    body() { return this.unavailable() ? `<p>${this.t("noData")}</p>` : `<svg role="img" aria-label="${esc(this.t("flowD"))}" height="${this._h || 0}"></svg><p class="dim" hidden>${this.t("idle")}</p>`; }
+    body() { return this.unavailable() ? `<p>${this.t("noData")}</p>` : `${this.gauges()}<svg role="img" aria-label="${esc(this.t("flowD"))}" height="${this._h || 0}"></svg><p class="dim" hidden>${this.t("idle")}</p>`; }
+    /** The load of each phase against the main fuse, because the fuse of one phase may be full although the total is small. */
+    gauges() {
+      const amps = this.three("current"), watts = this.three("power"), fuse = this.fuse();
+      if (this._config.gauges === false || !fuse || amps.some((a) => a === null)) return "";
+      return `<div class="dials">${PHASES.map((name, n) => {
+        const kw = watts[n] === null ? "–" : `${this.fmt(watts[n] / 1000, 2)} kW`, a = Math.abs(amps[n]);
+        return `<button data-e="${esc(this.e[`current_l${n + 1}`])}" aria-label="${esc(`${name}, ${kw}, ${this.fmt(a)} A / ${this.fmt(fuse, 0)} A`)}">${this.gauge(a, fuse, 64)}<span><b>${name}</b> ${kw}</span></button>`;
+      }).join("")}</div>`;
+    }
     after() {
-      const svg = this.shadowRoot.querySelector("svg");
+      const svg = this.shadowRoot.querySelector('svg[role="img"]');
       if (!svg) return;
       const bought = this.num(this.e.power_import), sold = this.num(this.e.power_export) || 0;
       const src = [{ n: this.t("grid"), v: bought, c: "var(--buy)", id: this.e.power_import }];
@@ -610,7 +626,7 @@
           h += `<path d="M${x0 + 8} ${a}C${m} ${a} ${m} ${b} ${x1} ${b}" fill="none" stroke-opacity=".38" style="stroke:${s.c};stroke-width:${Math.max(1, v * k)}"/>`;
           y += v * k; rest -= v; o.u += v;
         }
-        h += `<g data-e="${esc(s.id)}"><title>${esc(s.n)}: ${kw(s.v)}</title><rect x="${x0}" y="${sy}" width="8" height="${Math.max(2, size)}" rx="2" style="fill:${s.c}"/><text x="${x0 - 8}" y="${mid - 3}" text-anchor="end">${esc(cut(s.n, side - 8))}</text><text class="d" x="${x0 - 8}" y="${mid + 14}" text-anchor="end">${kw(s.v)}</text></g>`;
+        h += `<g data-e="${esc(s.id)}"><title>${esc(s.n)}: ${kw(s.v)}</title><rect x="${x0}" y="${sy}" width="8" height="${Math.max(2, size)}" rx="2" style="fill:${s.c}"/><text x="${x0 - 8}" y="${mid - 6}" text-anchor="end">${esc(cut(s.n, side - 8))}</text><text class="big" x="${x0 - 8}" y="${mid + 16}" text-anchor="end" style="font-size:${side < 100 ? 17 : 21}px">${this.fmt(s.v / 1000, 2)}<tspan dx="3">kW</tspan></text></g>`;
         sy += size + gap;
       }
       for (const o of out) {
@@ -1431,13 +1447,6 @@
     }
     value(v) { return `${this.fmt(v)} ${this.amps() ? "A" : "kW"}`; }
     clock(ms) { const p = this.local(ms); return this.timeText(p.hour, p.minute); }
-    /** Current against the main fuse: green, near the limit from 80 % and red over the fuse, up to 120 %. */
-    gauge(amps, fuse, W) {
-      const w = W * 0.17, r = (W - w) / 2, c = W / 2, hub = W * 0.055, most = 1.2, at = (share, far = r) => `${(c - far * Math.cos(Math.PI * share)).toFixed(2)} ${(c - far * Math.sin(Math.PI * share)).toFixed(2)}`;
-      const arc = (a, b, colour) => `<path d="M${at(a)}A${r} ${r} 0 0 1 ${at(b)}" fill="none" style="stroke:${colour};stroke-width:${w}"/>`, near = NEAR / most, full = 1 / most, gap = 0.012;
-      const now = Math.min(1, amps / fuse / most), x = Math.sin(Math.PI * now) * hub, y = Math.cos(Math.PI * now) * hub;
-      return `<svg width="${W}" height="${c + hub + 1}" viewBox="0 0 ${W} ${c + hub + 1}" aria-hidden="true">${arc(0, near - gap, "var(--success-color,#43a047)")}${arc(near + gap, full - gap, "var(--warn)")}${arc(full + gap, 1, "var(--bad)")}<path class="needle" d="M${at(now, r)}L${c + x} ${c - y}L${c - x} ${c + y}Z"/><circle class="needle" cx="${c}" cy="${c}" r="${hub * 1.15}"/></svg>`;
-    }
     spark(rows, W, high, from) {
       const H = 34, x = (t) => ((t - from) / (Date.now() - from)) * (W - 6), y = (v) => H - 3 - (Math.max(0, v) / high) * (H - 8);
       if (rows.length < 2) return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"></svg>`;
