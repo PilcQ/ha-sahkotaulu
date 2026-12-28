@@ -49,6 +49,7 @@ from .meters import Match, MeterWatch
 VERSION = 1
 SAVE_SOON, SAVE_LATER = 10, 300  # seconds
 LOOK_AGAIN = 300  # seconds between looking for new power meters
+WATTS = probatio.All(probatio.Coerce(float), probatio.Range(min=1, max=30000))
 NAME = probatio.All(str, str.strip, probatio.Length(min=1, max=60))
 
 
@@ -421,6 +422,7 @@ class ApplianceBook:
         to: str | None = None,
         entities: dict[str, float | None] | None = None,
         icon: str | None = None,
+        watts: float | None = None,
     ) -> bool:
         """Do what the user asked. Return False when it is not possible."""
         learner = self.learner
@@ -468,6 +470,9 @@ class ApplianceBook:
             elif action == "merge" and owner is None and (same := learner.find(to or "")):
                 if not learner.merge(load, same):
                     return False
+            elif action == "rate" and watts and load.rated is not None:
+                load.rated = watts
+                load.measured = self._read(load)
             elif action == "rename" and name and owner:
                 load.name = name
             elif action == "forget" and owner and len(owner.parts) > 1:
@@ -580,6 +585,7 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
                 "link",
                 "link_same",
                 "not_same",
+                "rate",
             ]
         ),
         probatio.Optional("load_id"): str,
@@ -587,11 +593,8 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         probatio.Optional("parts", default=False): bool,
         probatio.Optional("to"): str,
         probatio.Optional("icon"): cv.icon,
-        probatio.Optional("entities"): {
-            cv.entity_domain(["sensor", "light", "switch"]): probatio.Any(
-                None, probatio.All(probatio.Coerce(float), probatio.Range(min=1, max=30000))
-            )
-        },
+        probatio.Optional("watts"): WATTS,
+        probatio.Optional("entities"): {cv.entity_domain(["sensor", "light", "switch"]): probatio.Any(None, WATTS)},
     }
 )
 @websocket_api.require_admin
@@ -601,7 +604,14 @@ def ws_act(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
     entry = _entry(hass, msg["device_id"])
     book = entry.runtime_data.book if entry and entry.state is ConfigEntryState.LOADED else None
     if book is None or not book.act(
-        msg["action"], msg.get("load_id"), msg.get("name"), msg["parts"], msg.get("to"), msg.get("entities"), msg.get("icon")
+        msg["action"],
+        msg.get("load_id"),
+        msg.get("name"),
+        msg["parts"],
+        msg.get("to"),
+        msg.get("entities"),
+        msg.get("icon"),
+        msg.get("watts"),
     ):
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Nothing to change")
         return

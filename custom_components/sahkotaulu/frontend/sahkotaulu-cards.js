@@ -21,7 +21,7 @@
       pump: "Lämpöpumppu", nowTab: "Laitteet", pastTab: "Mitä on käynyt", prev: "Edellinen päivä", next: "Seuraava päivä", baseUse: "Pohjakulutus", baseAll: "noin {a} W koko ajan", knownUse: "Tunnetut", newUse: "Tuntemattomat", smallUse: "Muu kulutus", smallHow: "Pienet ja tasaiset kuormat, joita ei erota toisistaan, ja alle {a} W tuntemattomat.", times: "{n} kertaa", once: "1 kerran", nameIt: "Anna nimi", unknownIs: "Tuntematon {a}", briefOne: "Lisäksi yksi pieni tai lyhyt tuntematon.", briefs: "Lisäksi {n} pientä tai lyhyttä tuntematonta.", nothingRan: "Tältä päivältä ei ole muistissa käyntejä.", pastNote: "Tuntemattomat on eroteltu tehon ja vaiheiden mukaan. Kaksi samanlaista laitetta voi näkyä yhtenä. Käynnit muistetaan noin viikon.", still: "käy nyt", dropHow: "Kaikki sen käynnit poistuvat, myös muilta päiviltä. Kulutus siirtyy kohtaan Muu kulutus. Jos sama kuorma käy uudelleen, se alkaa kertyä alusta.",
       partsN: "{n} osaa", part: "Osa {n}", partOn: "päällä", partOff: "pois", firstPart: "{a}: kytke yksi osa päälle", firstPartHow: "Esimerkiksi yksi levy täydelle teholle. Älä käynnistä muuta samaan aikaan.", partFound: "Osa {n} löytyi", partOffNow: "Sammuta se ja odota, että kortti pyytää seuraavaa.", nextPart: "Kytke seuraava osa päälle", nextPartHow: "Kun kaikki osat on käyty läpi, paina Valmis. Voit nimetä osat sen jälkeen.", partKnown: "Tämä osa on jo tuttu", ready: "Valmis", breakIn: "Opetus on tauolla", breakHow: "Jatka, jos osia puuttuu vielä.", goOn: "Jatka opettamista",
       group: "Luo ryhmä", groupName: "Ryhmän nimi", lights: "Valaistus", media: "Viihdelaitteet", heat: "Lämmitys", addPart: "Lisää osia", addTo: "Lisää osia: {a}", byMeter: "Opeta osat yksi kerrallaan", byMeterHow: "Kytke ne päälle vuorotellen. Sopii isoille kuormille, kuten lieden levyille. Sopii myös laitteelle, jolla on monta tehoa.", byEntity: "Valitse Home Assistantista", byEntityHow: "Mittaavat pistorasiat, valot ja kytkimet.", byMove: "Siirrä opetettu laite tähän", byMoveHow: "Laitteen omat sensorit ja historia poistuvat.", whichMove: "Mikä laite siirretään?",
-      find: "Hae nimellä", pickParts: "Valitse osat", noneHere: "Sopivia valoja, kytkimiä tai tehosensoreita ei ole.", watts: "Teho yhtä valoa tai kytkintä kohti (W)", wattsHow: "Kytkin ja valo eivät kerro tehoaan. Himmennys lasketaan arviona.", addN: "Lisää {n}", meas: "mitattu", isPart: "Onko tämä osa laitetta {a}?", yesPart: "Kyllä, {a}", orPart: "Tai osa laitteesta", sameAs: "Sama laite kuin", orNew: "Tai uusi laite",
+      find: "Hae nimellä", pickParts: "Valitse osat", noneHere: "Sopivia valoja, kytkimiä tai tehosensoreita ei ole.", watts: "Teho yhtä valoa tai kytkintä kohti (W)", rate: "Muuta tehoa", rateFor: "Teho: {a}", rateHow: "Anna teho, jonka laite käyttää täysin päällä. Uusi teho lasketaan tästä eteenpäin, ja jo kertyneet kilowattitunnit säilyvät.", ratedOn: "päällä noin {a}", save: "Tallenna", wattsHow: "Kytkin ja valo eivät kerro tehoaan. Himmennys lasketaan arviona.", addN: "Lisää {n}", meas: "mitattu", isPart: "Onko tämä osa laitetta {a}?", yesPart: "Kyllä, {a}", orPart: "Tai osa laitteesta", sameAs: "Sama laite kuin", orNew: "Tai uusi laite",
       stove: "Liesi tai uuni", kettle: "Vedenkeitin", dish: "Astianpesukone", wash: "Pyykinpesukone", dryer: "Kuivausrumpu", min: "min", h: "h",
       running: "Käy", pausing: "Tauolla", roomOn: "vapaana, tiukin vaihe {p}", roomMax: "vapaana enintään, tiukin vaihe {p}", sells: "myy", resting: "Lepää", mute: "Jätä taustalle", mutedN: "Taustalla {n}", mutedHow: "Näitä ei näytetä laitteina. Kulutus on mukana päivän kohdassa Muu kulutus.", unmute: "Tunnista taas", mutedToo: "Mukana on myös taustalle jätettyjen laitteiden kulutus.", twinsMute: "Jos tiedolla ei ole väliä, avaa laite ja paina Jätä taustalle.", twins: "{a} voivat sekoittua", twinsWhy: "Mittari näkee vain tehon ja vaiheen, ei laitetta. Nämä näyttävät siitä samalta, joten kortti voi näyttää väärän nimen.", twinsHow: "Mittaava pistorasia voi auttaa: lisää laite sen kautta ryhmäksi plus-kuvakkeesta. Laitteet, joilla ei ole omaa mittausta, voivat silti sekoittua keskenään.", maybe: "Voi olla myös {a}", onePart: "yksi osa: {a}", changeIcon: "Vaihda kuvake", iconFor: "Kuvake: {a}", autoIcon: "Valitse nimen perusteella", noneOn: "Mikään opetettu laite ei ole nyt päällä.", stopped: "Sammui {a} sitten", lastRun: "Viimeksi {d} klo {t}", plus: "Lisää", plusWhat: "Mitä lisätään?", newHow: "Laite, joka kuluttaa paljon. Kytket sen päälle, kun kortti pyytää.", groupHow: "Monta osaa, valoja tai laite, jolla on oma mittari.", near: "lähellä rajaa", overWord: "yli rajan",
       overload: "Ylikuorma: {p} on ollut yli pääsulakkeen koon ainakin minuutin. Sammuta jokin sen kuormista.", brief: "{p} on hetken yli pääsulakkeen koon. Lyhyt ylitys on tavallinen, kun moottori käynnistyy.",
@@ -69,7 +69,7 @@
       pump: "Heat pump", nowTab: "Appliances", pastTab: "What has run", prev: "Previous day", next: "Next day", baseUse: "Base use", baseAll: "about {a} W all the time", knownUse: "Known", newUse: "Unknown", smallUse: "Other use", smallHow: "Small and steady loads that cannot be told apart, and unknown loads under {a} W.", times: "{n} times", once: "Once", nameIt: "Name it", unknownIs: "Unknown {a}", briefOne: "And one small or short unknown load.", briefs: "And {n} small or short unknown loads.", nothingRan: "No runs are remembered from this day.", pastNote: "Unknown loads are told apart by power and phases. Two similar appliances may show as one. Runs are remembered for about a week.", still: "running now", dropHow: "All its runs are removed, also from other days. The energy moves to Other use. If the same load runs again, it starts from the beginning.",
       partsN: "{n} parts", part: "Part {n}", partOn: "on", partOff: "off", firstPart: "{a}: switch one part on", firstPartHow: "For example one plate at full power. Do not switch anything else on.", partFound: "Part {n} was found", partOffNow: "Switch it off and wait until the card asks for the next one.", nextPart: "Switch the next part on", nextPartHow: "When you have gone through all parts, press Done. You can name the parts after that.", partKnown: "This part is already known", ready: "Done", breakIn: "Teaching is paused", breakHow: "Go on if parts are still missing.", goOn: "Go on teaching",
       group: "Create a group", groupName: "Name of the group", lights: "Lighting", media: "Entertainment", heat: "Heating", addPart: "Add parts", addTo: "Add parts: {a}", byMeter: "Teach the parts one by one", byMeterHow: "Switch them on in turn. Good for large loads, such as the plates of a cooker. Also for an appliance with several power levels.", byEntity: "Choose from Home Assistant", byEntityHow: "Measuring plugs, lights and switches.", byMove: "Move a taught appliance here", byMoveHow: "The appliance's own sensors and history are removed.", whichMove: "Which appliance is moved?",
-      find: "Search by name", pickParts: "Choose the parts", noneHere: "There are no suitable lights, switches or power sensors.", watts: "Power of one light or switch (W)", wattsHow: "A switch and a light do not tell their power. Dimming is estimated.", addN: "Add {n}", meas: "measured", isPart: "Is this a part of {a}?", yesPart: "Yes, {a}", orPart: "Or a part of", sameAs: "The same appliance as", orNew: "Or a new appliance",
+      find: "Search by name", pickParts: "Choose the parts", noneHere: "There are no suitable lights, switches or power sensors.", watts: "Power of one light or switch (W)", rate: "Change the power", rateFor: "Power: {a}", rateHow: "Give the power that it uses when fully on. The new power counts from now on, and the kilowatt-hours so far stay.", ratedOn: "about {a} when on", save: "Save", wattsHow: "A switch and a light do not tell their power. Dimming is estimated.", addN: "Add {n}", meas: "measured", isPart: "Is this a part of {a}?", yesPart: "Yes, {a}", orPart: "Or a part of", sameAs: "The same appliance as", orNew: "Or a new appliance",
       stove: "Cooker or oven", kettle: "Kettle", dish: "Dishwasher", wash: "Washing machine", dryer: "Tumble dryer", min: "min", h: "h",
       running: "Running", pausing: "Pausing", roomOn: "free on the tightest phase, {p}", roomMax: "free at most, tightest phase {p}", sells: "selling", resting: "Resting", mute: "Leave in background", mutedN: "In the background {n}", mutedHow: "These are not shown as appliances. Their use is a part of Other use of the day.", unmute: "Recognise again", mutedToo: "The use of the appliances left in the background is here too.", twinsMute: "If it does not matter to you, open the appliance and press Leave in background.", twins: "{a} can be mixed up", twinsWhy: "The meter sees only the power and the phase, not the appliance. These look the same to it, so the card may show the wrong name.", twinsHow: "A metering plug can help: add the appliance through it as a group with the plus icon. Appliances without a meter of their own can still be mixed up with each other.", maybe: "May also be {a}", onePart: "one part: {a}", changeIcon: "Change the icon", iconFor: "Icon: {a}", autoIcon: "Choose by the name", noneOn: "No taught appliance is on now.", stopped: "Stopped {a} ago", lastRun: "Last run {d} at {t}", plus: "Add", plusWhat: "What do you want to add?", newHow: "An appliance that uses a lot. You switch it on when the card asks.", groupHow: "Many parts, lights, or an appliance with its own meter.", near: "near the limit", overWord: "over the limit",
       overload: "Overload: {p} has been above the main fuse for at least a minute. Switch off one of its loads.", brief: "{p} is briefly above the main fuse. A short peak is normal when a motor starts.",
@@ -1108,6 +1108,8 @@
       const [cmd, arg] = what.split(/:(.*)/s), view = this._view;
       if (cmd === "new" || cmd === "plus" || cmd === "icons" || cmd === "other" || cmd === "rename" || cmd === "group" || cmd === "add" || cmd === "move") { this._view = { cmd, id: arg }; this._drafts = {}; }
       else if (cmd === "entities") { this._view = { cmd, id: arg, name: view.name, picked: new Set() }; this._drafts = {}; }
+      else if (cmd === "rate") { const part = this.partOf(arg); this._view = { cmd, id: arg }; this._drafts = { watts: String(part?.rated ?? "") }; }
+      else if (cmd === "saverate") return this.rated();
       else if (cmd === "toggle") { const p = view.picked; if (!p.delete(arg)) p.add(arg); }
       else if (cmd === "gather") return this.gather();
       else if (cmd === "settings") return openSettings();
@@ -1163,6 +1165,18 @@
       if (input && !(watts >= 1 && watts <= 30000)) return this.focusOn(input);
       this.send("gather", { ...(id ? { load_id: id } : { name }), entities: Object.fromEntries([...picked].map((e) => [e, e.startsWith("sensor.") ? null : watts])) });
     }
+    partOf(id) { return this._data.appliances.flatMap((a) => a.parts).find((p) => p.id === id); }
+    rated() {
+      const input = this.shadowRoot.querySelector('[data-k="watts"]'), watts = Number(input.value);
+      if (!(watts >= 1 && watts <= 30000)) return this.focusOn(input);
+      this.send("rate", { load_id: this._view.id, watts });
+    }
+    /** The power of a light or a switch, which does not tell it. */
+    rater() {
+      const part = this.partOf(this._view.id);
+      if (!part) return this.button("back", this.t("back"));
+      return `<h3>${esc(this.t("rateFor", { a: this.partName(part, 0) }))}</h3><form style="margin-top:14px"><label>${this.t("watts")}<input data-k="watts" data-first type="number" inputmode="decimal" min="1" max="30000" step="any" style="margin-top:6px"></label></form><p class="dim">${this.t("rateHow")}</p>${this.button("saverate", this.t("save"), "go")}${this.button("back", this.t("back"))}`;
+    }
     picker() {
       const { id, name, picked } = this._view, list = this.choices(), title = id ? this._data.appliances.find((a) => a.id === id)?.name : name;
       if (!list.length) return `<h3>${esc(title)}</h3><p>${this.t("noneHere")}</p>${this.button("back", this.t("back"))}`;
@@ -1184,8 +1198,8 @@
     partList(a, admin) {
       return `<div class="parts">${a.parts.map((p, i) => {
         const now = p.entity ? (p.now === null ? this.t("unknown") : p.on ? `${p.rated ? this.t("about", { a: this.watt(p.now) }) : this.watt(p.now)}` : this.t("partOff")) : this.t(p.on ? "partOn" : "partOff");
-        const what = p.entity ? "" : `<br><span class="dim">${this.names(this.phasesOf(p.watts))}, ${this.t("about", { a: this.watt(p.watts.reduce((x, y) => x + y, 0)) })}</span>`;
-        const edit = admin && this._part === p.id ? `<div class="duo">${p.entity ? `<ha-button appearance="filled" variant="brand" data-e="${esc(p.entity)}">${this.t("details")}</ha-button>` : ""}${this.button(`rename:${p.id}`, this.t("rename"))}${a.parts.length > 1 ? this.button(`forget:${p.id}`, this.t("forget")) : ""}</div>` : "";
+        const what = p.rated ? `<br><span class="dim">${this.t("ratedOn", { a: this.watt(p.rated) })}</span>` : p.entity ? "" : `<br><span class="dim">${this.names(this.phasesOf(p.watts))}, ${this.t("about", { a: this.watt(p.watts.reduce((x, y) => x + y, 0)) })}</span>`;
+        const edit = admin && this._part === p.id ? `<div class="duo">${p.entity ? `<ha-button appearance="filled" variant="brand" data-e="${esc(p.entity)}">${this.t("details")}</ha-button>` : ""}${p.rated ? this.button(`rate:${p.id}`, this.t("rate")) : ""}${this.button(`rename:${p.id}`, this.t("rename"))}${a.parts.length > 1 ? this.button(`forget:${p.id}`, this.t("forget")) : ""}</div>` : "";
         return `<button ${admin ? `data-h="part:${p.id}" aria-expanded="${this._part === p.id}"` : p.entity ? `data-e="${esc(p.entity)}"` : ""}><span>${esc(this.partName(p, i))}${what}</span><span class="${p.on ? "on" : "dim"}">${now}</span></button>${edit}`;
       }).join("")}</div>`;
     }
@@ -1367,12 +1381,12 @@
       const many = a.parts.length, now = a.estimated ? this.t("about", { a: this.watt(a.now) }) : this.watt(a.now);
       if (many > 1) return `${this.t("partsN", { n: many })}${a.now >= 1 ? `, ${now}` : ""}`;
       // An appliance with a meter of its own is one part, but that tells nothing to the user
-      if (many && a.parts[0].entity) return a.parts[0].now === null ? this.t("unknown") : now;
+      if (many && a.parts[0].entity) return a.parts[0].now === null ? this.t("unknown") : a.parts[0].rated && !a.since ? this.t("ratedOn", { a: this.watt(a.parts[0].rated) }) : now;
       return `${this.names(this.phasesOf(a.watts))}, ${this.t("about", { a: `${this.fmt(a.watts.reduce((x, y) => x + y, 0) / 1000)} kW` })}`;
     }
     more(a, admin) {
       const many = a.parts.length, sure = this._view?.cmd === "sure" && this._view.id === a.id;
-      const edit = admin ? `${this.button(`add:${a.id}`, this.t("addPart"))}${a.since && (!many || a.parts.some((p) => !p.entity)) ? this.button(`wrong:${a.id}`, this.t("wasNot")) : ""}${this.button(`rename:${a.id}`, this.t("rename"))}${this.button(`icons:${a.id}`, this.t("changeIcon"))}${this.button(`mute:${a.id}`, this.t("mute"))}${this.button(`${sure ? "forget" : "sure"}:${a.id}`, this.t(sure ? "forgetSure" : "forget"))}` : "";
+      const edit = admin ? `${many === 1 && a.parts[0].rated ? this.button(`rate:${a.parts[0].id}`, this.t("rate")) : ""}${this.button(`add:${a.id}`, this.t("addPart"))}${a.since && (!many || a.parts.some((p) => !p.entity)) ? this.button(`wrong:${a.id}`, this.t("wasNot")) : ""}${this.button(`rename:${a.id}`, this.t("rename"))}${this.button(`icons:${a.id}`, this.t("changeIcon"))}${this.button(`mute:${a.id}`, this.t("mute"))}${this.button(`${sure ? "forget" : "sure"}:${a.id}`, this.t(sure ? "forgetSure" : "forget"))}` : "";
       return `${many ? this.partList(a, admin) : ""}${a.similar ? `<p style="margin:0 0 4px" class="dim">${esc(this.t("mixes", { a: a.similar }))}</p>` : ""}<div class="duo">${a.power ? `<ha-button appearance="filled" variant="brand" data-e="${esc(a.power)}">${this.t("details")}</ha-button>` : ""}${edit}</div>`;
     }
     /** The resting appliances as icons with names. The opened one tells more under its own line of icons. */
@@ -1397,7 +1411,7 @@
       if (d === null) return `<p class="dim">${this.t("noLearn")}</p>`;
       const failed = this._error ? `<p class="bad" role="alert">${this.t("actFailed")}</p>` : "";
       if (admin && d.lesson) return (d.lesson.parts ? this.round(d.lesson) : this.lesson(d.lesson)) + failed;
-      if (admin && this._view && this._view.cmd !== "sure") return ({ entities: () => this.picker(), add: () => this.ways(), move: () => this.mover(), plus: () => this.adder(), icons: () => this.icons() }[this._view.cmd] || (() => this.chooser()))() + failed;
+      if (admin && this._view && this._view.cmd !== "sure") return ({ entities: () => this.picker(), add: () => this.ways(), move: () => this.mover(), plus: () => this.adder(), icons: () => this.icons(), rate: () => this.rater() }[this._view.cmd] || (() => this.chooser()))() + failed;
       const tabs = `<div class="tabs">${[["now", "nowTab"], ["past", "pastTab"]].map(([k, name]) => `<button data-h="tab:${k}" aria-pressed="${k === (this._tab || "now")}">${this.t(name)}</button>`).join("")}</div>`;
       if (this._tab === "past") return tabs + this.past() + failed;
       // One thing at a time: what is on now goes first, unless it has run often enough to be asked about
@@ -1459,7 +1473,8 @@
     after() {
       this.shadowRoot.querySelector("form")?.addEventListener("submit", (ev) => {
         ev.preventDefault();
-        if (this._view?.cmd !== "entities") this.named(this.shadowRoot.querySelector("input").value);
+        if (this._view?.cmd === "rate") this.rated();
+        else if (this._view?.cmd !== "entities") this.named(this.shadowRoot.querySelector("input").value);
       });
       this.shadowRoot.querySelector('[data-k="find"]')?.addEventListener("input", () => this.filter());
     }

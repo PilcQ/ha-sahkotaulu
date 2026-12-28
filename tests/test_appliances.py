@@ -273,7 +273,7 @@ async def test_highest_hour_tells_what_ran(hass, entry, device, hass_ws_client):
     coordinator = entry.runtime_data
     load = coordinator.learner.appliances[0]
     hour = int(dt_util.start_of_local_day().timestamp()) + 3600
-    load.runs = [[hour + 600, 1800.0]]
+    load.runs, load.since = [[hour + 600, 1800.0]], None  # it does not run now, whatever the time is
     peak = er.async_get(hass).async_get_entity_id("sensor", "sahkotaulu", f"{UUID}_month_peak")
     coordinator.async_set_updated_data(replace(coordinator.data, finished_hours=((hour, 7300.0),)))
     assert hass.states.get(peak).attributes["appliances"] == [load.id]
@@ -361,3 +361,27 @@ async def test_smallest_new_appliance_is_an_option(hass, entry, device, hass_ws_
         await hass.async_block_till_done()
         assert unknown() == shown and entry.runtime_data.book.state()["smallest"] == limit
         assert len(entry.runtime_data.book.state()["appliances"]) == 1
+
+
+async def test_typed_power_can_be_changed(hass, entry, device, hass_ws_client):
+    """The appliance, its sensors and its energy stay. A meter tells its own power, so it has none to change."""
+    client = await hass_ws_client(hass)
+    hass.states.async_set("switch.garden", "on")
+    hass.states.async_set("sensor.tv", "100", {"unit_of_measurement": "W", "device_class": "power"})
+    chosen = {"switch.garden": 50, "sensor.tv": None}
+    assert (await act(client, device, "gather", name="Valot", entities=chosen))["success"]
+    await hass.async_block_till_done()
+    book = entry.runtime_data.book
+    book.learner.appliances[0].kwh = 2.0
+    (before,) = book.state()["appliances"]
+    lamp, meter = (part["id"] for part in before["parts"])
+    assert (await act(client, device, "rate", load_id=lamp, watts=35))["success"]
+    await hass.async_block_till_done()
+    (after,) = book.state()["appliances"]
+    assert (after["id"], after["power"], after["now"]) == (before["id"], before["power"], 135)
+    assert after["parts"][0]["rated"] == 35
+    assert float(hass.states.get(after["power"]).state) == 135
+    assert book.learner.appliances[0].kwh == 2.0
+    assert not (await act(client, device, "rate", load_id=meter, watts=35))["success"]
+    assert not (await act(client, device, "rate", load_id=lamp, watts=0))["success"]
+    assert not (await act(client, device, "rate", load_id=lamp))["success"]
