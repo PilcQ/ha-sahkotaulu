@@ -1399,3 +1399,27 @@ def test_heat_pump_and_a_plate_switch_at_the_same_moment(pump_starts, plate_goes
     assert (front.since is not None) is plate_goes_on
     assert rear.since is None
     assert home.learner.findings == []
+
+
+def test_small_change_on_another_phase_when_an_appliance_settles():
+    """The first phase rises a little just when the kettle is recognised. The readings after it still count."""
+    learner = Learner()
+    kettle = Load((0.0, 2000.0, 0.0), name="Vedenkeitin", seen=3)
+    learner.appliances = [kettle]
+    rows = [(400.0, 300.0, 300.0)] * 4 + [(400.0, 2300.0, 300.0)] + [(530.0, 2300.0, 300.0)] * 4
+    for n, watts in enumerate([*rows, *[(530.0, 300.0, 300.0)] * 3]):
+        learner.add(START + 10 * n, watts, True)
+        if n == len(rows) - 1:
+            assert kettle.since is not None
+    assert kettle.since is None and len(kettle.runs) == 1
+
+
+@pytest.mark.parametrize(("watts", "seen"), [(250.0, False), (350.0, True)])
+def test_smallest_appliance_that_can_be_taught(watts, seen):
+    """The card and the README tell the limit of about 300 watts on one phase."""
+    home = Home()
+    home.run(60)
+    home.learner.teach("Pieni", home.now)
+    home.on.append((watts, 0.0, 0.0))
+    home.run(60)
+    assert (home.learner.confirm() is not None) is seen

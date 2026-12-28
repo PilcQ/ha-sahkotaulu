@@ -186,6 +186,16 @@ Kortti varoittaa tällaisista laitteista. Kun jompikumpi käy, rivillä lukee es
 2. Valitse laite ja varmista, että se on pois päältä.
 3. Käynnistä laite kolmen minuutin kuluessa ja hyväksy hyppy, jonka kortti näyttää.
 
+Kuinka pienen laitteen voi opettaa?
+
+| Laitteen teho yhdellä vaiheella | Opettaminen |
+|---|---|
+| **yli noin 500 W** | Toimii yleensä hyvin. |
+| **noin 300–500 W** | Toimii, mutta tunnistus on epävarmempaa, koska muu kulutus sekoittuu siihen helpommin. Opeta laite, kun muu kulutus on tasaista. |
+| **alle noin 300 W** | Kortti ei huomaa käynnistymistä. Laite tarvitsee oman mittarin, esimerkiksi mittaavan pistorasian. [Lisää mittari ryhmänä](#osat-ja-ryhmät), niin pienikin laite näkyy kortilla. |
+
+Kolmivaiheisen laitteen teho jakautuu vaiheille, joten sen kokonaistehon pitää olla yli noin 900 W. Opetettu laite näkyy aina, vaikka sen teho olisi alle [ehdotusten rajan](#kuinka-pieniä-laitteita-ehdotetaan).
+
 Kun tuntematon iso laite on ollut päällä minuutin, se näkyy kortin yläosassa kohdassa **Tuntematon laite on päällä**. Paina **Anna nimi**, jos tiedät, mikä se on. Laitetta ei tarvitse sammuttaa.
 
 Lisäksi Sähkötaulu kysyy kuormista, jotka toistuvat eri päivinä tai monta kertaa saman päivän aikana. Kysymyksen alla näet palkkeina, milloin laite on viime päivinä käynyt. Näin löytyy myös laite, jota et voi käynnistää itse, esimerkiksi vakionopeuksinen lämpöpumppu. Sen teho saa hiipiä käynnin aikana. Annat nimen itse, ja voit vastata myös "En tiedä". Jos laite tunnistetaan väärin, katso [Laite näyttää olevan päällä, vaikka ei ole](#laite-näyttää-olevan-päällä-vaikka-ei-ole).
@@ -243,7 +253,7 @@ Alle 500 watin tuntemattomia laitteita ei ehdoteta eikä näytetä, koska ne tun
 2. Avaa integraation asetukset rataskuvakkeesta ja valitse **Uudet laitteet**.
 3. Anna **Pienin uusi laite** watteina, vähintään 300.
 
-Raja ei koske laitteita, jotka olet opettanut tai lisännyt sensorista. Ne näkyvät aina. Jos ehdotuksia tulee liikaa, nosta rajaa.
+Raja ei koske laitteita, jotka olet opettanut tai lisännyt sensorista. Ne näkyvät aina. Voit siis opettaa myös 300–500 W:n laitteen, vaikka kortti ei ehdota sitä. Jos ehdotuksia tulee liikaa, nosta rajaa.
 
 #### Osat ja ryhmät
 

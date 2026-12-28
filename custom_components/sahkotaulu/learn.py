@@ -167,6 +167,8 @@ class StepDetector:
     def _back(self, now: float) -> None:
         """Tell what was on for a moment when the readings are back where they were before it."""
         assert self._before is not None and self._since is not None
+        if not self._path:
+            return  # another phase only seemed to change when an appliance switched
         rows = [(time, _minus(watts, self._before)) for time, watts in self._path]
         peak = (max(r[0] for _, r in rows), max(r[1] for _, r in rows), max(r[2] for _, r in rows))
         if _largest(peak) < SMALLEST or min(min(r) for _, r in rows) < -JUMP or now - self._since > PULSE:
