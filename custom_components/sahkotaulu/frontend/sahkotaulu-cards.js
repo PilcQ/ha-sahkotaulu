@@ -165,7 +165,8 @@
     .week{position:absolute;inset:0 0 0 28px;display:grid;grid-template-columns:repeat(7,1fr)}.week button{border-radius:8px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.key i{display:inline-block;margin-right:6px;vertical-align:middle;background:var(--buy)}
     @container (min-width:640px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two h3{min-height:40px;margin-bottom:10px;align-items:center}}@container (max-width:250px){.tiles{grid-template-columns:minmax(0,1fr)}}
     @media(hover:hover){.chips button:hover,.rail button:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}}.chips button:active,.rail button:active,.item:active,.idle>button:active,.loads button:active{opacity:.7}
-    /* On a narrow card the energy goes under the name */
+    /* On a narrow card the energy goes under the name. On a half card the four times do not fit on one line */
+    @container (max-width:250px){.tabs.four{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}
     @container (max-width:290px){.bill .row{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.bill .row>span:nth-child(2){grid-area:2/1;text-align:left}.bill .row>span:nth-child(3){grid-area:1/2}}
     @container (max-width:240px){.row{grid-template-columns:minmax(0,1fr);gap:2px;overflow-wrap:anywhere}.row span:last-child{text-align:left}.split .kind{gap:6px}}
     @container (max-width:240px){.v{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0 14px}.v>span:nth-child(2){grid-row:2;grid-column:1/-1}.scale{margin:0}.big{font-size:32px}.phase em{display:block;margin:0}}
@@ -914,7 +915,7 @@
         type: "sahkotaulu/receipt", edges, main, ...(this.e.price ? { price: this.e.price } : {}), ...(this.e.transfer_price ? { transfer: this.e.transfer_price } : {}), others: ids,
       }, offset === 0 && view !== "year" ? 300000 : 3600000);
       const arrow = (n, icon, key, on) => `<button data-h="go:${n}" aria-label="${this.t(key)}" ${on ? "" : "disabled"}><ha-icon icon="mdi:chevron-${icon}"></ha-icon></button>`;
-      const tabs = `<div class="tabs">${["day", "week", "month", "year"].map((k) => `<button data-h="view:${k}" aria-pressed="${k === view}">${this.t(k)}</button>`).join("")}</div><div class="turn">${arrow(-1, "left", "before", found?.earlier)}<b aria-live="polite">${esc(this.heading(view, offset, edges))}</b>${arrow(1, "right", "later", offset < 0)}</div>`;
+      const tabs = `<div class="tabs four">${["day", "week", "month", "year"].map((k) => `<button data-h="view:${k}" aria-pressed="${k === view}">${this.t(k)}</button>`).join("")}</div><div class="turn">${arrow(-1, "left", "before", found?.earlier)}<b aria-live="polite">${esc(this.heading(view, offset, edges))}</b>${arrow(1, "right", "later", offset < 0)}</div>`;
       // Five-minute values are kept for ten days. After that a day is made of its hours
       const near = view === "day" && offset > -9, data = near ? this.day(offset, ids) : found;
       if (!data) return tabs + this.waiting(data);
