@@ -243,6 +243,8 @@ Listassa näkyvät riveinä laitteet, jotka ovat päällä tai tauolla, sekä 10
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/lista.png" alt="Laitelista, avattu laite ja kuvakkeen valinta" width="680">
 
+Laitteelle tai ryhmälle voi kirjoittaa muistiinpanon, esimerkiksi mistä se koostuu: avaa laite ja paina **Lisää muistiinpano**. Teksti näkyy, kun laite on avattuna, ja enintään 500 merkkiä mahtuu. Ylläpitäjä voi muokata ja poistaa sen.
+
 Kuvake tulee laitteen nimen perusteella. Voit vaihtaa sen: avaa laite, paina **Vaihda kuvake** ja valitse listasta. **Valitse nimen perusteella** palauttaa automaattisen kuvakkeen.
 
 #### Kuinka pieniä laitteita ehdotetaan

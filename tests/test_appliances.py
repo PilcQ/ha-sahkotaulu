@@ -409,3 +409,45 @@ async def test_running_appliance_is_changed_to_the_suggested_one(hass, entry, de
     assert float(hass.states.get(kettle["power"]).state) == 0
     assert float(hass.states.get(other["power"]).state) == 6000
     assert [a["swap"] for a in book.state()["appliances"]] == [None, kettle["id"]]
+
+
+async def test_note_is_written_kept_edited_and_removed(hass, entry, device, hass_ws_client):
+    """Free text about an appliance stays over a reload and goes away when emptied."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry)
+    await hass.async_block_till_done()
+    load_id = entry.runtime_data.learner.appliances[0].id
+
+    def note():
+        return entry.runtime_data.book.state()["appliances"][0]["note"]
+
+    assert note() is None
+    text = "Kaksi vastusta\nja ohjausyksikkö"
+    assert (await act(client, device, "note", load_id=load_id, note=f"  {text} \n"))["success"]
+    assert note() == text
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert note() == text
+    assert not (await act(client, device, "note", load_id=load_id, note="x" * 501))["success"]
+    assert note() == text
+    assert text not in str(await async_get_config_entry_diagnostics(hass, entry))
+    assert (await act(client, device, "note", load_id=load_id, note="Uusi"))["success"]
+    assert note() == "Uusi"
+    assert (await act(client, device, "note", load_id=load_id, note="  "))["success"]
+    assert note() is None
+    assert not (await act(client, device, "note", load_id="nothing", note="x"))["success"]
+
+
+async def test_note_moves_with_an_appliance_that_becomes_a_part(hass, entry, device, hass_ws_client):
+    """Nothing that the user wrote is lost when two appliances become one."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry)
+    hass.states.async_set("switch.lamp", "off")
+    assert (await act(client, device, "gather", name="Sauna", entities={"switch.lamp": 20}))["success"]
+    stove, group = entry.runtime_data.learner.appliances
+    assert (await act(client, device, "note", load_id=group.id, note="Saunan valot"))["success"]
+    assert (await act(client, device, "note", load_id=stove.id, note="6 kW kiuas"))["success"]
+    assert (await act(client, device, "join", load_id=stove.id, to=group.id))["success"]
+    await hass.async_block_till_done()
+    (row,) = entry.runtime_data.book.state()["appliances"]
+    assert row["note"] == "Saunan valot\n6 kW kiuas"

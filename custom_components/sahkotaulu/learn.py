@@ -264,6 +264,7 @@ class Load:
     drop: Watts | None = None  # the usual fall, when the power creeps during a run
     muted: bool = False  # the user left it in the background: its steps are explained but it is not shown
     icon: str | None = None  # the user chose it, otherwise it comes from the name
+    note: str | None = None  # free text of the user about the appliance
     paused: bool = False  # a thermostat probably keeps it off for a moment
     low: Watts | None = None  # a plate: its power now while it runs with less than all of it
     levels: list[Watts] = field(default_factory=list)  # a plate: the lower powers that it has been seen to use
@@ -395,6 +396,7 @@ class Load:
             "rated": self.rated,
             "drop": self.drop and [round(w, 1) for w in self.drop],
             "icon": self.icon,
+            "note": self.note,
             "muted": self.muted,
             "low": self.low and [round(w, 1) for w in self.low],
             "levels": [[round(w, 1) for w in level] for level in self.levels],
@@ -1489,6 +1491,9 @@ class Learner:
             return False
         to.split()
         load.hidden = load.muted = False
+        # A note tells about the whole, so it goes to the appliance that takes this in
+        to.note = "\n".join(note for note in (to.note, load.note) if note) or None
+        load.note = None
         to.parts.extend(load.parts or [load])
         load.kwh = load.run = 0.0
         to.follow(self._last or 0.0)
