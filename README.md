@@ -18,7 +18,7 @@ Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtu
 
 *In English: a switchboard for Home Assistant. Reads a Cozify HAN locally, or any other HAN meter or device that can bring its data to Home Assistant. Data of all three phases is needed. Tested with a Cozify HAN; other readers have not been tried yet. The user interface is in Finnish and English.*
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kortit.png" alt="Kortit" width="500">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kortit-leveana.png" alt="Sähkötaulun kortit: laitteet, jännitteet, vaiheiden kuorma, mahtuuko vielä, sähkökuitti, yön kulutus, sähkön kulku, halvin aika ja kallis tunti" width="830">
 
 Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: nimetyt laitteet ovat joko Home Assistantin omia sensoreita, jotka valitset korttiin, tai [laitteita, jotka olet opettanut](#laitteiden-tunnistus).
 
