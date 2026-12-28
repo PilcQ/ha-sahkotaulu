@@ -1404,14 +1404,26 @@ class Learner:
 
     def similar(self, watts: Watts, but: str | None = None) -> str | None:
         """Name of an appliance that this one would be mixed up with."""
+        twin = self._twin(watts, but)
+        return twin.name if twin else None
+
+    def _twin(self, watts: Watts, but: str | None) -> Load | None:
         for a in self.appliances:
             if a.id != but and not a.muted and any(distance(watts, leaf.watts) is not None for leaf in a.leaves):
-                return a.name
+                return a
         return None
 
     def mixed(self, load: Load) -> str | None:
         """Name of another appliance that this one or a part of it would be mixed up with."""
         return next((name for leaf in load.leaves if (name := self.similar(leaf.watts, load.id))), None)
+
+    def swap_to(self, load: Load) -> tuple[Load, Load] | None:
+        """Return the suggested appliance that may be on instead of this one, and which part of it."""
+        if load.since is None or load.parts or (twin := self._twin(load.watts, load.id)) is None:
+            return None
+        idle = [leaf for leaf in twin.leaves if leaf.since is None]
+        near = [(away, leaf) for leaf in idle if (away := distance(load.watts, leaf.watts)) is not None]
+        return (twin, min(near, key=lambda row: row[0])[1]) if near else None
 
     def part_of(self, finding: Load) -> Load | None:
         """Return the appliance with parts during which an unknown load usually runs."""
@@ -1581,6 +1593,25 @@ class Learner:
             load.run = 0.0
             for one in (load, *load.leaves):
                 one.since, one.twins = None, 0
+
+    def swap(self, load: Load, to: Load) -> bool:
+        """Move the run that goes on, with its energy, to the suggested appliance. Earlier runs stay."""
+        found = self.swap_to(load)
+        if found is None or found[0] is not to or load.since is None:
+            return False
+        whole, leaf = found
+        since, kwh = load.since, load.run
+        load.kwh, load.run = max(0.0, load.kwh - kwh), 0.0
+        load.since, load.twins, load.low = None, 0, None
+        if (kept := self._rows.get(load.id)) and kept[0] == since:
+            _, load.watts, load.seen, _ = self._rows.pop(load.id)  # this run did not tell of its power
+        leaf.start(since)
+        whole.follow(self._last or since)
+        whole.kwh, whole.run = whole.kwh + kwh, whole.run + kwh
+        if self._fresh:
+            step, on = self._fresh
+            self._fresh = (step, [leaf if one is load else one for one in on])
+        return True
 
     def as_dict(self) -> dict[str, Any]:
         """Return what is stored."""

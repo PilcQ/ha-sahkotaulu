@@ -301,7 +301,8 @@ Mittari näkee vain tehon, ei laitetta. Jos kaksi laitetta ottaa saman tehon sam
 **Korjaa heti**
 
 1. Napauta Laitteet-kortissa laitetta, joka näyttää väärin olevan päällä.
-2. Paina **Ei ole päällä**. Laitteen opetus ja nimi säilyvät.
+2. Jos kortti ehdottaa oikeaa laitetta, esimerkiksi **Voi olla myös Hella**, paina **Vaihda: Hella**. Käynnissä oleva käynti ja sen energia siirtyvät sille. Aiemmat käynnit eivät muutu.
+3. Muuten paina **Ei ole päällä**. Laitteen opetus ja nimi säilyvät.
 
 **Vähennä sekaannuksia jatkossa**, jos oikealla laitteella on mittaava pistorasia tai muu tehosensori
 
