@@ -341,6 +341,7 @@ class ApplianceBook:
                     "power": entity(load, "power"),
                     "energy": entity(load, "energy"),
                     "similar": self.learner.mixed(load),
+                    "swap": (swap := self.learner.swap_to(load)) and swap[0].id,
                     "now": load.power,
                     "paused": load.paused or (load.since is not None and load.power < 1),
                     "total": load.total,
@@ -470,6 +471,9 @@ class ApplianceBook:
             elif action == "merge" and owner is None and (same := learner.find(to or "")):
                 if not learner.merge(load, same):
                     return False
+            elif action == "swap" and known and (other := learner.find(to or "")):
+                if not learner.swap(load, other):
+                    return False
             elif action == "rate" and watts and load.rated is not None:
                 load.rated = watts
                 load.measured = self._read(load)
@@ -581,6 +585,7 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
                 "add_parts",
                 "join",
                 "merge",
+                "swap",
                 "gather",
                 "link",
                 "link_same",

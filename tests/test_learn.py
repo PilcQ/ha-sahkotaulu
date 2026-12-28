@@ -1423,3 +1423,62 @@ def test_smallest_appliance_that_can_be_taught(watts, seen):
     home.on.append((watts, 0.0, 0.0))
     home.run(60)
     assert (home.learner.confirm() is not None) is seen
+
+
+def alike(parts: bool) -> tuple[Home, Load, Load]:
+    """Teach a kettle and a stove that look the same, and take the stove for the kettle."""
+    home = Home()
+    kettle = home.teach("Vedenkeitin", KETTLE)
+    home.on.clear()
+    home.run(3600)
+    plate = (0.0, 2100.0, 0.0)
+    if parts:
+        home.learner.teach("Hella", home.now, parts=True)
+        home.use((1200.0, 0.0, 0.0), 40)
+        home.use(plate, 40)
+        stove = home.learner.confirm()
+    else:
+        stove = home.teach("Hella", plate)
+        home.on.clear()
+    assert stove
+    home.run(3600)
+    home.on.append(KETTLE)
+    home.run(600)
+    assert kettle.since is not None and stove.since is None
+    return home, kettle, stove
+
+
+@pytest.mark.parametrize("parts", [False, True])
+def test_run_is_changed_to_the_suggested_appliance(parts):
+    """The run and its energy move, earlier ones stay, and the switch-off is that of the new one."""
+    home, kettle, stove = alike(parts)
+    assert home.learner.mixed(kettle) == "Hella"
+    since, run, before, runs = kettle.since, kettle.run, (kettle.kwh, stove.kwh), list(kettle.runs)
+    assert run > 0.3
+    assert home.learner.swap(kettle, stove)
+    assert kettle.since is None and kettle.runs == runs
+    assert stove.since == since and stove.run == pytest.approx(run)
+    assert (kettle.kwh, stove.kwh) == pytest.approx((before[0] - run, before[1] + run))
+    assert [leaf.watts[1] > 1500 for leaf in stove.leaves if leaf.since is not None] == [True]
+    home.run(600)
+    assert kettle.since is None and stove.since == since
+    home.on.clear()
+    home.run(PAUSE + 60)
+    assert stove.since is None and stove.runs[-1][0] == since and kettle.runs == runs
+
+
+def test_run_is_changed_only_to_what_is_suggested():
+    """Nothing is offered for an idle appliance, without a look-alike or when that one is already on."""
+    home, kettle, stove = alike(False)
+    sauna = Load(SAUNA, name="Kiuas")
+    home.learner.appliances.append(sauna)
+    assert not home.learner.swap(kettle, sauna)
+    stove.since = home.now
+    assert home.learner.swap_to(kettle) is None
+    stove.since = None
+    assert home.learner.swap_to(kettle) == (stove, stove)
+    home.learner.wrong(kettle)
+    assert home.learner.swap_to(kettle) is None
+    home.learner.appliances.remove(stove)
+    kettle.since = home.now
+    assert home.learner.swap_to(kettle) is None and not home.learner.swap(kettle, stove)

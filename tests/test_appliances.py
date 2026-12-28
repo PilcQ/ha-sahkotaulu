@@ -385,3 +385,27 @@ async def test_typed_power_can_be_changed(hass, entry, device, hass_ws_client):
     assert not (await act(client, device, "rate", load_id=meter, watts=35))["success"]
     assert not (await act(client, device, "rate", load_id=lamp, watts=0))["success"]
     assert not (await act(client, device, "rate", load_id=lamp))["success"]
+
+
+async def test_running_appliance_is_changed_to_the_suggested_one(hass, entry, device, hass_ws_client):
+    """The card gets the target only with a suggestion, and the sensors follow the change."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry, "Vedenkeitin")
+    await hass.async_block_till_done()
+    book = entry.runtime_data.book
+    (kettle,) = book.state()["appliances"]
+    assert kettle["similar"] is None and kettle["swap"] is None
+    assert not (await act(client, device, "swap", load_id=kettle["id"]))["success"]
+
+    stove = Load((2000.0, 2000.0, 2000.0), name="Hella")
+    book.learner.appliances.append(stove)
+    book.add_sensors(stove)
+    book.changed()
+    await hass.async_block_till_done()
+    kettle, other = book.state()["appliances"]
+    assert (kettle["similar"], kettle["swap"], other["swap"]) == ("Hella", stove.id, None)
+    assert (await act(client, device, "swap", load_id=kettle["id"], to=stove.id))["success"]
+    await hass.async_block_till_done()
+    assert float(hass.states.get(kettle["power"]).state) == 0
+    assert float(hass.states.get(other["power"]).state) == 6000
+    assert [a["swap"] for a in book.state()["appliances"]] == [None, kettle["id"]]
