@@ -88,6 +88,8 @@ ICONS = {
     "mdi:tumble-dryer": ("kuivaus", "dryer"),
     "mdi:fridge": ("jääkaap", "pakast", "fridge", "freezer"),
     "mdi:toaster-oven": ("paahdin", "toaster"),
+    "mdi:robot-vacuum": ("robotti-imuri", "robotti imuri", "imurirobotti", "robot vacuum"),
+    "mdi:vacuum": ("imuri", "vacuum"),
     "mdi:heating-coil": ("lattialämm", "floor heat"),
 }
 

@@ -11,6 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import flush_store
 
+from custom_components.sahkotaulu.appliances import icon_of
 from custom_components.sahkotaulu.diagnostics import async_get_config_entry_diagnostics
 from custom_components.sahkotaulu.learn import Load
 
@@ -451,3 +452,17 @@ async def test_note_moves_with_an_appliance_that_becomes_a_part(hass, entry, dev
     await hass.async_block_till_done()
     (row,) = entry.runtime_data.book.state()["appliances"]
     assert row["note"] == "Saunan valot\n6 kW kiuas"
+
+
+@pytest.mark.parametrize(
+    ("name", "icon"),
+    [
+        ("Keskuspölynimuri", "mdi:vacuum"),
+        ("Central vacuum", "mdi:vacuum"),
+        ("Robotti-imuri", "mdi:robot-vacuum"),
+        ("Robot vacuum", "mdi:robot-vacuum"),
+    ],
+)
+def test_vacuum_icons(name, icon):
+    """A robot has its own picture, others get an ordinary vacuum cleaner."""
+    assert icon_of(Load((0.0, 0.0, 0.0), name=name)) == icon
