@@ -2,14 +2,26 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
-from typing import Protocol
+from typing import Any, Protocol
 
 from ..models import Reading
 
 
 class SourceError(Exception):
     """The meter cannot be read."""
+
+
+def finite(value: Any) -> float | None:
+    """Return a real number, or None."""
+    if isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except TypeError, ValueError:
+        return None
+    return number if math.isfinite(number) else None
 
 
 class Source(Protocol):

@@ -11,8 +11,8 @@ from typing import Any
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
 
-from ..models import NO_PHASES, Phases, Reading
-from . import SourceError
+from ..models import NO_PHASES, Phases, Prices, Reading
+from . import SourceError, finite
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -77,6 +77,25 @@ def parse_history(data: Any) -> list[tuple[float, float]]:
             continue
         samples.append((float(when), kilowatts * 1000))
     return samples
+
+
+def parse_reader(data: Any, spot: bool | None = None) -> Prices:
+    """Read the price message of a Cozify HAN. It is in cents or another minor unit.
+
+    The reader sends the spot prices also when its user has chosen a fixed price, so the choice has to be known.
+    """
+    if not isinstance(data, dict) or not isinstance(data.get("currency"), str):
+        raise SourceError("Not a price message")
+    current = finite(data.get("price"))
+    slots = []
+    for item in data.get("prices") or []:
+        if isinstance(item, list) and len(item) == 2:
+            start, price = finite(item[0]), finite(item[1])
+            if start is not None and price is not None:
+                slots.append((start / 1000, price / 100))
+    if spot is False:
+        slots = []
+    return Prices(data["currency"], None if current is None else current / 100, tuple(sorted(slots)))
 
 
 def _load_json(raw: str | bytes) -> Any:

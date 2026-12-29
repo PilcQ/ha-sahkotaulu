@@ -1,0 +1,26 @@
+[
+  {
+    "Rank": 1,
+    "DateTime": "2026-12-29T01:00:00+02:00",
+    "PriceNoTax": 0.01093,
+    "PriceWithTax": 0.01372
+  },
+  {
+    "Rank": 8,
+    "DateTime": "2026-12-29T01:15:00+02:00",
+    "PriceNoTax": 0.0144,
+    "PriceWithTax": 0.01807
+  },
+  {
+    "Rank": 24,
+    "DateTime": "2026-12-29T01:30:00+02:00",
+    "PriceNoTax": 0.01834,
+    "PriceWithTax": 0.02302
+  },
+  {
+    "Rank": 21,
+    "DateTime": "2026-12-29T01:45:00+02:00",
+    "PriceNoTax": 0.01758,
+    "PriceWithTax": 0.02206
+  }
+]

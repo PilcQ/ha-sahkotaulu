@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import math
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
@@ -42,43 +41,22 @@ from .const import (
     PRICE_NONE,
     PRICE_READER,
     PRICE_SENSOR,
+    PRICE_SPOT,
     TRANSFER_GENERAL,
     TRANSFER_SEASON,
     TRANSFERS,
 )
-from .sources import SourceError
-from .sources.cozify import CozifyHan
+from .models import HOUR, Prices
+from .sources import SourceError, finite
+from .sources.cozify import CozifyHan, parse_reader
+from .spot import SpotMarket
 from .transfer_tariffs import find_tariffs
 
 _LOGGER = logging.getLogger(__name__)
-HOUR = 3600
 FETCH = timedelta(minutes=5)  # a price changed in the reader is seen soon
 CURRENCIES = {"€": "EUR", "kr": "SEK", "£": "GBP"}
 MINOR = {"c": "EUR", "snt": "EUR", "cent": "EUR", "cents": "EUR", "öre": "SEK", "øre": "NOK"}
 PER = {"kwh": 1.0, "mwh": 0.001, "wh": 1000.0}
-
-
-@dataclass(frozen=True, slots=True)
-class Prices:
-    """The price now and the known price slots (Unix start time, price), oldest first."""
-
-    currency: str
-    current: float | None
-    slots: tuple[tuple[float, float], ...] = ()
-
-    def at(self, when: float) -> float | None:
-        """Price at a moment. Without slots the price is a fixed one."""
-        if not self.slots:
-            return self.current
-        for index in range(len(self.slots) - 1, -1, -1):
-            start, price = self.slots[index]
-            if start <= when:
-                last = index == len(self.slots) - 1
-                # The last slot lasts as long as the one before it
-                length = self.slots[index][0] - self.slots[index - 1][0] if last and index else HOUR
-                end = start + min(length, HOUR) if last else min(self.slots[index + 1][0], start + HOUR)
-                return price if when < end else None
-        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,35 +161,6 @@ def parse_transfer(options: Mapping[str, Any]) -> Transfer | None:
     return Transfer(kind, high, low, tax, float(options.get(CONF_TRANSFER_MONTH, 0)), company)
 
 
-def _finite(value: Any) -> float | None:
-    if isinstance(value, bool):
-        return None
-    try:
-        number = float(value)
-    except TypeError, ValueError:
-        return None
-    return number if math.isfinite(number) else None
-
-
-def parse_reader(data: Any, spot: bool | None = None) -> Prices:
-    """Read the price message of a Cozify HAN. It is in cents or another minor unit.
-
-    The reader sends the spot prices also when its user has chosen a fixed price, so the choice has to be known.
-    """
-    if not isinstance(data, dict) or not isinstance(data.get("currency"), str):
-        raise SourceError("Not a price message")
-    current = _finite(data.get("price"))
-    slots = []
-    for item in data.get("prices") or []:
-        if isinstance(item, list) and len(item) == 2:
-            start, price = _finite(item[0]), _finite(item[1])
-            if start is not None and price is not None:
-                slots.append((start / 1000, price / 100))
-    if spot is False:
-        slots = []
-    return Prices(data["currency"], None if current is None else current / 100, tuple(sorted(slots)))
-
-
 def unit_factor(unit: str | None) -> tuple[str, float] | None:
     """Turn a unit such as c/kWh or EUR/MWh into (currency, factor)."""
     money, _, energy = (unit or "").partition("/")
@@ -235,13 +184,13 @@ def parse_state(value: str, attributes: Mapping[str, Any]) -> Prices | None:
     if unit is None:
         return None
     currency, factor = unit
-    current = _finite(value)
+    current = finite(value)
     slots = []
     for key in ("raw_today", "raw_tomorrow"):
         rows = attributes.get(key)
         for row in rows if isinstance(rows, list | tuple) else []:
             if isinstance(row, Mapping):
-                start, price = _start(row.get("start")), _finite(row.get("value"))
+                start, price = _start(row.get("start")), finite(row.get("value"))
                 if start is not None and price is not None:
                     slots.append((start, price * factor))
     return Prices(currency, None if current is None else current * factor, tuple(sorted(slots)))
@@ -251,10 +200,11 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
     """Keeps the prices and adds the margin of the seller, the transfer and the electricity tax."""
 
     def __init__(self, hass: HomeAssistant, entry: Any, reader: CozifyHan | None) -> None:
-        """Choose between the reader, a fixed price and a price sensor."""
+        """Choose between the spot price, the reader, a fixed price and a price sensor."""
         source = price_source(entry.options, reader is not None)
         self.entity_id: str | None = entry.options.get(CONF_PRICE_ENTITY) if source == PRICE_SENSOR else None
         self.fixed = FixedPrice.from_options(entry.options) if source == PRICE_FIXED else None
+        self.spot = SpotMarket(hass, entry, reader) if source == PRICE_SPOT else None
         self.extra = float(entry.options.get(CONF_PRICE_EXTRA, 0)) / 100 if self.fixed is None else 0.0
         self.transfer = parse_transfer(entry.options)
         self.seller: str = entry.options.get(CONF_SELLER, "")
@@ -269,15 +219,24 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         """Where the price comes from, for the card."""
         if self.fixed is not None:
             return PRICE_FIXED
+        if self.spot:
+            return f"{PRICE_SPOT}_{self.spot.source}"
         if self.entity_id:
             return PRICE_SENSOR
         return PRICE_READER if self._spot is None else "cozify_spot" if self._spot else "cozify_fixed"
+
+    @property
+    def backup(self) -> bool:
+        """Tell whether the spot price of this moment came from the backup."""
+        return self.spot is not None and self.spot.source != self.spot.first
 
     async def _async_update_data(self) -> Prices:
         if self.entity_id:
             return self._from_entity()
         if self.fixed is not None:
             return Prices(self.hass.config.currency, self.fixed.at(time.time()))
+        if self.spot:
+            return await self._from_market(self.spot)
         try:
             assert self._reader is not None
             if (spot := await self._reader.async_uses_spot()) is not None:
@@ -285,6 +244,12 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
             return parse_reader(await self._reader.async_prices(), self._spot)
         except SourceError as err:
             raise UpdateFailed(str(err)) from err
+
+    async def _from_market(self, market: SpotMarket) -> Prices:
+        try:
+            return await market.async_prices()
+        except SourceError as err:
+            raise UpdateFailed(str(err)) from None
 
     def _from_entity(self) -> Prices:
         state = self.hass.states.get(self.entity_id or "")

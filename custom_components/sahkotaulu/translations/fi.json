@@ -133,6 +133,19 @@
           "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa."
         }
       },
+      "price_spot": {
+        "title": "Pörssihinta",
+        "data": {
+          "spot_first": "Ensisijainen",
+          "spot_backup": "Varalla",
+          "price_extra": "Myyjän marginaali"
+        },
+        "data_description": {
+          "spot_first": "Hinnat haetaan täältä.",
+          "spot_backup": "Käytetään, jos ensisijaisesta ei saada hintoja.",
+          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole."
+        }
+      },
       "price_cozify": {
         "title": "Hinta Cozify HANista",
         "description": "Käytössä on se hinta, jonka valitset lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Kiinteässä hinnassa ei saa olla siirtoa tai sähköveroa, jos annat ne täällä erikseen.",
@@ -168,7 +181,7 @@
           "price_extra": "Myyjän marginaali"
         },
         "data_description": {
-          "price_entity": "Yksikkö voi olla esimerkiksi c/kWh tai €/kWh. Sensorin hinnassa ei saa olla siirtoa tai sähköveroa, muuten ne lasketaan kahdesti.",
+          "price_entity": "Yksikkö voi olla esimerkiksi c/kWh tai €/kWh. Sensorin hinnassa ei saa olla siirtoa tai sähköveroa, muuten ne lasketaan kahdesti. Hinnassa pitää olla arvonlisävero mukana. Home Assistantin oma Nord Pool -sensori näyttää hinnan ilman sitä.",
           "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole. Jos tässä on ennestään mukana siirto tai vero, vähennä ne ja anna ne kohdassa Sähkön siirto ja vero."
         }
       },
@@ -288,7 +301,8 @@
     },
     "error": {
       "next_price": "Anna uudelle hinnalle sekä energiamaksu että alkamispäivä, tai jätä molemmat tyhjiksi.",
-      "phone": "Tarkista numero. Siinä on liian vähän numeroita."
+      "phone": "Tarkista numero. Siinä on liian vähän numeroita.",
+      "same_source": "Valitse varalle eri palvelu kuin ensisijaiseksi."
     }
   },
   "selector": {
@@ -301,9 +315,10 @@
     },
     "price_source": {
       "options": {
-        "cozify": "Cozify HAN: lukijassa valittu pörssihinta tai kiinteä hinta",
-        "fixed": "Kiinteä hinta: kirjoitan sen itse",
-        "sensor": "Muu hintasensori, esimerkiksi Nord Pool",
+        "spot": "Pörssihinta",
+        "cozify": "Cozify HANissa valittu hinta",
+        "fixed": "Kiinteä hinta",
+        "sensor": "Muu hintasensori",
         "none": "Ei hintaa"
       }
     },
@@ -313,6 +328,13 @@
         "night": "Yösiirto: päivällä ja yöllä eri hinta",
         "season": "Kausisiirto: talvipäivinä kalliimpi hinta",
         "none": "En anna siirtohintaa"
+      }
+    },
+    "spot_source": {
+      "options": {
+        "cozify": "Cozify HAN",
+        "porssisahko": "porssisahko.net",
+        "spot_hinta": "spot-hinta.fi"
       }
     }
   },

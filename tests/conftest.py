@@ -31,6 +31,8 @@ def no_parsing_in_event_loop(monkeypatch):
     """Fail every test in which the reader's answer is parsed in the event loop."""
     cozify = importlib.import_module("custom_components.sahkotaulu.sources.cozify")
     monkeypatch.setattr(cozify, "_load_json", _only_outside_event_loop(cozify._load_json))
+    spot = importlib.import_module("custom_components.sahkotaulu.spot")
+    monkeypatch.setattr(spot, "parse_answer", _only_outside_event_loop(spot.parse_answer))
 
 
 @pytest.fixture(autouse=True)
