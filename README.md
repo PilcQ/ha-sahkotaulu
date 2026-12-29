@@ -32,7 +32,7 @@ Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: n
 | **Epävarma** | noin 300–500 W, tai lähes sama teho ja sama vaihe kuin toisella laitteella | pieni lämmitin; kahvinkeitin ja mikro |
 | **Vain omalla tehosensorilla** | alle noin 300 W, tai teho muuttuu liukuen | valot, televisio, pieni ilmanvaihtokone, invertterilämpöpumppu, induktioliesi |
 
-Laite, jolla on monta tehoa, sopii [ryhmäksi](#osat-ja-ryhmät), kun tehot eroavat toisistaan vähintään noin 500 W. Rajat on kokeiltu jäljitellyllä mittarilla, ja kotona niihin vaikuttaa muu kulutus. Laitteen oma tehosensori, esimerkiksi mittaava pistorasia, voi auttaa: [lisää se ryhmään](#osat-ja-ryhmät).
+Laite, jolla on monta tehoa, sopii [ryhmäksi](#osat-ja-ryhmät), kun tehot eroavat toisistaan vähintään noin 500 W. Rajat on kokeiltu jäljitellyllä mittarilla, ja kotona niihin vaikuttaa muu kulutus. Laitteen oma tehosensori, esimerkiksi mittaava pistorasia, voi auttaa: [valitse se Home Assistantista](#laite-home-assistantista).
 
 *In English: large loads that switch on and off at once are recognised best, above about 500 W. From 300 to 500 W it is uncertain. Smaller loads, and loads whose power changes gradually, such as an induction hob, need a power sensor of their own.*
 
@@ -193,7 +193,7 @@ Kuinka pienen laitteen voi opettaa?
 |---|---|
 | **yli noin 500 W** | Toimii yleensä hyvin. |
 | **noin 300–500 W** | Toimii, mutta tunnistus on epävarmempaa, koska muu kulutus sekoittuu siihen helpommin. Opeta laite, kun muu kulutus on tasaista. |
-| **alle noin 300 W** | Kortti ei huomaa käynnistymistä. Laite tarvitsee oman mittarin, esimerkiksi mittaavan pistorasian. [Lisää mittari ryhmänä](#osat-ja-ryhmät), niin pienikin laite näkyy kortilla. |
+| **alle noin 300 W** | Kortti ei huomaa käynnistymistä. Laite tarvitsee oman mittarin, esimerkiksi mittaavan pistorasian. [Valitse laite Home Assistantista](#laite-home-assistantista), niin pienikin laite näkyy kortilla. |
 
 Kolmivaiheisen laitteen teho jakautuu vaiheille, joten sen kokonaistehon pitää olla yli noin 900 W. Opetettu laite näkyy aina, vaikka sen teho olisi alle [ehdotusten rajan](#kuinka-pieniä-laitteita-ehdotetaan).
 
@@ -232,7 +232,7 @@ Pidä laitteen nimessä sana **liesi**, **hella**, **levy** tai **keittotaso**. 
 | Kahvinkeitin samalla vaiheella ruoanlaiton aikana tai heti sen jälkeen | Voi sekoittua |
 | Induktioliesi | Ei luotettavasti, koska teho muuttuu portaattomasti |
 
-Liedet ovat erilaisia, joten tulos vaihtelee kodeittain. Lieden oma tehosensori voi auttaa, varsinkin induktiolla: [lisää se ryhmään](#osat-ja-ryhmät). Liesi on yleensä kytketty kiinteästi, joten mittarin asentaa sähköasentaja.
+Liedet ovat erilaisia, joten tulos vaihtelee kodeittain. Lieden oma tehosensori voi auttaa, varsinkin induktiolla: [valitse se Home Assistantista](#laite-home-assistantista). Liesi on yleensä kytketty kiinteästi, joten mittarin asentaa sähköasentaja.
 
 Jos **Vedenkeitin** näyttää käyvän vähintään kolme lyhyttä kertaa peräkkäin, kyse on todennäköisesti levystä. Sähkötaulu siirtää käynnit silloin levylle tai tuntemattomalle laitteelle.
 
@@ -258,6 +258,18 @@ Alle 500 watin tuntemattomia laitteita ei ehdoteta eikä näytetä, koska ne tun
 
 Raja ei koske laitteita, jotka olet opettanut tai lisännyt sensorista. Ne näkyvät aina. Voit siis opettaa myös 300–500 W:n laitteen, vaikka kortti ei ehdota sitä. Jos ehdotuksia tulee liikaa, nosta rajaa.
 
+#### Laite Home Assistantista
+
+Laitetta, jolla on oma tehosensori, ei tarvitse opettaa. Se voi olla esimerkiksi pesukone mittaavassa pistorasiassa.
+
+1. Paina plus-kuvaketta **Lisää** ja valitse **Valitse Home Assistantista**.
+2. Valitse laite listasta. Tehosensorit ovat ensin, ja rivillä näkyy teho nyt.
+3. Tarkista nimi ja paina **Lisää laite**.
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/valitse-laite.png" alt="Laitteen valinta Home Assistantista kolmessa vaiheessa" width="680">
+
+Myös yksittäinen valo tai kytkin sopii. Se ei kerro tehoaan, joten annat sen watteina, ja himmennys lasketaan arviona. Sähkötaulu näkee sensorista, milloin teho kuuluu tälle laitteelle, eikä sekoita sitä toiseen yhtä tehokkaaseen, kuten vedenkeittimeen.
+
 #### Osat ja ryhmät
 
 Uusi laite ja ryhmä lisätään plus-kuvakkeesta **Lisää**. Laitteessa voi olla osia, esimerkiksi lieden levyt, ja ryhmässä voi olla vaikka kodin koko valaistus. Kortilla näkyy yksi rivi, jonka alta osat saa auki, ja koko ryhmällä on yhteinen teho ja energia.
@@ -268,7 +280,6 @@ Uusi laite ja ryhmä lisätään plus-kuvakkeesta **Lisää**. Laitteessa voi ol
 - **Oma ryhmä:** paina **Luo ryhmä** ja anna sille nimi. Valitse sitten **Opeta osat yksi kerrallaan** tai **Valitse Home Assistantista**. Opetetut osat voit nimetä jälkeenpäin napauttamalla osaa.
 - **Jo opetettu laite:** avaa se listasta ja paina **Lisää osia**. Laite säilyttää energiansa ja historiansa, ja siitä tulee ryhmän ensimmäinen osa.
 - **Valaistus ja muut pienet kuormat:** paina **Luo ryhmä**, anna nimi ja valitse Home Assistantin valoja, kytkimiä ja tehosensoreita. Valolle ja kytkimelle annat tehon watteina. Himmennys lasketaan arviona. Voit muuttaa tehoa myöhemmin: avaa laite listasta ja paina **Muuta tehoa**. Jos osia on monta, napauta ensin osaa. Uusi teho lasketaan siitä eteenpäin, ja jo kertyneet kilowattitunnit säilyvät.
-- **Laite, jolla on oma mittari, esimerkiksi pesukone mittaavassa pistorasiassa:** paina **Luo ryhmä**, anna nimi ja valitse pistorasian tehosensori. Sähkötaulu näkee siitä, milloin teho kuuluu tälle laitteelle, eikä sekoita sitä toiseen yhtä tehokkaaseen, kuten vedenkeittimeen.
 - **Laite, jolla on monta tehoa, esimerkiksi ilmalämpöpumppu tai lämpöpuhallin:** paina **Luo ryhmä**, anna nimeksi vaikka Ilmastointi ja valitse **Opeta osat yksi kerrallaan**. Käynnistä laite jokaisella teholla erikseen, kuten Kotona ja Tehostettu, ja sammuta se välissä. Tehon voi sen jälkeen vaihtaa myös suoraan toiseen. Tämä toimii, kun tehot ovat selvästi erilaiset, vähintään noin 500 wattia toisistaan. Kortti laskee tehon ja energian, mutta voi näyttää väärän osan nimen. Jos teho muuttuu liukuen tai laite on pieni, kuten useimmat ilmanvaihtokoneet, valitse ryhmään sen oma tehosensori.
 
 Samassa ryhmässä voi olla opetettuja ja Home Assistantista valittuja osia. Kun termostaatti katkoo opetettua osaa, laite näkyy käynnissä vielä 10 minuuttia viimeisen osan sammumisesta. Usea levy voi olla päällä yhtä aikaa, samalla tai eri vaiheella, myös silloin kun ne syttyvät samalla hetkellä tai termostaatit katkovat niitä vuorotellen. Muutos näkyy kortilla 10–20 sekunnin viiveellä. Kaksi yhtä tehokasta levyä samalla vaiheella näkyy yhtenä osana, mutta molempien teho lasketaan. Induktiolieden teho vaihtelee, joten sen osia ei tunnisteta luotettavasti. Jos tuntematon kuorma toistuu lieden aikana, kortti kysyy, onko se lieden osa.
@@ -299,7 +310,7 @@ Taustalla oleva laite tunnistetaan yhä hiljaa, jotta sen käyntejä ei merkitä
 
 Mittari näkee vain tehon, ei laitetta. Jos kaksi laitetta ottaa saman tehon samalla vaiheella, ne voivat mennä sekaisin. Esimerkiksi pesukoneen lämmitysvastus voi näyttää vedenkeittimeltä.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/ei-paalla.png" alt="Merkitse laite pois päältä ja lisää laite, jolla on oma mittari" width="520">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/ei-ole-paalla.png" alt="Merkitse laite pois päältä" width="270">
 
 **Korjaa heti**
 
@@ -309,9 +320,8 @@ Mittari näkee vain tehon, ei laitetta. Jos kaksi laitetta ottaa saman tehon sam
 
 **Vähennä sekaannuksia jatkossa**, jos oikealla laitteella on mittaava pistorasia tai muu tehosensori
 
-1. Paina plus-kuvaketta **Lisää** ja sitten **Luo ryhmä**. Kirjoita nimi, esimerkiksi Pesukone, ja paina **Jatka**.
-2. Paina **Valitse Home Assistantista** ja valitse laitteen tehosensori (kuvassa 3).
-3. Paina **Lisää 1** (kuvassa 4).
+1. Paina plus-kuvaketta **Lisää** ja sitten **Valitse Home Assistantista**.
+2. Valitse laite listasta, tarkista nimi ja paina **Lisää laite**. [Katso kuvat](#laite-home-assistantista).
 
 Sen jälkeen Sähkötaulu näkee sensorista, milloin teho kuuluu tälle laitteelle. Laitteet, joilla ei ole omaa mittausta, voivat silti sekoittua keskenään.
 
