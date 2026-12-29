@@ -79,6 +79,11 @@ def parse_history(data: Any) -> list[tuple[float, float]]:
     return samples
 
 
+def _load_json(raw: str | bytes) -> Any:
+    """Parse the reader's answer; runs in a worker thread."""
+    return json.loads(raw) if raw.strip() else None
+
+
 class EventParser:
     """Reads server-sent events line by line."""
 
@@ -124,7 +129,8 @@ class CozifyHan:
             async with asyncio.timeout(TIMEOUT):
                 async with self._session.get(self._base + path) as response:
                     response.raise_for_status()
-                    return await response.json(content_type=None)
+                    raw = await response.read()
+            return await asyncio.to_thread(_load_json, raw)
         except (ClientError, TimeoutError, ValueError) as err:
             raise SourceError(f"{path}: {type(err).__name__}") from err
 
@@ -200,6 +206,6 @@ class CozifyHan:
                 event = parser.feed(raw.decode("utf-8", "replace"))
                 if event is None:
                     continue
-                data = json.loads(event[1])
+                data = await asyncio.to_thread(_load_json, event[1])
                 if isinstance(data, dict) and METER in (event[0], data.get("type")):
                     yield self._accept(data)

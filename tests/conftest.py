@@ -1,5 +1,8 @@
 """Shared test helpers. No test touches a real reader."""
 
+import asyncio
+import functools
+import importlib
 import json
 from pathlib import Path
 
@@ -9,6 +12,25 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 HOST = "192.0.2.10"
 UUID = "7f2f8c1e-2c6d-4a25-b2b1-6f6a27d5f5de"
 METER = json.loads((Path(__file__).parent / "fixtures" / "meter.json").read_text())
+
+
+def _only_outside_event_loop(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return func(*args, **kwargs)
+        raise AssertionError("The reader's answer was parsed in the event loop")
+
+    return wrapper
+
+
+@pytest.fixture(autouse=True)
+def no_parsing_in_event_loop(monkeypatch):
+    """Fail every test in which the reader's answer is parsed in the event loop."""
+    cozify = importlib.import_module("custom_components.sahkotaulu.sources.cozify")
+    monkeypatch.setattr(cozify, "_load_json", _only_outside_event_loop(cozify._load_json))
 
 
 @pytest.fixture(autouse=True)
