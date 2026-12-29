@@ -57,15 +57,16 @@ Integraation asetuksissa on viisi kohtaa: **Sähkön hinta**, **Sähkön siirto 
 
 **Mistä sähkön hinta haetaan?**
 
-- **Cozify HAN:** käytössä heti. Hinta on se, jonka olet valinnut lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Lukijassa tehty muutos näkyy noin viiden minuutin kuluessa.
+- **Pörssihinta:** Suomen pörssisähkön varttihinnat arvonlisäveroineen. Toimii kaikilla mittareilla, eikä tunnuksia tarvita. Valitset, mistä hinnat haetaan **ensisijaisesti** ja mikä palvelu on **varalla**: [porssisahko.net](https://porssisahko.net/api), [spot-hinta.fi](https://spot-hinta.fi/) tai Cozify HAN, jos se on lisätty. Varalla olevaa käytetään, jos ensisijainen ei vastaa tai huomisen hinnat puuttuvat siitä vielä klo 15. Milloin kannattaa -kortin rataskuvake näyttää, kummasta hinta tuli. Hinnat haetaan yleensä kerran tai kaksi päivässä, ja huomisen hinnat tulevat noin klo 14.
+- **Cozify HANissa valittu hinta:** käytössä heti. Hinta on se, jonka olet valinnut lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Lukijassa tehty muutos näkyy noin viiden minuutin kuluessa.
 - **Kiinteä hinta:** kirjoitat sopimuksen hinnan itse. Energiamaksulle, marginaalille ja muulle maksulle on omat kentät, ja Sähkötaulu laskee ne yhteen. Jos hinta muuttuu ajoittain, voit antaa uuden energiamaksun ja sen alkamispäivän etukäteen. Hinta vaihtuu silloin itsestään, ja aiemmat päivät säilyvät vanhalla hinnalla.
-- **Muu hintasensori:** esimerkiksi Nord Pool. Yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh.
+- **Muu hintasensori:** yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh. Hinnassa pitää olla arvonlisävero mukana. Home Assistantin oma Nord Pool -sensori näyttää hinnan ilman arvonlisäveroa eikä kerro tulevia hintoja, joten valitse pörssisähkölle mieluummin **Pörssihinta**.
 
 Samalla voit antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita itse, jos yhtiötä ei ole listalla. Nimi näkyy korteissa sähkön hinnan vieressä, kun siirto on annettu, ja aina hinnan asetuksissa kortin rataskuvakkeen alla. Se ei hae hintaa eikä muuta sitä.
 
 Samaan paikkaan voit antaa **sähkön kuukausimaksun**, jos sopimuksessasi on sellainen. Kuitti näyttää sähkön ja siirron kuukausimaksut omassa kohdassaan. Ne ovat mukana kuukauden ja vuoden summassa, mutta eivät päivän ja viikon summassa eivätkä laitteiden hinnoissa.
 
-**Myyjän marginaali** kysytään seuraavassa ikkunassa, kun hinta tulee Cozify HANista tai sensorista. Lukijan omissa asetuksissa ei ole marginaalia, joten anna se tässä, jos sinulla on pörssisähkö. Jos olet kirjoittanut marginaalin jo mukaan lukijan kiinteään hintaan, jätä kohta nollaksi.
+**Myyjän marginaali** kysytään seuraavassa ikkunassa, kun hinta on pörssihinta tai tulee Cozify HANista tai sensorista. Lukijan omissa asetuksissa ei ole marginaalia, joten anna se tässä, jos sinulla on pörssisähkö. Jos olet kirjoittanut marginaalin jo mukaan lukijan kiinteään hintaan, jätä kohta nollaksi.
 
 **Sähkön siirto ja vero:** valitse siirtotapa, siirtoyhtiö ja pääsulake. Jos yhtiön hinnat ovat mukana, ne näkyvät valmiina, ja voit ottaa ne käyttöön yhdellä painalluksella. Silloin myös tiedossa oleva uusi hinta vaihtuu alkamispäivänään.
 
@@ -427,7 +428,9 @@ Paina painiketta, tuo blueprint, luo siitä automaatio ja valitse sensori ja toi
 
 ## Tietolähde
 
-Cozify HANin paikallinen [rajapinta](https://cozify.github.io/docs/files/han-1.0.html). Tiedot eivät lähde kotiverkosta. Integraatio vain lukee eikä muuta lukijan asetuksia. Tämä ei ole Cozifyn tuote.
+Cozify HANin paikallinen [rajapinta](https://cozify.github.io/docs/files/han-1.0.html). Mittarin tiedot eivät lähde kotiverkosta. Integraatio vain lukee eikä muuta lukijan asetuksia. Tämä ei ole Cozifyn tuote.
+
+Pörssihinta haetaan palvelusta [porssisahko.net](https://porssisahko.net/api) tai [spot-hinta.fi](https://spot-hinta.fi/), jos olet valinnut sen. Palveluihin otetaan yhteyttä vain silloin, eikä niille lähetetä kulutustietoja. Ne ovat ilmaisia palveluja, joiden toimintaa ei taata, joten vertaa hintoja laskuusi.
 
 ## Vianetsintä
 

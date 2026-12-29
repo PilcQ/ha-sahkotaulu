@@ -52,6 +52,8 @@ from .const import (
     CONF_SELLER_MONTH,
     CONF_SMALLEST_NEW,
     CONF_SOURCE,
+    CONF_SPOT_BACKUP,
+    CONF_SPOT_FIRST,
     CONF_TAX,
     CONF_TRANSFER,
     CONF_TRANSFER_LISTED,
@@ -70,6 +72,7 @@ from .const import (
     PRICE_NONE,
     PRICE_READER,
     PRICE_SENSOR,
+    PRICE_SPOT,
     ROLE_MAIN,
     ROLES,
     SOURCE_COZIFY,
@@ -83,6 +86,7 @@ from .fault_services import FAULT_SERVICES, digits, fault_number, has_voltages
 from .price import FixedPrice, price_source
 from .sources import SourceError
 from .sources.cozify import CozifyHan
+from .spot import chosen_sources, spot_sources
 from .transfer_tariffs import PRICE_LISTS, Tariff, find_tariffs
 
 HOST_SCHEMA = probatio.Schema({probatio.Required(CONF_HOST): TextSelector()})
@@ -298,17 +302,51 @@ class SahkotauluOptionsFlow(OptionsFlow):
             if source == PRICE_NONE:
                 return self._save(self._choice)
             return await getattr(self, f"async_step_price_{source}")()
-        sources = [*([PRICE_READER] if reader else []), PRICE_FIXED, PRICE_SENSOR, *([] if reader else [PRICE_NONE])]
+        now = {CONF_PRICE_SOURCE: price_source(self.config_entry.options, reader)}
+        # The web services give the price of Finland
+        spot = self.hass.config.country in (None, "FI") or now[CONF_PRICE_SOURCE] == PRICE_SPOT
+        sources = [
+            *([PRICE_SPOT] if spot else []),
+            *([PRICE_READER] if reader else []),
+            PRICE_FIXED,
+            PRICE_SENSOR,
+            *([] if reader else [PRICE_NONE]),
+        ]
         select = SelectSelector(
             SelectSelectorConfig(options=sources, translation_key=CONF_PRICE_SOURCE, mode=SelectSelectorMode.LIST)
         )
-        now = {CONF_PRICE_SOURCE: price_source(self.config_entry.options, reader)}
         fields = {
             probatio.Required(CONF_PRICE_SOURCE): select,
             probatio.Optional(CONF_SELLER): self._names(FINNISH_SELLERS),
             probatio.Required(CONF_SELLER_MONTH, default=0): self._per_month(),
         }
         return self._form("price", fields, now)
+
+    async def async_step_price_spot(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask where the spot price is fetched first, and where if that fails."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input[CONF_SPOT_FIRST] != user_input[CONF_SPOT_BACKUP]:
+                return self._save(self._choice, user_input)
+            errors[CONF_SPOT_BACKUP] = "same_source"
+        select = SelectSelector(
+            SelectSelectorConfig(
+                options=spot_sources(self.hass), translation_key="spot_source", mode=SelectSelectorMode.DROPDOWN
+            )
+        )
+        first, backup = chosen_sources(self.hass, self.config_entry.options)
+        schema = probatio.Schema(
+            {
+                probatio.Required(CONF_SPOT_FIRST): select,
+                probatio.Required(CONF_SPOT_BACKUP): select,
+                probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001),
+            }
+        )
+        extra = self.config_entry.options.get(CONF_PRICE_EXTRA, 0)
+        now = user_input or {CONF_SPOT_FIRST: first, CONF_SPOT_BACKUP: backup, CONF_PRICE_EXTRA: extra}
+        return self.async_show_form(
+            step_id="price_spot", data_schema=self.add_suggested_values_to_schema(schema, now), errors=errors
+        )
 
     async def async_step_price_cozify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the margin that the seller adds to the price of the reader."""

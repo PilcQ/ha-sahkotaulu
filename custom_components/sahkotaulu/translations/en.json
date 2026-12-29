@@ -133,6 +133,19 @@
           "price_month": "The fixed monthly fee of your contract including tax, or 0 if there is none. The receipt shows it on its own line, not in the price per kilowatt-hour."
         }
       },
+      "price_spot": {
+        "title": "Spot price",
+        "data": {
+          "spot_first": "Primary",
+          "spot_backup": "Backup",
+          "price_extra": "Margin of the seller"
+        },
+        "data_description": {
+          "spot_first": "The prices are fetched from here.",
+          "spot_backup": "Used if the primary gives no prices.",
+          "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none."
+        }
+      },
       "price_cozify": {
         "title": "Price from the Cozify HAN",
         "description": "The price you choose on the reader's own page is used: the spot price or a fixed price. A fixed price must not include transfer or electricity tax if you give them here separately.",
@@ -168,7 +181,7 @@
           "price_extra": "Margin of the seller"
         },
         "data_description": {
-          "price_entity": "The unit can be for example c/kWh or €/kWh. The price must not include transfer or electricity tax, or they are counted twice.",
+          "price_entity": "The unit can be for example c/kWh or €/kWh. The price must not include transfer or electricity tax, or they are counted twice. The price must include VAT. Home Assistant's own Nord Pool sensor shows it without VAT.",
           "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none. If this already includes transfer or tax, take them off and enter them under Transfer and electricity tax."
         }
       },
@@ -288,7 +301,8 @@
     },
     "error": {
       "next_price": "Enter both the energy charge and the first day of the new price, or leave both empty.",
-      "phone": "Check the number. It has too few digits."
+      "phone": "Check the number. It has too few digits.",
+      "same_source": "Choose a different service for the backup."
     }
   },
   "selector": {
@@ -301,9 +315,10 @@
     },
     "price_source": {
       "options": {
-        "cozify": "Cozify HAN: the spot price or fixed price chosen in the reader",
-        "fixed": "Fixed price: I enter it myself",
-        "sensor": "Another price sensor, for example Nord Pool",
+        "spot": "Spot price",
+        "cozify": "The price chosen in the Cozify HAN",
+        "fixed": "Fixed price",
+        "sensor": "Another price sensor",
         "none": "No price"
       }
     },
@@ -313,6 +328,13 @@
         "night": "Night: different prices for day and night",
         "season": "Seasonal: dearer on winter days",
         "none": "I do not give a transfer price"
+      }
+    },
+    "spot_source": {
+      "options": {
+        "cozify": "Cozify HAN",
+        "porssisahko": "porssisahko.net",
+        "spot_hinta": "spot-hinta.fi"
       }
     }
   },

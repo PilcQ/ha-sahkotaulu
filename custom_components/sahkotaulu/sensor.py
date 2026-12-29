@@ -244,6 +244,7 @@ class PriceSensor(SahkotauluEntity, SensorEntity):
         return {
             "slots": prices.slots,
             "origin": prices.origin,
+            "backup": prices.backup,
             "margin": round(prices.fixed.margin / 100 if prices.fixed else prices.extra, 6),
             "next_price": prices.coming,
             "company": prices.seller,

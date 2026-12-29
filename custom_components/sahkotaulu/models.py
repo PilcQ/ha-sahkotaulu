@@ -8,12 +8,36 @@ from dataclasses import dataclass
 type Phases = tuple[float | None, float | None, float | None]
 NO_PHASES: Phases = (None, None, None)
 VOLT = 230.0
+HOUR = 3600
 IDLE = 10.0  # watts below which a producer is taken as stopped
 
 # What the free current stands on
 BASIS_GRID = "grid"  # no production, so the grid current is the whole load
 BASIS_WITHOUT_PRODUCTION = "without_production"  # known production is counted as if it stopped
 BASIS_HIDDEN = "production_hidden"  # production may hide load and its phases are not known
+
+
+@dataclass(frozen=True, slots=True)
+class Prices:
+    """The price now and the known price slots (Unix start time, price), oldest first."""
+
+    currency: str
+    current: float | None
+    slots: tuple[tuple[float, float], ...] = ()
+
+    def at(self, when: float) -> float | None:
+        """Price at a moment. Without slots the price is a fixed one."""
+        if not self.slots:
+            return self.current
+        for index in range(len(self.slots) - 1, -1, -1):
+            start, price = self.slots[index]
+            if start <= when:
+                last = index == len(self.slots) - 1
+                # The last slot lasts as long as the one before it
+                length = self.slots[index][0] - self.slots[index - 1][0] if last and index else HOUR
+                end = start + min(length, HOUR) if last else min(self.slots[index + 1][0], start + HOUR)
+                return price if when < end else None
+        return None
 
 
 @dataclass(frozen=True, slots=True)
