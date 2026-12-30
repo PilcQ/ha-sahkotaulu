@@ -16,3 +16,4 @@ jobs:
       - run: pip install -c "$(python -c 'import homeassistant,pathlib;print(pathlib.Path(homeassistant.__file__).parent/"package_constraints.txt")')" habluetooth home-assistant-frontend
       - run: ruff check .
       - run: pytest
+      - uses: PilcQ/ha-shared/guard@main
