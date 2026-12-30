@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/validate.yml/badge.svg)](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/validate.yml)
 [![Tests](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/tests.yml)
-[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5)](https://www.home-assistant.io/)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Default-41BDF5)](https://my.home-assistant.io/redirect/hacs_repository/?owner=PilcQ&repository=ha-sahkotaulu&category=integration)
 [![Release](https://img.shields.io/github/v/release/PilcQ/ha-sahkotaulu)](https://github.com/PilcQ/ha-sahkotaulu/releases)
 [![License](https://img.shields.io/github/license/PilcQ/ha-sahkotaulu)](LICENSE)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
@@ -38,7 +38,7 @@ Laite, jolla on monta tehoa, sopii [ryhmäksi](#osat-ja-ryhmät), kun tehot eroa
 
 ## Asennus
 
-**Marketplace:** avaa Asetukset, Marketplace, ja lisää mukautettu repositorio `https://github.com/PilcQ/ha-sahkotaulu` tyypillä Integration. Asenna Sähkötaulu ja käynnistä Home Assistant uudelleen.
+**Marketplace:** Sähkötaulu on Marketplacen oletusluettelossa. Avaa Asetukset, Marketplace, hae nimellä Sähkötaulu, asenna se ja käynnistä Home Assistant uudelleen.
 
 **Käsin:** lataa `sahkotaulu.zip` [julkaisuista](https://github.com/PilcQ/ha-sahkotaulu/releases), pura se kansioon `/config/custom_components/sahkotaulu/` ja käynnistä Home Assistant uudelleen.
 
