@@ -222,7 +222,7 @@ class CozifyHan:
                 raise SourceError("No live stream")
             parser = EventParser()
             async for raw in response.content:
-                event = parser.feed(raw.decode("utf-8", "replace"))
+                event = parser.feed(raw.decode("utf-8", "replace"))  # loop-ok: one short SSE line
                 if event is None:
                     continue
                 data = await asyncio.to_thread(_load_json, event[1])
