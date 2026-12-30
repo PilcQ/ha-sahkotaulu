@@ -1,5 +1,7 @@
 # Sähkötaulu
 
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/brand/icon-64%402x.png" alt="Sähkötaulun kuvake" width="64">
+
 [![Validate](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/validate.yml/badge.svg)](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/validate.yml)
 [![Tests](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/ha-sahkotaulu/actions/workflows/tests.yml)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Default-41BDF5)](https://my.home-assistant.io/redirect/hacs_repository/?owner=PilcQ&repository=ha-sahkotaulu&category=integration)
