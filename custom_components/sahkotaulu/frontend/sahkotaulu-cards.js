@@ -1274,7 +1274,7 @@
     partList(a, admin) {
       return `<div class="parts">${a.parts.map((p, i) => {
         const now = p.entity ? (p.now === null ? this.t("unknown") : p.on ? `${p.rated ? this.t("about", { a: this.watt(p.now) }) : this.watt(p.now)}` : this.t("partOff")) : this.t(p.on ? "partOn" : "partOff");
-        const what = p.rated ? `<br><span class="dim">${this.t("ratedOn", { a: this.watt(p.rated) })}</span>` : p.entity ? "" : `<br><span class="dim">${this.names(this.phasesOf(p.watts))}, ${this.t("about", { a: this.watt(p.watts.reduce((x, y) => x + y, 0)) })}</span>`;
+        const what = p.rated ? `<br><span class="dim">${this.t("ratedOn", { a: this.watt(p.rated) })}</span>` : p.entity ? "" : `<br><span class="dim">${this.onPhases(p.watts)}${this.t("about", { a: this.watt(p.watts.reduce((x, y) => x + y, 0)) })}</span>`;
         const edit = admin && this._part === p.id ? `<div class="duo">${p.entity ? `<ha-button appearance="filled" variant="brand" data-e="${esc(p.entity)}">${this.t("details")}</ha-button>` : ""}${p.rated ? this.button(`rate:${p.id}`, this.t("rate")) : ""}${this.button(`rename:${p.id}`, this.t("rename"))}${a.parts.length > 1 ? this.button(`forget:${p.id}`, this.t("forget")) : ""}</div>` : "";
         return `<button ${admin ? `data-h="part:${p.id}" aria-expanded="${this._part === p.id}"` : p.entity ? `data-e="${esc(p.entity)}"` : ""}><span>${esc(this.partName(p, i))}${what}</span><span class="${p.on ? "on" : "dim"}">${now}</span></button>${edit}`;
       }).join("")}</div>`;
@@ -1329,7 +1329,7 @@
       const now = o === 0 ? this.dayShare() : null, ticks = this.hours(now, (this.offsetWidth || 360) - 34);
       const lane = (l, key) => {
         const n = l.spans.length, open = this._lane === l.x.id;
-        const text = `<span class="top"><span>${esc(l.name)}<br><span class="dim">${l.x.parts?.length ? "" : `${this.names(this.phasesOf(l.x.watts))}, `}${n > 1 ? this.t("times", { n }) : this.t("once").toLowerCase()}, ${this.span(l.hours * 3600)}${l.x.since && o === 0 ? `, ${this.t("still")}` : ""}</span></span><span>${about(l.kwh)}</span></span>`;
+        const text = `<span class="top"><span>${esc(l.name)}<br><span class="dim">${l.x.parts?.length ? "" : this.onPhases(l.x.watts)}${n > 1 ? this.t("times", { n }) : this.t("once").toLowerCase()}, ${this.span(l.hours * 3600)}${l.x.since && o === 0 ? `, ${this.t("still")}` : ""}</span></span><span>${about(l.kwh)}</span></span>`;
         const track = this.track(l.spans, from, to, now, colour[key]);
         const sure = this._view?.cmd === "sure" && this._view.id === l.x.id;
         const edit = sure
@@ -1349,6 +1349,8 @@
       return `<div aria-live="polite"><h3>${esc(this.t(head, { a: name, n: first + on }))}</h3><p>${this.t(text)}</p></div>${rows ? `<div style="margin-top:12px">${rows}</div>` : ""}<div style="margin-top:12px">${expired ? this.button("go_on", this.t(parts.length ? "goOn" : "again"), parts.length ? "" : "go") : ""}${parts.length ? this.button("confirm", this.t("ready"), "go") : ""}${this.button("cancel", this.t("back"))}</div>`;
     }
     phasesOf(watts) { const top = Math.max(...watts); return PHASES.filter((_, n) => watts[n] > 0.1 * top); }
+    /** The phases at the start of a line of facts. All three go without saying, to save room. */
+    onPhases(watts) { const p = this.phasesOf(watts); return p.length === PHASES.length ? "" : `${this.names(p)}, `; }
     kilo(watts) { return `${this.fmt(watts.reduce((a, b) => a + b, 0) / 1000)}<small>kW</small>`; }
     history(q) {
       const mid = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
@@ -1430,7 +1432,7 @@
     /** A clear warning for each such group, with the appliances themselves as the example. */
     twins() {
       const sum = (x) => x.watts.reduce((a, b) => a + b, 0);
-      const load = (x) => `${this.names(this.phasesOf(x.watts))}, ${this.t("about", { a: `${this.fmt(sum(x) / 1000)} kW` })}`;
+      const load = (x) => `${this.onPhases(x.watts)}${this.t("about", { a: `${this.fmt(sum(x) / 1000)} kW` })}`;
       return this.alike().map((g) => {
         const id = g[0].id, open = this._twins === id, plain = g.find((a) => !a.parts.length);
         const what = (a) => {
@@ -1452,7 +1454,7 @@
     muted(admin) {
       const list = this._data.background;
       if (!list.length) return "";
-      const row = (x) => `<div class="back"><span>${esc(x.name || this.t("unknownIs", { a: this.watt(x.watts.reduce((a, b) => a + b, 0)) }))}<br><span class="dim">${x.parts > 1 ? this.t("partsN", { n: x.parts }) : x.parts && !x.watts.some(Boolean) ? "" : `${this.names(this.phasesOf(x.watts))}, ${this.t("about", { a: `${this.fmt(x.watts.reduce((a, b) => a + b, 0) / 1000)} kW` })}`}</span></span>${admin ? this.button(`unmute:${x.id}`, this.t("unmute")) : ""}</div>`;
+      const row = (x) => `<div class="back"><span>${esc(x.name || this.t("unknownIs", { a: this.watt(x.watts.reduce((a, b) => a + b, 0)) }))}<br><span class="dim">${x.parts > 1 ? this.t("partsN", { n: x.parts }) : x.parts && !x.watts.some(Boolean) ? "" : `${this.onPhases(x.watts)}${this.t("about", { a: `${this.fmt(x.watts.reduce((a, b) => a + b, 0) / 1000)} kW` })}`}</span></span>${admin ? this.button(`unmute:${x.id}`, this.t("unmute")) : ""}</div>`;
       return `<div class="muted"><button data-h="muted" aria-expanded="${!!this._muted}"><span>${this.t("mutedN", { n: list.length })}</span><ha-icon icon="mdi:chevron-${this._muted ? "up" : "down"}"></ha-icon></button>${this._muted ? `<p class="dim">${this.t("mutedHow")}</p>${list.map(row).join("")}` : ""}</div>`;
     }
     /** When an appliance last stopped, in milliseconds. */
@@ -1464,7 +1466,7 @@
       if (many > 1) return `${this.t("partsN", { n: many })}${a.now >= 1 ? `, ${now}` : ""}`;
       // An appliance with a meter of its own is one part, but that tells nothing to the user
       if (many && a.parts[0].entity) return a.parts[0].now === null ? this.t("unknown") : a.parts[0].rated && !a.since ? this.t("ratedOn", { a: this.watt(a.parts[0].rated) }) : now;
-      return `${this.names(this.phasesOf(a.watts))}, ${this.t("about", { a: `${this.fmt(a.watts.reduce((x, y) => x + y, 0) / 1000)} kW` })}`;
+      return `${this.onPhases(a.watts)}${this.t("about", { a: `${this.fmt(a.watts.reduce((x, y) => x + y, 0) / 1000)} kW` })}`;
     }
     more(a, admin) {
       const many = a.parts.length, sure = this._view?.cmd === "sure" && this._view.id === a.id;
