@@ -2,6 +2,7 @@
 
 import time
 from dataclasses import replace
+from datetime import timedelta
 
 import pytest
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
@@ -466,3 +467,28 @@ async def test_note_moves_with_an_appliance_that_becomes_a_part(hass, entry, dev
 def test_vacuum_icons(name, icon):
     """A robot has its own picture, others get an ordinary vacuum cleaner."""
     assert icon_of(Load((0.0, 0.0, 0.0), name=name)) == icon
+
+
+async def test_card_tells_the_energy_of_the_run_and_the_day(hass, entry, device, hass_ws_client, freezer):
+    """The day begins at midnight of the home, and is not told before the first one after an update."""
+    client = await hass_ws_client(hass)
+    await teach(client, device, entry)
+    await hass.async_block_till_done()
+    book = entry.runtime_data.book
+    load = book.learner.appliances[0]
+    load.start(load.since)
+    load.kwh, load.used = 3.0, [load.since, 1.234]
+
+    def shown():
+        row = book.state()["appliances"][0]
+        return row["used"], row["today"]
+
+    assert shown() == (1.23, 3.0)
+    load.dawn = None  # stored by an older version
+    assert shown() == (1.23, None)
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(days=1, seconds=5))
+    book._keep()
+    assert shown() == (1.23, 0.0)
+    load.kwh += 0.5
+    assert shown() == (1.23, 0.5)
+    assert book._stored()["day"] == dt_util.now().date().isoformat()

@@ -254,6 +254,8 @@ class Load:
     runs: list[list[float]] = field(default_factory=list)  # start and length in seconds of the latest runs
     hidden: bool = False  # the user did not know or did not want to name it
     run: float = 0.0  # kilowatt-hours of this run
+    used: list[float] | None = None  # start of the latest run whose energy was counted, and its kilowatt-hours
+    dawn: float | None = 0.0  # kwh when this day began, None when not known
     parts: list[Load] = field(default_factory=list)  # with parts, watts is the power of all of them together
     twins: int = 0  # a part: how many others like it are on at the same time
     last: float | None = None  # with parts: when any of them was last on
@@ -315,7 +317,30 @@ class Load:
 
     def start(self, now: float) -> None:
         """Mark the load on."""
-        self.since, self.run = now, 0.0
+        self.since, self.run, self.used = now, 0.0, [now, 0.0]
+
+    def count(self, kwh: float, at: float) -> None:
+        """Add energy from the given time to the run that goes on, or take it back."""
+        if self.since is not None and self.used and self.used[0] == self.since <= at:
+            self.used = [self.since, max(0.0, self.used[1] + kwh)]
+
+    def spent(self, now: float) -> float | None:
+        """Return the energy of the run that goes on or of the latest one, None when not known."""
+        if self.since is not None:
+            start, length = self.since, max(0.0, now - self.since)
+        elif self.runs:
+            start, length = self.runs[-1]
+        else:
+            return None
+        if self.used and self.used[0] == start:
+            return self.used[1]
+        # The run began before it had a name, or was moved here from another appliance
+        return None if self.parts else self.total * length / 3.6e6
+
+    @property
+    def today(self) -> float | None:
+        """Return the energy of this day, None when it is not known how the day began."""
+        return None if self.dawn is None else max(0.0, self.kwh - self.dawn)
 
     def split(self) -> None:
         """Make an appliance without parts the first part of itself. Its id, name and energy stay."""
@@ -388,6 +413,8 @@ class Load:
             "runs": self.runs,
             "hidden": self.hidden,
             "run": round(self.run, 4),
+            "used": self.used and [self.used[0], round(self.used[1], 4)],
+            "dawn": None if self.dawn is None else round(self.dawn, 4),
             "parts": [part.as_dict() for part in self.parts],
             "twins": self.twins,
             "last": self.last,
@@ -411,7 +438,7 @@ class Load:
         low = tuple(float(w) for w in data["low"]) if data.get("low") else None
         levels = [(float(x), float(y), float(z)) for x, y, z in data.get("levels", [])]
         watts = (float(a), float(b), float(c))
-        return cls(**{**data, "watts": watts, "parts": parts, "drop": drop, "low": low, "levels": levels})
+        return cls(**{"dawn": None, **data, "watts": watts, "parts": parts, "drop": drop, "low": low, "levels": levels})
 
 
 def boils(load: Load) -> bool:
@@ -649,6 +676,7 @@ class Learner:
             if whole is not plate:
                 if whole.since is None:
                     whole.start(blip.time)
+                whole.count(blip.kwh[n], blip.time)
                 whole.last = whole.held = blip.end
         return bool(found)
 
@@ -737,6 +765,9 @@ class Learner:
             if load is not whole:
                 kwh = sum(power) * (now - since) / 3.6e6
                 whole.kwh, load.kwh = max(0.0, whole.kwh - kwh), load.kwh + kwh
+                load.follow(now)
+                whole.count(-kwh, since)
+                load.count(kwh, since)
             return True
         idle = [a for a in self.appliances if a is not whole and not a.parts and a.since is None and not a.muted]
         fits = [(away, a) for a in idle if (away := distance(power, a.watts)) is not None and (own is None or away < own)]
@@ -745,7 +776,9 @@ class Learner:
         kwh = whole.run if whole is plate else sum(plate.level) * (now - since) / 3.6e6
         whole.kwh, whole.run = max(0.0, whole.kwh - kwh), max(0.0, whole.run - kwh)
         other = min(fits, key=lambda fit: fit[0])[1]
+        whole.count(-kwh, since)
         other.start(since)
+        other.count(kwh, since)
         other.kwh, other.run = other.kwh + kwh, kwh
         plate.since, plate.low = None, None
         return True
@@ -846,6 +879,7 @@ class Learner:
             _, plate, whole = min(plates, key=lambda row: row[0])
             self._learn_level(plate, watts)
             whole.kwh += kwh
+            whole.count(kwh, runs[0][0])
             for one in {id(x): x for x in (plate, whole)}.values():
                 new = [run for run in runs if all(run[0] >= a + b or sum(run) <= a for a, b in one.runs)]
                 one.runs = sorted([*one.runs, *new])[-RUNS_MAX:]
@@ -901,7 +935,9 @@ class Learner:
             plate, whole = found
             self._learn_level(plate, finding.watts)
             runs, finding.runs = finding.runs[-count:], finding.runs[:-count]
-            whole.kwh += finding.total * sum(length for _, length in runs) / 3.6e6
+            kwh = finding.total * sum(length for _, length in runs) / 3.6e6
+            whole.kwh += kwh
+            whole.count(kwh, runs[0][0])
             for one in {id(x): x for x in (plate, whole)}.values():
                 new = [run for run in runs if all(run[0] >= a + b or sum(run) <= a for a, b in one.runs)]
                 one.runs = sorted([*one.runs, *new])[-RUNS_MAX:]
@@ -936,6 +972,7 @@ class Learner:
                 if (kept := self._rows.pop(load.id, None)) and kept[0] == start:
                     _, load.watts, load.seen, _ = kept
                 whole.kwh += kwh
+                whole.count(kwh, start)
                 for one in {id(x): x for x in (plate, whole)}.values():
                     one.runs = sorted([*one.runs, [start, length]])[-RUNS_MAX:]
                 changed = True
@@ -1036,7 +1073,9 @@ class Learner:
         last, self._last = self._last, now
         if last is not None and 0 < now - last <= GAP:
             for load in (load for load in self.appliances if not load.muted):
-                load.kwh += load.power * (now - last) / 3.6e6
+                kwh = load.power * (now - last) / 3.6e6
+                load.kwh += kwh
+                load.count(kwh, now)
                 load.run += load.recognised * (now - last) / 3.6e6
         if self.lesson and self.lesson.expired(now) and (last is None or not self.lesson.expired(last)):
             return True
@@ -1311,6 +1350,7 @@ class Learner:
             found = self._best((a, b, c), [leaf for leaf in self._leaves() if leaf.since is None])
             if len(found) == 1 and load.since is not None:
                 found[0].start(load.since)
+                found[0].used = None  # it was not counted from the start
                 load.stop(now)
                 return True
         return False
@@ -1509,6 +1549,7 @@ class Learner:
         to.runs = [run for n, run in enumerate(runs) if n >= len(runs) - 30 or now - run[0] < RUNS_KEPT]
         if to.since is None and load.since is not None:
             to.start(load.since)
+            to.used = None  # it was not counted from the start
         # It starts with different powers, as a compressor does
         if to.drop is None and _three_phase(to):
             to.drop = load.drop or to.watts
@@ -1583,6 +1624,7 @@ class Learner:
         if load is not None:
             self.findings.remove(load)
             load.name, load.hidden, load.muted = name, False, False
+            load.used = None  # findings are not counted
             self.appliances.append(load)
         return load
 
@@ -1613,6 +1655,7 @@ class Learner:
         leaf.start(since)
         whole.follow(self._last or since)
         whole.kwh, whole.run = whole.kwh + kwh, whole.run + kwh
+        whole.count(kwh, since)
         if self._fresh:
             step, on = self._fresh
             self._fresh = (step, [leaf if one is load else one for one in on])
@@ -1630,6 +1673,12 @@ class Learner:
         """Bring back what was stored. After a longer break nobody knows what is on."""
         self.appliances = [Load.from_dict(row) for row in data.get("appliances", [])]
         self.findings = [Load.from_dict(row) for row in data.get("findings", [])]
+        for load, row in zip(self.appliances, data.get("appliances", []), strict=True):
+            if "used" not in row and load.parts and not load.leaves:
+                # An older version did not count the energy of a run, and what is always on would never tell it
+                load.stop(data.get("saved") or now)
+                for part in load.parts:
+                    part.since = None
         for load in self.appliances:
             self._not_its_pulses(load)  # what an older version took for a kettle
         if now - (data.get("saved") or 0) > 600:
