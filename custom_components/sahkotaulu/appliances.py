@@ -48,6 +48,7 @@ from .meters import Match, MeterWatch
 
 VERSION = 1
 SAVE_SOON, SAVE_LATER = 10, 300  # seconds
+TELL_ENERGY = 30  # seconds between telling the cards how the energy grows
 LOOK_AGAIN = 300  # seconds between looking for new power meters
 NOTE_MAX = 500  # characters
 WATTS = probatio.All(probatio.Coerce(float), probatio.Range(min=1, max=30000))
@@ -106,6 +107,12 @@ def _same_name(one: str, other: str) -> bool:
     return a <= b or b <= a
 
 
+def _energy(load: Load, now: float) -> tuple[float | None, float | None]:
+    """Return the kilowatt-hours of the run and of the day as the card shows them."""
+    used, today = load.spent(now), load.today
+    return None if used is None else round(used, 2), None if today is None else round(today, 2)
+
+
 class ApplianceBook:
     """The learner of one meter with its storage and sensors."""
 
@@ -120,6 +127,9 @@ class ApplianceBook:
         self._store = _store(hass, coordinator.config_entry.entry_id)
         self._saved = 0.0
         self._shown: list[float] = []
+        self._energy: list[tuple[float | None, float | None]] = []
+        self._told = 0.0
+        self._day: str | None = None
         self._found = 0.0
         self._strangers: list[tuple[str, bool]] = []
         self.meters = MeterWatch()
@@ -131,6 +141,7 @@ class ApplianceBook:
         if data := await self._store.async_load():
             self.learner.restore(data, time.time())
             self.meters.restore(data.get("meters", {}))
+            self._day = data.get("day")
         self._drop_strays()
         self.learner.read = self._read
         self.coordinator.learner = self.learner
@@ -287,8 +298,26 @@ class ApplianceBook:
         return max(0.0, power) if isfinite(power) else None
 
     @callback
+    def _new_day(self) -> None:
+        """Remember the energy of each appliance when the day changes."""
+        today = dt_util.now().date().isoformat()
+        if today == self._day:
+            return
+        if self._day is not None:  # otherwise nobody knows what was used before this
+            for load in self.learner.appliances:
+                load.dawn = load.kwh
+        self._day = today
+        self._save()
+
+    @callback
     def _keep(self) -> None:
         """Store the growing energy now and then, and show the cards what the entities use."""
+        self._new_day()
+        now = time.time()
+        energy = [_energy(load, now) for load in self.learner.appliances]
+        if energy != self._energy and now - self._told >= TELL_ENERGY:
+            self._energy, self._told = energy, now
+            async_notify(self.hass)
         shown = [round(part.measured or 0, -1) for load in self.learner.appliances for part in load.parts if part.entity]
         if shown != self._shown:
             self._shown = shown
@@ -306,7 +335,7 @@ class ApplianceBook:
             self._save()
 
     def _stored(self) -> dict[str, Any]:
-        return {**self.learner.as_dict(), "meters": self.meters.as_dict()}
+        return {**self.learner.as_dict(), "meters": self.meters.as_dict(), "day": self._day}
 
     @callback
     def _save(self) -> None:
@@ -349,6 +378,8 @@ class ApplianceBook:
                     "swap": (swap := self.learner.swap_to(load)) and swap[0].id,
                     "now": load.power,
                     "paused": load.paused or (load.since is not None and load.power < 1),
+                    "used": _energy(load, now)[0],
+                    "today": _energy(load, now)[1],
                     "total": load.total,
                     "runs": load.runs,
                     "estimated": load.estimated,

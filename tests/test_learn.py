@@ -1482,3 +1482,63 @@ def test_run_is_changed_only_to_what_is_suggested():
     home.learner.appliances.remove(stove)
     kettle.since = home.now
     assert home.learner.swap_to(kettle) is None and not home.learner.swap(kettle, stove)
+
+
+def test_energy_of_a_run():
+    """A run counts from its start, stays after it, and begins again. Standby power is only in the day."""
+    learner, now = Learner(), 1_000_000.0
+    watts = {"sensor.tv": 1000.0}
+    learner.read = lambda part: watts[part.entity]
+    tv = learner.gather("TV", {"sensor.tv": None})
+
+    def run(seconds):
+        nonlocal now
+        for _ in range(seconds // 10):
+            now += 10
+            learner.add(now, (0.0, 0.0, 0.0), False)
+
+    run(3610)
+    assert tv.spent(now) == pytest.approx(1.0, abs=0.01)
+    watts["sensor.tv"] = 2.0
+    run(3600)
+    assert tv.since is None
+    assert tv.spent(now) == pytest.approx(1.0, abs=0.01)
+    used, tv.dawn = tv.spent(now), 0.5
+    assert tv.today == pytest.approx(tv.kwh - 0.5)
+    again = Load.from_dict(tv.as_dict())
+    assert (again.spent(now), again.dawn) == (pytest.approx(used, abs=0.001), 0.5)
+    watts["sensor.tv"] = 1000.0
+    run(1810)
+    assert tv.spent(now) == pytest.approx(0.5, abs=0.01)
+    assert tv.today > 1
+
+
+def test_energy_of_a_run_that_was_not_counted():
+    """It is the usual power over the run. Parts have no usual power, so nothing is told."""
+    load = Load((0.0, 2000.0, 0.0), runs=[[1000.0, 1800.0]])
+    assert load.spent(5000.0) == pytest.approx(1.0)
+    load.since = 5000.0
+    assert load.spent(6800.0) == pytest.approx(1.0)
+    load.split()
+    assert load.spent(6800.0) is None
+    assert Load((0.0, 2000.0, 0.0)).spent(0.0) is None
+
+
+def test_older_storage_begins_a_new_run_of_what_is_always_on():
+    """The older version did not count the run, which might never end."""
+    learner = Learner()
+    learner.read = lambda part: 40.0
+    fan = learner.gather("Fan", {"sensor.fan": None})
+    for now in range(1000, 1100, 10):
+        learner.add(float(now), (0.0, 0.0, 0.0), False)
+    assert fan.since is not None
+    data = learner.as_dict()
+    for key in ("used", "dawn"):
+        del data["appliances"][0][key]
+    again = Learner()
+    again.read = learner.read
+    again.restore(data, 1100.0)
+    (fan,) = again.appliances
+    assert (fan.since, fan.today, len(fan.runs)) == (None, None, 1)
+    again.add(1100.0, (0.0, 0.0, 0.0), False)
+    assert (fan.since, fan.spent(1100.0)) == (1100.0, 0.0)
