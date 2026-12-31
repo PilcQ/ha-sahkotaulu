@@ -133,9 +133,13 @@ loads:
     phases: L1
 ```
 
-Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1, ja se laskee vain pääsulakkeen. Kuitti ja vuorokausikello käyttävät Home Assistantin tilastoja, joten ne täyttyvät asennuksesta alkaen. Pohjakuorma tarvitsee vähintään yhden yön. Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yönä kello 0–6, ja kunkin käyntiajan ja kilowattitunnit. Alla on koko kodin verkosta ottama energia samalta ajalta. Ryhmän energia tulee sen omasta sensorista. Muilla opetetuilla laitteilla se on arvio: tavallinen teho kertaa käyntiaika.
+Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1, ja se laskee vain pääsulakkeen. Kuitti ja vuorokausikello käyttävät Home Assistantin tilastoja, joten ne täyttyvät asennuksesta alkaen.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/yo.png" alt="Yön pohjakuorma ja yöllä käyneet laitteet" width="150">
+Mitä talo syö yöllä -kortti tarvitsee vähintään yhden kokonaan mitatun yön. Iso luku on pohjakuorma: öiden matalimpien tuntitehojen mediaani. Jokainen palkki on yhden yön kulutus kello 0–6, ja kilowattitunnit lukevat palkissa. Nuoli ylös merkitsee yön, joka kulutti eniten, ja nuoli alas yön, joka kulutti vähiten. Kohdassa **Viime yönä** näet, minkä tunnin teho oli korkein ja minkä matalin. Palkkeja on 7. Voit valita kortin asetuksista kohdasta **Öiden määrä** 2–14 yötä tai kirjoittaa korttiin esimerkiksi `nights: 14`. Iso luku lasketaan samoista öistä.
+
+Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yönä kello 0–6, ja kunkin käyntiajan ja kilowattitunnit. Alla on koko kodin verkosta ottama energia samalta ajalta. Ryhmän energia tulee sen omasta sensorista. Muilla opetetuilla laitteilla se on arvio: tavallinen teho kertaa käyntiaika.
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/yo.png" alt="Yön pohjakuorma, öiden kulutus palkkeina ja yöllä käyneet laitteet" width="150">
 
 ### Tuleeko kallis tunti?
 

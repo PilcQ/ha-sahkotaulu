@@ -45,7 +45,7 @@
       swing: "Miten teho vaihtelee?", swingD: "Vaiheet nyt, päivän teho ja viikon heilahtelu kilowatteina tai ampeereina", unit: "Yksikkö, jossa kortti avautuu", home: "Koko koti", busiest: "Kuormitetuin vaihe", isNow: "{a} nyt", week: "Viikko", mean: "keskiarvo", span: "pienin–suurin", usual: "tavallisesti", mainFuse: "pääsulake {a} A", peakAt: "{a} klo {b}", rangeOf: "{a}: pienin {b}, suurin {c}, keskiarvo {d}", noDayShort: "ei tietoa", lastHours: "Kolme viime tuntia",
       day: "Päivä", month: "Kuukausi", year: "Vuosi", before: "Edellinen", later: "Seuraava", highest: "Suurin: {a} {b}", usage: "Kulutus", soFar: "Yhteensä tähän asti", weekFee: "Kuukausimaksut, noin {b} viikossa, eivät ole mukana.", since: "Laskettu {a} alkaen.", today: "Tänään", yesterday: "Eilen", total: "Yhteensä", rest: "Muu kulutus", noDay: "Tältä päivältä ei ole vielä tietoa.", noTime: "Tältä ajalta ei ole tietoa.",
       fromWhat: "Mistä summa tulee", prices: "Hinnan asetukset", change: "Muuta asetuksia", toPrices: "Muuta hintoja ja maksuja", toPage: "Avaa Sähkötaulun asetussivun", noTransfer: "Siirtohintaa ei ole annettu", oFrom: "Hinta haetaan", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, pörssihinta", o_cozify_fixed: "Cozify HAN, kiinteä hinta", o_fixed: "Kiinteä hinta", o_sensor: "Hintasensori", o_spot_cozify: "Pörssihinta, Cozify HAN", o_spot_porssisahko: "Pörssihinta, porssisahko.net", o_spot_spot_hinta: "Pörssihinta, spot-hinta.fi", oBackup: "{a} (varalla)", sMargin: "Marginaali", k_general: "Yleissiirto", k_night: "Yösiirto", k_season: "Kausisiirto", sSeller: "Sähköyhtiö", sWho: "Siirtoyhtiö", sMonth: "Siirron perusmaksu", perMonth: "{a}/kk", priceNow: "Hinta nyt {a}", sElec: "Sähkö", sMove: "Siirto", sTax: "Sähkö\u00ADvero", monthFees: "Kuukausimaksut", monthFee: "Noin {b} päivässä. Ei ole mukana päivän summassa, koska maksu on sama, vaikka sähköä ei kuluisi.", sFee: "Sähkön kuukausimaksu", sNext: "Uusi hinta {a} alkaen", moveShort: "Siirto on mukana siitä alkaen, kun se lisättiin asetuksiin.", partPrice: "Osalta päivää puuttuu hinta, joten summa on todellista pienempi.", ownPower: "Laitteet käyttivät myös omaa tuotantoa, joten niille ei lasketa hintaa.", noPrice: "Hintaa ei ole. Valitse integraation asetuksista, mistä sähkön hinta haetaan.",
-      baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön pienin tuntiteho, {a} yötä. Luku on niiden mediaani.", baseOne: "Viime yön pienin tuntiteho. Luku tarkentuu, kun öitä kertyy.", nightRan: "Viime yönä kävi", nightNone: "Viime yönä ei käynyt opetettuja laitteita.", nightHow: "Kello {a}–{b}. Laitteiden kilowattitunnit voivat olla arvioita.", nightAll: "Koti otti yön aikana verkosta yhteensä {a}.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
+      baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön kulutus kello {b}–{c}, {a} yötä. Iso luku on öiden matalimpien tuntitehojen mediaani.", nights: "Öiden määrä", nightsHow: "Montako yötä palkkeina näytetään, 2–14.", nightMost: "Eniten {a}", nightLeast: "Vähiten {a}", nightLast: "Viime yönä", nightHigh: "Korkein klo {a}–{b}", nightLow: "Matalin klo {a}–{b}", baseOne: "Viime yön pienin tuntiteho. Luku tarkentuu, kun öitä kertyy.", nightRan: "Viime yönä kävi", nightNone: "Viime yönä ei käynyt opetettuja laitteita.", nightHow: "Kello {a}–{b}. Laitteiden kilowattitunnit voivat olla arvioita.", nightAll: "Koti otti yön aikana verkosta yhteensä {a}.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
       loading: "Haetaan historiaa…", failed: "Historiaa ei saatu haettua.",
       sauna: "Kiuas", car: "Auton lataus", water: "Lämminvesivaraaja", oven: "Uuni",
     },
@@ -93,7 +93,7 @@
       swing: "How does the power vary?", swingD: "Phases now, the day's power and the swings of the week in kilowatts or amperes", unit: "Unit when the card opens", home: "Whole home", busiest: "Busiest phase", isNow: "{a} now", week: "Week", mean: "average", span: "lowest to highest", usual: "usually", mainFuse: "main fuse {a} A", peakAt: "{a} at {b}", rangeOf: "{a}: lowest {b}, highest {c}, average {d}", noDayShort: "no data", lastHours: "Last three hours",
       day: "Day", month: "Month", year: "Year", before: "Previous", later: "Next", highest: "Highest: {a} {b}", usage: "Use", soFar: "Total so far", weekFee: "Monthly fees, about {b} a week, are not included.", since: "Counted since {a}.", today: "Today", yesterday: "Yesterday", total: "Total", rest: "Other use", noDay: "There is no data for this day yet.", noTime: "There is no data for this time.",
       fromWhat: "Where the sum comes from", prices: "Price settings", change: "Change settings", toPrices: "Change prices and fees", toPage: "Opens the Sähkötaulu settings page", noTransfer: "No transfer price given", oFrom: "Price comes from", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, spot price", o_cozify_fixed: "Cozify HAN, fixed price", o_fixed: "Fixed price", o_sensor: "Price sensor", o_spot_cozify: "Spot price, Cozify HAN", o_spot_porssisahko: "Spot price, porssisahko.net", o_spot_spot_hinta: "Spot price, spot-hinta.fi", oBackup: "{a} (backup)", sMargin: "Margin", k_general: "General transfer", k_night: "Night transfer", k_season: "Seasonal transfer", sSeller: "Electricity company", sWho: "Network company", sMonth: "Monthly transfer fee", perMonth: "{a}/month", priceNow: "Price now {a}", sElec: "Electricity", sMove: "Transfer", sTax: "Electricity tax", monthFees: "Monthly fees", monthFee: "About {b} a day. Not included in the total of the day, because it is the same even if you use no electricity.", sFee: "Monthly electricity fee", sNext: "New price from {a}", moveShort: "The transfer is included from the time it was added to the settings.", partPrice: "The price is missing for part of the day, so the real sum is higher.", ownPower: "Appliances also used your own production, so no cost is shown for them.", noPrice: "There is no price. Choose in the integration's settings where the price comes from.",
-      baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the lowest hourly power of a night, {a} nights. The figure is their median.", baseOne: "The lowest hourly power of last night. The figure gets better as nights add up.", nightRan: "Ran last night", nightNone: "No taught appliance ran last night.", nightHow: "From {a} to {b}. The kilowatt-hours of appliances may be estimates.", nightAll: "The home took {a} from the grid during the night.", baseWait: "At least one measured night is needed.",
+      baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the use of a night from {b} to {c}, {a} nights. The large figure is the median of their lowest hourly powers.", nights: "Number of nights", nightsHow: "How many nights are shown as bars, 2–14.", nightMost: "Most {a}", nightLeast: "Least {a}", nightLast: "Last night", nightHigh: "Highest {a}–{b}", nightLow: "Lowest {a}–{b}", baseOne: "The lowest hourly power of last night. The figure gets better as nights add up.", nightRan: "Ran last night", nightNone: "No taught appliance ran last night.", nightHow: "From {a} to {b}. The kilowatt-hours of appliances may be estimates.", nightAll: "The home took {a} from the grid during the night.", baseWait: "At least one measured night is needed.",
       loading: "Loading history…", failed: "Could not load the history.",
       sauna: "Sauna heater", car: "Car charging", water: "Water heater", oven: "Oven",
     },
@@ -157,7 +157,10 @@
     .steps{display:flex;align-items:flex-end;gap:2px;height:88px}.steps button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.steps button:disabled{cursor:default}.steps i{width:100%;max-width:28px;border-radius:3px 3px 0 0;background:var(--buy);opacity:.55}.steps i.top,.steps button:hover i,.steps button:focus-visible i{opacity:1}.steps small{display:flex;justify-content:center;width:0;height:20px;line-height:20px;white-space:nowrap;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.best{margin:2px 0 6px;font-size:13px}.whole{font-size:16px}
     .goto{display:flex;align-items:center;gap:12px;width:calc(100% + 32px);min-height:56px;margin:16px -16px -16px;padding:10px 16px;box-sizing:border-box;border-top:1px solid var(--divider-color);text-align:start}.goto>span{flex:1;min-width:0}.goto b,.goto .dim{display:block}.goto b{font-weight:500;color:var(--accent)}.goto ha-icon{flex:none;color:var(--secondary-text-color)}.goto ha-icon:first-child{color:var(--accent)}.goto:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}.goto:focus-visible{outline-offset:-3px}
     .head{margin:0 0 8px;min-height:2.8em}.head b{font-size:20px;font-weight:500}.sum{font-weight:500;border-top:1px solid var(--divider-color)}.dial{max-width:340px;margin:0 auto}.dial [data-h]{cursor:pointer;outline:0}.dial [data-h]:focus-visible .hit{stroke:var(--accent);stroke-width:2}
-    .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:72px;align-items:end;margin-top:14px}.nights i{background:var(--buy);border-radius:4px 4px 0 0;min-height:2px}
+    .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:126px;margin-top:10px}.nights>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+    .nights u{display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:30px;box-sizing:border-box;padding-bottom:4px;min-height:2px;background:color-mix(in srgb,var(--buy) 82%,#000);border-radius:4px 4px 0 0;color:#fff;text-decoration:none}.nights u.low{padding:0}
+    .nights b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;line-height:14px;font-weight:500;white-space:nowrap}.nights span{font-size:11px;line-height:16px;color:var(--secondary-text-color)}.nights .arrow{margin-bottom:4px}@container (max-width:250px){.nights.many{gap:2px}.nights.many b{font-size:10px}}
+    .arrow{display:block;width:10px;height:8px;fill:currentColor;flex:none}.ends{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 6px;align-items:center;margin-top:10px;font-size:13px}.ends strong{font-weight:500;white-space:nowrap;text-align:end}.ends h4{grid-column:1/-1;margin:6px 0 0}
     .ttl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.ttl h2{margin:0;min-width:0}.ttl .page{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-12px;border-radius:50%;color:var(--secondary-text-color);--mdc-icon-size:20px}.ttl .page:focus-visible{outline:2px solid var(--accent)}.ttl .tabs{margin:0;flex:none;grid-auto-columns:48px}.now{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;min-height:62px}.now .home{min-height:44px;padding:0 14px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);font-weight:500}
     .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--soft);border-radius:var(--ha-border-radius-lg,12px);padding:10px;font-variant-numeric:tabular-nums}.tiles [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}.tiles b{display:block;font-weight:500}.tiles .n{display:block;font-size:20px;white-space:nowrap}.tiles small{font-size:13px;margin-left:3px;color:var(--secondary-text-color)}.tiles .dim{display:block;font-size:var(--ha-font-size-s,12px)}.tiles svg{margin:6px 0 4px;height:34px}
     .tiles .top{display:flex;justify-content:space-between;gap:4px;height:26px}.tiles .top svg{flex:none;width:auto;height:auto;margin:0}.needle{fill:var(--primary-text-color)}.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}.dials button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;line-height:1.35;white-space:nowrap;color:var(--secondary-text-color)}.dials b{font-weight:500;color:var(--primary-text-color)}.dials svg{flex:none;width:auto;height:auto;margin:0}
@@ -278,9 +281,10 @@
       return ms;
     }
     clockText(hour) { return this.timeText(hour, 0); }
-    timeText(hour, minute) {
+    hourOnly(hour) { return this.timeText(hour, 0, {}); }
+    timeText(hour, minute, minutes = { minute: "2-digit" }) {
       const l = this._hass.locale || {}, h12 = { 12: true, 24: false }[l.time_format];
-      return new Intl.DateTimeFormat(l.time_format === "system" ? undefined : l.language, { hour: "numeric", minute: "2-digit", timeZone: "UTC", ...(h12 === undefined ? {} : { hour12: h12 }) }).format(Date.UTC(2026, 0, 1, hour % 24, minute));
+      return new Intl.DateTimeFormat(l.time_format === "system" ? undefined : l.language, { hour: "numeric", ...minutes, timeZone: "UTC", ...(h12 === undefined ? {} : { hour12: h12 }) }).format(Date.UTC(2026, 0, 1, hour % 24, minute));
     }
     dateText(ms) {
       const p = this.local(ms), l = this._hass.locale || {}, two = (n) => String(n).padStart(2, "0");
@@ -987,6 +991,7 @@
 
   class BaseLoad extends Learned {
     static key = "base";
+    static schema() { return [{ name: "nights", help: "nightsHow", default: 7, selector: { number: { min: 2, max: 14, step: 1, mode: "box" } } }]; }
     getGridOptions() { return { columns: 6, min_columns: 6 }; }
     /** What a kilowatt-hour costs around the clock. A fixed price is today's price, others are averages of what has been paid. */
     average(data) {
@@ -1002,6 +1007,42 @@
       const ran = this.ran(), same = ran === this._ran;
       this._ran = ran;
       return !same;
+    }
+    /** The latest nights measured in full, from midnight to six: the hours, the lowest power and the energy. */
+    nights(data) {
+      const count = Math.min(14, Math.max(2, Math.round(Number(this._config.nights)) || 7)), list = [];
+      for (let day = -14; day <= 0; day++) {
+        // Counted back from the next midnight, as a clock change makes the night an hour longer or shorter
+        const from = this.midnight(day), to = this.midnight(day + 1) - 64800000;
+        const rows = (id, key) => (data[id] || []).filter((r) => r.start >= from && r.start < to && Number.isFinite(r[key]));
+        const hours = rows(this.e.power_import, "mean"), energy = rows(this.e.energy_import, "change");
+        if (hours.length < Math.round((to - from) / 3600000)) continue;
+        const sum = energy.length < hours.length ? hours.reduce((all, r) => all + r.mean / 1000, 0) : energy.reduce((all, r) => all + Math.max(0, r.change), 0);
+        const [low, ...rest] = [...hours].sort((a, b) => a.mean - b.mean);
+        list.push({ day, from, low, high: rest.at(-1) || low, w: low.mean, kwh: Math.max(0, sum) });
+      }
+      return list.slice(-count);
+    }
+    /** The energy of each night as a bar, the nights with the most and the least, and the ends of last night. */
+    bars(list) {
+      const mark = (up) => `<svg class="arrow" viewBox="0 0 10 8" aria-hidden="true"><path d="${up ? "M5 0l5 8H0z" : "M5 8L0 0h10z"}"/></svg>`;
+      const kwh = (v) => `${this.fmt(v, v < 100 ? 1 : 0)}\u00A0kWh`, name = (n, weekday) => new Intl.DateTimeFormat(this._hass.locale?.language, { weekday, timeZone: this.zone() }).format(n.from);
+      const row = (up, text, value) => `${mark(up)}<span>${text}</span><strong>${value}</strong>`;
+      let html = "";
+      if (list.length > 1) {
+        const most = list.reduce((a, b) => (b.kwh > a.kwh ? b : a)), least = list.reduce((a, b) => (b.kwh < a.kwh ? b : a)), differ = kwh(most.kwh) !== kwh(least.kwh);
+        // Long names of days and many bars do not fit side by side on a narrow card
+        const short = list.length < 10 && list.every((n) => name(n, "short").length < 3);
+        const bar = (n) => {
+          const height = (n.kwh / Math.max(0.001, most.kwh)) * 96, text = kwh(n.kwh), low = height < text.length * 6.2 + 6, label = `<b>${text}</b>`;
+          return `<div title="${esc(this.dateText(n.from))}: ${text}">${differ && (n === most || n === least) ? mark(n === most) : ""}${low ? label : ""}<u${low ? ' class="low"' : ""} style="height:${height}px">${low ? "" : label}</u><span>${esc(name(n, short ? "short" : "narrow"))}</span></div>`;
+        };
+        const day = (n) => ({ a: `${esc(name(n, "short"))} ${esc(this.dateText(n.from))}` });
+        html = `<div class="nights${list.length < 10 ? "" : " many"}">${list.map(bar).join("")}</div>${differ ? `<div class="ends">${row(true, this.t("nightMost", day(most)), kwh(most.kwh))}${row(false, this.t("nightLeast", day(least)), kwh(least.kwh))}</div>` : ""}`;
+      }
+      const last = list.at(-1), hour = (r) => { const p = this.local(r.start), text = (h) => (p.minute ? this.timeText(h, p.minute) : this.hourOnly(h)); return { a: text(p.hour), b: text(p.hour + 1) }; };
+      if (last.day !== (this.local(Date.now()).hour < 6 ? -1 : 0)) return html;
+      return `${html}<div class="ends"><h4>${this.t("nightLast")}</h4>${row(true, this.t("nightHigh", hour(last.high)), `${this.fmt(last.high.mean, 0)}\u00A0W`)}${row(false, this.t("nightLow", hour(last.low)), `${this.fmt(last.w, 0)}\u00A0W`)}</div>`;
     }
     /** The taught appliances that ran last night, and the energy of each and of the whole home. */
     ran() {
@@ -1020,23 +1061,15 @@
       return `<div class="rest"><h4>${this.t("nightRan")}</h4><div class="idle">${list.map(icon).join("")}</div>${all}<p class="dim">${this.t("nightHow", { a: this.clockText(0), b: this.clockText(6) })}</p></div>`;
     }
     body() {
-      const data = this.stats("base", this.midnight(-13), null, "hour", [this.e.power_import, this.e.price, this.e.transfer_price].filter(Boolean), ["mean"]);
+      const data = this.stats("base", this.midnight(-14), null, "hour", [this.e.power_import, this.e.energy_import, this.e.price, this.e.transfer_price].filter(Boolean), ["change", "mean"]);
       if (!data) return this.waiting(data);
-      const nights = new Map();
-      for (const r of data[this.e.power_import] || []) {
-        const p = this.local(r.start);
-        if (p.hour >= 6 || r.mean === null) continue;
-        const key = `${p.year}-${p.month}-${p.day}`, n = nights.get(key) || { t: r.start, all: [] };
-        n.all.push(r.mean);
-        nights.set(key, n);
-      }
-      const list = [...nights.values()].filter((n) => n.all.length >= 4).map((n) => ({ t: n.t, w: Math.min(...n.all) }));
+      const list = this.nights(data);
       if (!list.length) return `<p class="dim">${this.t("baseWait")}</p>${this.ran()}`;
       const sorted = list.map((n) => n.w).sort((a, b) => a - b), m = sorted.length >> 1, w = sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
       const price = this.average(data);
-      const year = w * 8.76, top = Math.max(1, ...sorted);
+      const year = w * 8.76;
       const text = price === null ? this.t("baseYear", { a: this.fmt(year, 0) }) : this.t("baseCost", { a: this.fmt(year, 0), b: this.money(year * price, 0), c: this.money(876 * price, 0) });
-      return `<button class="big" data-e="${esc(this.e.power_import)}">${this.fmt(w, 0)}<small>W</small></button><p style="margin-top:4px">${text}</p>${list.length > 1 ? `<div class="nights">${list.map((n) => `<i style="height:${(n.w / top) * 100}%" title="${esc(this.dateText(n.t))}: ${this.fmt(n.w, 0)} W"></i>`).join("")}</div>` : ""}<p class="dim">${this.t(list.length > 1 ? "baseNote" : "baseOne", { a: list.length })}</p>${this.ran()}`;
+      return `<button class="big" data-e="${esc(this.e.power_import)}">${this.fmt(w, 0)}<small>W</small></button><p style="margin-top:4px">${text}</p>${this.bars(list)}<p class="dim">${this.t(list.length > 1 ? "baseNote" : "baseOne", { a: list.length, b: this.clockText(0), c: this.clockText(6) })}</p>${this.ran()}`;
     }
   }
 
