@@ -248,6 +248,8 @@ Jos **Vedenkeitin** näyttää käyvän vähintään kolme lyhyttä kertaa perä
 
 Listassa näkyvät riveinä laitteet, jotka ovat päällä tai tauolla, sekä 10 minuutin ajan ne, jotka juuri sammuivat. Muut lepäävät laitteet ovat kuvakkeina niiden alla. Napauta kuvaketta, niin näet laitteen tiedot ja painikkeet.
 
+Rivin alussa on vaihe, jos laite käyttää yhtä tai kahta vaihetta. Kolmivaiheisesta laitteesta vaiheita ei luetella.
+
 Rivin lopussa on kaksi energialukua. Ensimmäinen kertoo, paljonko laite on käyttänyt tällä käynnillä, tai viimeisimmällä, jos se on jo sammunut. Toinen, **kWh/vrk**, on tämän vuorokauden kulutus keskiyöstä alkaen, ja siinä on mukana myös valmiustila. Jos luku ei ole vielä tiedossa, sitä ei näytetä: päivityksen jälkeen vuorokauden luku alkaa näkyä seuraavasta keskiyöstä.
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/lista.png" alt="Laitelista, avattu laite ja kuvakkeen valinta" width="680">
