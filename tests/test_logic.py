@@ -1,8 +1,13 @@
 """The parts that need no Home Assistant."""
 
+import json
+import re
+from pathlib import Path
+
 import pytest
 
-from custom_components.sahkotaulu.appliances import icon_of
+from custom_components.sahkotaulu import appliances
+from custom_components.sahkotaulu.appliances import ICONS, icon_of
 from custom_components.sahkotaulu.guard import NeutralWatch, OverloadWatch
 from custom_components.sahkotaulu.hour import HourTracker
 from custom_components.sahkotaulu.learn import Load
@@ -137,3 +142,50 @@ def test_seed_uses_only_this_hour():
 @pytest.mark.parametrize("name", ["Tiskikone", "Astianpesukone", "Dishwasher"])
 def test_dishwasher_gets_its_icon_by_any_of_its_names(name):
     assert icon_of(Load((0.0, 0.0, 0.0), name=name)) == "mdi:dishwasher"
+
+
+@pytest.mark.parametrize(
+    ("name", "icon"),
+    [
+        ("Pizzauuni", "pizza"),
+        ("Uuni", "stove"),
+        ("Pihavalot", "post-lamp"),
+        ("Valot", "lightbulb-group"),
+        ("Kuivauskaappi", "hanger"),
+        ("Kuivausrumpu", "tumble-dryer"),
+        ("Grain dryer", "barley"),
+        ("Robottiruohonleikkuri", "robot-mower"),
+        ("Robotti-imuri", "robot-vacuum"),
+        ("Autotallin pakastin", "snowflake"),
+        ("Jääkaappipakastin", "fridge"),
+        ("Whirlpool dishwasher", "dishwasher"),
+        ("Ilmavesilämpöpumppu", "heat-pump"),
+        ("Vesipumppu", "water-pump"),
+        ("Auton lataus", "car-electric"),
+        ("Kotiakku", "home-battery"),
+        ("Kiuas", "radiator"),
+        ("Sähköpatteri", "radiator-disabled"),
+        ("Maatila", "cow"),
+    ],
+)
+def test_icon_fits_the_name(name, icon):
+    assert icon_of(Load((0.0, 0.0, 0.0), name=name)) == f"mdi:{icon}"
+
+
+def pictures():
+    """Return the icons that the card offers, with their names."""
+    source = (Path(appliances.__file__).parent / "frontend" / "sahkotaulu-cards.js").read_text(encoding="utf-8")
+    line = re.search(r"const PICTURES = (\[.*\]);", source)
+    return json.loads(line[1])
+
+
+def test_card_offers_every_automatic_icon_once():
+    icons = [f"mdi:{icon}" for icon, _, _ in pictures()]
+    assert len(icons) == len(set(icons))
+    assert set(ICONS) <= set(icons)
+
+
+def test_offered_names_bring_the_same_icon():
+    for icon, *names in pictures():
+        for name in names:
+            assert icon_of(Load((0.0, 0.0, 0.0), name=name)) in (None, f"mdi:{icon}"), name
