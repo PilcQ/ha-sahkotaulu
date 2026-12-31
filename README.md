@@ -250,7 +250,9 @@ Rivin lopussa on kaksi energialukua. Ensimmäinen kertoo, paljonko laite on käy
 
 Laitteelle tai ryhmälle voi kirjoittaa muistiinpanon, esimerkiksi mistä se koostuu: avaa laite ja paina **Lisää muistiinpano**. Teksti näkyy, kun laite on avattuna, ja enintään 500 merkkiä mahtuu. Ylläpitäjä voi muokata ja poistaa sen.
 
-Kuvake tulee laitteen nimen perusteella. Voit vaihtaa sen: avaa laite, paina **Vaihda kuvake** ja valitse listasta. **Valitse nimen perusteella** palauttaa automaattisen kuvakkeen.
+Kuvake tulee laitteen nimen perusteella. Voit vaihtaa sen: avaa laite, paina **Vaihda kuvake** ja valitse listasta. **Valitse nimen perusteella** palauttaa automaattisen kuvakkeen. Listassa on myös kysymysmerkki laitteelle, jota et vielä tunne.
+
+Maatilan laitteet voi koota yhteen: paina **Lisää**, valitse **Luo ryhmä** ja **Maatila**, ja lisää osat. Ryhmä saa lehmän kuvakkeen, ja osat voit nimetä itse.
 
 #### Kuinka pieniä laitteita ehdotetaan
 
