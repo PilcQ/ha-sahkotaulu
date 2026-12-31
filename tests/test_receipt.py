@@ -55,13 +55,14 @@ def test_steps_and_appliances_with_changing_price():
         }
     )
     result = summarize(store, days(start, 7), NOW, "main", "price", "move", ["sauna", "idle"])
-    assert result["steps"][0] == {"kwh": 48, "cost": pytest.approx(4.8), "priced": 48, "move": 0, "moved": 0}
+    assert result["steps"][0] == {"kwh": 48, "cost": pytest.approx(4.8), "priced": 48, "move": 0, "moved": 0, "tax": 0}
     assert result["steps"][1] == {
         "kwh": 48,
         "cost": pytest.approx(9.6),
         "priced": 48,
         "move": pytest.approx(2.4),
         "moved": 48,
+        "tax": 0,
     }
     assert result["steps"][2:] == [None] * 5
     assert result["items"]["sauna"]["kwh"] == 3
@@ -106,3 +107,14 @@ async def test_command_without_a_database(hass, hass_ws_client):
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "sahkotaulu/receipt", "main": "sensor.bought", "edges": [1, 2]})
     assert (await client.receive_json())["error"]["code"] == "not_found"
+
+
+def test_the_tax_of_each_hour():
+    """A new tax counts from its first hour."""
+    start = NOW.replace(day=1, hour=0, minute=0)
+    store = Store(
+        {"main": rows(start, 48, change=1.0), "price": rows(start, 48, mean=0.2), "move": rows(start, 48, mean=0.05)}
+    )
+    taxes = [(0.0, 0.02), ((start + DAY).timestamp(), 0.03)]
+    result = summarize(store, [start, start + 2 * DAY], NOW, "main", "price", "move", [], taxes)
+    assert result["steps"][0]["tax"] == pytest.approx(24 * 0.02 + 24 * 0.03)

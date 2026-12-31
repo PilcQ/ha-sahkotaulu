@@ -158,7 +158,9 @@ Kuitti näyttää **päivän, viikon, kuukauden tai vuoden** sähkön laitteitta
 - **Kuukausimaksut:** kuukauden ja vuoden summassa ovat mukana sähkön ja siirron kuukausimaksut. Silloin summaa voi verrata laskuun. Kuluvasta kuukaudesta lasketaan koko kuukauden maksu.
 - **Mistä alkaen:** kuitti laskee Home Assistantin tilastoista, jotka alkavat integraation asennuksesta. Jos jakso jää vajaaksi, kuitti kertoo, mistä päivästä alkaen on laskettu.
 - **Opetetut laitteet:** laite on mukana siitä päivästä, jona se opetettiin. Sitä ennen sen sähkö on kohdassa *Muu kulutus*.
-- **Hinnan muutokset:** jokainen tunti lasketaan sillä hinnalla, joka oli silloin voimassa. Kuukausimaksut ja sähkövero ovat kuitissa nykyisen suuruisina myös vanhoissa jaksoissa.
+- **Hinnan muutokset:** jokainen tunti lasketaan sillä hinnalla, joka oli silloin voimassa. Myös yhtiö, kuukausimaksut ja sähkövero ovat silloisia. Jos sopimus vaihtuu kesken kuukauden, kuukausimaksu lasketaan päivien mukaan molemmista.
+- **Sopimuksen vaihtuminen:** kun muutat hintaa, yhtiötä, siirtotapaa tai pääsulaketta, asetukset kysyvät, vaihtuiko sopimus ja mistä päivästä alkaen, vai korjasitko vain tietoja. Vaihtuminen näkyy sen päivän, viikon, kuukauden ja vuoden kuitissa: piste on pylvään päällä, ja rivin napautus kertoo, mikä vaihtui. Kortin asetuksista listan saa näkymään aina avattuna.
+- **Vanhat vaihdot:** ennen tätä toimintoa tapahtuneen vaihdon voit lisätä itse kohdassa *Asetukset → Sopimusten vaihdot*. Samasta paikasta poistat väärän. Jo mitattujen tuntien kilowattituntihinnat eivät muutu.
 - **Pörssisähkö:** viikko, kuukausi ja vuosi lasketaan tunnin keskihinnalla, joten summa voi poiketa laskusta hieman.
 
 Kuitti on arvio. Laskusi perustuu aina verkkoyhtiön mittariin.

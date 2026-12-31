@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from datetime import date
 from typing import Any
 
 import probatio
@@ -17,6 +18,7 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -39,6 +41,7 @@ from .const import (
     CONF_FIXED_NEXT,
     CONF_FIXED_OTHER,
     CONF_FUSE,
+    CONF_HISTORY,
     CONF_HOUR_LIMIT,
     CONF_POWER,
     CONF_POWER_EXPORT,
@@ -81,6 +84,7 @@ from .const import (
     TRANSFER_NONE,
     TRANSFERS,
 )
+from .contracts import ELECTRICITY, SIDES, TRANSFER, UNTIL, close, compare, history, in_force, present, settle
 from .coordinator import SahkotauluConfigEntry
 from .fault_services import FAULT_SERVICES, digits, fault_number, has_voltages
 from .price import FixedPrice, price_source
@@ -257,6 +261,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
     """Price of electricity, transfer, main fuse, hourly power limit and new appliances."""
 
     _choice: dict[str, Any]
+    _new: dict[str, Any]  # options that wait for an answer about a change of the contract
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask what to change. Only the main meter has a price."""
@@ -264,7 +269,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
             return await self.async_step_limits()
         new = ["new_appliances"] if can_learn(self.config_entry) else []
         fault = ["fault_service"] if has_voltages(self.config_entry) else []
-        return self.async_show_menu(step_id="init", menu_options=["price", "transfer", "limits", *fault, *new])
+        return self.async_show_menu(step_id="init", menu_options=["price", "transfer", "contracts", "limits", *fault, *new])
 
     def _save(self, *changes: dict[str, Any]) -> ConfigFlowResult:
         options = dict(self.config_entry.options)
@@ -275,7 +280,156 @@ class SahkotauluOptionsFlow(OptionsFlow):
         if company != old and (old or company in FAULT_SERVICES):
             # A typed number may be that of another company, and calling it would waste time in a real fault
             options[CONF_FAULT_PHONE] = None
-        return self.async_create_entry(data=options)
+        self._new = options
+        if self._changed():
+            return self._ask_change()
+        return self._keep()
+
+    def _changed(self) -> list[str]:
+        """Tell which contracts are not the same as before."""
+        today, old = dt_util.now().date(), self.config_entry.options
+        return [
+            side for side in SIDES if compare(in_force(present(old, side), today), in_force(present(self._new, side), today))
+        ]
+
+    def _keep(self, histories: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Save, with the earlier contracts that the new options do not tell."""
+        old = self.config_entry.options
+        if histories is None:
+            histories = {ELECTRICITY: settle(old, self._new, dt_util.now().date())}
+        kept = {side: histories.get(side, history(old, side)) for side in SIDES}
+        if any(kept.values()) or CONF_HISTORY in old:
+            self._new[CONF_HISTORY] = kept
+        return self.async_create_entry(data=self._new)
+
+    def _ask_change(self, answer: dict[str, Any] | None = None, error: str | None = None) -> ConfigFlowResult:
+        schema = probatio.Schema(
+            {
+                probatio.Required("change", default="changed"): SelectSelector(
+                    SelectSelectorConfig(
+                        options=["changed", "corrected"], translation_key="change", mode=SelectSelectorMode.LIST
+                    )
+                ),
+                probatio.Required("day", default=dt_util.now().date().isoformat()): DateSelector(),
+            }
+        )
+        return self.async_show_form(
+            step_id="changed",
+            data_schema=self.add_suggested_values_to_schema(schema, answer),
+            errors={"day": error} if error else {},
+        )
+
+    async def async_step_changed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask whether the contract changed, and when. The receipt shows a change but not a correction."""
+        if user_input is None:
+            return self._ask_change()
+        if user_input["change"] == "corrected":
+            return self._keep()
+        old, day, sides = self.config_entry.options, date.fromisoformat(user_input["day"]), self._changed()
+        if day > dt_util.now().date():
+            return self._ask_change(user_input, "future_day")
+        if any(past and past[-1][UNTIL] >= day.isoformat() for past in (history(old, side) for side in sides)):
+            return self._ask_change(user_input, "early_day")
+        return self._keep({side: close(old, side, day) for side in sides})
+
+    async def async_step_contracts(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Add or remove earlier contracts."""
+        forget = ["forget_change"] if any(history(self.config_entry.options, side) for side in SIDES) else []
+        return self.async_show_menu(step_id="contracts", menu_options=["past_price", "past_transfer", *forget])
+
+    def _past(
+        self, side: str, step: str, fields: dict[Any, Any], user_input: dict[str, Any] | None, term: dict[str, Any]
+    ) -> ConfigFlowResult:
+        """Ask an earlier contract, and the day when the next one began."""
+        errors: dict[str, str] = {}
+        old = self.config_entry.options
+        if user_input is not None:
+            day = user_input["day"]
+            if day > dt_util.now().date().isoformat():
+                errors["day"] = "future_day"
+            elif any(past[UNTIL] == day for past in history(old, side)):
+                errors["day"] = "same_day"
+            else:
+                past = sorted([*history(old, side), {**term, UNTIL: day}], key=lambda one: one[UNTIL])
+                self._new = dict(old)
+                return self._keep({side: past})
+        schema = probatio.Schema({probatio.Required("day"): DateSelector(), **fields})
+        return self.async_show_form(
+            step_id=step, data_schema=self.add_suggested_values_to_schema(schema, user_input), errors=errors
+        )
+
+    async def async_step_past_price(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask an earlier contract of electricity."""
+        given = user_input or {}
+        source = given.get(CONF_PRICE_SOURCE)
+        term = {
+            "company": _name(given.get(CONF_SELLER)),
+            "contract": source,
+            "month": given.get(CONF_SELLER_MONTH, 0),
+            **({"price": given[CONF_PRICE_FIXED]} if source == PRICE_FIXED and CONF_PRICE_FIXED in given else {}),
+        }
+        select = SelectSelector(
+            SelectSelectorConfig(
+                options=[PRICE_SPOT, PRICE_FIXED], translation_key=CONF_PRICE_SOURCE, mode=SelectSelectorMode.LIST
+            )
+        )
+        fields = {
+            probatio.Optional(CONF_SELLER): self._names(FINNISH_SELLERS),
+            probatio.Required(CONF_PRICE_SOURCE, default=PRICE_FIXED): select,
+            probatio.Optional(CONF_PRICE_FIXED): _number("c/kWh", 1000, 0.001),
+            probatio.Required(CONF_SELLER_MONTH, default=0): self._per_month(),
+        }
+        return self._past(ELECTRICITY, "past_price", fields, user_input, term)
+
+    async def async_step_past_transfer(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask an earlier contract of transfer."""
+        given = user_input or {}
+        term = {
+            "company": _name(given.get(CONF_COMPANY)),
+            "contract": given.get(CONF_TRANSFER),
+            "fuse": given.get(CONF_FUSE),
+            "month": given.get(CONF_TRANSFER_MONTH, 0),
+            "tax": given.get(CONF_TAX, 0),
+        }
+        select = SelectSelector(
+            SelectSelectorConfig(options=TRANSFERS, translation_key=CONF_TRANSFER, mode=SelectSelectorMode.LIST)
+        )
+        options = self.config_entry.options
+        tax = options.get(CONF_TAX, FINNISH_TAX if self.hass.config.country == "FI" else 0)
+        fields = {
+            probatio.Optional(CONF_COMPANY): self._names(FINNISH_COMPANIES),
+            probatio.Required(CONF_TRANSFER, default=TRANSFER_GENERAL): select,
+            probatio.Required(CONF_FUSE, default=options.get(CONF_FUSE, DEFAULT_FUSE)): _number("A", 250, 1, 6),
+            probatio.Required(CONF_TRANSFER_MONTH, default=0): self._per_month(),
+            probatio.Required(CONF_TAX, default=tax): _number("c/kWh", 100, 0.001),
+        }
+        return self._past(TRANSFER, "past_transfer", fields, user_input, term)
+
+    async def async_step_forget_change(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Remove changes that were saved by mistake."""
+        old, finnish = self.config_entry.options, self.hass.config.language == "fi"
+        if user_input is not None:
+            self._new = dict(old)
+            gone = user_input["changes"]
+            return self._keep(
+                {side: [past for past in history(old, side) if f"{side} {past[UNTIL]}" not in gone] for side in SIDES}
+            )
+        names = {ELECTRICITY: "Sähkö" if finnish else "Electricity", TRANSFER: "Siirto" if finnish else "Transfer"}
+
+        def label(side: str, past: dict[str, Any]) -> str:
+            day = date.fromisoformat(past[UNTIL])
+            text = f"{day.day}.{day.month}.{day.year}" if finnish else day.isoformat()
+            return ", ".join(filter(None, (f"{text} {names[side]}", past.get("company"))))
+
+        choices = [
+            SelectOptionDict(value=f"{side} {past[UNTIL]}", label=label(side, past))
+            for side in SIDES
+            for past in history(old, side)
+        ]
+        select = SelectSelector(SelectSelectorConfig(options=choices, multiple=True, mode=SelectSelectorMode.LIST))
+        return self.async_show_form(
+            step_id="forget_change", data_schema=probatio.Schema({probatio.Required("changes", default=list): select})
+        )
 
     def _form(self, step: str, fields: dict[Any, Any], suggested: dict[str, Any] | None = None) -> ConfigFlowResult:
         values = {**(suggested or {}), **self.config_entry.options}

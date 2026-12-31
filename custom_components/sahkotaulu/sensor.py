@@ -249,6 +249,7 @@ class PriceSensor(SahkotauluEntity, SensorEntity):
             "next_price": prices.coming,
             "company": prices.seller,
             "month_fee": prices.month,
+            "contract_changes": prices.changes,
         }
 
 

@@ -6,7 +6,7 @@ The card would need every hour of every appliance for this. A year of them is to
 from __future__ import annotations
 
 from bisect import bisect_right
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
@@ -15,7 +15,11 @@ import probatio
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
+
+from .const import DOMAIN
+from .contracts import for_receipt, tax_at
 
 # Rows of so many days are in memory at a time
 CHUNK = timedelta(days=31)
@@ -33,9 +37,9 @@ class Sum:
 
     def __init__(self) -> None:
         """Start from nothing."""
-        self.kwh = self.cost = self.priced = self.move = self.moved = 0.0
+        self.kwh = self.cost = self.priced = self.move = self.moved = self.tax = 0.0
 
-    def add(self, kwh: float, price: float | None, move: float | None) -> None:
+    def add(self, kwh: float, price: float | None, move: float | None, tax: float = 0.0) -> None:
         """Add the energy of an hour with the prices of that hour."""
         self.kwh += kwh
         if price is None:
@@ -45,6 +49,7 @@ class Sum:
         if move is not None:
             self.move += kwh * move
             self.moved += kwh
+            self.tax += kwh * tax
 
     def as_dict(self) -> dict[str, float]:
         """Return the sums for the card."""
@@ -66,8 +71,13 @@ def summarize(
     price: str | None,
     transfer: str | None,
     others: Iterable[str],
+    taxes: Sequence[tuple[float, float]] = (),
 ) -> dict[str, Any]:
-    """Sum the time between the edges: the bought energy of each step, and each appliance over the whole time."""
+    """Sum the time between the edges: the bought energy of each step, and each appliance over the whole time.
+
+    The electricity tax is given from each start on, oldest first.
+    """
+    tax_starts = [at for at, _ in taxes]
     start, end = edges[0], min(edges[-1], now)
     marks = [edge.timestamp() for edge in edges]
     steps: list[Sum | None] = [None] * (len(edges) - 1)
@@ -85,7 +95,8 @@ def summarize(
             if not 0 <= step < len(steps):
                 continue
             total = steps[step] = steps[step] or Sum()
-            total.add(_energy(row, hours), prices.get(at), moves.get(at))
+            known = bisect_right(tax_starts, at) - 1
+            total.add(_energy(row, hours), prices.get(at), moves.get(at), taxes[known][1] if known >= 0 else 0.0)
         for entity_id, total in items.items():
             for row in rows.get(entity_id, []):
                 total.add(_energy(row, hours), prices.get(row["start"]), moves.get(row["start"]))
@@ -140,13 +151,26 @@ async def ws_receipt(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     from homeassistant.components.recorder import get_instance  # noqa: PLC0415
     from homeassistant.components.recorder.statistics import statistics_during_period  # noqa: PLC0415
 
+    # The meter of the card knows the contracts
+    entity = er.async_get(hass).async_get(msg["main"])
+    entry = hass.config_entries.async_get_entry(entity.config_entry_id) if entity and entity.config_entry_id else None
+    options = entry.options if entry and entry.domain == DOMAIN else {}
+
     def read(start: datetime, end: datetime, ids: set[str], period: str) -> Rows:
         return statistics_during_period(hass, start, end, ids, period, UNITS, TYPES)
 
     result = await get_instance(hass).async_add_executor_job(
-        summarize, read, edges, dt_util.utcnow(), msg["main"], msg.get("price"), msg.get("transfer"), msg["others"]
+        summarize,
+        read,
+        edges,
+        dt_util.utcnow(),
+        msg["main"],
+        msg.get("price"),
+        msg.get("transfer"),
+        msg["others"],
+        tax_at(options),
     )
-    connection.send_result(msg["id"], result)
+    connection.send_result(msg["id"], {**result, **for_receipt(options, edges[0].timestamp(), edges[-1].timestamp())})
 
 
 @callback

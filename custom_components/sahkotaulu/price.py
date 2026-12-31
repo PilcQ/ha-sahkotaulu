@@ -22,6 +22,7 @@ from .const import (
     CONF_FIXED_NEXT,
     CONF_FIXED_OTHER,
     CONF_FUSE,
+    CONF_HISTORY,
     CONF_PRICE_ENTITY,
     CONF_PRICE_EXTRA,
     CONF_PRICE_FIXED,
@@ -209,6 +210,8 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         self.transfer = parse_transfer(entry.options)
         self.seller: str = entry.options.get(CONF_SELLER, "")
         self.month = float(entry.options.get(CONF_SELLER_MONTH, 0))  # the fee of the seller
+        # The card asks for its receipt again when this changes
+        self.changes = sum(len(old) for old in (entry.options.get(CONF_HISTORY) or {}).values())
         self._reader = reader
         self._spot: bool | None = None  # the latest known choice in the reader
         interval = None if self.entity_id or self.fixed is not None else FETCH
