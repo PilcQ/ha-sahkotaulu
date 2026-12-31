@@ -45,7 +45,7 @@
       swing: "Miten teho vaihtelee?", swingD: "Vaiheet nyt, päivän teho ja viikon heilahtelu kilowatteina tai ampeereina", unit: "Yksikkö, jossa kortti avautuu", home: "Koko koti", busiest: "Kuormitetuin vaihe", isNow: "{a} nyt", week: "Viikko", mean: "keskiarvo", span: "pienin–suurin", usual: "tavallisesti", mainFuse: "pääsulake {a} A", peakAt: "{a} klo {b}", rangeOf: "{a}: pienin {b}, suurin {c}, keskiarvo {d}", noDayShort: "ei tietoa", lastHours: "Kolme viime tuntia",
       day: "Päivä", month: "Kuukausi", year: "Vuosi", before: "Edellinen", later: "Seuraava", highest: "Suurin: {a} {b}", usage: "Kulutus", soFar: "Yhteensä tähän asti", weekFee: "Kuukausimaksut, noin {b} viikossa, eivät ole mukana.", since: "Laskettu {a} alkaen.", today: "Tänään", yesterday: "Eilen", total: "Yhteensä", rest: "Muu kulutus", noDay: "Tältä päivältä ei ole vielä tietoa.", noTime: "Tältä ajalta ei ole tietoa.",
       fromWhat: "Mistä summa tulee", prices: "Hinnan asetukset", change: "Muuta asetuksia", toPrices: "Muuta hintoja ja maksuja", toPage: "Avaa Sähkötaulun asetussivun", noTransfer: "Siirtohintaa ei ole annettu", oFrom: "Hinta haetaan", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, pörssihinta", o_cozify_fixed: "Cozify HAN, kiinteä hinta", o_fixed: "Kiinteä hinta", o_sensor: "Hintasensori", o_spot_cozify: "Pörssihinta, Cozify HAN", o_spot_porssisahko: "Pörssihinta, porssisahko.net", o_spot_spot_hinta: "Pörssihinta, spot-hinta.fi", oBackup: "{a} (varalla)", sMargin: "Marginaali", k_general: "Yleissiirto", k_night: "Yösiirto", k_season: "Kausisiirto", sSeller: "Sähköyhtiö", sWho: "Siirtoyhtiö", sMonth: "Siirron perusmaksu", perMonth: "{a}/kk", priceNow: "Hinta nyt {a}", sElec: "Sähkö", sMove: "Siirto", sTax: "Sähkö\u00ADvero", monthFees: "Kuukausimaksut", monthFee: "Noin {b} päivässä. Ei ole mukana päivän summassa, koska maksu on sama, vaikka sähköä ei kuluisi.", sFee: "Sähkön kuukausimaksu", sNext: "Uusi hinta {a} alkaen", moveShort: "Siirto on mukana siitä alkaen, kun se lisättiin asetuksiin.", partPrice: "Osalta päivää puuttuu hinta, joten summa on todellista pienempi.", ownPower: "Laitteet käyttivät myös omaa tuotantoa, joten niille ei lasketa hintaa.", noPrice: "Hintaa ei ole. Valitse integraation asetuksista, mistä sähkön hinta haetaan.",
-      baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön pienin tuntiteho, {a} yötä. Luku on niiden mediaani.", baseOne: "Viime yön pienin tuntiteho. Luku tarkentuu, kun öitä kertyy.", nightRan: "Viime yönä kävi", nightNone: "Viime yönä ei käynyt opetettuja laitteita.", nightHow: "Kello {a}–{b}. Laitteet käyvät vain välillä, joten yllä oleva luku ei ole niiden summa.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
+      baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön pienin tuntiteho, {a} yötä. Luku on niiden mediaani.", baseOne: "Viime yön pienin tuntiteho. Luku tarkentuu, kun öitä kertyy.", nightRan: "Viime yönä kävi", nightNone: "Viime yönä ei käynyt opetettuja laitteita.", nightHow: "Kello {a}–{b}. Laitteiden kilowattitunnit voivat olla arvioita.", nightAll: "Koti otti yön aikana verkosta yhteensä {a}.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
       loading: "Haetaan historiaa…", failed: "Historiaa ei saatu haettua.",
       sauna: "Kiuas", car: "Auton lataus", water: "Lämminvesivaraaja", oven: "Uuni",
     },
@@ -93,7 +93,7 @@
       swing: "How does the power vary?", swingD: "Phases now, the day's power and the swings of the week in kilowatts or amperes", unit: "Unit when the card opens", home: "Whole home", busiest: "Busiest phase", isNow: "{a} now", week: "Week", mean: "average", span: "lowest to highest", usual: "usually", mainFuse: "main fuse {a} A", peakAt: "{a} at {b}", rangeOf: "{a}: lowest {b}, highest {c}, average {d}", noDayShort: "no data", lastHours: "Last three hours",
       day: "Day", month: "Month", year: "Year", before: "Previous", later: "Next", highest: "Highest: {a} {b}", usage: "Use", soFar: "Total so far", weekFee: "Monthly fees, about {b} a week, are not included.", since: "Counted since {a}.", today: "Today", yesterday: "Yesterday", total: "Total", rest: "Other use", noDay: "There is no data for this day yet.", noTime: "There is no data for this time.",
       fromWhat: "Where the sum comes from", prices: "Price settings", change: "Change settings", toPrices: "Change prices and fees", toPage: "Opens the Sähkötaulu settings page", noTransfer: "No transfer price given", oFrom: "Price comes from", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, spot price", o_cozify_fixed: "Cozify HAN, fixed price", o_fixed: "Fixed price", o_sensor: "Price sensor", o_spot_cozify: "Spot price, Cozify HAN", o_spot_porssisahko: "Spot price, porssisahko.net", o_spot_spot_hinta: "Spot price, spot-hinta.fi", oBackup: "{a} (backup)", sMargin: "Margin", k_general: "General transfer", k_night: "Night transfer", k_season: "Seasonal transfer", sSeller: "Electricity company", sWho: "Network company", sMonth: "Monthly transfer fee", perMonth: "{a}/month", priceNow: "Price now {a}", sElec: "Electricity", sMove: "Transfer", sTax: "Electricity tax", monthFees: "Monthly fees", monthFee: "About {b} a day. Not included in the total of the day, because it is the same even if you use no electricity.", sFee: "Monthly electricity fee", sNext: "New price from {a}", moveShort: "The transfer is included from the time it was added to the settings.", partPrice: "The price is missing for part of the day, so the real sum is higher.", ownPower: "Appliances also used your own production, so no cost is shown for them.", noPrice: "There is no price. Choose in the integration's settings where the price comes from.",
-      baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the lowest hourly power of a night, {a} nights. The figure is their median.", baseOne: "The lowest hourly power of last night. The figure gets better as nights add up.", nightRan: "Ran last night", nightNone: "No taught appliance ran last night.", nightHow: "From {a} to {b}. Appliances run only at times, so the figure above is not their sum.", baseWait: "At least one measured night is needed.",
+      baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the lowest hourly power of a night, {a} nights. The figure is their median.", baseOne: "The lowest hourly power of last night. The figure gets better as nights add up.", nightRan: "Ran last night", nightNone: "No taught appliance ran last night.", nightHow: "From {a} to {b}. The kilowatt-hours of appliances may be estimates.", nightAll: "The home took {a} from the grid during the night.", baseWait: "At least one measured night is needed.",
       loading: "Loading history…", failed: "Could not load the history.",
       sauna: "Sauna heater", car: "Car charging", water: "Water heater", oven: "Oven",
     },
@@ -976,6 +976,8 @@
       if (x.since) all.push([x.since * 1000, Date.now()]);
       return all.map(([a, b]) => [Math.max(a, from), Math.min(b, to)]).filter(([a, b]) => b > a);
     }
+    /** Energy with its unit, on one line. */
+    kwh(v) { return `${this.fmt(v, v < 10 ? 2 : 1)}\u00A0kWh`; }
     /** The clock times of runs, for example 7.05–7.40, 9.10–9.30. */
     times(spans) {
       const at = (ms) => { const p = this.local(ms); return this.timeText(p.hour, p.minute); };
@@ -1001,14 +1003,21 @@
       this._ran = ran;
       return !same;
     }
-    /** The taught appliances that ran last night. */
+    /** The taught appliances that ran last night, and the energy of each and of the whole home. */
     ran() {
       if (!this._data?.appliances.length) return "";
       const from = this.midnight(this.local(Date.now()).hour < 6 ? -1 : 0), to = from + 21600000;
       const list = this._data.appliances.map((a) => ({ a, spans: this.spans(a, from, to) })).filter((x) => x.spans.length).sort((x, y) => x.spans[0][0] - y.spans[0][0]);
-      if (!list.length) return `<div class="rest"><p class="dim">${this.t("nightNone")}</p></div>`;
-      const icon = ({ a, spans }) => `<button data-e="${esc(a.power || "")}" title="${esc(this.times(spans))}"><ha-state-icon data-i="${esc(a.power || "")}" data-icon="${esc(a.icon || "")}"></ha-state-icon><span>${esc(hyphenate(a.name))}<br><span class="dim">${this.span(spans.reduce((sum, [x, y]) => sum + y - x, 0) / 1000)}</span></span></button>`;
-      return `<div class="rest"><h4>${this.t("nightRan")}</h4><div class="idle">${list.map(icon).join("")}</div><p class="dim">${this.t("nightHow", { a: this.clockText(0), b: this.clockText(6) })}</p></div>`;
+      const main = this.e.energy_import || this.e.power_import, groups = list.filter(({ a }) => a.parts.length && a.energy).map(({ a }) => a.energy);
+      const data = this.stats("night", from, to, "5minute", [main, ...groups].filter(Boolean), ["change", "mean"]);
+      const sum = (id) => (data?.[id]?.length ? data[id].reduce((all, r) => all + (id === this.e.power_import ? r.mean / 12000 : Math.max(0, r.change || 0)), 0) : null);
+      const whole = sum(main), all = whole === null ? "" : `<p>${this.t("nightAll", { a: this.kwh(whole) })}</p>`;
+      if (!list.length) return `<div class="rest">${all}<p class="dim">${this.t("nightNone")}</p></div>`;
+      // The parts of a group have no usual power, so its energy comes from its own sensor
+      const used = ({ a, spans }) => (a.parts.length ? sum(a.energy) : (a.total * spans.reduce((ms, [x, y]) => ms + y - x, 0)) / 3.6e9);
+      const energy = (x) => { const v = used(x); return v === null ? "" : `<br>${this.kwh(v)}`; };
+      const icon = ({ a, spans }) => `<button data-e="${esc(a.power || "")}" title="${esc(this.times(spans))}"><ha-state-icon data-i="${esc(a.power || "")}" data-icon="${esc(a.icon || "")}"></ha-state-icon><span>${esc(hyphenate(a.name))}<br><span class="dim">${this.span(spans.reduce((sum, [x, y]) => sum + y - x, 0) / 1000)}${energy({ a, spans })}</span></span></button>`;
+      return `<div class="rest"><h4>${this.t("nightRan")}</h4><div class="idle">${list.map(icon).join("")}</div>${all}<p class="dim">${this.t("nightHow", { a: this.clockText(0), b: this.clockText(6) })}</p></div>`;
     }
     body() {
       const data = this.stats("base", this.midnight(-13), null, "hour", [this.e.power_import, this.e.price, this.e.transfer_price].filter(Boolean), ["mean"]);
@@ -1442,8 +1451,7 @@
     }
     /** What the run that goes on, or the latest one, has used, and the whole day since midnight. */
     energy(a) {
-      const text = (v) => `${this.fmt(v, v < 10 ? 2 : 1)}\u00A0kWh`;
-      return `${a.used == null ? "" : `, ${text(a.used)}`}${a.today == null ? "" : `, ${text(a.today)}/${this.t("perDay")}`}`;
+      return `${a.used == null ? "" : `, ${this.kwh(a.used)}`}${a.today == null ? "" : `, ${this.kwh(a.today)}/${this.t("perDay")}`}`;
     }
     item(a, admin) {
       const open = this._open === a.id, on = a.since || a.paused, state = a.paused ? this.t("pausing") : a.since ? this.t("running") : this.t("stopped", { a: this.span((Date.now() - this.ended(a)) / 1000) });
