@@ -48,9 +48,9 @@
       baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön kulutus kello {b}–{c}, {a} yötä. Iso luku on öiden matalimpien tuntitehojen mediaani.", nights: "Öiden määrä", nightsHow: "Montako yötä palkkeina näytetään, 2–14.", nightMost: "Eniten {a}", nightLeast: "Vähiten {a}", nightLast: "Viime yönä", nightHigh: "Korkein klo {a}–{b}", nightLow: "Matalin klo {a}–{b}", baseOne: "Viime yön pienin tuntiteho. Luku tarkentuu, kun öitä kertyy.", nightRan: "Viime yönä kävi", nightNone: "Viime yönä ei käynyt opetettuja laitteita.", nightHow: "Kello {a}–{b}. Laitteiden kilowattitunnit voivat olla arvioita.", nightAll: "Koti otti yön aikana verkosta yhteensä {a}.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
       cold: "Paljonko pakkanen vie?", weather: "Sää ja sähkö",
       coldD: "Jokainen päivä pisteenä: paljonko kylmempi aste lisää kulutusta ja oliko eilinen tavallinen", weatherD: "Ulkolämpötila ja päivien kulutus allekkain, ja mikä osa meni kylmyyteen",
-      temperature: "Ulkolämpötilan sensori", temperatureHow: "Sensori, jolla on tilastot. Sääpalvelun sää-entiteetti ei käy.", older: "Vanhempi mittari", olderHow: "Jos talon kulutusta on mitattu jo ennen Sähkötaulua, valitse sen energia tai teho. Sillä täytetään päivät, joilta Sähkötaululla ei ole tietoa.",
+      weatherFrom: "Ulkolämpötila haetaan", weatherFromHow: "Ilmatieteen laitoksen piste on kotia lähin, ja se löytyy Home Assistantin sijainnista. Päivän tieto tulee vasta päivän päätyttyä.", w_own: "Omasta sensorista", w_fmi: "Ilmatieteen laitoksen lähimmältä mittauspisteeltä", temperature: "Oma ulkolämpötilan sensori", temperatureHow: "Tarvitaan vain, kun lämpötila haetaan omasta sensorista. Sensorilla pitää olla tilastot, joten sää-entiteetti ei käy.", older: "Vanhempi mittari", olderHow: "Jos talon kulutusta on mitattu jo ennen Sähkötaulua, valitse sen energia tai teho. Sillä täytetään päivät, joilta Sähkötaululla ei ole tietoa.",
       leave: "Jätä pois vertailusta", leaveHow: "Laitteet, joiden käyttö ei riipu säästä, esimerkiksi kiuas. Niiden energia vähennetään päivän kulutuksesta.", compare: "Vertailun päivät", compareHow: "Monelta viime päivältä talon tavallinen kulutus lasketaan, 30–730.", bars: "Päivien määrä", barsHow: "Montako päivää palkkeina näytetään, 7–31.",
-      coldPick: "Valitse ulkolämpötilan sensori kortin asetuksista.", coldNone: "Yhdeltäkään kokonaiselta päivältä ei ole vielä sekä kulutusta että lämpötilaa.", coldWait: "Vertailuun tarvitaan vähintään {a} päivää ja {b} asteen ero kylmien ja lämpimien päivien välille. Nyt päiviä on {c}.", coldFlat: "Ulkolämpötila ei näytä juuri vaikuttavan kulutukseen.",
+      coldPick: "Valitse kortin asetuksista, mistä ulkolämpötila haetaan: omasta sensorista vai Ilmatieteen laitoksen lähimmältä mittauspisteeltä.", fmiFailed: "Ilmatieteen laitokselta ei saatu lämpötiloja. Kortti yrittää hetken päästä uudelleen.", fmiFar: "Ilmatieteen laitoksen lähin mittauspiste on yli 100 km päässä. Valitse kortin asetuksista oma sensori.", fmiFrom: "Lämpötila: Ilmatieteen laitos, {a}, {b} km kotoa.", coldNone: "Yhdeltäkään kokonaiselta päivältä ei ole vielä sekä kulutusta että lämpötilaa.", coldWait: "Vertailuun tarvitaan vähintään {a} päivää ja {b} asteen ero kylmien ja lämpimien päivien välille. Nyt päiviä on {c}.", coldFlat: "Ulkolämpötila ei näytä juuri vaikuttavan kulutukseen.",
       coldEach: "Jokainen kylmempi aste lisää päivän kulutusta noin näin paljon.", coldCost: "Jokainen kylmempi aste lisää päivän kulutusta noin näin paljon, eli {a}.", perDayAxis: "kWh päivässä", outAxis: "Ulkona, päivän keskilämpö", outside: "Ulkona", power24: "Sähkö, kWh päivässä",
       yLess: "Eilen {a} % tavallista vähemmän", yMore: "Eilen {a} % tavallista enemmän", ySame: "Eilen kului tavalliseen tapaan", yHow: "Tässä säässä tavallinen on noin {a} kWh, eilen kului {b} kWh.",
       coldNote: "Piste on yksi päivä, {n} päivää. Viiva on talosi tavallinen kulutus ja vaalea alue sen tavallinen vaihtelu.", coldLimit: "Lämmitys alkaa, kun ulkona on alle noin {a}.", coldGuess: "Lämmityksen rajaksi on oletettu {a}, kunnes lämpimämpiä päiviä kertyy.", coldLeft: "Pois jätetty: {a}.", coldBought: "Luvuissa on vain verkosta ostettu sähkö.",
@@ -105,9 +105,9 @@
       baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the use of a night from {b} to {c}, {a} nights. The large figure is the median of their lowest hourly powers.", nights: "Number of nights", nightsHow: "How many nights are shown as bars, 2–14.", nightMost: "Most {a}", nightLeast: "Least {a}", nightLast: "Last night", nightHigh: "Highest {a}–{b}", nightLow: "Lowest {a}–{b}", baseOne: "The lowest hourly power of last night. The figure gets better as nights add up.", nightRan: "Ran last night", nightNone: "No taught appliance ran last night.", nightHow: "From {a} to {b}. The kilowatt-hours of appliances may be estimates.", nightAll: "The home took {a} from the grid during the night.", baseWait: "At least one measured night is needed.",
       cold: "What does the cold take?", weather: "Weather and power",
       coldD: "Each day as a dot: how much a colder degree adds to the use, and whether yesterday was usual", weatherD: "Outdoor temperature above the use of each day, and the part that went to the cold",
-      temperature: "Outdoor temperature sensor", temperatureHow: "A sensor with statistics. A weather entity does not work.", older: "Older meter", olderHow: "If the use of the home was measured before Sähkötaulu, choose its energy or power. It fills the days that Sähkötaulu has no data for.",
+      weatherFrom: "Outdoor temperature comes from", weatherFromHow: "The station of the Finnish Meteorological Institute is the one nearest to the location in Home Assistant. A day is known only after it has ended.", w_own: "My own sensor", w_fmi: "The nearest station of the Finnish Meteorological Institute", temperature: "My outdoor temperature sensor", temperatureHow: "Needed only when the temperature comes from your own sensor. The sensor needs statistics, so a weather entity does not work.", older: "Older meter", olderHow: "If the use of the home was measured before Sähkötaulu, choose its energy or power. It fills the days that Sähkötaulu has no data for.",
       leave: "Leave out of the comparison", leaveHow: "Appliances whose use does not depend on the weather, such as a sauna heater. Their energy is taken off the use of the day.", compare: "Days to compare", compareHow: "From how many of the latest days the usual use of the home is worked out, 30–730.", bars: "Number of days", barsHow: "How many days are shown as bars, 7–31.",
-      coldPick: "Choose the outdoor temperature sensor in the card settings.", coldNone: "No full day has both the use and the temperature yet.", coldWait: "The comparison needs at least {a} days and a difference of {b} degrees between cold and warm days. There are {c} days now.", coldFlat: "The outdoor temperature does not seem to affect the use much.",
+      coldPick: "Choose in the card settings where the outdoor temperature comes from: your own sensor or the nearest station of the Finnish Meteorological Institute.", fmiFailed: "The Finnish Meteorological Institute gave no temperatures. The card tries again in a moment.", fmiFar: "The nearest station of the Finnish Meteorological Institute is over 100 km away. Choose your own sensor in the card settings.", fmiFrom: "Temperature: Finnish Meteorological Institute, {a}, {b} km from home.", coldNone: "No full day has both the use and the temperature yet.", coldWait: "The comparison needs at least {a} days and a difference of {b} degrees between cold and warm days. There are {c} days now.", coldFlat: "The outdoor temperature does not seem to affect the use much.",
       coldEach: "Each colder degree adds about this much to the use of a day.", coldCost: "Each colder degree adds about this much to the use of a day, or {a}.", perDayAxis: "kWh a day", outAxis: "Outside, average of the day", outside: "Outside", power24: "Electricity, kWh a day",
       yLess: "Yesterday {a}% less than usual", yMore: "Yesterday {a}% more than usual", ySame: "Yesterday's use was usual", yHow: "In this weather about {a} kWh is usual. Yesterday took {b} kWh.",
       coldNote: "Each dot is a day, {n} days. The line is the usual use of your home and the pale area its usual variation.", coldLimit: "Heating starts when it is below about {a} outside.", coldGuess: "The heating limit is assumed to be {a} until there are warmer days.", coldLeft: "Left out: {a}.", coldBought: "The figures have only the electricity bought from the grid.",
@@ -1813,9 +1813,10 @@
   /** The use of whole days against the outdoor temperature. A house answers to the cold slowly, so hours would not tell. */
   class Weather extends Base {
     static LEAST = 10;
-    static schema() {
+    static schema(t) {
       return [
-        { name: "temperature", help: "temperatureHow", required: true, selector: { entity: { filter: { domain: "sensor", device_class: "temperature" } } } },
+        { name: "weatherFrom", help: "weatherFromHow", selector: { select: { mode: "dropdown", options: ["own", "fmi"].map((value) => ({ value, label: t(`w_${value}`) })) } } },
+        { name: "temperature", help: "temperatureHow", selector: { entity: { filter: { domain: "sensor", device_class: "temperature" } } } },
         { name: "older", help: "olderHow", selector: { statistic: {} } },
         { name: "leave", help: "leaveHow", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "energy" } } } },
         { name: "compare", help: "compareHow", default: 365, selector: { number: { min: 30, max: 730, step: 1, mode: "box" } } },
@@ -1825,8 +1826,10 @@
     static getStubConfig(hass) {
       const found = Object.values(hass.states).find((s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "temperature" && s.attributes.state_class && Number.isFinite(Number(s.state))
         && /ulko(na|l|i|$|[ _])|piha|outdoor|outside/i.test(`${s.entity_id} ${s.attributes.friendly_name}`) && !/maa|vesi|vede|soil|water|akku|batter/i.test(`${s.entity_id} ${s.attributes.friendly_name}`));
-      return { ...super.getStubConfig(hass), ...(found ? { temperature: found.entity_id } : {}) };
+      return { ...super.getStubConfig(hass), ...(found ? { weatherFrom: "own", temperature: found.entity_id } : hass.config?.country === "FI" ? { weatherFrom: "fmi" } : {}) };
     }
+    /** Whether the temperature comes from the nearest station of the Finnish Meteorological Institute. */
+    fmi() { return this._config.weatherFrom === "fmi"; }
     connectedCallback() {
       this._ro ??= new ResizeObserver(([r]) => {
         const w = Math.round(r.contentRect.width);
@@ -1845,7 +1848,7 @@
     deg(value) { return `${new Intl.NumberFormat(this.tag(), { maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(Math.round(value) || 0)}°`; }
     kwh(value) { return this.fmt(value, value < 10 ? 1 : 0); }
     /** The whole days with both the use and the temperature, the oldest first. */
-    days(data) {
+    days(data, temperatures) {
       const today = this.midnight(0), main = this.e.energy_import || this.e.power_import, older = this._config.older, all = new Map();
       const used = (r) => (Number.isFinite(r.change) ? r.change : Number.isFinite(r.mean) ? (r.mean * 24) / 1000 : 0);
       // The first day of a meter is seldom whole
@@ -1855,7 +1858,7 @@
       const off = new Map();
       for (const id of this.left()) for (const r of data[id] || []) off.set(r.start, (off.get(r.start) || 0) + Math.max(0, r.change || 0));
       const prices = new Map((data[this.e.price] || []).map((r) => [r.start, r.mean]));
-      return (data[this._config.temperature] || []).filter((r) => r.start < today && Number.isFinite(r.mean) && all.has(r.start)).map((r) => {
+      return temperatures.filter((r) => r.start < today && Number.isFinite(r.mean) && all.has(r.start)).map((r) => {
         const whole = all.get(r.start);
         return { at: r.start, t: r.mean, whole, kwh: Math.max(0, whole - (off.get(r.start) || 0)), price: prices.get(r.start) ?? null };
       }).sort((a, b) => a.at - b.at);
@@ -1893,7 +1896,7 @@
     cold(m, d) { return Math.min(d.kwh, m.slope * Math.max(0, m.limit - d.t)); }
     notes(m) {
       const left = this.left(), sold = this._hass.states[this.e.energy_export];
-      return [m.limit === undefined ? "" : this.t(m.guess ? "coldGuess" : "coldLimit", { a: this.deg(m.limit) }), left.length ? this.t("coldLeft", { a: esc(left.map((id) => this.nameOf(id)).join(", ")) }) : "", sold && Number(sold.state) > 0 ? this.t("coldBought") : ""].filter(Boolean).join(" ");
+      return [this._station ? this.t("fmiFrom", { a: esc(this._station.station), b: this.fmt(this._station.distance, this._station.distance < 10 ? 1 : 0) }) : "", m.limit === undefined ? "" : this.t(m.guess ? "coldGuess" : "coldLimit", { a: this.deg(m.limit) }), left.length ? this.t("coldLeft", { a: esc(left.map((id) => this.nameOf(id)).join(", ")) }) : "", sold && Number(sold.state) > 0 ? this.t("coldBought") : ""].filter(Boolean).join(" ");
     }
     grid(W, left, y, values, text) { return values.map((v) => `<path d="M${left} ${y(v)}H${W}" style="stroke:var(--divider-color)"/><text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${text(v)}</text>`).join(""); }
     /** Even steps from zero up over the highest value. */
@@ -1902,12 +1905,16 @@
       return Array.from({ length: n + 1 }, (_, i) => i * step);
     }
     body() {
-      const id = this._config.temperature;
-      if (!id) return `<p>${this.t("coldPick")}</p>`;
+      const fmi = this.fmi(), id = fmi ? null : this._config.temperature, count = this.count("compare", 365, 30, 730);
+      if (!id && !fmi) return `<p>${this.t("coldPick")}</p>`;
       const ids = [id, this.e.energy_import || this.e.power_import, this._config.older, this.e.price, this.e.transfer_price, ...this.left()].filter(Boolean);
-      const data = this.stats("weather", this.midnight(-this.count("compare", 365, 30, 730)), null, "day", [...new Set(ids)], ["change", "mean"]);
+      const data = this.stats("weather", this.midnight(-count), null, "day", [...new Set(ids)], ["change", "mean"]);
+      const found = fmi ? this.ask("fmi", count, { type: "sahkotaulu/fmi", days: count }) : null;
       if (!data) return this.waiting(data);
-      const days = this.days(data);
+      if (fmi && !found) return found === null ? `<p class="dim">${this.t("fmiFailed")}</p>` : this.waiting(found);
+      if (fmi && !found.near) return `<p>${this.t("fmiFar")}</p>`;
+      this._station = found;
+      const days = this.days(data, fmi ? found.days.map(([start, t]) => ({ start, mean: this.c(t) })) : data[id] || []);
       if (!days.length) return `<p class="dim">${this.t("coldNone")}</p>`;
       const month = Object.fromEntries([this.e.price, this.e.transfer_price].filter(Boolean).map((p) => [p, (data[p] || []).slice(-30)]));
       const m = this.model(days), price = this.average(month);
@@ -1977,13 +1984,13 @@
         const [key, icon, colour] = same ? ["ySame", "mdi:check", "var(--success-color,#43a047)"] : diff < 0 ? ["yLess", "mdi:arrow-down", "var(--success-color,#43a047)"] : ["yMore", "mdi:arrow-up", "var(--warn)"];
         verdict = `<div class="verdict" style="--c:${colour}"><ha-icon icon="${icon}"></ha-icon><span><b>${this.t(key, { a: part })}</b><span class="dim">${this.t("yHow", { a: this.kwh(usual), b: this.kwh(last.d.kwh) })}</span></span></div>`;
       }
-      return `<button class="big" data-e="${esc(this._config.temperature)}">${this.fmt(m.slope, 1)}<small>kWh</small></button><p style="margin-top:4px">${price === null ? this.t("coldEach") : this.t("coldCost", { a: this.money(m.slope * price) })}</p>${plot}${verdict}<p class="dim">${this.t("coldNote", { n: days.length })} ${this.notes(m)}</p>`;
+      return `<button class="big" data-e="${esc(this.fmi() ? this.e.energy_import || this.e.power_import : this._config.temperature)}">${this.fmt(m.slope, 1)}<small>kWh</small></button><p style="margin-top:4px">${price === null ? this.t("coldEach") : this.t("coldCost", { a: this.money(m.slope * price) })}</p>${plot}${verdict}<p class="dim">${this.t("coldNote", { n: days.length })} ${this.notes(m)}</p>`;
     }
   }
   class WeatherDays extends Weather {
     static key = "weather";
     static flat = true;
-    static schema() { return [...super.schema(), { name: "bars", help: "barsHow", default: 14, selector: { number: { min: 7, max: 31, step: 1, mode: "box" } } }]; }
+    static schema(t) { return [...super.schema(t), { name: "bars", help: "barsHow", default: 14, selector: { number: { min: 7, max: 31, step: 1, mode: "box" } } }]; }
     draw(days, m, price, hint, W) {
       const left = 28, first = this.midnight(-Math.min(this.count("bars", 14, 7, 31), Math.floor((W - left) / 11))), list = days.filter((d) => d.at + 43200000 > first), known = m.slope !== undefined;
       if (!list.length) return `<p class="dim">${this.t("coldNone")}</p>`;
@@ -2016,7 +2023,7 @@
       // A spot price is often higher on cold days, so each day has its own
       const cost = price === null ? null : list.reduce((a, d) => a + this.cold(m, d) * (fixed ? price : d.price ?? price), 0);
       const key = (colour, name) => `<span><i style="width:12px;height:12px;border-radius:3px;background:${colour}"></i>${this.t(name)}</span>`;
-      return `<button class="big" data-e="${esc(this._config.temperature)}">${this.fmt((cold / Math.max(0.1, all)) * 100, 0)}<small>%</small></button><p style="margin-top:4px">${this.t(cost === null ? "share" : "shareCost", { n: list.length, a: this.kwh(cold), b: cost === null ? "" : this.money(cost, cost < 10 ? 2 : 0) })}</p>${plot}<div class="key">${key("var(--buy)", "coldPart")}${key("var(--state-inactive-color,#9e9e9e)", "restPart")}</div><p class="dim">${text} ${this.notes(m)}</p>`;
+      return `<button class="big" data-e="${esc(this.fmi() ? this.e.energy_import || this.e.power_import : this._config.temperature)}">${this.fmt((cold / Math.max(0.1, all)) * 100, 0)}<small>%</small></button><p style="margin-top:4px">${this.t(cost === null ? "share" : "shareCost", { n: list.length, a: this.kwh(cold), b: cost === null ? "" : this.money(cost, cost < 10 ? 2 : 0) })}</p>${plot}<div class="key">${key("var(--buy)", "coldPart")}${key("var(--state-inactive-color,#9e9e9e)", "restPart")}</div><p class="dim">${text} ${this.notes(m)}</p>`;
     }
   }
 
