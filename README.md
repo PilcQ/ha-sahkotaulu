@@ -154,7 +154,7 @@ Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yön
 Korttien asetukset:
 
 - **Ulkolämpötila haetaan** (`weatherFrom`): omasta sensorista (`own`) tai Ilmatieteen laitoksen lähimmältä mittauspisteeltä (`fmi`). Piste valitaan Home Assistantin sijainnin mukaan, ja kortti näyttää sen nimen ja etäisyyden. Kodin sijaintia ei lähetetä. Mittauspisteen saa vain, jos se on enintään 100 km päässä.
-- **Oma ulkolämpötilan sensori** (`temperature`) tarvitaan vain, kun lämpötila haetaan omasta sensorista. Sensorilla pitää olla tilastot, joten sää-entiteetti ei käy.
+- **Oma ulkolämpötilan sensori** (`temperature`): kenttä näkyy lähteen alla, kun lämpötila haetaan omasta sensorista. Sensorilla pitää olla tilastot, joten sää-entiteetti ei käy.
 - **Vanhempi mittari** (`older`) täyttää päivät ennen Sähkötaulun asennusta, jos talon energiaa tai tehoa on mitattu jo aiemmin.
 - **Jätä pois vertailusta** (`leave`): laitteet, joiden käyttö ei riipu säästä, esimerkiksi kiuas. Niiden energia vähennetään päivän kulutuksesta.
 - **Vertailun päivät** (`compare`): monelta viime päivältä tavallinen kulutus lasketaan. Oletus on 365.
