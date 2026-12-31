@@ -103,6 +103,8 @@ Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
 | Tuleeko kallis tunti? | `custom:sahkotaulu-peak-card` |
 | Sähkökuitti | `custom:sahkotaulu-receipt-card` |
 | Mitä talo syö yöllä? | `custom:sahkotaulu-base-card` |
+| Paljonko pakkanen vie? | `custom:sahkotaulu-cold-card` |
+| Sää ja sähkö | `custom:sahkotaulu-weather-card` |
 
 Kortit käyttävät Home Assistantin teemaa ja Energia-näkymän värejä: sininen on ostettua, oranssi omaa tuotantoa ja violetti myytyä sähköä. Puhelimessa ne toimivat Home Assistantin omassa sovelluksessa, erillistä sovellusta ei ole.
 
@@ -140,6 +142,31 @@ Mitä talo syö yöllä -kortti tarvitsee vähintään yhden kokonaan mitatun y�
 Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yönä kello 0–6, ja kunkin käyntiajan ja kilowattitunnit. Alla on koko kodin verkosta ottama energia samalta ajalta. Ryhmän energia tulee sen omasta sensorista. Muilla opetetuilla laitteilla se on arvio: tavallinen teho kertaa käyntiaika.
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/yo.png" alt="Yön pohjakuorma, öiden kulutus palkkeina ja yöllä käyneet laitteet" width="150">
+
+### Kulutus ja ulkolämpötila
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/saa.png" alt="Paljonko pakkanen vie? ja Sää ja sähkö: päivien kulutus ulkolämpötilaa vasten" width="500">
+
+**Paljonko pakkanen vie** näyttää jokaisen päivän pisteenä. Mitä kylmempää on, sitä vasemmalla piste on, ja mitä enemmän sähköä kului, sitä ylempänä. Viiva on talosi tavallinen kulutus, ja iso luku kertoo, paljonko yksi kylmempi aste lisää päivän kulutusta. Eilinen on oranssi: näet, kuluiko sähköä säähän nähden tavalliseen tapaan, vähemmän vai enemmän.
+
+**Sää ja sähkö** näyttää lämpötilan ja päivien kulutuksen allekkain. Palkin sininen osa on arvio siitä, mikä meni kylmyyteen, ja harmaa on muu kulutus.
+
+Korttien asetukset:
+
+- **Ulkolämpötilan sensori** (`temperature`) tarvitaan. Sensorilla pitää olla tilastot, joten sääpalvelun sää-entiteetti ei käy.
+- **Vanhempi mittari** (`older`) täyttää päivät ennen Sähkötaulun asennusta, jos talon energiaa tai tehoa on mitattu jo aiemmin.
+- **Jätä pois vertailusta** (`leave`): laitteet, joiden käyttö ei riipu säästä, esimerkiksi kiuas. Niiden energia vähennetään päivän kulutuksesta.
+- **Vertailun päivät** (`compare`): monelta viime päivältä tavallinen kulutus lasketaan. Oletus on 365.
+- **Päivien määrä** (`bars`, vain Sää ja sähkö): 7–31 palkkia, oletus 14.
+
+```yaml
+type: custom:sahkotaulu-cold-card
+temperature: sensor.ulkolampotila
+leave:
+  - sensor.kiuas_energia
+```
+
+Vertailu tehdään kokonaisina päivinä, koska talo reagoi pakkaseen hitaasti. Siihen tarvitaan vähintään 10 päivää ja 5 asteen ero kylmien ja lämpimien päivien välille. Luvut ovat arvioita. Lämmityksen raja löytyy vasta, kun myös lämpimiä päiviä on kertynyt, ja siihen asti kortti olettaa sen olevan +12 °C. Jos kodissa on omaa tuotantoa, kortit laskevat vain verkosta ostetun sähkön.
 
 ### Tuleeko kallis tunti?
 
