@@ -153,7 +153,8 @@ Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yön
 
 Korttien asetukset:
 
-- **Ulkolämpötilan sensori** (`temperature`) tarvitaan. Sensorilla pitää olla tilastot, joten sääpalvelun sää-entiteetti ei käy.
+- **Ulkolämpötila haetaan** (`weatherFrom`): omasta sensorista (`own`) tai Ilmatieteen laitoksen lähimmältä mittauspisteeltä (`fmi`). Piste valitaan Home Assistantin sijainnin mukaan, ja kortti näyttää sen nimen ja etäisyyden. Kodin sijaintia ei lähetetä. Mittauspisteen saa vain, jos se on enintään 100 km päässä.
+- **Oma ulkolämpötilan sensori** (`temperature`) tarvitaan vain, kun lämpötila haetaan omasta sensorista. Sensorilla pitää olla tilastot, joten sää-entiteetti ei käy.
 - **Vanhempi mittari** (`older`) täyttää päivät ennen Sähkötaulun asennusta, jos talon energiaa tai tehoa on mitattu jo aiemmin.
 - **Jätä pois vertailusta** (`leave`): laitteet, joiden käyttö ei riipu säästä, esimerkiksi kiuas. Niiden energia vähennetään päivän kulutuksesta.
 - **Vertailun päivät** (`compare`): monelta viime päivältä tavallinen kulutus lasketaan. Oletus on 365.
@@ -161,12 +162,15 @@ Korttien asetukset:
 
 ```yaml
 type: custom:sahkotaulu-cold-card
+weatherFrom: own
 temperature: sensor.ulkolampotila
 leave:
   - sensor.kiuas_energia
 ```
 
 Vertailu tehdään kokonaisina päivinä, koska talo reagoi pakkaseen hitaasti. Siihen tarvitaan vähintään 10 päivää ja 5 asteen ero kylmien ja lämpimien päivien välille. Luvut ovat arvioita. Lämmityksen raja löytyy vasta, kun myös lämpimiä päiviä on kertynyt, ja siihen asti kortti olettaa sen olevan +12 °C. Jos kodissa on omaa tuotantoa, kortit laskevat vain verkosta ostetun sähkön.
+
+Ilmatieteen laitoksen lämpötilat ovat päivien keskiarvoja [avoimesta datasta](https://www.ilmatieteenlaitos.fi/avoin-data) (lisenssi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)). Eilisen tieto voi tulla vasta myöhemmin aamulla.
 
 ### Tuleeko kallis tunti?
 
