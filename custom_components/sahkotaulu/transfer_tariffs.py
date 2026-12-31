@@ -4,7 +4,8 @@ Prices are in cents for a kilowatt-hour and euros for a month, with VAT 25.5 % a
 Every product here has the same hours: the day is 7-22, and a winter day is 7-22 from November to March, Monday to
 Saturday. A product with a power fee is left out, because its price does not fit in these fields.
 
-To update: add a Tariff with its first day after the old ones, and leave the one in force before it in place.
+To update: add a Tariff with its first day after the old ones, and leave the old ones in place. Old receipts show
+their fees.
 """
 
 from __future__ import annotations
@@ -226,6 +227,12 @@ PRICE_LISTS: dict[str, PriceList] = {
         },
     ),
 }
+
+
+def all_tariffs(company: str, kind: str, fuse: float) -> list[Tariff]:
+    """Return every known tariff that has a fee for the main fuse, oldest first."""
+    known = PRICE_LISTS[company].products.get(kind, ()) if company in PRICE_LISTS else ()
+    return [tariff for tariff in known if tariff.month(fuse) is not None]
 
 
 def find_tariffs(company: str, kind: str, fuse: float, today: date) -> list[Tariff]:

@@ -115,6 +115,7 @@
         "menu_options": {
           "price": "Price of electricity",
           "transfer": "Transfer and electricity tax",
+          "contracts": "Changes of contracts",
           "limits": "Main fuse and power limit",
           "fault_service": "Fault service number",
           "new_appliances": "New appliances"
@@ -297,12 +298,68 @@
         "data_description": {
           "fault_phone": "You can leave this empty. If you change the grid company later, check the number again."
         }
+      },
+      "changed": {
+        "title": "Did the contract change?",
+        "description": "The details are not the same as before. A change stays on the Electricity receipt card, and old receipts keep the company and the fees of their time.",
+        "data": {
+          "change": "What happened?",
+          "day": "In force from"
+        },
+        "data_description": {
+          "day": "The first day of the new contract or price. It does not matter for a correction. The kilowatt-hour prices of hours already measured do not change."
+        }
+      },
+      "contracts": {
+        "title": "Changes of contracts",
+        "description": "When you change the price or the transfer, Sähkötaulu saves the change by itself. Here you can add an old change or remove a wrong one.",
+        "menu_options": {
+          "past_price": "Add an earlier electricity contract",
+          "past_transfer": "Add an earlier transfer contract",
+          "forget_change": "Remove a change"
+        }
+      },
+      "past_price": {
+        "title": "Earlier electricity contract",
+        "description": "Give the contract that was in force before the change. The kilowatt-hour prices of hours already measured do not change.",
+        "data": {
+          "day": "The next contract began",
+          "price_seller": "Earlier electricity company",
+          "price_source": "Earlier contract",
+          "price_fixed": "Earlier fixed price",
+          "price_month": "Earlier monthly fee"
+        },
+        "data_description": {
+          "price_fixed": "All parts together with taxes, without transfer and electricity tax. You can leave it empty."
+        }
+      },
+      "past_transfer": {
+        "title": "Earlier transfer contract",
+        "description": "Give the contract that was in force before the change. The kilowatt-hour prices of hours already measured do not change.",
+        "data": {
+          "day": "The next contract began",
+          "transfer_company": "Earlier network company",
+          "transfer_type": "Earlier transfer product",
+          "main_fuse": "Main fuse then",
+          "transfer_month": "Earlier monthly transfer fee",
+          "electricity_tax": "Electricity tax then"
+        }
+      },
+      "forget_change": {
+        "title": "Remove a change",
+        "description": "A removed change disappears from the receipts. The time before it is then shown with the details of the next contract.",
+        "data": {
+          "changes": "Changes to remove"
+        }
       }
     },
     "error": {
       "next_price": "Enter both the energy charge and the first day of the new price, or leave both empty.",
       "phone": "Check the number. It has too few digits.",
-      "same_source": "Choose a different service for the backup."
+      "same_source": "Choose a different service for the backup.",
+      "future_day": "The day cannot be in the future. You can give a coming fixed price in Price of electricity.",
+      "early_day": "The day must be after the previous change. You can add an older one in Changes of contracts.",
+      "same_day": "There is already a change on this day."
     }
   },
   "selector": {
@@ -335,6 +392,12 @@
         "cozify": "Cozify HAN",
         "porssisahko": "porssisahko.net",
         "spot_hinta": "spot-hinta.fi"
+      }
+    },
+    "change": {
+      "options": {
+        "changed": "The contract or the price changed",
+        "corrected": "I only corrected the details"
       }
     }
   },

@@ -210,6 +210,10 @@ async def options(hass, entry, *steps):
     r = await hass.config_entries.options.async_init(entry.entry_id)
     for step in steps:
         r = await hass.config_entries.options.async_configure(r["flow_id"], step)
+    if r.get("step_id") == "changed" and not r["errors"]:
+        # These tests do not follow the contracts
+        answer = {"change": "corrected", "day": "2026-01-01"}
+        r = await hass.config_entries.options.async_configure(r["flow_id"], answer)
     await hass.async_block_till_done()
     return r
 
@@ -311,6 +315,9 @@ async def test_transfer_from_price_list(hass, reader, entry, freezer):
     assert suggested["transfer_price"] == 0.23 and suggested["transfer_month"] == 3.30
     prices = {"transfer_price": 1, "transfer_price_low": 0.5, "transfer_month": 2, "electricity_tax": 2.92}
     r = await hass.config_entries.options.async_configure(r["flow_id"], prices)
+    assert r["step_id"] == "changed"
+    answer = {"change": "changed", "day": "2027-01-01"}
+    await hass.config_entries.options.async_configure(r["flow_id"], answer)
     await hass.async_block_till_done()
     assert float(state(hass, "transfer_price").state) == pytest.approx(0.005)
     # They start from the list for another company, and are kept as they were for the same one

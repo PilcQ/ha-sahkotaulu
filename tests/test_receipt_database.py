@@ -1,12 +1,14 @@
 """The receipt command with a real database."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.components.recorder.statistics import async_import_statistics
+from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
 
@@ -51,3 +53,19 @@ async def test_command_reads_the_database(hass, hass_ws_client):
     for wrong in (edges[::-1], [0, edges[0]], edges[:1]):
         await client.send_json_auto_id({**ask, "edges": wrong})
         assert not (await client.receive_json())["success"]
+
+
+async def test_command_tells_the_contracts_of_the_meter(hass, hass_ws_client):
+    """The meter is found by the sensor of the card."""
+    assert await async_setup_component(hass, "sahkotaulu", {})
+    past = {"company": "Vanha", "contract": "spot", "month": 1.0, "margin": 0.0, "until": "2026-03-15"}
+    now = {"price_source": "fixed", "price_fixed": 9.0, "price_seller": "Uusi", "price_month": 2.0}
+    entry = MockConfigEntry(domain="sahkotaulu", options={**now, "contract_history": {"elec": [past]}})
+    entry.add_to_hass(hass)
+    sensor = er.async_get(hass).async_get_or_create("sensor", "sahkotaulu", "x", config_entry=entry)
+    client = await hass_ws_client(hass)
+    edges = [round(dt_util.start_of_local_day(date(2026, month, 1)).timestamp() * 1000) for month in (3, 4)]
+    await client.send_json_auto_id({"type": "sahkotaulu/receipt", "main": sensor.entity_id, "edges": edges})
+    result = (await client.receive_json())["result"]
+    assert [term["company"] for term in result["terms"]["elec"]] == ["Vanha", "Uusi"] and result["terms"]["move"] == []
+    assert [change["side"] for change in result["changes"]] == ["elec"]

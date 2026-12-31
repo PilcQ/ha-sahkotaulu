@@ -115,6 +115,7 @@
         "menu_options": {
           "price": "Sähkön hinta",
           "transfer": "Sähkön siirto ja vero",
+          "contracts": "Sopimusten vaihdot",
           "limits": "Pääsulake ja tehoraja",
           "fault_service": "Vikapalvelun numero",
           "new_appliances": "Uudet laitteet"
@@ -297,12 +298,68 @@
         "data_description": {
           "fault_phone": "Voit jättää tyhjäksi. Jos vaihdat myöhemmin verkkoyhtiötä, tarkista numero uudelleen."
         }
+      },
+      "changed": {
+        "title": "Vaihtuiko sopimus?",
+        "description": "Tiedot ovat erilaiset kuin ennen. Vaihtuminen jää Sähkökuitti-korttiin, ja vanhat kuitit säilyttävät silloisen yhtiön ja maksut.",
+        "data": {
+          "change": "Mitä tapahtui?",
+          "day": "Voimassa alkaen"
+        },
+        "data_description": {
+          "day": "Uuden sopimuksen tai hinnan ensimmäinen päivä. Korjauksessa päivällä ei ole väliä. Jo mitattujen tuntien kilowattituntihinnat eivät muutu."
+        }
+      },
+      "contracts": {
+        "title": "Sopimusten vaihdot",
+        "description": "Kun muutat hintaa tai siirtoa, Sähkötaulu tallentaa vaihdon itse. Täällä voit lisätä vanhan vaihdon tai poistaa väärän.",
+        "menu_options": {
+          "past_price": "Lisää aiempi sähkösopimus",
+          "past_transfer": "Lisää aiempi siirtosopimus",
+          "forget_change": "Poista vaihto"
+        }
+      },
+      "past_price": {
+        "title": "Aiempi sähkösopimus",
+        "description": "Anna sopimus, joka oli voimassa ennen vaihtoa. Jo mitattujen tuntien kilowattituntihinnat eivät muutu.",
+        "data": {
+          "day": "Seuraava sopimus alkoi",
+          "price_seller": "Aiempi sähköyhtiö",
+          "price_source": "Aiempi sopimus",
+          "price_fixed": "Aiempi kiinteä hinta",
+          "price_month": "Aiempi kuukausimaksu"
+        },
+        "data_description": {
+          "price_fixed": "Kaikki osat yhteensä veroineen, ilman siirtoa ja sähköveroa. Voit jättää tyhjäksi."
+        }
+      },
+      "past_transfer": {
+        "title": "Aiempi siirtosopimus",
+        "description": "Anna sopimus, joka oli voimassa ennen vaihtoa. Jo mitattujen tuntien kilowattituntihinnat eivät muutu.",
+        "data": {
+          "day": "Seuraava sopimus alkoi",
+          "transfer_company": "Aiempi siirtoyhtiö",
+          "transfer_type": "Aiempi siirtotapa",
+          "main_fuse": "Pääsulake silloin",
+          "transfer_month": "Aiempi perusmaksu kuukaudessa",
+          "electricity_tax": "Sähkövero silloin"
+        }
+      },
+      "forget_change": {
+        "title": "Poista vaihto",
+        "description": "Poistettu vaihto katoaa kuiteilta. Sitä edeltävä aika näkyy sen jälkeen seuraavan sopimuksen tiedoilla.",
+        "data": {
+          "changes": "Poistettavat vaihdot"
+        }
       }
     },
     "error": {
       "next_price": "Anna uudelle hinnalle sekä energiamaksu että alkamispäivä, tai jätä molemmat tyhjiksi.",
       "phone": "Tarkista numero. Siinä on liian vähän numeroita.",
-      "same_source": "Valitse varalle eri palvelu kuin ensisijaiseksi."
+      "same_source": "Valitse varalle eri palvelu kuin ensisijaiseksi.",
+      "future_day": "Päivä ei voi olla tulevaisuudessa. Tulevan kiinteän hinnan voit antaa kohdassa Sähkön hinta.",
+      "early_day": "Päivän pitää olla edellisen vaihdon jälkeen. Vanhemman vaihdon voit lisätä kohdassa Sopimusten vaihdot.",
+      "same_day": "Tälle päivälle on jo vaihto."
     }
   },
   "selector": {
@@ -335,6 +392,12 @@
         "cozify": "Cozify HAN",
         "porssisahko": "porssisahko.net",
         "spot_hinta": "spot-hinta.fi"
+      }
+    },
+    "change": {
+      "options": {
+        "changed": "Sopimus tai hinta vaihtui",
+        "corrected": "Korjasin vain tietoja"
       }
     }
   },
