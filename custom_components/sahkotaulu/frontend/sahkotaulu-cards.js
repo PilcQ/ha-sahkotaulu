@@ -711,11 +711,14 @@
       if (blind) src.push({ n: this.t("own"), v: Math.max(0, sold + loads.reduce((a, [id]) => a + Math.max(0, this.num(id) || 0), 0) - bought), c: "var(--sun)", id: this.e.power_export });
       const total = src.reduce((a, s) => a + s.v, 0);
       let left = Math.max(0, total - sold);
-      for (const [id, n, v] of loads.map(([id, n]) => [id, n, this.num(id) || 0]).sort((a, b) => b[2] - a[2])) {
+      // Measured appliances go first. An estimated one that no longer fits has just stopped: the next reading tells it
+      for (const [id, n, v] of loads.map(([id, n]) => [id, n, this.num(id) || 0]).sort((a, b) => this.guessed(a[0]) - this.guessed(b[0]) || b[2] - a[2])) {
+        if (this.guessed(id) && v * 0.85 - 60 > left) continue;
         const part = Math.min(left, v); // meters are not read at the same moment
         if (part >= 5) out.push({ n, v: part, id, about: this.guessed(id), c: "var(--state-icon-color,#44739e)" });
         left -= part;
       }
+      out.sort((a, b) => b.v - a.v);
       // Nothing is known about the appliances yet: the phases are all that the meter tells
       const watts = this.three("power"), blank = !loads.length && !blind && src.length === 1 && watts.every((w) => w !== null && w >= 0) && sold < 5;
       if (blank) watts.forEach((w, n) => { if (w >= 5) out.push({ n: this.t("phase", { p: PHASES[n] }), v: w, id: this.e[`power_l${n + 1}`], c: "var(--state-icon-color,#44739e)" }); });
