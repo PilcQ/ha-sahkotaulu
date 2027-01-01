@@ -1,6 +1,6 @@
 # Power Fee Implementation Plan
 
-**Status:** approved by Jukka on 1 January 2027 with the changes in section 2. Phase 1 is built. Each phase is its own pull request.
+**Status:** approved by Jukka on 1 January 2027 with the changes in section 2. Phases 1 and 2 are built. Each phase is its own pull request.
 
 **Goal:** tell during the hour whether it will raise the power fee (tehomaksu), and show the fee on the cards and the receipt.
 
@@ -120,12 +120,14 @@ class PeakBook:
 
 **Change** `config_flow.py`, `const.py`, `contracts.py`, `price.py`, `diagnostics.py`, both translations, `tests/test_integration.py`, `tests/test_contracts.py`.
 
-- [ ] **Transfer page:** new choice *Tuotteessa on tehomaksu* (`power_fee_enabled`, off). When on, the company's products with a fee are offered; otherwise the next page asks price, threshold, rule and night weight. Following the list or typing own values uses the existing `transfer_listed` choice in place of `override_preset_values`.
-- [ ] **Simulation page** in the menu: *Simuloi tulevaa 8 kW tehomaksua taustalla* (`shadow_calculation_enabled`, off) and its price, 2.00 €/kW as a marked assumption. Hidden when the contract already has a fee.
-- [ ] **Comparison product:** the same company's product without or with the fee, from the list or typed.
-- [ ] **Contracts:** a contract stores its fee, and `compare()` notices a change of it, so the existing question about the day of the change works.
+- [x] **Transfer page:** new choice *Tuotteessa on tehomaksu* (`power_fee_enabled`, off). When on, the company's products with a fee are offered; otherwise the next page asks price, threshold, rule and night weight. Following the list or typing own values uses the existing `transfer_listed` choice in place of `override_preset_values`.
+- [x] **Simulation page** in the menu: *Simuloi tulevaa 8 kW tehomaksua taustalla* (`shadow_calculation_enabled`, off) and its price, 2.00 €/kW as a marked assumption. Hidden when the contract already has a fee.
+- [x] **Comparison product:** the same company's product without or with the fee, from the list or typed.
+- [x] **Contracts:** a contract stores its fee, and `compare()` notices a change of it, so the existing question about the day of the change works.
 
 Tests: an entry with the options of 1.3.1 loads with the fee off; Helen and 25 A give 1.97, `top_3_monthly` and 0.8; Helen at 100 A offers no list price; typed values survive a new list price; 80 A with no typed threshold gives 0; removing the fee keeps the old months' fee in the history; diagnostics do not contain the company.
+
+**As built:** an emptied threshold is saved as empty, and it means 8 kW, or 0 above 63 A. The comparison is its own menu row and is cleared when the company changes. An earlier contract that is added by hand is not asked about a power fee, so the receipt does not claim a change of it. The receipt card shows a changed power fee on its row of changes; the sum waits for Phase 4.
 
 ### Phase 3: entities
 

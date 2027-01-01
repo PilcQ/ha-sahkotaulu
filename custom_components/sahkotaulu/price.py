@@ -23,6 +23,7 @@ from .const import (
     CONF_FIXED_OTHER,
     CONF_FUSE,
     CONF_HISTORY,
+    CONF_POWER_FEE,
     CONF_PRICE_ENTITY,
     CONF_PRICE_EXTRA,
     CONF_PRICE_FIXED,
@@ -154,7 +155,7 @@ def parse_transfer(options: Mapping[str, Any]) -> Transfer | None:
                 dt_util.start_of_local_day(tariff.start).timestamp(),
                 Transfer(kind, tariff.high / 100, tariff.low / 100, FINNISH_TAX / 100, tariff.month(fuse) or 0, company),
             )
-            for tariff in find_tariffs(company, kind, fuse, dt_util.now().date())
+            for tariff in find_tariffs(company, kind, fuse, dt_util.now().date(), bool(options.get(CONF_POWER_FEE)))
         ]
         if parts:
             return replace(parts[0][1], later=tuple(parts[1:]))

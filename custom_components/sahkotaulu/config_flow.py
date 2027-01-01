@@ -12,6 +12,7 @@ from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     DateSelector,
     EntitySelector,
     EntitySelectorConfig,
@@ -32,6 +33,7 @@ from homeassistant.util import dt as dt_util
 from .appliances import can_learn
 from .const import (
     CONF_COMPANY,
+    CONF_COMPARISON,
     CONF_CURRENT_PHASES,
     CONF_ENERGY_EXPORT,
     CONF_ENERGY_IMPORT,
@@ -45,7 +47,12 @@ from .const import (
     CONF_HOUR_LIMIT,
     CONF_POWER,
     CONF_POWER_EXPORT,
+    CONF_POWER_FEE,
+    CONF_POWER_NIGHT,
     CONF_POWER_PHASES,
+    CONF_POWER_PRICE,
+    CONF_POWER_RULE,
+    CONF_POWER_THRESHOLD,
     CONF_PRICE_ENTITY,
     CONF_PRICE_EXTRA,
     CONF_PRICE_FIXED,
@@ -53,6 +60,8 @@ from .const import (
     CONF_ROLE,
     CONF_SELLER,
     CONF_SELLER_MONTH,
+    CONF_SHADOW,
+    CONF_SHADOW_PRICE,
     CONF_SMALLEST_NEW,
     CONF_SOURCE,
     CONF_SPOT_BACKUP,
@@ -66,6 +75,7 @@ from .const import (
     CONF_VOLTAGE_PHASES,
     DEFAULT_FUSE,
     DEFAULT_HOUR_LIMIT,
+    DEFAULT_SHADOW_PRICE,
     DEFAULT_SMALLEST_NEW,
     DOMAIN,
     FINNISH_COMPANIES,
@@ -87,6 +97,7 @@ from .const import (
 from .contracts import ELECTRICITY, SIDES, TRANSFER, UNTIL, close, compare, history, in_force, present, settle
 from .coordinator import SahkotauluConfigEntry
 from .fault_services import FAULT_SERVICES, digits, fault_number, has_voltages
+from .power_fee import Rule
 from .price import FixedPrice, price_source
 from .sources import SourceError
 from .sources.cozify import CozifyHan
@@ -269,7 +280,17 @@ class SahkotauluOptionsFlow(OptionsFlow):
             return await self.async_step_limits()
         new = ["new_appliances"] if can_learn(self.config_entry) else []
         fault = ["fault_service"] if has_voltages(self.config_entry) else []
-        return self.async_show_menu(step_id="init", menu_options=["price", "transfer", "contracts", "limits", *fault, *new])
+        return self.async_show_menu(
+            step_id="init", menu_options=["price", "transfer", *self._power_menu(), "contracts", "limits", *fault, *new]
+        )
+
+    def _power_menu(self) -> list[str]:
+        """Return the pages about a power fee. The coming national fee is only for Finland."""
+        options = self.config_entry.options
+        known = options.get(CONF_TRANSFER) in TRANSFERS
+        finnish = self.hass.config.country in (None, "FI")
+        shadow = finnish and not (known and options.get(CONF_POWER_FEE))
+        return [*(["comparison"] if known else []), *(["shadow"] if shadow else [])]
 
     def _save(self, *changes: dict[str, Any]) -> ConfigFlowResult:
         options = dict(self.config_entry.options)
@@ -280,6 +301,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
         if company != old and (old or company in FAULT_SERVICES):
             # A typed number may be that of another company, and calling it would waste time in a real fault
             options[CONF_FAULT_PHONE] = None
+        if company != old and CONF_COMPARISON in options:
+            options[CONF_COMPARISON] = None  # it was a product of the other company
         self._new = options
         if self._changed():
             return self._ask_change()
@@ -553,6 +576,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
             if finnish:
                 self._choice[CONF_COMPANY] = _name(user_input.get(CONF_COMPANY))
             if user_input[CONF_TRANSFER] == TRANSFER_NONE:
+                self._choice[CONF_POWER_FEE] = False
                 return self._save(self._choice)
             if self._tariffs():
                 return await self.async_step_transfer_found()
@@ -566,6 +590,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
         if finnish:
             fields[probatio.Optional(CONF_COMPANY)] = self._names(FINNISH_COMPANIES)
             fields[probatio.Required(CONF_FUSE, default=DEFAULT_FUSE)] = _number("A", 250, 1, 6)
+        fields[probatio.Required(CONF_POWER_FEE, default=False)] = BooleanSelector()
         return self._form("transfer", fields)
 
     def _tariffs(self) -> list[Tariff]:
@@ -573,11 +598,24 @@ class SahkotauluOptionsFlow(OptionsFlow):
         if CONF_COMPANY not in self._choice:
             return []
         choice = self._choice
-        return find_tariffs(choice[CONF_COMPANY], choice[CONF_TRANSFER], choice[CONF_FUSE], dt_util.now().date())
+        return find_tariffs(
+            choice[CONF_COMPANY], choice[CONF_TRANSFER], choice[CONF_FUSE], dt_util.now().date(), choice[CONF_POWER_FEE]
+        )
 
-    def _listed(self, tariff: Tariff) -> dict[str, float]:
+    def _listed(self, tariff: Tariff) -> dict[str, Any]:
         """Prices of a tariff as options."""
+        power = tariff.power
         return {
+            **(
+                {
+                    CONF_POWER_PRICE: power.price,
+                    CONF_POWER_THRESHOLD: power.threshold,
+                    CONF_POWER_RULE: str(power.rule),
+                    CONF_POWER_NIGHT: round(power.night_weight * 100),
+                }
+                if power
+                else {}
+            ),
             CONF_TRANSFER_PRICE: tariff.high,
             CONF_TRANSFER_LOW: tariff.low,
             CONF_TRANSFER_MONTH: tariff.month(self._choice[CONF_FUSE]) or 0,
@@ -595,7 +633,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
         def row(tariff: Tariff) -> str:
             start = f"{tariff.start.day}.{tariff.start.month}.{tariff.start.year}" if finnish else str(tariff.start)
             prices = number(tariff.high) + (f" / {number(tariff.low)}" if tariff.low else "")
-            return f"- {start}: {prices} c/kWh, {number(tariff.month(self._choice[CONF_FUSE]) or 0)} €"
+            power = f", {number(tariff.power.price)} €/kW" if tariff.power else ""
+            return f"- {start}: {prices} c/kWh, {number(tariff.month(self._choice[CONF_FUSE]) or 0)} €{power}"
 
         company = self._choice[CONF_COMPANY]
         return self.async_show_menu(
@@ -621,19 +660,99 @@ class SahkotauluOptionsFlow(OptionsFlow):
         finnish = self.hass.config.country == "FI"
         if user_input is not None:
             named = {} if finnish else {CONF_COMPANY: _name(user_input.get(CONF_COMPANY))}
-            return self._save(self._choice, user_input, named)
+            # An emptied field is missing from the answer
+            limit = {CONF_POWER_THRESHOLD: user_input.get(CONF_POWER_THRESHOLD)} if self._choice[CONF_POWER_FEE] else {}
+            return self._save(self._choice, user_input, named, limit)
         options = self.config_entry.options
         fields: dict[Any, Any] = {} if finnish else {probatio.Optional(CONF_COMPANY): TextSelector()}
         fields |= {probatio.Required(key): _number("c/kWh", 1000, 0.001) for key in prices}
         fields[probatio.Required(CONF_TRANSFER_MONTH, default=0)] = self._per_month()
         fields[probatio.Required(CONF_TAX, default=0)] = _number("c/kWh", 100, 0.001)
+        if self._choice[CONF_POWER_FEE]:
+            fields |= self._power_fields()
         suggested: dict[str, Any] = {CONF_TAX: FINNISH_TAX if finnish else 0, **options}
         same = all(options.get(key) == self._choice.get(key) for key in (CONF_TRANSFER, CONF_COMPANY))
+        same = same and bool(options.get(CONF_POWER_FEE)) == self._choice[CONF_POWER_FEE]
         if (tariffs := self._tariffs()) and (options.get(CONF_TRANSFER_LISTED) or not same):
             # The saved prices are those of another company or product, or of the day when the list was chosen
             suggested |= self._listed(tariffs[0])
         schema = self.add_suggested_values_to_schema(probatio.Schema(fields), suggested)
         return self.async_show_form(step_id=step, data_schema=schema)
+
+    def _per_kilowatt(self) -> NumberSelector:
+        currency = self.hass.config.currency
+        return _number(f"{'€' if currency == 'EUR' else currency}/kW", 10000, 0.01)
+
+    def _power_fields(self, price: Any = None) -> dict[Any, Any]:
+        """Ask the terms of a power fee."""
+        rules = SelectSelector(
+            SelectSelectorConfig(options=list(Rule), translation_key=CONF_POWER_RULE, mode=SelectSelectorMode.LIST)
+        )
+        return {
+            price or probatio.Required(CONF_POWER_PRICE): self._per_kilowatt(),
+            probatio.Optional(CONF_POWER_THRESHOLD): _number("kW", 250, 0.1),
+            probatio.Required(CONF_POWER_RULE, default=str(Rule.TOP_1)): rules,
+            probatio.Required(CONF_POWER_NIGHT, default=100): _number("%", 100, 1, 1),
+        }
+
+    async def async_step_shadow(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask whether to work out the coming national power fee."""
+        if user_input is not None:
+            return self._save(user_input)
+        fields = {
+            probatio.Required(CONF_SHADOW, default=False): BooleanSelector(),
+            probatio.Required(CONF_SHADOW_PRICE, default=DEFAULT_SHADOW_PRICE): self._per_kilowatt(),
+        }
+        return self._form("shadow", fields)
+
+    async def async_step_comparison(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the other product of the same company that the receipt compares with."""
+        options, now = self.config_entry.options, self.config_entry.options.get(CONF_COMPARISON) or {}
+
+        def name(product: Mapping[str, Any]) -> str:
+            return f"{product[CONF_TRANSFER]}{'_power' if product.get(CONF_POWER_FEE) else ''}"
+
+        products = [{CONF_TRANSFER: kind, CONF_POWER_FEE: power} for kind in TRANSFERS for power in (False, True)]
+        today, company, fuse = dt_util.now().date(), options.get(CONF_COMPANY) or "", options.get(CONF_FUSE, DEFAULT_FUSE)
+        listed = {
+            name(product): product
+            for product in products
+            if name(product) != name(options)
+            and find_tariffs(company, product[CONF_TRANSFER], fuse, today, product[CONF_POWER_FEE])
+        }
+        if user_input is not None:
+            if (choice := user_input["product"]) == "own":
+                return await self.async_step_comparison_own()
+            return self._save(
+                {CONF_COMPARISON: {**listed[choice], CONF_TRANSFER_LISTED: True} if choice in listed else None}
+            )
+        present = "none" if not now else name(now) if now.get(CONF_TRANSFER_LISTED) else "own"
+        select = SelectSelector(
+            SelectSelectorConfig(
+                options=["none", *listed, "own"], translation_key="comparison_product", mode=SelectSelectorMode.LIST
+            )
+        )
+        default = present if present in ("none", "own", *listed) else "none"
+        schema = probatio.Schema({probatio.Required("product", default=default): select})
+        return self.async_show_form(step_id="comparison", data_schema=schema)
+
+    async def async_step_comparison_own(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the prices of the other product. Without a price for the power it has no power fee."""
+        if user_input is not None:
+            return self._save({CONF_COMPARISON: {**user_input, CONF_POWER_FEE: user_input[CONF_POWER_PRICE] > 0}})
+        kinds = SelectSelector(
+            SelectSelectorConfig(options=TRANSFERS, translation_key=CONF_TRANSFER, mode=SelectSelectorMode.LIST)
+        )
+        fields: dict[Any, Any] = {
+            probatio.Required(CONF_TRANSFER, default=TRANSFER_GENERAL): kinds,
+            probatio.Required(CONF_TRANSFER_PRICE): _number("c/kWh", 1000, 0.001),
+            probatio.Required(CONF_TRANSFER_LOW, default=0): _number("c/kWh", 1000, 0.001),
+            probatio.Required(CONF_TRANSFER_MONTH, default=0): self._per_month(),
+            **self._power_fields(probatio.Required(CONF_POWER_PRICE, default=0)),
+        }
+        now = self.config_entry.options.get(CONF_COMPARISON) or {}
+        schema = self.add_suggested_values_to_schema(probatio.Schema(fields), {} if now.get(CONF_TRANSFER_LISTED) else now)
+        return self.async_show_form(step_id="comparison_own", data_schema=schema)
 
     async def async_step_transfer_general(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the one price of the general transfer."""

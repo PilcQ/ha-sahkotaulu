@@ -115,6 +115,8 @@
         "menu_options": {
           "price": "Sähkön hinta & sähköyhtiö",
           "transfer": "Sähkön siirto ja vero & siirtoyhtiö",
+          "comparison": "Vertaa toiseen siirtotuotteeseen",
+          "shadow": "Tulevan tehomaksun simulointi",
           "contracts": "Muokkaa sähkö- ja siirtosopimuksia",
           "limits": "Pääsulake ja tehoraja",
           "fault_service": "Vikapalvelun numero",
@@ -191,17 +193,19 @@
         "data": {
           "transfer_type": "Siirtotapa",
           "transfer_company": "Siirtoyhtiö",
-          "main_fuse": "Pääsulake"
+          "main_fuse": "Pääsulake",
+          "power_fee_enabled": "Tuotteessa on tehomaksu"
         },
         "data_description": {
           "transfer_type": "Siirtotapa lukee verkkoyhtiön laskussa.",
           "transfer_company": "Valitse luettelosta tai kirjoita nimi. Suurimpien yhtiöiden hinnat täyttyvät valmiiksi. Voit jättää tyhjäksi.",
-          "main_fuse": "Yhden vaiheen pääsulakkeen koko. Kuukausimaksu riippuu siitä. Merkintä on sähkökeskuksessa ja sähkösopimuksessa."
+          "main_fuse": "Yhden vaiheen pääsulakkeen koko. Kuukausimaksu riippuu siitä. Merkintä on sähkökeskuksessa ja sähkösopimuksessa.",
+          "power_fee_enabled": "Laita päälle, jos siirtolaskussasi on tehomaksu. Se on esimerkiksi Helenin ja Kuopion aikasiirrossa, joka valitaan tässä yösiirtona."
         }
       },
       "transfer_found": {
         "title": "Hinnat löytyivät",
-        "description": "**{company}, 3 x {fuse} A**\n\nHinnat alkamispäivän mukaan, arvonlisävero mukana. Viimeinen luku on kuukausimaksu. Jos kilowattitunnilla on kaksi hintaa, ensimmäinen on päivän tai talvipäivän hinta ja toinen muun ajan.\n\n{prices}\n\nLähde: [yhtiön hinnasto]({source}). Vertaa lukuja laskuusi. Kerros- ja rivitalossa kuukausimaksu voi olla pienempi.",
+        "description": "**{company}, 3 x {fuse} A**\n\nHinnat alkamispäivän mukaan, arvonlisävero mukana. Viimeisenä ovat kuukausimaksu ja mahdollinen tehomaksu kilowatilta. Jos kilowattitunnilla on kaksi hintaa, ensimmäinen on päivän tai talvipäivän hinta ja toinen muun ajan.\n\n{prices}\n\nLähde: [yhtiön hinnasto]({source}). Vertaa lukuja laskuusi. Kerros- ja rivitalossa kuukausimaksu voi olla pienempi.",
         "menu_options": {
           "transfer_listed": "Käytä näitä ja vaihda hinta alkamispäivänä",
           "transfer_own": "Syötä hinnat itse"
@@ -214,13 +218,21 @@
           "transfer_company": "Siirtoyhtiö",
           "transfer_price": "Siirtohinta",
           "transfer_month": "Siirron perusmaksu kuukaudessa",
-          "electricity_tax": "Sähkövero"
+          "electricity_tax": "Sähkövero",
+          "power_fee_price": "Tehomaksu",
+          "power_fee_threshold": "Kynnys",
+          "power_fee_rule": "Mistä tunnista laskutetaan?",
+          "power_fee_night": "Yön teho laskutuksessa"
         },
         "data_description": {
           "transfer_company": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se muuta hintoja. Voit jättää tyhjäksi.",
           "transfer_price": "Hinnastossa esimerkiksi Yleissiirto c/kWh.",
           "transfer_month": "Kuukausimaksu pääsulakkeen koon mukaan. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
-          "electricity_tax": "Verkkoyhtiö laskuttaa veron yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen. Laita 0, jos vero on jo siirtohinnassa."
+          "electricity_tax": "Verkkoyhtiö laskuttaa veron yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen. Laita 0, jos vero on jo siirtohinnassa.",
+          "power_fee_price": "Hinta kilowatilta kuukaudessa, arvonlisävero mukana.",
+          "power_fee_threshold": "Teho, josta ei makseta. Anna 0, jos hinnastossa ei ole kynnystä. Tyhjä tarkoittaa 8 kW, tai yli 63 A:n pääsulakkeella ei kynnystä.",
+          "power_fee_rule": "Laskutusperuste lukee verkkoyhtiön hinnastossa.",
+          "power_fee_night": "Kuinka suuri osa klo 22–7 tehosta lasketaan. 100, jos yöllä ei ole alennusta."
         }
       },
       "transfer_night": {
@@ -231,14 +243,22 @@
           "transfer_price": "Siirtohinta päivällä",
           "transfer_price_low": "Siirtohinta yöllä",
           "transfer_month": "Siirron perusmaksu kuukaudessa",
-          "electricity_tax": "Sähkövero"
+          "electricity_tax": "Sähkövero",
+          "power_fee_price": "Tehomaksu",
+          "power_fee_threshold": "Kynnys",
+          "power_fee_rule": "Mistä tunnista laskutetaan?",
+          "power_fee_night": "Yön teho laskutuksessa"
         },
         "data_description": {
           "transfer_company": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se muuta hintoja. Voit jättää tyhjäksi.",
           "transfer_price": "Klo 7–22.",
           "transfer_price_low": "Klo 22–7.",
           "transfer_month": "Kuukausimaksu pääsulakkeen koon mukaan. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
-          "electricity_tax": "Verkkoyhtiö laskuttaa veron yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen. Laita 0, jos vero on jo siirtohinnassa."
+          "electricity_tax": "Verkkoyhtiö laskuttaa veron yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen. Laita 0, jos vero on jo siirtohinnassa.",
+          "power_fee_price": "Hinta kilowatilta kuukaudessa, arvonlisävero mukana.",
+          "power_fee_threshold": "Teho, josta ei makseta. Anna 0, jos hinnastossa ei ole kynnystä. Tyhjä tarkoittaa 8 kW, tai yli 63 A:n pääsulakkeella ei kynnystä.",
+          "power_fee_rule": "Laskutusperuste lukee verkkoyhtiön hinnastossa.",
+          "power_fee_night": "Kuinka suuri osa klo 22–7 tehosta lasketaan. 100, jos yöllä ei ole alennusta."
         }
       },
       "transfer_season": {
@@ -249,14 +269,22 @@
           "transfer_price": "Siirtohinta talvipäivinä",
           "transfer_price_low": "Siirtohinta muulloin",
           "transfer_month": "Siirron perusmaksu kuukaudessa",
-          "electricity_tax": "Sähkövero"
+          "electricity_tax": "Sähkövero",
+          "power_fee_price": "Tehomaksu",
+          "power_fee_threshold": "Kynnys",
+          "power_fee_rule": "Mistä tunnista laskutetaan?",
+          "power_fee_night": "Yön teho laskutuksessa"
         },
         "data_description": {
           "transfer_company": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se muuta hintoja. Voit jättää tyhjäksi.",
           "transfer_price": "Marraskuusta maaliskuuhun maanantaista lauantaihin klo 7–22.",
           "transfer_price_low": "Kaikki muut ajat.",
           "transfer_month": "Kuukausimaksu pääsulakkeen koon mukaan. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
-          "electricity_tax": "Verkkoyhtiö laskuttaa veron yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen. Laita 0, jos vero on jo siirtohinnassa."
+          "electricity_tax": "Verkkoyhtiö laskuttaa veron yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen. Laita 0, jos vero on jo siirtohinnassa.",
+          "power_fee_price": "Hinta kilowatilta kuukaudessa, arvonlisävero mukana.",
+          "power_fee_threshold": "Teho, josta ei makseta. Anna 0, jos hinnastossa ei ole kynnystä. Tyhjä tarkoittaa 8 kW, tai yli 63 A:n pääsulakkeella ei kynnystä.",
+          "power_fee_rule": "Laskutusperuste lukee verkkoyhtiön hinnastossa.",
+          "power_fee_night": "Kuinka suuri osa klo 22–7 tehosta lasketaan. 100, jos yöllä ei ole alennusta."
         }
       },
       "limits": {
@@ -351,6 +379,50 @@
         "data": {
           "changes": "Poistettavat vaihdot"
         }
+      },
+      "shadow": {
+        "title": "Tulevan tehomaksun simulointi",
+        "description": "Energiaviraston määräyksen mukaan tehomaksu lasketaan vuodesta 2029 alkaen kuukauden korkeimmasta tunnista. Pääsulakkeella 3 x 63 A asti ensimmäiset 8 kW ovat maksuttomia. Simulointi näyttää, mitä se maksaisi sinun kulutuksellasi. Sitä ei lasketa mukaan kuittiin.",
+        "data": {
+          "shadow_calculation_enabled": "Simuloi tulevaa 8 kW tehomaksua taustalla",
+          "shadow_price": "Oletettu hinta"
+        },
+        "data_description": {
+          "shadow_calculation_enabled": "Ei vaikuta nykyisiin hintoihin.",
+          "shadow_price": "2,00 €/kW on oletus, ei minkään yhtiön ilmoittama hinta."
+        }
+      },
+      "comparison": {
+        "title": "Vertaa toiseen siirtotuotteeseen",
+        "description": "Valitse saman siirtoyhtiön toinen tuote, johon nykyistä verrataan.",
+        "data": {
+          "product": "Vertailtava tuote"
+        },
+        "data_description": {
+          "product": "Luettelossa ovat tuotteet, joiden hinnat Sähkötaulu tietää. Muun tuotteen hinnat voit syöttää itse."
+        }
+      },
+      "comparison_own": {
+        "title": "Vertailtavan tuotteen hinnat",
+        "description": "Kopioi luvut verkkoyhtiön hinnastosta, arvonlisävero mukana. Sähkövero on sama kuin nykyisessä.",
+        "data": {
+          "transfer_type": "Siirtotapa",
+          "transfer_price": "Siirtohinta",
+          "transfer_price_low": "Siirtohinta muuna aikana",
+          "transfer_month": "Perusmaksu kuukaudessa",
+          "power_fee_price": "Tehomaksu",
+          "power_fee_threshold": "Kynnys",
+          "power_fee_rule": "Mistä tunnista laskutetaan?",
+          "power_fee_night": "Yön teho laskutuksessa"
+        },
+        "data_description": {
+          "power_fee_price": "Hinta kilowatilta kuukaudessa, arvonlisävero mukana. 0, jos tuotteessa ei ole tehomaksua.",
+          "power_fee_threshold": "Teho, josta ei makseta. Anna 0, jos hinnastossa ei ole kynnystä. Tyhjä tarkoittaa 8 kW, tai yli 63 A:n pääsulakkeella ei kynnystä.",
+          "power_fee_rule": "Laskutusperuste lukee verkkoyhtiön hinnastossa.",
+          "power_fee_night": "Kuinka suuri osa klo 22–7 tehosta lasketaan. 100, jos yöllä ei ole alennusta.",
+          "transfer_price": "Yösiirrossa päivän ja kausisiirrossa talvipäivän hinta.",
+          "transfer_price_low": "Vain yö- ja kausisiirrossa."
+        }
       }
     },
     "error": {
@@ -398,6 +470,25 @@
       "options": {
         "changed": "Sopimus tai hinta vaihtui",
         "corrected": "Korjasin vain tietoja"
+      }
+    },
+    "power_fee_rule": {
+      "options": {
+        "top_1_monthly": "Kuukauden korkein tunti",
+        "top_3_monthly": "Kuukauden kolmanneksi korkein tunti",
+        "rolling_12_months_max": "Viimeisten 12 kuukauden korkein tunti"
+      }
+    },
+    "comparison_product": {
+      "options": {
+        "none": "Ei vertailua",
+        "general": "Yleissiirto",
+        "general_power": "Yleissiirto, jossa on tehomaksu",
+        "night": "Yösiirto",
+        "night_power": "Yösiirto, jossa on tehomaksu",
+        "season": "Kausisiirto",
+        "season_power": "Kausisiirto, jossa on tehomaksu",
+        "own": "Syötän hinnat itse"
       }
     }
   },

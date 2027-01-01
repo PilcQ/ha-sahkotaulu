@@ -115,6 +115,8 @@
         "menu_options": {
           "price": "Price of electricity & Electricity company",
           "transfer": "Transfer and electricity tax & Network company",
+          "comparison": "Compare with another transfer product",
+          "shadow": "Simulation of the coming power fee",
           "contracts": "Edit electricity & network contracts",
           "limits": "Main fuse and power limit",
           "fault_service": "Fault service number",
@@ -191,17 +193,19 @@
         "data": {
           "transfer_type": "Kind of transfer",
           "transfer_company": "Network company",
-          "main_fuse": "Main fuse"
+          "main_fuse": "Main fuse",
+          "power_fee_enabled": "The product has a power fee"
         },
         "data_description": {
           "transfer_type": "The bill of your network company tells the kind of transfer.",
           "transfer_company": "Choose from the list or type a name. The prices of the largest companies are filled in for you. You can leave this empty.",
-          "main_fuse": "Size of the main fuse of one phase. The monthly fee depends on it. It is marked in the electrical panel and in your contract."
+          "main_fuse": "Size of the main fuse of one phase. The monthly fee depends on it. It is marked in the electrical panel and in your contract.",
+          "power_fee_enabled": "Turn on if your transfer bill has a power fee. For example the time-of-use products of Helen and Kuopio have it. Choose them here as night transfer."
         }
       },
       "transfer_found": {
         "title": "Prices found",
-        "description": "**{company}, 3 x {fuse} A**\n\nThe prices by their first day, with VAT. The last number is the monthly fee. If there are two prices for a kilowatt-hour, the first one is for the day or winter day and the second one for other times.\n\n{prices}\n\nSource: [price list of the company]({source}). Compare the numbers with your bill. The monthly fee can be lower in an apartment or a terraced house.",
+        "description": "**{company}, 3 x {fuse} A**\n\nThe prices by their first day, with VAT. The last numbers are the monthly fee and a possible power fee for a kilowatt. If there are two prices for a kilowatt-hour, the first one is for the day or winter day and the second one for other times.\n\n{prices}\n\nSource: [price list of the company]({source}). Compare the numbers with your bill. The monthly fee can be lower in an apartment or a terraced house.",
         "menu_options": {
           "transfer_listed": "Use these and change the price on its first day",
           "transfer_own": "Enter the prices myself"
@@ -214,13 +218,21 @@
           "transfer_company": "Network company",
           "transfer_price": "Transfer price",
           "transfer_month": "Monthly transfer fee",
-          "electricity_tax": "Electricity tax"
+          "electricity_tax": "Electricity tax",
+          "power_fee_price": "Power fee",
+          "power_fee_threshold": "Threshold",
+          "power_fee_rule": "Which hour is billed?",
+          "power_fee_night": "Power at night in the billing"
         },
         "data_description": {
           "transfer_company": "Choose from the list or type the name. The cards show it, and it does not change the prices. You can leave it empty.",
           "transfer_price": "The price per kilowatt-hour.",
           "transfer_month": "Depends on the size of the main fuse. The receipt shows it on its own line, not in the price per kilowatt-hour.",
-          "electricity_tax": "The network company usually bills the tax on top of the transfer price. For homes in Finland it is 2.92 c/kWh including VAT. Enter 0 if the transfer price already includes it."
+          "electricity_tax": "The network company usually bills the tax on top of the transfer price. For homes in Finland it is 2.92 c/kWh including VAT. Enter 0 if the transfer price already includes it.",
+          "power_fee_price": "Price of a kilowatt in a month, with VAT.",
+          "power_fee_threshold": "Power that costs nothing. Enter 0 if the price list has no threshold. Empty means 8 kW, or no threshold above a 63 A main fuse.",
+          "power_fee_rule": "The price list of the network company tells it.",
+          "power_fee_night": "How much of the power at 22-7 is counted. 100 if the night has no discount."
         }
       },
       "transfer_night": {
@@ -231,14 +243,22 @@
           "transfer_price": "Transfer price in the day",
           "transfer_price_low": "Transfer price at night",
           "transfer_month": "Monthly transfer fee",
-          "electricity_tax": "Electricity tax"
+          "electricity_tax": "Electricity tax",
+          "power_fee_price": "Power fee",
+          "power_fee_threshold": "Threshold",
+          "power_fee_rule": "Which hour is billed?",
+          "power_fee_night": "Power at night in the billing"
         },
         "data_description": {
           "transfer_company": "Choose from the list or type the name. The cards show it, and it does not change the prices. You can leave it empty.",
           "transfer_price": "From 7 to 22.",
           "transfer_price_low": "From 22 to 7.",
           "transfer_month": "Depends on the size of the main fuse. The receipt shows it on its own line, not in the price per kilowatt-hour.",
-          "electricity_tax": "The network company usually bills the tax on top of the transfer price. For homes in Finland it is 2.92 c/kWh including VAT. Enter 0 if the transfer price already includes it."
+          "electricity_tax": "The network company usually bills the tax on top of the transfer price. For homes in Finland it is 2.92 c/kWh including VAT. Enter 0 if the transfer price already includes it.",
+          "power_fee_price": "Price of a kilowatt in a month, with VAT.",
+          "power_fee_threshold": "Power that costs nothing. Enter 0 if the price list has no threshold. Empty means 8 kW, or no threshold above a 63 A main fuse.",
+          "power_fee_rule": "The price list of the network company tells it.",
+          "power_fee_night": "How much of the power at 22-7 is counted. 100 if the night has no discount."
         }
       },
       "transfer_season": {
@@ -249,14 +269,22 @@
           "transfer_price": "Transfer price on winter days",
           "transfer_price_low": "Transfer price at other times",
           "transfer_month": "Monthly transfer fee",
-          "electricity_tax": "Electricity tax"
+          "electricity_tax": "Electricity tax",
+          "power_fee_price": "Power fee",
+          "power_fee_threshold": "Threshold",
+          "power_fee_rule": "Which hour is billed?",
+          "power_fee_night": "Power at night in the billing"
         },
         "data_description": {
           "transfer_company": "Choose from the list or type the name. The cards show it, and it does not change the prices. You can leave it empty.",
           "transfer_price": "From November to March, Monday to Saturday, from 7 to 22.",
           "transfer_price_low": "All other times.",
           "transfer_month": "Depends on the size of the main fuse. The receipt shows it on its own line, not in the price per kilowatt-hour.",
-          "electricity_tax": "The network company usually bills the tax on top of the transfer price. For homes in Finland it is 2.92 c/kWh including VAT. Enter 0 if the transfer price already includes it."
+          "electricity_tax": "The network company usually bills the tax on top of the transfer price. For homes in Finland it is 2.92 c/kWh including VAT. Enter 0 if the transfer price already includes it.",
+          "power_fee_price": "Price of a kilowatt in a month, with VAT.",
+          "power_fee_threshold": "Power that costs nothing. Enter 0 if the price list has no threshold. Empty means 8 kW, or no threshold above a 63 A main fuse.",
+          "power_fee_rule": "The price list of the network company tells it.",
+          "power_fee_night": "How much of the power at 22-7 is counted. 100 if the night has no discount."
         }
       },
       "limits": {
@@ -351,6 +379,50 @@
         "data": {
           "changes": "Changes to remove"
         }
+      },
+      "shadow": {
+        "title": "Simulation of the coming power fee",
+        "description": "By the regulation of the Finnish Energy Authority, a power fee is based on the highest hour of the month from 2029 on. Up to a main fuse of 3 x 63 A the first 8 kW cost nothing. The simulation shows what it would cost with your use. It is not added to the receipt.",
+        "data": {
+          "shadow_calculation_enabled": "Simulate the coming 8 kW power fee in the background",
+          "shadow_price": "Assumed price"
+        },
+        "data_description": {
+          "shadow_calculation_enabled": "Does not change the present prices.",
+          "shadow_price": "2.00 €/kW is an assumption, not a price told by any company."
+        }
+      },
+      "comparison": {
+        "title": "Compare with another transfer product",
+        "description": "Choose another product of the same network company to compare the present one with.",
+        "data": {
+          "product": "Product to compare with"
+        },
+        "data_description": {
+          "product": "The list has the products whose prices Sähkötaulu knows. You can enter the prices of any other product yourself."
+        }
+      },
+      "comparison_own": {
+        "title": "Prices of the product to compare with",
+        "description": "Copy the figures from the price list of the network company, with VAT. The electricity tax is the same as now.",
+        "data": {
+          "transfer_type": "Kind of transfer",
+          "transfer_price": "Transfer price",
+          "transfer_price_low": "Transfer price at other times",
+          "transfer_month": "Monthly fee",
+          "power_fee_price": "Power fee",
+          "power_fee_threshold": "Threshold",
+          "power_fee_rule": "Which hour is billed?",
+          "power_fee_night": "Power at night in the billing"
+        },
+        "data_description": {
+          "power_fee_price": "Price of a kilowatt in a month, with VAT. 0 if the product has no power fee.",
+          "power_fee_threshold": "Power that costs nothing. Enter 0 if the price list has no threshold. Empty means 8 kW, or no threshold above a 63 A main fuse.",
+          "power_fee_rule": "The price list of the network company tells it.",
+          "power_fee_night": "How much of the power at 22-7 is counted. 100 if the night has no discount.",
+          "transfer_price": "The price of the day in night transfer, and of winter days in seasonal transfer.",
+          "transfer_price_low": "Only in night and seasonal transfer."
+        }
       }
     },
     "error": {
@@ -398,6 +470,25 @@
       "options": {
         "changed": "The contract or the price changed",
         "corrected": "I only corrected the details"
+      }
+    },
+    "power_fee_rule": {
+      "options": {
+        "top_1_monthly": "Highest hour of the month",
+        "top_3_monthly": "Third highest hour of the month",
+        "rolling_12_months_max": "Highest hour of the last 12 months"
+      }
+    },
+    "comparison_product": {
+      "options": {
+        "none": "No comparison",
+        "general": "General",
+        "general_power": "General with a power fee",
+        "night": "Night",
+        "night_power": "Night with a power fee",
+        "season": "Seasonal",
+        "season_power": "Seasonal with a power fee",
+        "own": "I enter the prices myself"
       }
     }
   },

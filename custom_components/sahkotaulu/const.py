@@ -105,7 +105,15 @@ CONF_COMPANY = "transfer_company"
 CONF_TRANSFER_LISTED = "transfer_listed"  # follow the price list of the company in transfer_tariffs.py
 CONF_FAULT_PHONE = "fault_phone"  # typed by the user. None or missing: that of the company in fault_services.py
 CONF_POWER_FEE = "power_fee_enabled"  # the contract of transfer has a power fee
+CONF_POWER_PRICE = "power_fee_price"  # euros for a kilowatt in a month
+CONF_POWER_THRESHOLD = "power_fee_threshold"  # None: 8 kW, or nothing above 63 A
+CONF_POWER_RULE = "power_fee_rule"
+CONF_POWER_NIGHT = "power_fee_night"  # how many percent of the power at night is billed
 CONF_SHADOW = "shadow_calculation_enabled"  # the coming power fee is only worked out
+CONF_SHADOW_PRICE = "shadow_price"
+DEFAULT_SHADOW_PRICE = 2.0  # an assumption, because no company has told its price yet
+NATIONAL_THRESHOLD = 8.0  # kilowatts without a fee in the national model, up to 63 A
+CONF_COMPARISON = "comparison"  # another transfer product of the same company, see contracts.py
 CONF_HISTORY = "contract_history"  # earlier contracts of electricity and transfer, see contracts.py
 FINNISH_TAX = 2.92  # class I with VAT 25.5 %, c/kWh, since April 2026
 
