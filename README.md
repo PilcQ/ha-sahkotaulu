@@ -80,7 +80,7 @@ Samaan paikkaan voit antaa **sähkön kuukausimaksun**, jos sopimuksessasi on se
 
 **Myyjän marginaali** kysytään seuraavassa ikkunassa, kun hinta on pörssihinta tai tulee Cozify HANista tai sensorista. Lukijan omissa asetuksissa ei ole marginaalia, joten anna se tässä, jos sinulla on pörssisähkö. Jos olet kirjoittanut marginaalin jo mukaan lukijan kiinteään hintaan, jätä kohta nollaksi.
 
-**Sähkön siirto ja vero:** valitse siirtotapa, siirtoyhtiö ja pääsulake. Jos yhtiön hinnat ovat mukana, ne näkyvät valmiina, ja voit ottaa ne käyttöön yhdellä painalluksella. Silloin myös tiedossa oleva uusi hinta vaihtuu alkamispäivänään.
+**Sähkön siirto ja vero:** valitse siirtotapa, siirtoyhtiö ja pääsulake. Jos yhtiön hinnat ovat mukana, ne näkyvät valmiina, ja voit ottaa ne käyttöön yhdellä painalluksella. Silloin myös tiedossa oleva uusi hinta vaihtuu alkamispäivänään. Muista aina tarkistaa oman sähköverkkoyhtiösi oikea hinta.
 
 Mukana ovat näiden yhtiöiden sulakepohjaiset tuotteet 63 A:n pääsulakkeeseen asti: Alva Sähköverkko, Caruna Espoo, Caruna, Elenia Verkko, Helen Sähköverkko, Järvi-Suomen Energia, Kuopion Sähköverkko, Kymenlaakson Sähköverkko, Lahti Energia Sähköverkko, Leppäkosken Sähkö, Oulun Energia Sähköverkko, PKS Sähkönsiirto, Pori Energia Sähköverkot, Savon Voima Verkko, Tampereen Energia Sähköverkko, Turku Energia Sähköverkot, Vaasan Sähköverkko ja Vantaan Energia Sähköverkot. Hinnat on koottu käsin yhtiöiden omista hinnastoista, joten **vertaa niitä laskuusi**. **Milloin kannattaa?** -kortti ja asetukset kertovat, milloin hinta on viimeksi tarkistettu yhtiön hinnastosta. Jos syötät hinnan itse, kortti näyttää päivän, jona viimeksi tallensit sen. Koottu hintatiedosto haetaan kerran vuorokaudessa tämän integraation GitHub-sivulta, ei siirtoyhtiöltä, eikä sinne lähetetä kulutustasi tai yhtiötäsi. Haun saa pois siirron asetuksista kohdasta **Seuraa yhtiön hintoja**. Helenin, Kuopion ja Lahden tuotteista mukana ovat myös ne, joissa on [tehomaksu](#tehomaksu). Kerros- ja rivitalossa kuukausimaksu voi olla pienempi, ja silloin sen voi syöttää itse.
 
@@ -155,7 +155,7 @@ Katso **sähkön siirron laskua** tai verkkoyhtiön hinnastoa. Jos siinä on riv
 | Laskussa ei ole tehomaksua | Voit [kokeilla tulevaa tehomaksua](#tai-kokeile-tulevaa-tehomaksua). Se ei muuta mitään kuitissa |
 | Harkitset tuotetta, jossa on tehomaksu | [Vertaa tuotteita](#vertaa-toiseen-siirtotuotteeseen) omalla kulutuksellasi |
 
-Näiden yhtiöiden tehomaksu on Sähkötaulussa valmiina:
+Näiden yhtiöiden (tarkista aina oikea hinta / sopimustyyppi) tehomaksu on Sähkötaulussa valmiina:
 
 | Yhtiö | Valitse siirtotavaksi | Mikä tunti ratkaisee | Kynnys | Yö |
 |---|---|---|---|---|
