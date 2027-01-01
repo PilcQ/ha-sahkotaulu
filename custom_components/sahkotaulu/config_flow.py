@@ -73,6 +73,7 @@ from .const import (
     CONF_TRANSFER_LOW,
     CONF_TRANSFER_MONTH,
     CONF_TRANSFER_PRICE,
+    CONF_TRANSFER_SEEN,
     CONF_TRANSFER_UPDATES,
     CONF_VOLTAGE_PHASES,
     DEFAULT_FUSE,
@@ -98,6 +99,7 @@ from .const import (
 from .contracts import ELECTRICITY, SIDES, TRANSFER, UNTIL, close, compare, history, in_force, present, settle
 from .coordinator import SahkotauluConfigEntry
 from .fault_services import FAULT_SERVICES, digits, fault_number, has_voltages
+from .new_price import as_options, what_is_seen
 from .power_fee import Rule
 from .price import FixedPrice, price_source
 from .sources import SourceError
@@ -605,26 +607,6 @@ class SahkotauluOptionsFlow(OptionsFlow):
             choice[CONF_COMPANY], choice[CONF_TRANSFER], choice[CONF_FUSE], dt_util.now().date(), choice[CONF_POWER_FEE]
         )
 
-    def _listed(self, tariff: Tariff) -> dict[str, Any]:
-        """Prices of a tariff as options."""
-        power = tariff.power
-        return {
-            **(
-                {
-                    CONF_POWER_PRICE: power.price,
-                    CONF_POWER_THRESHOLD: power.threshold,
-                    CONF_POWER_RULE: str(power.rule),
-                    CONF_POWER_NIGHT: round(power.night_weight * 100),
-                }
-                if power
-                else {}
-            ),
-            CONF_TRANSFER_PRICE: tariff.high,
-            CONF_TRANSFER_LOW: tariff.low,
-            CONF_TRANSFER_MONTH: tariff.month(self._choice[CONF_FUSE]) or 0,
-            CONF_TAX: tariff.tax,
-        }
-
     async def async_step_transfer_found(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the prices of the company, and let the user follow them or give other ones."""
         finnish = self.hass.config.language == "fi"
@@ -658,7 +640,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
 
     async def async_step_transfer_listed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Follow the price list. The prices of today are kept too, for the case that the list loses the company."""
-        return self._save(self._choice, self._listed(self._tariffs()[0]), {CONF_TRANSFER_LISTED: True})
+        prices = as_options(self._tariffs()[0], self._choice[CONF_FUSE])
+        return self._save(self._choice, prices, {CONF_TRANSFER_LISTED: True})
 
     async def async_step_transfer_own(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Go to the prices of the chosen kind."""
@@ -670,7 +653,9 @@ class SahkotauluOptionsFlow(OptionsFlow):
             named = {} if finnish else {CONF_COMPANY: _name(user_input.get(CONF_COMPANY))}
             # An emptied field is missing from the answer
             limit = {CONF_POWER_THRESHOLD: user_input.get(CONF_POWER_THRESHOLD)} if self._choice[CONF_POWER_FEE] else {}
-            checked = {CONF_TRANSFER_CHECKED: dt_util.now().date().isoformat()}
+            today = dt_util.now().date()
+            seen = what_is_seen({**self.config_entry.options, **self._choice}, today)
+            checked = {CONF_TRANSFER_CHECKED: today.isoformat(), CONF_TRANSFER_SEEN: seen}
             return self._save(self._choice, user_input, named, limit, checked)
         options = self.config_entry.options
         fields: dict[Any, Any] = {} if finnish else {probatio.Optional(CONF_COMPANY): TextSelector()}
@@ -684,7 +669,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
         same = same and bool(options.get(CONF_POWER_FEE)) == self._choice[CONF_POWER_FEE]
         if (tariffs := self._tariffs()) and (options.get(CONF_TRANSFER_LISTED) or not same):
             # The saved prices are those of another company or product, or of the day when the list was chosen
-            suggested |= self._listed(tariffs[0])
+            suggested |= as_options(tariffs[0], self._choice[CONF_FUSE])
         schema = self.add_suggested_values_to_schema(probatio.Schema(fields), suggested)
         return self.async_show_form(step_id=step, data_schema=schema)
 

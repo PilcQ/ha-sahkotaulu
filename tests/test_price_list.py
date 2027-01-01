@@ -15,12 +15,13 @@ from custom_components.sahkotaulu import transfer_tariffs as tariffs
 from custom_components.sahkotaulu.const import FINNISH_COMPANIES
 from custom_components.sahkotaulu.contracts import present
 from custom_components.sahkotaulu.price import parse_transfer
-from custom_components.sahkotaulu.price_list import URL
+from custom_components.sahkotaulu.price_list import EVERY, URL
 
 FILE = json.loads((Path(tariffs.__file__).parent / "transfer_prices.json").read_text())
 VANTAA = "Vantaan Energia Sähköverkot Oy"
 TODAY = date(2027, 1, 10)
 LISTED = {"transfer_type": "general", "transfer_company": VANTAA, "transfer_listed": True}
+UNKNOWN = {"transfer_company": "Oma Verkko Oy", "transfer_listed": False}
 KEY = "sahkotaulu_transfer_prices"
 
 
@@ -97,7 +98,9 @@ async def settle(hass):
     """Wait for the fetch and the reload after it. The live readings never end, so all tasks cannot be waited for."""
     for _ in range(3):
         await hass.async_block_till_done()
-        tasks = [task for task in asyncio.all_tasks() if "transfer prices" in task.get_name()]
+        # The first fetch and the daily one
+        names = ("sahkotaulu transfer prices", f"track time interval {EVERY.total_seconds()}")
+        tasks = [task for task in asyncio.all_tasks() if task.get_name() in names]
         await asyncio.gather(*tasks, return_exceptions=True)  # a reload cancels the fetch that asked for it
 
 
@@ -172,7 +175,7 @@ async def test_broken_saved_prices_are_not_used(hass, reader, meter, hass_storag
     assert high() == 3.3 and "If-None-Match" not in asked(reader)[0][3]
 
 
-@pytest.mark.parametrize("options", [{"transfer_updates": False}, {"transfer_listed": False, "transfer_price": 5}])
+@pytest.mark.parametrize("options", [{"transfer_updates": False}, {**UNKNOWN, "transfer_price": 5}])
 async def test_nothing_is_fetched_when_not_wanted(hass, reader, meter, freezer, options):
     await meter(**options)
     await next_day(hass, freezer)

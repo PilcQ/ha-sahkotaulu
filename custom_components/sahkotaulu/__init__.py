@@ -14,7 +14,7 @@ from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from . import fmi, peaks, price_list, receipt
+from . import fmi, new_price, peaks, price_list, receipt
 from .appliances import ApplianceBook, async_forget_all, async_notify, async_register, can_learn
 from .const import CONF_ROLE, CONF_SOURCE, DOMAIN, PRICE_NONE, ROLE_MAIN, SOURCE_COZIFY
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
@@ -101,4 +101,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) 
     """Forget the appliances and the highest hours of a removed meter."""
     await async_forget_all(hass, entry.entry_id)
     await peaks.async_forget(hass, entry.entry_id)
+    new_price.async_forget(hass, entry)
     await price_list.async_forget(hass)

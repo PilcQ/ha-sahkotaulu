@@ -195,14 +195,14 @@
           "transfer_company": "Siirtoyhtiö",
           "main_fuse": "Pääsulake",
           "power_fee_enabled": "Tuotteessa on tehomaksu",
-          "transfer_updates": "Päivitä valmiit hinnat kerran vuorokaudessa"
+          "transfer_updates": "Seuraa yhtiön hintoja"
         },
         "data_description": {
           "transfer_type": "Siirtotapa lukee verkkoyhtiön laskussa.",
           "transfer_company": "Valitse luettelosta tai kirjoita nimi. Suurimpien yhtiöiden hinnat täyttyvät valmiiksi. Voit jättää tyhjäksi.",
           "main_fuse": "Yhden vaiheen pääsulakkeen koko. Kuukausimaksu riippuu siitä. Merkintä on sähkökeskuksessa ja sähkösopimuksessa.",
           "power_fee_enabled": "Laita päälle, jos siirtolaskussasi on tehomaksu. Se on esimerkiksi Helenin ja Kuopion aikasiirrossa, joka valitaan tässä yösiirtona.",
-          "transfer_updates": "Koskee yhtiön valmiita hintoja, ei itse syötettyjä. Hinnat haetaan GitHubista, eikä sinne lähetetä kulutusta tai yhtiötä."
+          "transfer_updates": "Jos käytät yhtiön valmiita hintoja, uusi hinta vaihtuu alkamispäivänään. Jos syötit hinnan itse, saat ilmoituksen yhtiön hinnan muutoksesta. Hinnat on koottu käsin, ja ne haetaan GitHubista eikä yhtiöltä. Kulutustasi tai yhtiötäsi ei lähetetä."
         }
       },
       "transfer_found": {
@@ -492,6 +492,18 @@
         "season_power": "Kausisiirto, jossa on tehomaksu",
         "own": "Syötän hinnat itse"
       }
+    },
+    "transfer_price_row": {
+      "options": {
+        "transfer_price": "Siirto, c/kWh",
+        "transfer_price_low": "Siirto muulloin, c/kWh",
+        "transfer_month": "Kuukausimaksu, €",
+        "electricity_tax": "Sähkövero, c/kWh",
+        "power_fee_price": "Tehomaksu, €/kW",
+        "power_fee_threshold": "Tehomaksun kynnys, kW",
+        "power_fee_rule": "Tehomaksun laskutusperuste",
+        "power_fee_night": "Yötehon osuus, %"
+      }
     }
   },
   "entity": {
@@ -625,6 +637,32 @@
     },
     "wrong_month": {
       "message": "Kuukausi voi olla kuluva tai enintään 24 kuukautta vanha."
+    }
+  },
+  "issues": {
+    "new_transfer_price": {
+      "title": "{company}: siirtohinta on muuttunut",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{company}: siirtohinta on muuttunut",
+            "description": "Käytät itse syöttämääsi hintaa. Yhtiön hinta on muuttunut {start} alkaen.\n\n| | Oma hintasi | Yhtiö ennen | Yhtiö nyt |\n|:--|--:|--:|--:|\n{rows}\n\n[Yhtiön hinnasto]({source}), tarkistettu {checked}. Vertaa lukuja laskuusi.",
+            "menu_options": {
+              "take": "Ota uusi hinta käyttöön",
+              "keep": "Pidä oma hinta",
+              "later": "Tarkistan ensin"
+            },
+            "menu_option_descriptions": {
+              "take": "Taulukon uudet hinnat tulevat voimaan {start} alkaen. Muut hintasi pysyvät.",
+              "keep": "Tästä muutoksesta ei kysytä uudelleen.",
+              "later": "Mikään ei muutu, ja ilmoitus jää odottamaan."
+            }
+          }
+        },
+        "abort": {
+          "later": "Mikään ei muuttunut. Ilmoitus odottaa, kunnes valitset."
+        }
+      }
     }
   }
 }

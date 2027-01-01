@@ -195,14 +195,14 @@
           "transfer_company": "Network company",
           "main_fuse": "Main fuse",
           "power_fee_enabled": "The product has a power fee",
-          "transfer_updates": "Update the ready-made prices once a day"
+          "transfer_updates": "Follow the prices of the company"
         },
         "data_description": {
           "transfer_type": "The bill of your network company tells the kind of transfer.",
           "transfer_company": "Choose from the list or type a name. The prices of the largest companies are filled in for you. You can leave this empty.",
           "main_fuse": "Size of the main fuse of one phase. The monthly fee depends on it. It is marked in the electrical panel and in your contract.",
           "power_fee_enabled": "Turn on if your transfer bill has a power fee. For example the time-of-use products of Helen and Kuopio have it. Choose them here as night transfer.",
-          "transfer_updates": "For the ready-made prices of a company, not for prices you typed. They come from GitHub, and your use and company are not sent there."
+          "transfer_updates": "If you use the ready-made prices of a company, a new price comes into use on its first day. If you typed the price, you get a notice when the company changes its price. The prices are collected by hand, and they come from GitHub, not from the company. Your use and company are not sent."
         }
       },
       "transfer_found": {
@@ -492,6 +492,18 @@
         "season_power": "Seasonal with a power fee",
         "own": "I enter the prices myself"
       }
+    },
+    "transfer_price_row": {
+      "options": {
+        "transfer_price": "Transfer, c/kWh",
+        "transfer_price_low": "Transfer at other times, c/kWh",
+        "transfer_month": "Monthly fee, €",
+        "electricity_tax": "Electricity tax, c/kWh",
+        "power_fee_price": "Power fee, €/kW",
+        "power_fee_threshold": "Threshold of the power fee, kW",
+        "power_fee_rule": "Basis of the power fee",
+        "power_fee_night": "Share of night power, %"
+      }
     }
   },
   "entity": {
@@ -625,6 +637,32 @@
     },
     "wrong_month": {
       "message": "The month can be this one or at most 24 months old."
+    }
+  },
+  "issues": {
+    "new_transfer_price": {
+      "title": "{company}: the transfer price has changed",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{company}: the transfer price has changed",
+            "description": "You use a price that you typed. The price of the company has changed from {start} on.\n\n| | Your price | Company before | Company now |\n|:--|--:|--:|--:|\n{rows}\n\n[Price list of the company]({source}), checked {checked}. Compare the numbers with your bill.",
+            "menu_options": {
+              "take": "Use the new price",
+              "keep": "Keep my price",
+              "later": "I will check first"
+            },
+            "menu_option_descriptions": {
+              "take": "The new prices in the table are in force from {start} on. Your other prices stay.",
+              "keep": "You are not asked about this change again.",
+              "later": "Nothing changes, and the notice stays."
+            }
+          }
+        },
+        "abort": {
+          "later": "Nothing was changed. The notice stays until you choose."
+        }
+      }
     }
   }
 }

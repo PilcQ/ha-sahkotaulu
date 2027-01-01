@@ -18,6 +18,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from . import new_price
 from .const import CONF_COMPANY, CONF_COMPARISON, CONF_TRANSFER_LISTED, CONF_TRANSFER_UPDATES, DOMAIN
 from .transfer_tariffs import BUNDLED, PriceFile, merge, parse, price_list, prices_in_use, use
 
@@ -119,14 +120,17 @@ class PriceListUpdater:
 
 async def async_load(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Take the latest known prices into use before the meter works out its own."""
-    if _follows(entry):
+    if _follows(entry) or new_price.watches(entry):
         await hass.data.setdefault(f"{DOMAIN}_price_list", PriceListUpdater(hass)).async_load()
+        new_price.async_remember(hass, entry)
 
 
 @callback
 def async_start(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Keep the prices of a meter up to date, if the user allows it."""
-    if not _follows(entry) or not entry.options.get(CONF_TRANSFER_UPDATES, True):
+    new_price.async_check(hass, entry)
+    follows = _follows(entry)
+    if not (follows or new_price.watches(entry)) or not entry.options.get(CONF_TRANSFER_UPDATES, True):
         return
     updater: PriceListUpdater = hass.data[f"{DOMAIN}_price_list"]
     company = entry.options.get(CONF_COMPANY) or ""
@@ -141,7 +145,8 @@ def async_start(hass: HomeAssistant, entry: ConfigEntry) -> None:
     async def update(_now: datetime | None = None) -> None:
         nonlocal checked
         await updater.async_fetch()
-        if prices() != used:
+        new_price.async_check(hass, entry)  # a change may also have waited for its first day
+        if follows and prices() != used:
             hass.config_entries.async_schedule_reload(entry.entry_id)
         elif (found := price_list(company)) and found.checked != checked:
             checked = found.checked
