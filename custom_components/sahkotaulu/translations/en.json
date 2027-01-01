@@ -571,6 +571,15 @@
       },
       "appliance_energy": {
         "name": "Energy"
+      },
+      "power_ceiling": {
+        "name": "Active power ceiling"
+      },
+      "power_rest_of_hour": {
+        "name": "Free power for the rest of the hour"
+      },
+      "power_fee": {
+        "name": "Power fee of the month"
       }
     },
     "binary_sensor": {
@@ -579,6 +588,9 @@
       },
       "neutral_fault": {
         "name": "Possible neutral fault"
+      },
+      "power_fee_cut": {
+        "name": "Power fee cut"
       }
     }
   },

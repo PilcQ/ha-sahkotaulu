@@ -125,17 +125,36 @@ class HourTracker:
         """Average power so far this hour, in watts."""
         return self.used / self.measured if self.measured else None
 
+    def _missing(self, now: float) -> float:
+        """Watt-seconds of the time that was not measured. It is taken to be like the rest of the hour so far."""
+        average = self.average()
+        power = max(0.0, self.last_power or 0.0) if average is None else average
+        return max(0.0, now - (self.hour or 0) * HOUR - self.measured) * power
+
+    def spent(self, now: float) -> float | None:
+        """Watt-seconds from the start of the hour to this moment."""
+        return self.used + self._missing(now) if self.hour == int(now // HOUR) else None
+
+    def tick(self, now: float) -> None:
+        """Close an hour that is over without waiting for the next reading, if the last one stands for its end."""
+        if self.hour is None or self.last_time is None or self.last_power is None or self.hour >= int(now // HOUR):
+            return
+        end = (self.hour + 1) * HOUR
+        if self.last_time + MAX_GAP < end or now >= end + MAX_GAP:
+            return
+        self._span(self.last_time, end, self.last_power)
+        self._roll(int(now // HOUR))
+        self.last_time, self.counters = float(end), (None, None)  # the counters are not known at this moment
+
     def forecast(self, now: float) -> float | None:
         """Average power of the whole hour if the present power goes on."""
         if self.last_power is None or self.hour != int(now // HOUR):
             return None
-        average, power = self.average(), max(0.0, self.last_power)
+        power = max(0.0, self.last_power)
         quarter_ends = (int(now // QUARTER) + 1) * QUARTER
-        # Time that was not measured is taken to be like the rest of the hour so far
-        missing = max(0.0, now - self.hour * HOUR - self.measured) * (power if average is None else average)
         quarter = max(0.0, self.quarter_seconds + self.last_power * (quarter_ends - now))
         rest = (self.hour + 1) * HOUR - quarter_ends
-        return (self.watt_seconds + missing + quarter + power * rest) / HOUR
+        return (self.watt_seconds + self._missing(now) + quarter + power * rest) / HOUR
 
     def pop_finished(self) -> list[tuple[int, float]]:
         """Hours measured from start to end since the last call."""

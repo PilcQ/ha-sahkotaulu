@@ -94,7 +94,14 @@ Joidenkin siirtotuotteiden laskuun kuuluu tehomaksu, joka määräytyy kuukauden
 - **Vertaa toiseen siirtotuotteeseen:** valitse saman yhtiön toinen tuote, johon nykyistä verrataan. Hinnat tulevat hinnastosta, tai voit syöttää ne itse.
 - **Tulevan tehomaksun simulointi:** Energiaviraston määräyksen mukainen tehomaksu tulee voimaan vuonna 2029. Simuloinnin hinta 2,00 €/kW on oletus, jonka voit vaihtaa. Simulointia ei lasketa mukaan kuittiin.
 
-Asetukset tallentuvat ja korkeimmat tunnit kerätään jo nyt. Tehomaksun sensorit, kortit ja osuus kuitin summassa puuttuvat vielä.
+Kun tehomaksu tai simulointi on päällä, mittari saa neljä uutta sensoria:
+
+- **Aktiivinen tehokatto:** tunnin keskiteho, joka ei vielä nosta maksua. Katto on aina vähintään asetuksissa antamasi tehoraja, koska kuukauden alussa pienikin kulutus nostaisi maksua.
+- **Vapaa lopputunnin teho:** teho, jonka koko koti voi ottaa tunnin loppuun asti katon ylittymättä, enintään kolmivaiheisen pääsulakkeen verran. Attribuutti `change_kw` kertoo, paljonko tehoa voi lisätä nykyiseen. Miinusmerkkinen luku on vähennystarve. Käytä sähköauton latauksen säätöön tätä attribuuttia, koska sensorin luvussa on mukana kodin muu kulutus.
+- **Kuukauden tehomaksu:** kuukauden maksu tähän mennessä. Simuloinnissa se on 0,00, ja arvio on attribuutissa `shadow_monthly_fee_eur`.
+- **Tehomaksu leikkaus:** päällä, kun tunti on ylittämässä katon. Tunnin ensimmäiset 10 minuuttia eivät hälytä, koska lyhyt kuorma ehtii tasoittua.
+
+Luvut ovat arvioita, ja lasku tulee verkkoyhtiön mittauksesta. Ennen käyttöönottoa kertyneet tunnit arvioidaan Home Assistantin tilastoista. Kortit ja osuus kuitin summassa puuttuvat vielä.
 
 ## Kortit
 
@@ -468,6 +475,7 @@ Kortit ja ilmoitukset eivät korvaa sulaketta, suojalaitetta tai verkkoyhtiön v
 - Kuukauden korkein tunti, vain alusta loppuun mitatuista tunneista
 - Sähkön hinta nyt ja tiedossa olevat hinnat, mukana siirto ja vero, jos ne on annettu
 - Siirtohinta nyt, jos se on annettu
+- [Tehomaksun](#tehomaksu) katto, vapaa teho, maksu ja hälytys, jos tehomaksu tai sen simulointi on päällä
 - Ylikuorma pääsulakkeella, kun vaihe on ollut rajan yli minuutin
 - Mahdollinen nollavika
 - Opetettujen laitteiden arvioitu teho ja energia

@@ -27,7 +27,7 @@ Sähkötaulu: Home Assistant integration for electricity meters, prices and appl
 - Meter sources: `sources/` (a new meter brand is one new file)
 - Entities: `sensor.py`, `binary_sensor.py`; setup UI: `config_flow.py`
 - Appliance learning: `learn.py`, `appliances.py` (large); guard: `guard.py`
-- Hour and power fee: `hour.py` (running hour), `power_fee.py` (rules), `peaks.py` (stored highest hours)
+- Hour and power fee: `hour.py` (running hour), `power_fee.py` (rules), `peaks.py` (stored highest hours), `fee_watch.py` (what the power fee entities show)
 - Prices: `price.py`, `spot.py`, `transfer_tariffs.py`, `receipt.py`
 - `frontend/sahkotaulu-cards.js` is about 200 kB: search it, never read it whole
 - Translations: `translations/` (change every language together); tests: `tests/`
