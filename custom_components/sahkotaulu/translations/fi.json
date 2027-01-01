@@ -94,10 +94,21 @@
           "energy_import": "Kasvava kWh-lukema.",
           "energy_export": "Kasvava kWh-lukema verkkoon myydystä energiasta."
         }
+      },
+      "fuse": {
+        "title": "Pääsulake",
+        "description": "Mahtuuko vielä? -kortti ja ylikuorman varoitus vertaavat virtaa tähän. Tarkista koko, älä arvaa.",
+        "data": {
+          "main_fuse": "Pääsulake"
+        },
+        "data_description": {
+          "main_fuse": "Yhden vaiheen koko, esimerkiksi 25, jos sulakkeet ovat 3 x 25 A. Merkintä on sähkökeskuksessa ja sähkösopimuksessa."
+        }
       }
     },
     "error": {
-      "cannot_connect": "Lukijaan ei saatu yhteyttä. Tarkista osoite ja että lukija on samassa verkossa."
+      "cannot_connect": "Lukijaan ei saatu yhteyttä. Tarkista osoite ja että lukija on samassa verkossa.",
+      "no_fuse": "Anna pääsulakkeen koko."
     },
     "abort": {
       "already_configured": "Tämä lukija on jo lisätty.",
@@ -121,6 +132,18 @@
           "limits": "Pääsulake ja tehoraja",
           "fault_service": "Vikapalvelun numero",
           "new_appliances": "Uudet laitteet"
+        }
+      },
+      "first": {
+        "title": "Mittari on lisätty",
+        "description": "Anna vielä sähkön hinta ja siirto, niin kortit näyttävät myös eurot. Siihen menee pari minuuttia, ja tiedot löytyvät sähkölaskuista.",
+        "menu_options": {
+          "price": "Anna hinta ja siirto",
+          "later": "Teen sen myöhemmin"
+        },
+        "menu_option_descriptions": {
+          "price": "Ensin sähkön hinta, sitten siirto ja vero.",
+          "later": "Hinta ja siirto löytyvät myöhemmin mittarin asetuksista, rataskuvakkeen alta."
         }
       },
       "price": {

@@ -1,7 +1,12 @@
 /* Sähkötaulu: dashboard cards for any electricity meter. No outside libraries. */
-{
+(async () => {
+  // Home Assistant replaces the list of elements when it starts. What was defined before that is lost, so wait for it
+  if (document.querySelector("home-assistant")) await customElements.whenDefined("home-assistant");
   const TEXT = {
     fi: {
+      fromTo: "Klo {a}–{b}", nowBest: "Nyt", today2: "tänään", cheapHour: "halvin tunti", cheapHours: "halvin {n} tunnin jakso", bestThen: "{w} {d}, {a}.", bestNow: "{w} alkaa nyt, {a}.", insteadNow: "Nyt {a}.", savesLittle: "Ero nykyhetkeen on niin pieni, ettei ajankohdalla ole juuri väliä.", savesOne: "{n}: säästät noin {a}", savesHow: "Kun {a} kWh kuluu silloin eikä heti ({h} h)", savesAny: "10 kWh säästää noin {a}", savesThen: "Kun käytät sen silloin etkä heti", usedToday2: "Tänään kulunut", anyTime: "Milloin vain", samePrice: "Hinta on sama kaikkina tunteina.", noAhead: "Hintasensori ei kerro tulevia hintoja.", fewPrices: "Tulevia hintoja ei ole vielä tarpeeksi. Huomisen hinnat tulevat noin klo 14.", priceNow: "Hinta nyt", priceParts: "sähkö, siirto ja vero",
+      now_: "Sähkö nyt", now_D: "Onko kaikki kunnossa, mitä sähkö maksaa ja mitä vielä mahtuu", path: "Sivu, joka avautuu napautuksesta", pathHow: "Jätä tyhjäksi, niin napautus avaa sensorin tiedot.", fine: "Kaikki kunnossa", noChecks: "Mittari on yhteydessä", checkFuse: "sulake", checkVolt: "jännitteet", checkHour: "tämä tunti", full: "{p} yli pääsulakkeen", fullHow: "{a} A, pääsulake {b} A. Vähennä kuormaa tällä vaiheella.", onPhase: "Arvion mukaan vaihetta kuormittaa nyt {n}.", tight: "{p} on lähellä rajaa", tightHow: "{a} A, pääsulake {b} A.", voltOut: "Jännite poikkeaa", hourOver: "Tunti ylittämässä katon", hourOverHow: "Ennuste {a} kW, katto {b} kW.", noReading: "Mittariin ei ole yhteyttä", tNow: "Nyt", tSell: "Myyt nyt", tToday: "Tänään", tRoom: "Mahtuu vielä", tCheap: "Halvinta", tPrice: "Hinta nyt", tHour: "Tämä tunti", roomHow: "vaiheelle {p}, {a} A", noRoom: "Ei mahdu", sameAll: "sama koko ajan", estimateHour: "ennuste", newOne: "Uusi laite löytyi, {a}", newAsk: "Mikä se on? Vastaa Laitteet-kortissa.",
+      viewNow: "Nyt", viewApp: "Laitteet", viewMoney: "Hinta", viewUse: "Kulutus", dashD: "Valmis näkymä: yhteenveto, laitteet, hinta ja kulutus",
       show_power_fee_bar: "Kuluvan tunnin palkki", barHow: "Näyttää tunnin kulutuksen tehokattoa vasten", bar_auto: "Kun tehomaksu tai simulointi on päällä", bar_always: "Aina", bar_compact: "Yhtenä rivinä, kunnes katto uhkaa ylittyä", bar_none: "Ei koskaan",
       hourNow: "Kuluva tunti", atHour: "klo\u00a0{a}", simulation: "simulointi", ceilingMark: "katto {a}\u00a0kW", hourUsed: "Tunnissa kulunut {a}\u00a0kWh, ennuste {b}\u00a0kW.", feeRises: "Maksu nousee tällä {a}.", hourLine: "Tunti {a}\u00a0/\u00a0{b}\u00a0kW",
       willRise: "Ennuste {a}\u00a0kW, maksu nousisi {b}.", willCross: "Ennuste {a}\u00a0kW ylittää katon.", cutBy: "Vähennä {a}\u00a0kW seuraavan {m}\u00a0minuutin ajaksi.", crossed: "Katto ylittyi.", crossedBy: "Katto ylittyi, maksu nousee jo {a}.", crossing: "Nykyisellä kulutuksella nousu on {a}.", yearLong: "Nousu kestää enintään 12 kuukautta.", nightShare: "Yöllä {a}\u00a0kW laskutetaan {b}\u00a0kW:na",
@@ -43,16 +48,16 @@
       neutral: "Mahdollinen nollavika", neutralWhy: "Yhden vaiheen jännite on käynyt liian korkealla ja toisen liian matalalla. Tämä voi olla hengenvaarallista.", n1: "Älä koske metallikuorisiin sähkölaitteisiin, vesihanoihin, metalliseen tiskipöytään tai sähkökeskuksen metalliosiin. Niissä voi olla vaarallinen jännite.", n2: "Katkaise sähköt pääkytkimestä vain, jos pääset siihen koskematta metalliosiin. Käytä yhtä kättä ja kuivia nahka- tai kumikäsineitä, ja vältä kosteita tiloja. Jos et pääse, älä koske keskukseen.",
       n3: "Soita verkkoyhtiösi vikapalveluun", n4: "Jos katkaisit sähköt, pidä ne poissa, kunnes vika on korjattu ja verkkoyhtiö antaa luvan kytkeä ne.", n5: "Jos havaitset savua, tulta tai palon hajua, poistu tilasta ja soita 112.", neutralNote: "Tämä kortti ei korvaa mittarin tai verkkoyhtiön valvontaa.", phone: "Verkkoyhtiön vikapalvelun numero", phoneHow: "Jätä tyhjäksi, niin kortti näyttää numeron, joka on Sähkötaulun asetuksissa.",
       clock: "Milloin kannattaa?", peak: "Tuleeko kallis tunti?", receipt: "Sähkökuitti", base: "Mitä talo syö yöllä?",
-      clockD: "Vuorokauden kulutus, hinta ja halvin hetki kellotaululla", peakD: "Ennuste, ylittääkö tämä tunti tehorajan",
+      clockD: "Tulevien tuntien hinta, halvin aika ja säästö", peakD: "Ennuste, ylittääkö tämä tunti tehorajan",
       receiptD: "Päivän, viikon, kuukauden ja vuoden sähkön hinta laitteittain", baseD: "Jatkuva pohjakuorma ja sen hinta vuodessa",
-      cheapest: "halvin aika", tomorrow: "huomenna", now: "nyt", hour: "Klo {a}", used: "{a} kWh", hours: "Halvimman jakson pituus tunteina",
-      clockNote: "Palkki on kulutus. Sisäkehä on hinta: mitä vahvempi väri, sitä kalliimpi.", clockNoPrice: "Palkki on kulutus. Hintaa ei ole.",
+      tomorrow: "huomenna", now: "nyt", hour: "Klo {a}", used: "{a} kWh", hours: "Halvimman jakson pituus tunteina",
+      clockNoPrice: "Hintaa ei ole. Anna se Sähkötaulun asetuksissa.",
       stays: "Pysyy {a}\u00a0kW:n rajan alla.", exceeds: "Tämä tunti on ylittämässä {a}\u00a0kW:n rajan.", moveLoad: "Siirrä jokin kuorma seuraavaan tuntiin", roomLeft: "Rajaan on {a}\u00a0kW.", nextHour: "Uusi tunti alkaa {m}\u00a0min päästä.", canWait: "Voisiko {n} odottaa {m}\u00a0min?", takesMost: "Se ottaa nyt eniten, {a}.", waitGives: "Ilman sitä tunti jäisi noin {a}\u00a0kW:iin.", waitOver: "Ilman sitä tunti olisi noin {a}\u00a0kW, silti yli rajan.", hours: "Tämän päivän tunnit", hoursTop: "Tämän päivän tunnit. Korkein {a}\u00a0kW, {b}.", limitMark: "raja {a}\u00a0kW",
       peakNote: "Haalea palkki on ennuste. Verkkoyhtiö voi laskuttaa kuukauden korkeimmasta tunnista.", monthPeak: "Kuukauden korkein tunti", noPeak: "Ei vielä kokonaista tuntia",
       readerPage: "Avaa lukijan oma sivu. Toimii vain kotiverkossa.",
       swing: "Miten teho vaihtelee?", swingD: "Vaiheet nyt, päivän teho ja viikon heilahtelu kilowatteina tai ampeereina", unit: "Yksikkö, jossa kortti avautuu", home: "Koko koti", busiest: "Kuormitetuin vaihe", isNow: "{a} nyt", week: "Viikko", mean: "keskiarvo", span: "pienin–suurin", usual: "tavallisesti", mainFuse: "pääsulake {a} A", peakAt: "{a} klo {b}", rangeOf: "{a}: pienin {b}, suurin {c}, keskiarvo {d}", noDayShort: "ei tietoa", lastHours: "Kolme viime tuntia",
       day: "Päivä", month: "Kuukausi", year: "Vuosi", before: "Edellinen", later: "Seuraava", highest: "Suurin: {a} {b}", usage: "Kulutus", soFar: "Yhteensä tähän asti", changes: "Näytä muutokset avattuna", changesHow: "Muuten lista sopimusten vaihtumisista on kiinni, ja sen saa auki napauttamalla.", changesN: "{n} muutosta", changesLast: "viimeisin {a}", c_elec_company: "Sähköyhtiö vaihtui", c_elec_contract: "Sähkösopimus vaihtui", c_elec_price: "Sähkön hinta muuttui", c_elec_margin: "Sähkön hinta muuttui", c_elec_month: "Sähkön kuukausimaksu muuttui", c_move_company: "Siirtoyhtiö vaihtui", c_move_contract: "Siirtosopimus vaihtui", c_move_fuse: "Pääsulake vaihtui", c_move_price: "Siirtohinta muuttui", c_move_low: "Siirtohinta muuttui", c_move_tax: "Sähkövero muuttui", c_move_month: "Siirron perusmaksu muuttui", c_move_power: "Tehomaksu muuttui", p_low: "Muu aika", p_margin: "Marginaali", p_tax: "Sähkövero", p_month: "Kuukausimaksu", p_power: "Tehomaksu", newTerms: "ehdot muuttuivat", perKw: "{a}/kW", k_spot: "Pörssihinta", k_fixed: "Kiinteä hinta", k_cozify: "Cozify HAN", k_sensor: "Hintasensori", weekFee: "Kuukausimaksut, noin {b} viikossa, eivät ole mukana.", since: "Laskettu {a} alkaen.", today: "Tänään", yesterday: "Eilen", total: "Yhteensä", rest: "Muu kulutus", noDay: "Tältä päivältä ei ole vielä tietoa.", noTime: "Tältä ajalta ei ole tietoa.",
-      fromWhat: "Mistä summa tulee", prices: "Hinnan asetukset", change: "Muuta asetuksia", toPrices: "Muuta hintoja ja maksuja", toPage: "Avaa Sähkötaulun asetussivun", noTransfer: "Siirtohintaa ei ole annettu", oFrom: "Hinta haetaan", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, pörssihinta", o_cozify_fixed: "Cozify HAN, kiinteä hinta", o_fixed: "Kiinteä hinta", o_sensor: "Hintasensori", o_spot_cozify: "Pörssihinta, Cozify HAN", o_spot_porssisahko: "Pörssihinta, porssisahko.net", o_spot_spot_hinta: "Pörssihinta, spot-hinta.fi", oBackup: "{a} (varalla)", sMargin: "Marginaali", k_general: "Yleissiirto", k_night: "Yösiirto", k_season: "Kausisiirto", sSeller: "Sähköyhtiö", sWho: "Siirtoyhtiö", sChecked: "Hinta tarkistettu {a}.", sOld: "Vertaa hintaa laskuusi.", sMonth: "Siirron perusmaksu", perMonth: "{a}/kk", priceNow: "Hinta nyt {a}", sElec: "Sähkö", sMove: "Siirto", sTax: "Sähkö\u00ADvero", monthFees: "Kuukausimaksut", monthFee: "Noin {b} päivässä. Ei ole mukana päivän summassa, koska maksu on sama, vaikka sähköä ei kuluisi.", sFee: "Sähkön kuukausimaksu", sNext: "Uusi hinta {a} alkaen", moveShort: "Siirto on mukana siitä alkaen, kun se lisättiin asetuksiin.", partPrice: "Osalta päivää puuttuu hinta, joten summa on todellista pienempi.", ownPower: "Laitteet käyttivät myös omaa tuotantoa, joten niille ei lasketa hintaa.", noPrice: "Hintaa ei ole. Valitse integraation asetuksista, mistä sähkön hinta haetaan.",
+      fromWhat: "Mistä summa tulee", prices: "Hinnan asetukset", change: "Muuta asetuksia", toPrices: "Muuta hintoja ja maksuja", toPage: "Avaa Sähkötaulun asetussivun", noTransfer: "Siirtohintaa ei ole annettu", oFrom: "Hinta haetaan", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, pörssihinta", o_cozify_fixed: "Cozify HAN, kiinteä hinta", o_fixed: "Kiinteä hinta", o_sensor: "Hintasensori", o_spot_cozify: "Pörssihinta, Cozify HAN", o_spot_porssisahko: "Pörssihinta, porssisahko.net", o_spot_spot_hinta: "Pörssihinta, spot-hinta.fi", oBackup: "{a} (varalla)", sMargin: "Marginaali", k_general: "Yleissiirto", k_night: "Yösiirto", k_season: "Kausisiirto", sSeller: "Sähköyhtiö", sWho: "Siirtoyhtiö", sChecked: "Hinta tarkistettu {a}.", sOld: "Vertaa hintaa laskuusi.", sMonth: "Siirron perusmaksu", perMonth: "{a}/kk", sElec: "Sähkö", sMove: "Siirto", sTax: "Sähkö\u00ADvero", monthFees: "Kuukausimaksut", monthFee: "Noin {b} päivässä. Ei ole mukana päivän summassa, koska maksu on sama, vaikka sähköä ei kuluisi.", sFee: "Sähkön kuukausimaksu", sNext: "Uusi hinta {a} alkaen", moveShort: "Siirto on mukana siitä alkaen, kun se lisättiin asetuksiin.", partPrice: "Osalta päivää puuttuu hinta, joten summa on todellista pienempi.", ownPower: "Laitteet käyttivät myös omaa tuotantoa, joten niille ei lasketa hintaa.", noPrice: "Hintaa ei ole. Valitse integraation asetuksista, mistä sähkön hinta haetaan.",
       baseYear: "Vuodessa noin {a} kWh.", baseCost: "Vuodessa noin {a} kWh eli {b}. Jokainen 100 watin pudotus säästää noin {c}.", baseNote: "Palkki on yön kulutus kello {b}–{c}, {a} yötä. Iso luku on öiden matalimpien tuntitehojen mediaani.", nights: "Öiden määrä", nightsHow: "Montako yötä palkkeina näytetään, 2–14.", nightMost: "Eniten {a}", nightLeast: "Vähiten {a}", nightLast: "Viime yönä", nightHigh: "Korkein klo {a}–{b}", nightLow: "Matalin klo {a}–{b}", baseOne: "Viime yön pienin tuntiteho. Luku tarkentuu, kun öitä kertyy.", nightRan: "Viime yönä kävi", nightNone: "Viime yönä ei käynyt opetettuja laitteita.", nightHow: "Kello {a}–{b}. Laitteiden kilowattitunnit voivat olla arvioita.", nightAll: "Koti otti yön aikana verkosta yhteensä {a}.", baseWait: "Tarvitaan ainakin yksi mitattu yö.",
       cold: "Paljonko pakkanen vie?", weather: "Sää ja sähkö",
       coldD: "Jokainen päivä pisteenä: paljonko kylmempi aste lisää kulutusta ja oliko eilinen tavallinen", weatherD: "Ulkolämpötila ja päivien kulutus allekkain, ja mikä osa meni kylmyyteen",
@@ -67,6 +72,9 @@
       sauna: "Kiuas", car: "Auton lataus", water: "Lämminvesivaraaja", oven: "Uuni",
     },
     en: {
+      fromTo: "{a}–{b}", nowBest: "Now", today2: "today", cheapHour: "the cheapest hour", cheapHours: "the cheapest {n} hours", bestThen: "{w} {d}, {a}.", bestNow: "{w} start now, {a}.", insteadNow: "Now {a}.", savesLittle: "The difference from now is so small that the time hardly matters.", savesOne: "{n}: you save about {a}", savesHow: "When {a} kWh is used then and not at once ({h} h)", savesAny: "10 kWh saves about {a}", savesThen: "When you use it then and not at once", usedToday2: "Used today", anyTime: "Any time", samePrice: "The price is the same in every hour.", noAhead: "The price sensor does not tell coming prices.", fewPrices: "There are not enough coming prices yet. Tomorrow's prices come at about 14:00 in Finland.", priceNow: "Price now", priceParts: "electricity, transfer and tax",
+      now_: "Electricity now", now_D: "Whether all is well, what electricity costs and what still fits", path: "Page that a tap opens", pathHow: "Leave empty, and a tap opens the details of the sensor.", fine: "All is well", noChecks: "The meter is connected", checkFuse: "fuse", checkVolt: "voltages", checkHour: "this hour", full: "{p} over the main fuse", fullHow: "{a} A, main fuse {b} A. Reduce the load on this phase.", onPhase: "By the estimate the phase is now loaded by {n}.", tight: "{p} is near the limit", tightHow: "{a} A, main fuse {b} A.", voltOut: "The voltage is off", hourOver: "The hour is going over the ceiling", hourOverHow: "Forecast {a} kW, ceiling {b} kW.", noReading: "No connection to the meter", tNow: "Now", tSell: "Selling now", tToday: "Today", tRoom: "Still fits", tCheap: "Cheapest", tPrice: "Price now", tHour: "This hour", roomHow: "on phase {p}, {a} A", noRoom: "Does not fit", sameAll: "the same all the time", estimateHour: "forecast", newOne: "New appliance found, {a}", newAsk: "What is it? Answer on the Appliances card.",
+      viewNow: "Now", viewApp: "Appliances", viewMoney: "Price", viewUse: "Use", dashD: "A ready view: summary, appliances, price and use",
       show_power_fee_bar: "Bar of the running hour", barHow: "Shows the use of the hour against the power ceiling", bar_auto: "When the power fee or its simulation is on", bar_always: "Always", bar_compact: "As one line until the ceiling is in danger", bar_none: "Never",
       hourNow: "This hour", atHour: "at\u00a0{a}", simulation: "simulation", ceilingMark: "ceiling {a}\u00a0kW", hourUsed: "Used {a}\u00a0kWh in this hour, forecast {b}\u00a0kW.", feeRises: "This raises the fee by {a}.", hourLine: "Hour {a}\u00a0/\u00a0{b}\u00a0kW",
       willRise: "Forecast {a}\u00a0kW, the fee would rise by {b}.", willCross: "Forecast {a}\u00a0kW is over the ceiling.", cutBy: "Cut {a}\u00a0kW for the next {m}\u00a0minutes.", crossed: "The ceiling was crossed.", crossedBy: "The ceiling was crossed, and the fee already rises by {a}.", crossing: "With the present use the rise is {a}.", yearLong: "The rise lasts 12 months at most.", nightShare: "At night {a}\u00a0kW is billed as {b}\u00a0kW",
@@ -108,16 +116,16 @@
       neutral: "Possible neutral fault", neutralWhy: "One phase has been too high and another too low. This can be life-threatening.", n1: "Do not touch electrical appliances with a metal casing, water taps, a metal sink or metal parts of the switchboard. They may carry a dangerous voltage.", n2: "Turn off the main switch only if you can reach it without touching metal parts. Use one hand and dry leather or rubber gloves, and avoid damp rooms. If you cannot reach it, do not touch the switchboard.",
       n3: "Call the fault service of your grid company", n4: "If you turned the power off, keep it off until the fault is repaired and the grid company says you can turn it on.", n5: "If you notice smoke, fire or a smell of burning, leave and call 112.", neutralNote: "This card does not replace the monitoring of the meter or the grid company.", phone: "Fault service number of the grid company", phoneHow: "Leave empty to show the number in the settings of Sähkötaulu.",
       clock: "When is it cheap?", peak: "Is an expensive hour coming?", receipt: "Electricity receipt", base: "What runs at night?",
-      clockD: "The day's use, price and cheapest time on a clock face", peakD: "Forecast whether this hour exceeds the power limit",
+      clockD: "The price of the coming hours, the cheapest time and the saving", peakD: "Forecast whether this hour exceeds the power limit",
       receiptD: "Electricity cost of a day, a week, a month and a year by appliance", baseD: "Constant base load and its yearly cost",
-      cheapest: "cheapest time", tomorrow: "tomorrow", now: "now", hour: "At {a}", used: "{a} kWh", hours: "Length of the cheapest period in hours",
-      clockNote: "The bar is consumption. The inner ring is price: the stronger the colour, the more expensive.", clockNoPrice: "The bar is consumption. There is no price.",
+      tomorrow: "tomorrow", now: "now", hour: "At {a}", used: "{a} kWh", hours: "Length of the cheapest period in hours",
+      clockNoPrice: "There is no price. Give it in the settings of Sähkötaulu.",
       stays: "Stays under the {a}\u00a0kW limit.", exceeds: "This hour is about to exceed the {a}\u00a0kW limit.", moveLoad: "Move a load to the next hour", roomLeft: "{a}\u00a0kW below the limit.", nextHour: "The next hour starts in {m}\u00a0min.", canWait: "Could {n} wait {m}\u00a0min?", takesMost: "It takes the most now, {a}.", waitGives: "Without it the hour would end at about {a}\u00a0kW.", waitOver: "Without it the hour would be about {a}\u00a0kW, still over the limit.", hours: "Today's hours", hoursTop: "Today's hours. Highest {a}\u00a0kW, {b}.", limitMark: "limit {a}\u00a0kW",
       peakNote: "The pale bar is a forecast. The network company may charge for the highest hour of the month.", monthPeak: "Highest hour of the month", noPeak: "No full hour yet",
       readerPage: "Open the reader's own page. Works only in the home network.",
       swing: "How does the power vary?", swingD: "Phases now, the day's power and the swings of the week in kilowatts or amperes", unit: "Unit when the card opens", home: "Whole home", busiest: "Busiest phase", isNow: "{a} now", week: "Week", mean: "average", span: "lowest to highest", usual: "usually", mainFuse: "main fuse {a} A", peakAt: "{a} at {b}", rangeOf: "{a}: lowest {b}, highest {c}, average {d}", noDayShort: "no data", lastHours: "Last three hours",
       day: "Day", month: "Month", year: "Year", before: "Previous", later: "Next", highest: "Highest: {a} {b}", usage: "Use", soFar: "Total so far", changes: "Show changes opened", changesHow: "Otherwise the list of changed contracts is closed, and a tap opens it.", changesN: "{n} changes", changesLast: "latest {a}", c_elec_company: "New electricity company", c_elec_contract: "New electricity contract", c_elec_price: "New electricity price", c_elec_margin: "New electricity price", c_elec_month: "New monthly electricity fee", c_move_company: "New network company", c_move_contract: "New transfer contract", c_move_fuse: "New main fuse", c_move_price: "New transfer price", c_move_low: "New transfer price", c_move_tax: "New electricity tax", c_move_month: "New monthly transfer fee", c_move_power: "New power fee", p_low: "Other hours", p_margin: "Margin", p_tax: "Electricity tax", p_month: "Monthly fee", p_power: "Power fee", newTerms: "new terms", perKw: "{a}/kW", k_spot: "Spot price", k_fixed: "Fixed price", k_cozify: "Cozify HAN", k_sensor: "Price sensor", weekFee: "Monthly fees, about {b} a week, are not included.", since: "Counted since {a}.", today: "Today", yesterday: "Yesterday", total: "Total", rest: "Other use", noDay: "There is no data for this day yet.", noTime: "There is no data for this time.",
-      fromWhat: "Where the sum comes from", prices: "Price settings", change: "Change settings", toPrices: "Change prices and fees", toPage: "Opens the Sähkötaulu settings page", noTransfer: "No transfer price given", oFrom: "Price comes from", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, spot price", o_cozify_fixed: "Cozify HAN, fixed price", o_fixed: "Fixed price", o_sensor: "Price sensor", o_spot_cozify: "Spot price, Cozify HAN", o_spot_porssisahko: "Spot price, porssisahko.net", o_spot_spot_hinta: "Spot price, spot-hinta.fi", oBackup: "{a} (backup)", sMargin: "Margin", k_general: "General transfer", k_night: "Night transfer", k_season: "Seasonal transfer", sSeller: "Electricity company", sWho: "Network company", sChecked: "Price checked on {a}.", sOld: "Compare the price with your bill.", sMonth: "Monthly transfer fee", perMonth: "{a}/month", priceNow: "Price now {a}", sElec: "Electricity", sMove: "Transfer", sTax: "Electricity tax", monthFees: "Monthly fees", monthFee: "About {b} a day. Not included in the total of the day, because it is the same even if you use no electricity.", sFee: "Monthly electricity fee", sNext: "New price from {a}", moveShort: "The transfer is included from the time it was added to the settings.", partPrice: "The price is missing for part of the day, so the real sum is higher.", ownPower: "Appliances also used your own production, so no cost is shown for them.", noPrice: "There is no price. Choose in the integration's settings where the price comes from.",
+      fromWhat: "Where the sum comes from", prices: "Price settings", change: "Change settings", toPrices: "Change prices and fees", toPage: "Opens the Sähkötaulu settings page", noTransfer: "No transfer price given", oFrom: "Price comes from", o_cozify: "Cozify HAN", o_cozify_spot: "Cozify HAN, spot price", o_cozify_fixed: "Cozify HAN, fixed price", o_fixed: "Fixed price", o_sensor: "Price sensor", o_spot_cozify: "Spot price, Cozify HAN", o_spot_porssisahko: "Spot price, porssisahko.net", o_spot_spot_hinta: "Spot price, spot-hinta.fi", oBackup: "{a} (backup)", sMargin: "Margin", k_general: "General transfer", k_night: "Night transfer", k_season: "Seasonal transfer", sSeller: "Electricity company", sWho: "Network company", sChecked: "Price checked on {a}.", sOld: "Compare the price with your bill.", sMonth: "Monthly transfer fee", perMonth: "{a}/month", sElec: "Electricity", sMove: "Transfer", sTax: "Electricity tax", monthFees: "Monthly fees", monthFee: "About {b} a day. Not included in the total of the day, because it is the same even if you use no electricity.", sFee: "Monthly electricity fee", sNext: "New price from {a}", moveShort: "The transfer is included from the time it was added to the settings.", partPrice: "The price is missing for part of the day, so the real sum is higher.", ownPower: "Appliances also used your own production, so no cost is shown for them.", noPrice: "There is no price. Choose in the integration's settings where the price comes from.",
       baseYear: "About {a} kWh a year.", baseCost: "About {a} kWh or {b} a year. Every 100 watts less saves about {c}.", baseNote: "Each bar is the use of a night from {b} to {c}, {a} nights. The large figure is the median of their lowest hourly powers.", nights: "Number of nights", nightsHow: "How many nights are shown as bars, 2–14.", nightMost: "Most {a}", nightLeast: "Least {a}", nightLast: "Last night", nightHigh: "Highest {a}–{b}", nightLow: "Lowest {a}–{b}", baseOne: "The lowest hourly power of last night. The figure gets better as nights add up.", nightRan: "Ran last night", nightNone: "No taught appliance ran last night.", nightHow: "From {a} to {b}. The kilowatt-hours of appliances may be estimates.", nightAll: "The home took {a} from the grid during the night.", baseWait: "At least one measured night is needed.",
       cold: "What does the cold take?", weather: "Weather and power",
       coldD: "Each day as a dot: how much a colder degree adds to the use, and whether yesterday was usual", weatherD: "Outdoor temperature above the use of each day, and the part that went to the cold",
@@ -192,7 +200,7 @@
     .steps em{flex:none;width:8px;height:8px;margin-bottom:3px;border-radius:50%}.steps em.elec{background:var(--price)}.steps em.move{background:var(--move)}
     .changes{margin:10px 0 12px;border-radius:8px;background:var(--soft)}.changes>button{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;gap:10px;align-items:center;width:100%;min-height:44px;padding:6px 12px;text-align:start}.changes b{font-weight:500}.changes ha-icon{color:var(--secondary-text-color)}.changes>div{padding:0 12px 8px}.was{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;margin:0 0 8px;padding-left:9px;border-left:3px solid var(--price);overflow-wrap:anywhere}.was.move{border-color:var(--move)}.was b{min-width:3em}.was .dim{display:block}
     .goto{display:flex;align-items:center;gap:12px;width:calc(100% + 32px);min-height:56px;margin:16px -16px -16px;padding:10px 16px;box-sizing:border-box;border-top:1px solid var(--divider-color);text-align:start}.goto>span{flex:1;min-width:0}.goto b,.goto .dim{display:block}.goto b{font-weight:500;color:var(--accent)}.goto ha-icon{flex:none;color:var(--secondary-text-color)}.goto ha-icon:first-child{color:var(--accent)}.goto:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}.goto:focus-visible{outline-offset:-3px}
-    .head{margin:0 0 8px;min-height:2.8em}.head b{font-size:20px;font-weight:500}.sum{font-weight:500;border-top:1px solid var(--divider-color)}.dial{max-width:340px;margin:0 auto}.dial [data-h]{cursor:pointer;outline:0}.dial [data-h]:focus-visible .hit{stroke:var(--accent);stroke-width:2}
+    .head{margin:0 0 8px;min-height:2.8em}.head b{font-size:20px;font-weight:500}.sum{font-weight:500;border-top:1px solid var(--divider-color)}
     .nights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:126px;margin-top:10px}.nights>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
     .nights u{display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:30px;box-sizing:border-box;padding-bottom:4px;min-height:2px;background:color-mix(in srgb,var(--buy) 82%,#000);border-radius:4px 4px 0 0;color:#fff;text-decoration:none}.nights u.low{padding:0}
     .nights b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;line-height:14px;font-weight:500;white-space:nowrap}.nights span{font-size:11px;line-height:16px;color:var(--secondary-text-color)}.nights .arrow{margin-bottom:4px}@container (max-width:250px){.nights.many{gap:2px}.nights.many b{font-size:10px}}
@@ -209,6 +217,9 @@
     .warning p b{color:color-mix(in srgb,var(--warn) 62%,#3a2000)}:host(.dark) .warning p b{color:var(--warn)}.new_peak p b{color:var(--bad)}.hour>.pill{display:inline-flex;justify-content:flex-start;gap:5px;align-items:center;margin-top:10px;padding:3px 10px 3px 7px;border-radius:12px;background:var(--soft);font-size:var(--ha-font-size-s,12px)}.pill ha-icon,.boxes ha-icon{--mdc-icon-size:16px;display:inline-block;width:16px;height:16px;flex:none}
     .fee{border-top:1px solid var(--divider-color);margin-top:8px;padding-top:12px}.fee h4{margin:0 0 4px;color:var(--secondary-text-color)}.fee>p:nth-of-type(1){margin-top:4px}.five{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin-top:14px;font-variant-numeric:tabular-nums}.five div{height:10px;border-radius:5px;overflow:hidden;background:var(--soft);display:flex}.five i{background:var(--buy)}.five i+i{background:var(--warn)}
     .boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.boxes div{background:var(--soft);border-radius:12px;padding:10px;min-width:0;border:2px solid transparent}.boxes div:last-child{border-color:var(--warn)}.boxes b{display:block;font-size:18px;font-weight:400;white-space:nowrap}.boxes small{display:block;font-size:var(--ha-font-size-s,12px);line-height:1.35;color:var(--secondary-text-color)}
+    .lead{margin-bottom:12px}.lead p{margin:4px 0 0}.lead p::first-letter{text-transform:uppercase}.prices{touch-action:pan-y;position:relative;display:flex;align-items:stretch;height:112px}.prices button,.prices>span{flex:1;min-width:0;display:flex;align-items:flex-end;padding:0 .6px}.prices i{width:100%;border-radius:2px 2px 0 0;background:var(--price);opacity:.38}.prices .cheap i,.prices [aria-pressed=true] i{opacity:1}.prices .cheap{box-shadow:0 3px 0 var(--primary-text-color)}.prices u{position:absolute;top:-16px;bottom:0;border-left:1px dashed var(--secondary-text-color)}.when{position:relative;height:18px;font-size:var(--ha-font-size-s,12px);line-height:16px;color:var(--secondary-text-color)}.when span{position:absolute;padding-left:5px}.when span:first-child{padding:0}.ahead .daymarks{margin-top:8px}
+    .saving{margin-top:12px;padding:12px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);line-height:1.4}.saving b{display:block;font-weight:500}.used h4{display:flex;justify-content:space-between;gap:12px;margin:18px 0 8px}.used h4 .dim{font-weight:400}.used .prices{height:56px}.used i{background:var(--buy);opacity:.7}.pricenow{margin-top:14px;width:100%}.pricenow>span:last-child{display:flex;align-items:center;gap:6px;white-space:nowrap}.pricenow b{font-weight:500}.pricenow ha-icon{--mdc-icon-size:20px;color:var(--secondary-text-color)}
+    .status{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:14px;line-height:1.35;--c:var(--success-color,#43a047)}.status.warn{--c:var(--warn)}.status.alert{--c:var(--bad)}.status b{display:block;font-size:20px;font-weight:500;line-height:1.3}.status ha-icon,.quad ha-icon{display:grid;place-items:center;border-radius:50%;color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);width:40px;height:40px;--mdc-icon-size:24px}.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quad button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;background:var(--soft);border-radius:var(--ha-border-radius-lg,12px);padding:12px;min-width:0;text-align:left;overflow-wrap:anywhere}.quad ha-icon{width:32px;height:32px;--mdc-icon-size:18px;flex:none}.quad .k{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:var(--secondary-text-color)}.quad b{display:block;font-size:22px;font-weight:400;line-height:1.25;font-variant-numeric:tabular-nums}.quad small{display:block;font-size:var(--ha-font-size-s,12px);line-height:1.35;color:var(--secondary-text-color)}@container (max-width:250px){.quad{grid-template-columns:minmax(0,1fr)}}.newone{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:14px;padding-top:12px;border-top:1px solid var(--divider-color)}.newone ha-icon{color:var(--secondary-text-color)}
     .twelve{display:flex;align-items:flex-end;gap:3px;margin-top:22px}.twelve span{flex:1;min-width:0;text-align:center;font-size:11px;color:var(--secondary-text-color);position:relative}.twelve i{display:block;background:var(--buy);border-radius:3px 3px 0 0;margin-bottom:4px}.twelve .top i{background:var(--warn)}
     .tell{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;margin-top:16px;padding:12px;border-radius:12px;background:var(--soft);line-height:1.4}.tell.sim{font-style:italic;color:var(--secondary-text-color)}
     @container (max-width:290px){.boxes{grid-template-columns:minmax(0,1fr)}.five{grid-template-columns:minmax(0,1fr) auto}.five div{grid-column:1/-1;margin-bottom:4px}}
@@ -471,6 +482,45 @@
       const now = Math.min(1, amps / fuse / most), x = Math.sin(Math.PI * now) * hub, y = Math.cos(Math.PI * now) * hub;
       return `<svg width="${W}" height="${c + hub + 1}" viewBox="0 0 ${W} ${c + hub + 1}" aria-hidden="true">${arc(0, near - gap, "var(--success-color,#43a047)")}${arc(near + gap, full - gap, "var(--warn)")}${arc(full + gap, 1, "var(--bad)")}<path class="needle" d="M${at(now, r)}L${c + x} ${c - y}L${c - x} ${c + y}Z"/><circle class="needle" cx="${c}" cy="${c}" r="${hub * 1.15}"/></svg>`;
     }
+    alarm() { return this.isOn("neutral_fault"); }
+    danger(volts, trial = false) {
+      // A number typed for this card goes first. The company is named only with its own number.
+      const known = this._hass.states[this.e.neutral_fault]?.attributes || {}, digits = (s) => String(s || "").replace(/[^\d+]/g, "");
+      const typed = String(this._config.phone || "").trim(), phone = typed || known.fault_service_number || "", dial = digits(phone);
+      const company = !typed || digits(typed) === digits(known.fault_service_number) ? known.grid_company : "";
+      const call = [company && esc(company), dial && (trial ? esc(phone) : `<a href="tel:${dial}">${esc(phone)}</a>`)].filter(Boolean).join(", ");
+      const steps = [this.t("n1"), this.t("n2"), `${this.t("n3")}${call ? `: ${call}` : ""}${dial ? "" : "."}`, this.t("n4"), this.t("n5")];
+      if (trial) {
+        const phones = this.t(this._try.failed ? "trialFailed" : this._try.sent ? "trialPhone" : "trialNoPhone");
+        return `<div class="danger"><div class="mark" role="status"><b>${this.t("trialMark")}</b>${this.t("trialCard")} ${phones}</div><p>${this.t("trialSays")}</p><h3>${this.t("neutral")}</h3><p>${this.t("neutralWhy")}</p><ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol><p class="small">${this.t("neutralNote")}</p><button class="end" data-h="end">${this.t("tryEnd")}</button></div>`;
+      }
+      return `<div class="danger" role="alert"><h3>${this.t("neutral")}</h3><p>${this.t("neutralWhy")}</p><ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol><div class="volts">${volts.map((v, n) => `<span>${PHASES[n]} ${v === null ? "–" : `${this.fmt(v, 0)} V`}</span>`).join("")}</div><p class="small">${this.t("neutralNote")}</p></div>`;
+    }
+    /** Whether the price is known to stay the same. A price sensor may change without telling it. */
+    steady(hours = this.ahead()) { return hours.length ? hours.length > 1 && hours.every((h) => h[1] === hours[0][1]) : this._hass.states[this.e.price]?.attributes.origin !== "sensor"; }
+    /** The hours from now on that have a known price, as [start, price]. */
+    ahead() {
+      const hours = new Map(), now = Date.now();
+      for (const [t, p] of this.slots()) {
+        const h = Math.floor(t / 3600000) * 3600000;
+        if (h + 3600000 > now) hours.set(h, [...(hours.get(h) || []), p]);
+      }
+      return [...hours].sort((a, b) => a[0] - b[0]).map(([t, p]) => [t, p.reduce((a, b) => a + b) / p.length]);
+    }
+    /** The cheapest hours in a row, their price, and the price of as many hours from now. Null when the price stays the same. */
+    cheapest(hours = this.ahead()) {
+      const n = Math.min(12, Math.max(1, Math.round(this._config.hours) || 3)), mean = (i) => hours.slice(i, i + n).reduce((a, h) => a + h[1], 0) / n;
+      if (hours.length <= n || this.steady(hours)) return null;
+      let best = null;
+      for (let i = 0; i + n <= hours.length; i++) {
+        if (hours[i + n - 1][0] - hours[i][0] !== (n - 1) * 3600000) continue;
+        const price = mean(i);
+        if (!best || price < best.price - 1e-9) best = { price, start: hours[i][0], n };
+      }
+      return best && { ...best, now: best.start <= Date.now(), instead: mean(0) };
+    }
+    /** The cheapest time as text, for example "Klo 2–5". */
+    period({ start, n }) { const from = this.local(start).hour; return this.t("fromTo", { a: this.hourOnly(from), b: this.hourOnly(from + n) }); }
     fuse() { return Number(this._hass.states[this.e.free_current]?.attributes.main_fuse) || null; }
     /** The body fills the card, without the title. */
     bare() { return false; }
@@ -766,23 +816,9 @@
   class Volt extends Base {
     static key = "volt";
     static schema() { return [{ name: "phone", help: "phoneHow", selector: { text: { type: "tel" } } }]; }
-    alarm() { return this.isOn("neutral_fault"); }
     /** A trial never hides a real warning. */
     trial() { return !this.alarm() && this._try?.at === "on"; }
     bare() { return this.alarm() || this.trial(); }
-    danger(volts, trial = false) {
-      // A number typed for this card goes first. The company is named only with its own number.
-      const known = this._hass.states[this.e.neutral_fault]?.attributes || {}, digits = (s) => String(s || "").replace(/[^\d+]/g, "");
-      const typed = String(this._config.phone || "").trim(), phone = typed || known.fault_service_number || "", dial = digits(phone);
-      const company = !typed || digits(typed) === digits(known.fault_service_number) ? known.grid_company : "";
-      const call = [company && esc(company), dial && (trial ? esc(phone) : `<a href="tel:${dial}">${esc(phone)}</a>`)].filter(Boolean).join(", ");
-      const steps = [this.t("n1"), this.t("n2"), `${this.t("n3")}${call ? `: ${call}` : ""}${dial ? "" : "."}`, this.t("n4"), this.t("n5")];
-      if (trial) {
-        const phones = this.t(this._try.failed ? "trialFailed" : this._try.sent ? "trialPhone" : "trialNoPhone");
-        return `<div class="danger"><div class="mark" role="status"><b>${this.t("trialMark")}</b>${this.t("trialCard")} ${phones}</div><p>${this.t("trialSays")}</p><h3>${this.t("neutral")}</h3><p>${this.t("neutralWhy")}</p><ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol><p class="small">${this.t("neutralNote")}</p><button class="end" data-h="end">${this.t("tryEnd")}</button></div>`;
-      }
-      return `<div class="danger" role="alert"><h3>${this.t("neutral")}</h3><p>${this.t("neutralWhy")}</p><ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol><div class="volts">${volts.map((v, n) => `<span>${PHASES[n]} ${v === null ? "–" : `${this.fmt(v, 0)} V`}</span>`).join("")}</div><p class="small">${this.t("neutralNote")}</p></div>`;
-    }
     body() {
       if (!this.e.voltage_l1 && !this.e.voltage_l2 && !this.e.voltage_l3) return `<p class="dim">${this.t("noVolt")}</p>`;
       const volts = this.three("voltage"), known = volts.filter((v) => v !== null);
@@ -871,7 +907,6 @@
   class Clock extends Base {
     static key = "clock";
     static schema() { return [{ name: "hours", selector: { number: { min: 1, max: 12, mode: "box" } } }]; }
-    getGridOptions() { return { columns: 6, min_columns: 6 }; }
     watch() { return [this.e.price, this.e.transfer_price].filter(Boolean); }
     /** When the transfer price was last compared with the price list of the company, or typed by the user. */
     checked(move) {
@@ -909,72 +944,86 @@
       this.paint();
       this.shadowRoot.querySelector(`[data-h="${hour}"]`)?.focus({ preventScroll: true });
     }
-    cheapest() {
-      const byHour = new Map(), now = Date.now();
-      for (const [t, p] of this.slots()) {
-        const h = Math.floor(t / 3600000) * 3600000;
-        if (h + 3600000 > now) byHour.set(h, [...(byHour.get(h) || []), p]);
-      }
-      const hours = [...byHour].sort((a, b) => a[0] - b[0]).map(([t, p]) => [t, p.reduce((a, b) => a + b) / p.length]);
-      const n = Math.min(12, Math.max(1, Math.round(this._config.hours) || 3));
-      if (hours.length <= n || hours.every((h) => h[1] === hours[0][1])) return null;
-      let best = null;
-      for (let i = 0; i + n <= hours.length; i++) {
-        if (hours[i + n - 1][0] - hours[i][0] !== (n - 1) * 3600000) continue;
-        const sum = hours.slice(i, i + n).reduce((a, h) => a + h[1], 0);
-        if (!best || sum < best.sum) best = { sum, start: hours[i][0], n };
-      }
-      return best;
+    /** What waiting for the cheapest time saves. Only a car and a water heater run for hours, so others get a plain example. */
+    saving(best) {
+      if (best.now) return "";
+      const each = best.instead - best.price;
+      if (each * 10 < 0.05) return `<p class="dim">${this.t("savesLittle")}</p>`;
+      const long = ofKind(this._hass, "appliance_power").map((id) => ({ id, a: this._hass.states[id]?.attributes || {} })).find(({ a }) => /car-electric|ev-station|water-boiler/.test(a.icon || ""));
+      const kw = long ? (long.a.phase_watts || []).reduce((a, b) => a + b, 0) / 1000 : 0, kwh = kw >= 1 ? kw * best.n : 10;
+      const title = kw >= 1 ? this.t("savesOne", { n: this.nameOf(long.id), a: this.money(each * kwh) }) : this.t("savesAny", { a: this.money(each * kwh) });
+      return `<div class="saving"><b>${esc(title)}</b><span class="dim">${esc(this.t(kw >= 1 ? "savesHow" : "savesThen", { a: this.fmt(kwh, 0), h: best.n }))}</span></div>`;
     }
+    /** The price of each hour from now on. The cheapest time stands out. */
+    timeline(hours, best, pick) {
+      if (hours.length < 2) return "";
+      const top = Math.max(0.0001, ...hours.map((h) => h[1])), end = this.midnight(1), turn = hours.findIndex(([t]) => t >= end), at = (i) => `${((i / hours.length) * 100).toFixed(2)}%`;
+      const bars = hours.map(([t, price], i) => {
+        const name = esc(`${this.hourName(t)}: ${this.perKwh(price)}`), cheap = best && t >= best.start && t < best.start + best.n * 3600000;
+        return `<button class="${cheap ? "cheap" : ""}" data-h="p:${t}" aria-pressed="${pick === `p:${t}`}" aria-label="${name}" title="${name}"><i style="height:${Math.max(2, (price / top) * 100).toFixed(1)}%"></i></button>`;
+      }).join("");
+      const marks = hours.map(([t], i) => [this.local(t).hour, i]).filter(([h, i]) => h % 6 === 0 && i > 0 && i < hours.length - 1);
+      return `<div class="ahead"><div class="when"><span>${this.t("now")}</span>${turn > 2 ? `<span style="left:${at(turn)}">${this.t("tomorrow")}</span>` : ""}</div><div class="prices">${turn > 0 ? `<u style="left:${at(turn)}"></u>` : ""}${bars}</div><div class="daymarks" aria-hidden="true"><i></i>${marks.map(([h, i]) => `<span style="left:${at(i + 0.5)}">${this.hourOnly(h)}</span>`).join("")}</div></div>`;
+    }
+    hourName(t) { const h = this.local(t).hour, text = this.t("hour", { a: this.clockText(h) }); return t >= this.midnight(1) ? `${text}, ${this.t("tomorrow")}` : text; }
+    /** What has been used in each hour of today. */
+    usage(hours, pick) {
+      const top = Math.max(0.1, ...hours.map((h) => h.kwh)), sum = hours.reduce((a, h) => a + h.kwh, 0);
+      const bars = hours.map((h, i) => {
+        const name = esc([this.t("hour", { a: this.clockText(i) }), ...this.hourLines(h)].join(", "));
+        return h.seen ? `<button data-h="u:${i}" aria-pressed="${pick === `u:${i}`}" aria-label="${name}" title="${name}"><i style="height:${Math.max(2, (h.kwh / top) * 100).toFixed(1)}%"></i></button>` : "<span></span>";
+      }).join("");
+      return `<div class="used"><h4><span>${this.t("usedToday2")}</span><span class="dim">${this.t("used", { a: this.fmt(sum) })}</span></h4><div class="prices">${bars}</div><div class="daymarks" aria-hidden="true">${[0, 6, 12, 18].map((h) => `<span style="left:${((h + 0.5) / 24) * 100}%">${this.hourOnly(h)}</span>`).join("")}</div></div>`;
+    }
+    /** The cheapest time in words, or the hour that the user reads. */
+    lead(hours, ahead, best) {
+      const price = this.num(this.e.price), pick = this._pick || "";
+      const shown = pick.startsWith("p:") ? ahead.find(([t]) => `p:${t}` === pick) : null, used = pick.startsWith("u:") ? hours[Number(pick.slice(2))] : null;
+      let head;
+      if (shown) head = [this.perKwh(shown[1]), this.hourName(shown[0])];
+      else if (used?.seen) head = [this.t("used", { a: this.fmt(used.kwh) }), [this.t("hour", { a: this.clockText(Number(pick.slice(2))) }), ...this.hourLines(used).slice(1)].join(", ")];
+      else if (best) {
+        const what = this.t(best.n === 1 ? "cheapHour" : "cheapHours", { n: best.n }), day = this.t(best.start >= this.midnight(1) ? "tomorrow" : "today2");
+        head = [best.now ? this.t("nowBest") : this.period(best), `${this.t(best.now ? "bestNow" : "bestThen", { w: what, d: day, a: this.perKwh(best.price) })}${best.now || price === null ? "" : ` ${this.t("insteadNow", { a: this.perKwh(price) })}`}`];
+      } else if (price === null) head = [null, this.t("clockNoPrice")];
+      else head = this.steady(ahead) ? [this.t("anyTime"), this.t("samePrice")] : [null, this.t(ahead.length ? "fewPrices" : "noAhead")];
+      return `${head[0] ? `<b class="big">${esc(head[0])}</b>` : ""}<p>${esc(head[1]).replaceAll(" c/", "\u00A0c/")}</p>`;
+    }
+    /** The bars are narrow for a finger, so it may also slide along them. */
+    after() {
+      for (const plot of this.shadowRoot.querySelectorAll(".prices")) plot.addEventListener("pointermove", (ev) => {
+        if (ev.pointerType !== "touch") return;
+        const bar = [...plot.querySelectorAll("button")].find((b) => { const r = b.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX < r.right; });
+        if (!bar || bar.dataset.h === this._pick) return;
+        this._pick = bar.dataset.h;
+        for (const b of this.shadowRoot.querySelectorAll(".prices button")) b.setAttribute("aria-pressed", b === bar);
+        this.shadowRoot.querySelector(".lead").innerHTML = this._read();
+      });
+    }
+    hourLines(h) { return [this.t("used", { a: this.fmt(h.kwh) }), ...(h.price !== null ? [this.perKwh(h.price)] : [])]; }
     body() {
       const data = this.day(0);
       if (!data) return this.waiting(data);
-      const hours = Array.from({ length: 24 }, () => ({ kwh: 0, seen: false, prices: [] })), now = this.local(Date.now());
+      const hours = Array.from({ length: 24 }, () => ({ kwh: 0, seen: false, prices: [] }));
       for (const r of data.main) {
         const h = hours[this.local(r.t).hour];
         h.kwh += r.kwh; h.seen = true;
         if (r.price !== null) h.prices.push(r.price);
       }
-      const end = this.midnight(1);
-      for (const [t, p] of this.slots()) {
-        const h = hours[this.local(t).hour];
-        if (t < end && (!h.seen || this.local(t).hour > now.hour)) h.prices.push(p);
-      }
       for (const h of hours) h.price = h.prices.length ? h.prices.reduce((a, b) => a + b) / h.prices.length : null;
-      const known = hours.map((h) => h.price).filter((p) => p !== null), low = Math.min(...known), high = Math.max(...known);
-      const most = Math.max(0.1, ...hours.map((h) => h.kwh));
-      const at = (r, h) => { const a = ((h / 24) * 360 - 90) * (Math.PI / 180); return `${(150 + r * Math.cos(a)).toFixed(2)} ${(150 + r * Math.sin(a)).toFixed(2)}`; };
-      const arc = (r1, r2, a, b) => { const big = b - a > 12 ? 1 : 0; return `M${at(r1, a)}L${at(r2, a)}A${r2} ${r2} 0 ${big} 1 ${at(r2, b)}L${at(r1, b)}A${r1} ${r1} 0 ${big} 0 ${at(r1, a)}Z`; };
-      const pick = this._pick === undefined || this._pick === null ? null : Number(this._pick), best = this.cheapest();
-      const lines = (i) => [this.t("hour", { a: this.clockText(i) }), ...(hours[i].seen ? [this.t("used", { a: this.fmt(hours[i].kwh) })] : []), ...(hours[i].price !== null ? [this.perKwh(hours[i].price)] : [])];
-      const dial = hours.map((h, i) => {
-        const shade = h.price === null ? 0 : high > low ? 0.18 + 0.82 * ((h.price - low) / (high - low)) : 0.5;
-        return `<g data-h="${i}" tabindex="0" role="button" aria-label="${esc(lines(i).join(", "))}"><path class="hit" d="${arc(34, 134, i, i + 1)}" fill="transparent"/>${h.price === null ? "" : `<path d="${arc(36, 52, i + 0.05, i + 0.95)}" style="fill:var(--price)" fill-opacity="${shade.toFixed(2)}"/>`}${h.kwh > 0 ? `<path d="${arc(56, 56 + (76 * h.kwh) / most, i + 0.08, i + 0.92)}" style="fill:var(--buy)" fill-opacity="${pick === null || pick === i ? 1 : 0.4}"/>` : ""}</g>`;
-      }).join("");
-      let head = "", mark = "";
-      if (pick !== null) head = `<b>${esc(lines(pick)[0])}</b><br>${esc(lines(pick).slice(1).join(", "))}`;
-      else if (best) {
-        const from = this.local(best.start).hour;
-        mark = `<path d="${arc(26, 32, from, from + best.n)}" style="fill:var(--primary-text-color)"/>`;
-        head = `<b>${esc(this.clockText(from))}–${esc(this.clockText(from + best.n))}</b><br>${this.t("cheapest")}${best.start >= end ? `, ${this.t("tomorrow")}` : ""}`;
-      }
-      const hand = now.hour + now.minute / 60, price = this.num(this.e.price), move = this.transfer();
-      const title = price === null ? "" : `<span>${esc(this.t("priceNow", { a: this.perKwh(price, 2) }))}</span><button class="gear" data-h="check" aria-expanded="${!!this._check}" aria-label="${this.t("prices")}" title="${this.t("prices")}"><ha-icon icon="mdi:cog-outline"></ha-icon></button>`;
-      const split = price === null ? "" : (!move ? `<div class="split"><h4>${title}</h4></div>` : this.split(title, { elec: price - move.now - move.tax, move: move.now, tax: move.tax }, (v) => this.perKwh(v, 2, ""))) + this.checked(move) + (this._check ? this.settings(move) : "");
-      const marks = [[0, 150, 13], [6, 288, 156], [12, 150, 298], [18, 12, 156]].map(([h, x, y]) => `<text class="d" x="${x}" y="${y}" text-anchor="middle" style="font-size:19px">${h}</text>`).join("");
-      return `${head ? `<p class="head" aria-live="polite">${head}</p>` : ""}<svg class="dial" viewBox="0 0 300 300">${dial}${mark}<path d="M${at(34, hand)}L${at(134, hand)}" style="stroke:var(--primary-text-color);stroke-width:1.5;pointer-events:none"/>${marks}</svg><p class="dim">${this.t(known.length ? "clockNote" : "clockNoPrice")}</p>${split}`;
-    }
-    after() {
-      this.shadowRoot.querySelectorAll("g[data-h]").forEach((g) => g.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); this.act(g.dataset.h); }
-      }));
+      const ahead = this.ahead(), best = this.cheapest(ahead), price = this.num(this.e.price), move = this.transfer(), pick = this._pick || "";
+      this._read = () => this.lead(hours, ahead, best);
+      const top = `<div class="lead" aria-live="polite">${this._read()}</div>`;
+      const open = !!this._check, old = move?.checked && Date.now() - move.checked > 62 * 86400000;
+      const row = price === null ? "" : `<button class="row top pricenow" data-h="check" aria-expanded="${open}"><span>${this.t("priceNow")}${move ? `<br><span class="dim">${this.t("priceParts")}</span>` : ""}</span><span><b>${esc(this.perKwh(price, 2))}</b><ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></span></button>`;
+      const split = !open ? "" : (move ? this.split("", { elec: price - move.now - move.tax, move: move.now, tax: move.tax }, (v) => this.perKwh(v, 2, "")) : "") + this.checked(move) + this.settings(move);
+      return `${top}${this.timeline(ahead, best, pick)}${best ? this.saving(best) : ""}${this.usage(hours, pick)}${row}${split}${old && !open ? this.checked(move) : ""}`;
     }
   }
 
   class Receipt extends Base {
     static key = "receipt";
     static schema() { return [{ name: "entities", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "energy" } } } }, { name: "changes", help: "changesHow", selector: { boolean: {} } }]; }
-    getGridOptions() { return { columns: 6, min_columns: 6 }; }
     watch() { return [this.e.transfer_price, this.e.power_fee].filter(Boolean); }
     act(cmd) {
       if (cmd === "prices") return openSettings();
@@ -1158,10 +1207,71 @@
     }
   }
 
+  /** One look at the whole: is all well, what goes on now, what today costs, what still fits and when it is cheapest. */
+  class Now extends Learned {
+    static key = "now_";
+    static schema() { return [{ name: "hours", selector: { number: { min: 1, max: 12, mode: "box" } } }, { name: "path", help: "pathHow", selector: { navigation: {} } }]; }
+    watch() { return [...Object.values(this.e), ...ofKind(this._hass, "appliance_power")]; }
+    fresh() { const found = this.found()?.id ?? null, same = found === this._found; this._found = found; return !same; }
+    bare() { return this.alarm(); }
+    /** An appliance that waits for a name. */
+    found() { return this._hass.user?.is_admin ? this._data?.questions?.[0] : null; }
+    /** A page of the ready view is given by its last part. */
+    page(what) { const to = this._config.pages?.[what] || this._config.path; return !to ? "" : to.startsWith("/") ? to : `/${location.pathname.split("/")[1]}/${to}`; }
+    act(what) {
+      const [, page, id] = what.split("|"), to = this.page(page);
+      if (to) { history.pushState(null, "", to); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }
+      else if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
+    }
+    running() { return ofKind(this._hass, "appliance_power").map((id) => ({ id, w: this.num(id) || 0, by: this._hass.states[id].attributes.phase_watts || [] })).filter((a) => a.w >= 10).sort((a, b) => b.w - a.w); }
+    /** The most serious thing first. Only what the meter tells is said to be well. */
+    status() {
+      const fuse = this.fuse(), amps = this.three("current"), volts = this.three("voltage"), fee = this.power(), f = this.num(this.e.hour_forecast), say = (kind, icon, title, text) => ({ kind, icon, title, text });
+      const load = amps.map((a) => (a === null ? -1 : Math.abs(a))), n = load.indexOf(Math.max(...load)), known = fuse && !amps.includes(null);
+      if (fuse && load[n] > fuse) {
+        const who = this.running().filter((a) => a.by[n] > 0).slice(0, 2).map((a) => this.nameOf(a.id));
+        return say(this.isOn("fuse_overload") ? "alert" : "warn", "alert-outline", this.t("full", { p: PHASES[n] }), `${this.t("fullHow", { a: this.fmt(load[n]), b: this.fmt(fuse, 0) })}${who.length ? ` ${this.t("onPhase", { n: this.names(who) })}` : ""}`);
+      }
+      const wrong = PHASES.filter((_, i) => volts[i] !== null && (volts[i] < 207 || volts[i] > 253));
+      if (wrong.length) return say("alert", "alert-outline", this.t("voltOut"), this.t("out", { p: this.names(wrong) }));
+      const most = fee ? fee.h.active_real_ceiling_kw : 0;
+      // The start of an hour is a guess
+      if (fee && f / 1000 > most && Date.now() % 3600000 > 600000) return say("warn", "alert-outline", this.t("hourOver"), this.t("hourOverHow", { a: this.fmt(f / 1000), b: this.fmt(most) }));
+      if (fuse && load[n] >= NEAR * fuse) return say("warn", "alert-outline", this.t("tight", { p: PHASES[n] }), this.t("tightHow", { a: this.fmt(load[n]), b: this.fmt(fuse, 0) }));
+      const well = [...(known ? ["checkFuse"] : []), ...(volts.includes(null) ? [] : ["checkVolt"]), ...(fee ? ["checkHour"] : [])].map((k) => this.t(k)), text = well.length ? this.names(well) : "";
+      return say("", "check", this.t(text ? "fine" : "noChecks"), text && text[0].toUpperCase() + text.slice(1));
+    }
+    tiles() {
+      const bought = this.num(this.e.power_import), sold = this.num(this.e.power_export), selling = sold > 0, top = this.running()[0], price = this.num(this.e.price);
+      const list = [["now", selling ? this.e.power_export : this.e.power_import, "flash", selling ? "var(--sell)" : "var(--buy)", selling ? "tSell" : "tNow", `${this.fmt((selling ? sold : bought) / 1000, 2)} kW`, top ? `${this.nameOf(top.id)} ${this.kw(top.id, top.w, 1)}` : ""]];
+      const data = this.day(0);
+      if (data?.main.length) {
+        const sum = total(data.main), kwh = this.t("used", { a: this.fmt(sum.kwh) });
+        list.push(["today", this.e.energy_import || this.e.power_import, "receipt-text-outline", "var(--price)", "tToday", sum.priced > 0 ? this.money(sum.cost) : kwh, sum.priced > 0 ? kwh : ""]);
+      } else list.push(["today", this.e.energy_import || this.e.power_import, "receipt-text-outline", "var(--price)", "tToday", "–", data === undefined ? this.t("loading") : ""]);
+      const free = this.three("free_current");
+      if (this.fuse() && !free.includes(null)) {
+        const least = Math.min(...free), p = PHASES[free.indexOf(least)];
+        list.push(["room", this.e.free_current, "plus", least > 0 ? "var(--success-color,#43a047)" : "var(--bad)", "tRoom", least > 0 ? `${this.fmt((least * VOLT) / 1000)} kW` : this.t("noRoom"), this.t("roomHow", { p, a: this.fmt(least) })]);
+      }
+      const best = this.cheapest();
+      if (best) list.push(["cheap", this.e.price, "clock-outline", "var(--price)", "tCheap", best.now ? this.t("nowBest") : this.period(best), `${best.now ? "" : `${this.t(best.start >= this.midnight(1) ? "tomorrow" : "today2")}, `}${this.perKwh(best.price)}`]);
+      else if (price !== null) list.push(["cheap", this.e.price, "clock-outline", "var(--price)", "tPrice", this.perKwh(price), this.steady() ? this.t("sameAll") : ""]);
+      else if (this.num(this.e.hour_forecast) !== null) list.push(["hour", this.e.hour_forecast, "chart-bar", "var(--buy)", "tHour", `${this.fmt(this.num(this.e.hour_forecast) / 1000)} kW`, this.t("estimateHour")]);
+      return `<div class="quad">${list.map(([page, id, icon, c, name, value, text]) => `<button data-h="go|${page}|${esc(id || "")}"><span class="k"><ha-icon icon="mdi:${icon}" style="--c:${c}"></ha-icon>${this.t(name)}</span><b>${esc(value)}</b><small>${esc(text)}</small></button>`).join("")}</div>`;
+    }
+    body() {
+      if (this.alarm()) return this.danger(this.three("voltage"));
+      const show = ({ kind, icon, title, text }) => `<div class="status ${kind}" ${kind ? 'role="status"' : ""}><ha-icon icon="mdi:${icon}"></ha-icon><span><b>${esc(title)}</b>${text ? `<span class="dim">${esc(text)}</span>` : ""}</span></div>`;
+      if (this.unavailable()) return show({ kind: "warn", icon: "lan-disconnect", title: this.t("noReading"), text: this.t("noData") });
+      const q = this.found();
+      return `${show(this.status())}${this.tiles()}${q ? `<button class="newone" data-h="go|ask|"><span>${esc(this.t("newOne", { a: `${this.fmt(q.watts.reduce((a, b) => a + b, 0) / 1000)} kW` }))}<br><span class="dim">${this.t("newAsk")}</span></span>${this.page("ask") ? '<ha-icon icon="mdi:chevron-right"></ha-icon>' : ""}</button>` : ""}`;
+    }
+  }
+
   class BaseLoad extends Learned {
     static key = "base";
     static schema() { return [{ name: "nights", help: "nightsHow", default: 7, selector: { number: { min: 2, max: 14, step: 1, mode: "box" } } }]; }
-    getGridOptions() { return { columns: 6, min_columns: 6 }; }
     fresh() {
       const ran = this.ran(), same = ran === this._ran;
       this._ran = ran;
@@ -1234,7 +1344,6 @@
 
   class Peak extends Learned {
     static key = "peak";
-    getGridOptions() { return { columns: 6, min_columns: 6 }; }
     watch() { return [this.e.hour_forecast, this.e.month_peak, this.e.power_fee].filter(Boolean); }
     /** What the power fee of this month is made of. Each way of billing has its own picture. */
     fee({ h, b, sim }) {
@@ -2147,6 +2256,7 @@
   window.customCards = window.customCards || [];
   for (const [tag, cls, key, trait] of [
     ["sahkotaulu-card", Board, "board", "power_import"],
+    ["sahkotaulu-now-card", Now, "now_", "power_import"],
     ["sahkotaulu-swing-card", Swing, "swing", "power_import"],
     ["sahkotaulu-fit-card", Fit, "fit", "free_current"],
     ["sahkotaulu-appliances-card", Appliances, "appl", "power_l1"],
@@ -2176,4 +2286,26 @@
       },
     });
   }
-}
+
+  /** A ready view: the same cards in an order that answers the most common questions first. */
+  class Ready extends HTMLElement {
+    static async generate(config, hass) {
+      const t = TEXT[lang(hass)], device = meterOf(hass, config.device), e = entitiesOf(hass, device) || {}, has = (...keys) => keys.every((k) => e[k]);
+      const card = (tag, more = {}) => ({ type: `custom:sahkotaulu-${tag}`, ...(device ? { device } : {}), ...more }), view = (key, path, icon, cards) => ({ title: t[key], path, icon, type: "sections", max_columns: 3, sections: cards.filter(Boolean).map((c) => ({ type: "grid", cards: [c] })) });
+      const phases = has("power_l1", "power_l2", "power_l3"), pages = { today: "money", cheap: "money", hour: "use", ...(phases ? { now: "appliances", ask: "appliances" } : {}), ...(has("free_current") ? { room: "appliances" } : {}) };
+      return { views: [
+        view("viewNow", "now", "mdi:flash", [card("now-card", { pages }), card("card"), card("flow-card")]),
+        ...(phases ? [view("viewApp", "appliances", "mdi:power-plug", [card("appliances-card"), has("free_current") && card("fit-card"), card("base-card")])] : []),
+        view("viewMoney", "money", "mdi:cash", [card("receipt-card"), card("clock-card"), has("hour_forecast") && card("peak-card")]),
+        view("viewUse", "use", "mdi:chart-line", [card("swing-card"), has("voltage_l1") && card("voltage-card"), card("weather-card", WeatherDays.getStubConfig(hass)), card("cold-card", Cold.getStubConfig(hass))]),
+      ] };
+    }
+  }
+  const READY = "ll-strategy-dashboard-sahkotaulu";
+  if (!customElements.get(READY)) {
+    customElements.define(READY, Ready);
+    window.customStrategies = window.customStrategies || [];
+    const text = (k) => TEXT[lang(document.querySelector("home-assistant")?.hass)][k];
+    window.customStrategies.push({ type: "sahkotaulu", strategyType: "dashboard", get name() { return text("board"); }, get description() { return text("dashD"); }, documentationURL: "https://github.com/PilcQ/ha-sahkotaulu" });
+  }
+})();
