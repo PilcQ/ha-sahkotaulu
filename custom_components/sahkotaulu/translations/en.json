@@ -194,18 +194,20 @@
           "transfer_type": "Kind of transfer",
           "transfer_company": "Network company",
           "main_fuse": "Main fuse",
-          "power_fee_enabled": "The product has a power fee"
+          "power_fee_enabled": "The product has a power fee",
+          "transfer_updates": "Update the ready-made prices once a day"
         },
         "data_description": {
           "transfer_type": "The bill of your network company tells the kind of transfer.",
           "transfer_company": "Choose from the list or type a name. The prices of the largest companies are filled in for you. You can leave this empty.",
           "main_fuse": "Size of the main fuse of one phase. The monthly fee depends on it. It is marked in the electrical panel and in your contract.",
-          "power_fee_enabled": "Turn on if your transfer bill has a power fee. For example the time-of-use products of Helen and Kuopio have it. Choose them here as night transfer."
+          "power_fee_enabled": "Turn on if your transfer bill has a power fee. For example the time-of-use products of Helen and Kuopio have it. Choose them here as night transfer.",
+          "transfer_updates": "For the ready-made prices of a company, not for prices you typed. They come from GitHub, and your use and company are not sent there."
         }
       },
       "transfer_found": {
         "title": "Prices found",
-        "description": "**{company}, 3 x {fuse} A**\n\nThe prices by their first day, with VAT. The last numbers are the monthly fee and a possible power fee for a kilowatt. If there are two prices for a kilowatt-hour, the first one is for the day or winter day and the second one for other times.\n\n{prices}\n\nSource: [price list of the company]({source}). Compare the numbers with your bill. The monthly fee can be lower in an apartment or a terraced house.",
+        "description": "**{company}, 3 x {fuse} A**\n\nThe prices by their first day, with VAT. The last numbers are the monthly fee and a possible power fee for a kilowatt. If there are two prices for a kilowatt-hour, the first one is for the day or winter day and the second one for other times.\n\n{prices}\n\nSource: [price list of the company]({source}), checked {checked}. Compare the numbers with your bill. The monthly fee can be lower in an apartment or a terraced house.",
         "menu_options": {
           "transfer_listed": "Use these and change the price on its first day",
           "transfer_own": "Enter the prices myself"

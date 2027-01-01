@@ -37,6 +37,7 @@ from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator, Snapshot
 from .entity import SahkotauluEntity
 from .learn import Load
 from .price import PriceCoordinator, Transfer
+from .transfer_tariffs import price_list
 
 PARALLEL_UPDATES = 0
 
@@ -357,11 +358,16 @@ class TransferSensor(PriceSensor):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return what is billed with the transfer."""
+        now = self._transfer.in_force(dt_util.utcnow().timestamp())
+        checked = {"price_checked": self._prices.typed} if self._prices.typed else {}
+        if found := price_list(self._prices.listed):
+            checked = {"price_checked": found.checked.isoformat(), "price_list": found.source}
         return {
             "company": self._transfer.company,
             "kind": self._transfer.kind,
-            "electricity_tax": round(self._transfer.tax, 6),
-            "month_fee": self._transfer.in_force(dt_util.utcnow().timestamp()).month,
+            "electricity_tax": round(now.tax, 6),
+            "month_fee": now.month,
+            **checked,
         }
 
 

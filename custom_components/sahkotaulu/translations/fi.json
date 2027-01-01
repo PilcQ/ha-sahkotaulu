@@ -194,18 +194,20 @@
           "transfer_type": "Siirtotapa",
           "transfer_company": "Siirtoyhtiö",
           "main_fuse": "Pääsulake",
-          "power_fee_enabled": "Tuotteessa on tehomaksu"
+          "power_fee_enabled": "Tuotteessa on tehomaksu",
+          "transfer_updates": "Päivitä valmiit hinnat kerran vuorokaudessa"
         },
         "data_description": {
           "transfer_type": "Siirtotapa lukee verkkoyhtiön laskussa.",
           "transfer_company": "Valitse luettelosta tai kirjoita nimi. Suurimpien yhtiöiden hinnat täyttyvät valmiiksi. Voit jättää tyhjäksi.",
           "main_fuse": "Yhden vaiheen pääsulakkeen koko. Kuukausimaksu riippuu siitä. Merkintä on sähkökeskuksessa ja sähkösopimuksessa.",
-          "power_fee_enabled": "Laita päälle, jos siirtolaskussasi on tehomaksu. Se on esimerkiksi Helenin ja Kuopion aikasiirrossa, joka valitaan tässä yösiirtona."
+          "power_fee_enabled": "Laita päälle, jos siirtolaskussasi on tehomaksu. Se on esimerkiksi Helenin ja Kuopion aikasiirrossa, joka valitaan tässä yösiirtona.",
+          "transfer_updates": "Koskee yhtiön valmiita hintoja, ei itse syötettyjä. Hinnat haetaan GitHubista, eikä sinne lähetetä kulutusta tai yhtiötä."
         }
       },
       "transfer_found": {
         "title": "Hinnat löytyivät",
-        "description": "**{company}, 3 x {fuse} A**\n\nHinnat alkamispäivän mukaan, arvonlisävero mukana. Viimeisenä ovat kuukausimaksu ja mahdollinen tehomaksu kilowatilta. Jos kilowattitunnilla on kaksi hintaa, ensimmäinen on päivän tai talvipäivän hinta ja toinen muun ajan.\n\n{prices}\n\nLähde: [yhtiön hinnasto]({source}). Vertaa lukuja laskuusi. Kerros- ja rivitalossa kuukausimaksu voi olla pienempi.",
+        "description": "**{company}, 3 x {fuse} A**\n\nHinnat alkamispäivän mukaan, arvonlisävero mukana. Viimeisenä ovat kuukausimaksu ja mahdollinen tehomaksu kilowatilta. Jos kilowattitunnilla on kaksi hintaa, ensimmäinen on päivän tai talvipäivän hinta ja toinen muun ajan.\n\n{prices}\n\nLähde: [yhtiön hinnasto]({source}), tarkistettu {checked}. Vertaa lukuja laskuusi. Kerros- ja rivitalossa kuukausimaksu voi olla pienempi.",
         "menu_options": {
           "transfer_listed": "Käytä näitä ja vaihda hinta alkamispäivänä",
           "transfer_own": "Syötä hinnat itse"

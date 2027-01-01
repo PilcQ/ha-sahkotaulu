@@ -5,16 +5,16 @@ from datetime import date
 import pytest
 
 from custom_components.sahkotaulu.const import FINNISH_COMPANIES, TRANSFER_GENERAL, TRANSFERS
-from custom_components.sahkotaulu.transfer_tariffs import PRICE_LISTS, all_tariffs, find_tariffs
+from custom_components.sahkotaulu.transfer_tariffs import BUNDLED, all_tariffs, find_tariffs
 
-POWER_PRODUCTS = [(name, kind) for name, prices in PRICE_LISTS.items() for kind in prices.power_products]
-PRODUCTS = [(name, kind) for name, prices in PRICE_LISTS.items() for kind in prices.products]
+POWER_PRODUCTS = [(name, kind) for name, prices in BUNDLED.companies.items() for kind in prices.power_products]
+PRODUCTS = [(name, kind) for name, prices in BUNDLED.companies.items() for kind in prices.products]
 
 
 @pytest.mark.parametrize(("company", "kind"), PRODUCTS)
 def test_products(company, kind):
     """A slip of the hand in the lists is caught."""
-    tariffs = PRICE_LISTS[company].products[kind]
+    tariffs = BUNDLED.companies[company].products[kind]
     assert company in FINNISH_COMPANIES and kind in TRANSFERS
     assert [t.start for t in tariffs] == sorted({t.start for t in tariffs})
     for tariff in tariffs:
@@ -26,8 +26,8 @@ def test_products(company, kind):
 
 @pytest.mark.parametrize(("company", "kind"), POWER_PRODUCTS)
 def test_products_with_a_power_fee(company, kind):
-    assert company in FINNISH_COMPANIES and PRICE_LISTS[company].source.startswith("https://")
-    for tariff in PRICE_LISTS[company].power_products[kind]:
+    assert company in FINNISH_COMPANIES and BUNDLED.companies[company].source.startswith("https://")
+    for tariff in BUNDLED.companies[company].power_products[kind]:
         assert 0 < tariff.high < 15 and (tariff.low == 0 if kind == TRANSFER_GENERAL else 0 < tariff.low < tariff.high)
         assert tariff.power and 0.5 < tariff.power.price < 10 and 0 < tariff.power.night_weight <= 1
 

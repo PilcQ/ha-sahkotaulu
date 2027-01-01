@@ -68,10 +68,12 @@ from .const import (
     CONF_SPOT_FIRST,
     CONF_TAX,
     CONF_TRANSFER,
+    CONF_TRANSFER_CHECKED,
     CONF_TRANSFER_LISTED,
     CONF_TRANSFER_LOW,
     CONF_TRANSFER_MONTH,
     CONF_TRANSFER_PRICE,
+    CONF_TRANSFER_UPDATES,
     CONF_VOLTAGE_PHASES,
     DEFAULT_FUSE,
     DEFAULT_HOUR_LIMIT,
@@ -80,7 +82,6 @@ from .const import (
     DOMAIN,
     FINNISH_COMPANIES,
     FINNISH_SELLERS,
-    FINNISH_TAX,
     PRICE_FIXED,
     PRICE_NONE,
     PRICE_READER,
@@ -102,7 +103,7 @@ from .price import FixedPrice, price_source
 from .sources import SourceError
 from .sources.cozify import CozifyHan
 from .spot import chosen_sources, spot_sources
-from .transfer_tariffs import PRICE_LISTS, Tariff, find_tariffs
+from .transfer_tariffs import Tariff, find_tariffs, price_list, tax_at
 
 HOST_SCHEMA = probatio.Schema({probatio.Required(CONF_HOST): TextSelector()})
 
@@ -418,7 +419,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
             SelectSelectorConfig(options=TRANSFERS, translation_key=CONF_TRANSFER, mode=SelectSelectorMode.LIST)
         )
         options = self.config_entry.options
-        tax = options.get(CONF_TAX, FINNISH_TAX if self.hass.config.country == "FI" else 0)
+        tax = options.get(CONF_TAX, tax_at(dt_util.now().date()) if self.hass.config.country == "FI" else 0)
         fields = {
             probatio.Optional(CONF_COMPANY): self._names(FINNISH_COMPANIES),
             probatio.Required(CONF_TRANSFER, default=TRANSFER_GENERAL): select,
@@ -591,6 +592,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
             fields[probatio.Optional(CONF_COMPANY)] = self._names(FINNISH_COMPANIES)
             fields[probatio.Required(CONF_FUSE, default=DEFAULT_FUSE)] = _number("A", 250, 1, 6)
         fields[probatio.Required(CONF_POWER_FEE, default=False)] = BooleanSelector()
+        if finnish:
+            fields[probatio.Required(CONF_TRANSFER_UPDATES, default=True)] = BooleanSelector()
         return self._form("transfer", fields)
 
     def _tariffs(self) -> list[Tariff]:
@@ -619,7 +622,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
             CONF_TRANSFER_PRICE: tariff.high,
             CONF_TRANSFER_LOW: tariff.low,
             CONF_TRANSFER_MONTH: tariff.month(self._choice[CONF_FUSE]) or 0,
-            CONF_TAX: FINNISH_TAX,
+            CONF_TAX: tariff.tax,
         }
 
     async def async_step_transfer_found(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -630,13 +633,17 @@ class SahkotauluOptionsFlow(OptionsFlow):
             text = f"{value:.3f}".removesuffix("0")
             return text.replace(".", ",") if finnish else text
 
+        def day(when: date) -> str:
+            return f"{when.day}.{when.month}.{when.year}" if finnish else str(when)
+
         def row(tariff: Tariff) -> str:
-            start = f"{tariff.start.day}.{tariff.start.month}.{tariff.start.year}" if finnish else str(tariff.start)
             prices = number(tariff.high) + (f" / {number(tariff.low)}" if tariff.low else "")
             power = f", {number(tariff.power.price)} €/kW" if tariff.power else ""
-            return f"- {start}: {prices} c/kWh, {number(tariff.month(self._choice[CONF_FUSE]) or 0)} €{power}"
+            return f"- {day(tariff.start)}: {prices} c/kWh, {number(tariff.month(self._choice[CONF_FUSE]) or 0)} €{power}"
 
         company = self._choice[CONF_COMPANY]
+        found = price_list(company)
+        assert found
         return self.async_show_menu(
             step_id="transfer_found",
             menu_options=["transfer_listed", "transfer_own"],
@@ -644,7 +651,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
                 "company": company,
                 "fuse": f"{self._choice[CONF_FUSE]:g}",
                 "prices": "\n".join(row(tariff) for tariff in self._tariffs()),
-                "source": PRICE_LISTS[company].source,
+                "source": found.source,
+                "checked": day(found.checked),
             },
         )
 
@@ -662,7 +670,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
             named = {} if finnish else {CONF_COMPANY: _name(user_input.get(CONF_COMPANY))}
             # An emptied field is missing from the answer
             limit = {CONF_POWER_THRESHOLD: user_input.get(CONF_POWER_THRESHOLD)} if self._choice[CONF_POWER_FEE] else {}
-            return self._save(self._choice, user_input, named, limit)
+            checked = {CONF_TRANSFER_CHECKED: dt_util.now().date().isoformat()}
+            return self._save(self._choice, user_input, named, limit, checked)
         options = self.config_entry.options
         fields: dict[Any, Any] = {} if finnish else {probatio.Optional(CONF_COMPANY): TextSelector()}
         fields |= {probatio.Required(key): _number("c/kWh", 1000, 0.001) for key in prices}
@@ -670,7 +679,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
         fields[probatio.Required(CONF_TAX, default=0)] = _number("c/kWh", 100, 0.001)
         if self._choice[CONF_POWER_FEE]:
             fields |= self._power_fields()
-        suggested: dict[str, Any] = {CONF_TAX: FINNISH_TAX if finnish else 0, **options}
+        suggested: dict[str, Any] = {CONF_TAX: tax_at(dt_util.now().date()) if finnish else 0, **options}
         same = all(options.get(key) == self._choice.get(key) for key in (CONF_TRANSFER, CONF_COMPANY))
         same = same and bool(options.get(CONF_POWER_FEE)) == self._choice[CONF_POWER_FEE]
         if (tariffs := self._tariffs()) and (options.get(CONF_TRANSFER_LISTED) or not same):

@@ -33,6 +33,17 @@ def no_parsing_in_event_loop(monkeypatch):
     monkeypatch.setattr(cozify, "_load_json", _only_outside_event_loop(cozify._load_json))
     spot = importlib.import_module("custom_components.sahkotaulu.spot")
     monkeypatch.setattr(spot, "parse_answer", _only_outside_event_loop(spot.parse_answer))
+    prices = importlib.import_module("custom_components.sahkotaulu.price_list")
+    monkeypatch.setattr(prices, "parse", _only_outside_event_loop(prices.parse))
+
+
+@pytest.fixture(autouse=True)
+def bundled_prices():
+    """Begin and end every test with the transfer prices that come with the integration."""
+    tariffs = importlib.import_module("custom_components.sahkotaulu.transfer_tariffs")
+    tariffs.use(tariffs.BUNDLED)
+    yield
+    tariffs.use(tariffs.BUNDLED)
 
 
 @pytest.fixture(autouse=True)
@@ -49,6 +60,8 @@ def reader(aioclient_mock):
     aioclient_mock.get(f"{base}/history/hourly", json={"t": [], "i": [], "f": []})
     aioclient_mock.get(f"{base}/sse", status=503)
     aioclient_mock.get(f"{base}/meter", json=METER)
+    prices = importlib.import_module("custom_components.sahkotaulu.price_list")
+    aioclient_mock.get(prices.URL, status=404)
     aioclient_mock.get(f"{base}/prices", json={"price": 14.0, "currency": "EUR", "prices": []})
     return aioclient_mock
 

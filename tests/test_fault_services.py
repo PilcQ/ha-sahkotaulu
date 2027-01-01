@@ -6,7 +6,7 @@ import pytest
 
 from custom_components.sahkotaulu.const import FINNISH_COMPANIES
 from custom_components.sahkotaulu.fault_services import FAULT_SERVICES, digits, fault_number
-from custom_components.sahkotaulu.transfer_tariffs import PRICE_LISTS
+from custom_components.sahkotaulu.transfer_tariffs import BUNDLED
 
 
 @pytest.mark.parametrize("company", FAULT_SERVICES)
@@ -23,7 +23,7 @@ UNCLEAR = {"Lahti Energia Sähköverkko Oy"}
 
 
 def test_every_company_with_prices_has_a_number():
-    assert set(PRICE_LISTS) - set(FAULT_SERVICES) == UNCLEAR
+    assert set(BUNDLED.companies) - set(FAULT_SERVICES) == UNCLEAR
 
 
 def test_no_default():
