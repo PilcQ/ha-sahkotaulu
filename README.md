@@ -20,6 +20,16 @@ Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtu
 
 *In English: a switchboard for Home Assistant. You need a HAN reader or a device that brings its data to Home Assistant. Data of all three phases is needed. Tested with a Cozify HAN; other readers have not been tried yet. The user interface is in Finnish and English.*
 
+## Sisällys
+
+- **Aloitus:** [Asennus](#asennus) · [Käyttöönotto](#käyttöönotto) · [Mitkä laitteet tunnistetaan parhaiten?](#mitkä-laitteet-tunnistetaan-parhaiten)
+- **Hinta ja maksut:** [Sähkön hinta](#sähkön-hinta) · [Tehomaksu](#tehomaksu) · [Tuleeko kallis tunti?](#tuleeko-kallis-tunti) · [Sähkökuitti](#sähkökuitti)
+- **Kortit:** [Kaikki kortit](#kortit) · [Kulutus ja ulkolämpötila](#kulutus-ja-ulkolämpötila) · [Oma tuotanto](#oma-tuotanto)
+- **Omat laitteet:** [Laitteiden opettaminen](#laitteiden-tunnistus) · [Liesi ja sen levyt](#liesi-ja-sen-levyt) · [Osat ja ryhmät](#osat-ja-ryhmät) · [Laite näyttää olevan päällä, vaikka ei ole](#laite-näyttää-olevan-päällä-vaikka-ei-ole)
+- **Turvallisuus:** [Mahdollinen nollavika](#mahdollinen-nollavika)
+- **Sensorit ja automaatiot:** [Sensorit](#sensorit) · [Automaatiot](#automaatiot)
+- **Apua:** [Vianetsintä](#vianetsintä) · [Tietolähde](#tietolähde) · [Poistaminen](#poistaminen) · [Tuki](#tuki)
+
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kortit-leveana.png" alt="Sähkötaulun kortit: laitteet, jännitteet, vaiheiden kuorma, mahtuuko vielä, sähkökuitti, yön kulutus, sähkön kulku, halvin aika ja kallis tunti" width="830">
 
 Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: nimetyt laitteet ovat joko Home Assistantin omia sensoreita, jotka valitset korttiin, tai [laitteita, jotka olet opettanut](#laitteiden-tunnistus).
