@@ -1,0 +1,90 @@
+blueprint:
+  name: "Sähkötaulu: sähköauton lataus tehokaton alla"
+  description: >-
+    Säätää latauksen virtaa minuutin välein niin, että tunti ei ylitä tehomaksun kattoa. Tarvitsee sensorin Vapaa
+    lopputunnin teho, joka tulee, kun tehomaksu tai sen simulointi on päällä Sähkötaulun asetuksissa.
+
+
+    Automaatio ei valvo pääsulaketta eikä pysäytä latausta. Pidä laturin oma kuormanhallinta käytössä.
+
+
+    / Adjusts the charging current every minute so that the hour stays under the ceiling of the power fee. It does not
+    guard the main fuse and does not stop the charging, so keep the load management of the charger on.
+  domain: automation
+  author: PilcQ
+  source_url: https://github.com/PilcQ/ha-sahkotaulu/blob/main/blueprints/automation/sahkotaulu/autonlataus_katon_alla.yaml
+  homeassistant:
+    min_version: "2026.10.0"
+  input:
+    room:
+      name: Vapaa lopputunnin teho / Free power for the rest of the hour
+      description: Sähkötaulun sensori Vapaa lopputunnin teho. / The sensor of Sähkötaulu with this name.
+      selector:
+        entity:
+          filter:
+            - integration: sahkotaulu
+              domain: sensor
+              device_class: power
+    current:
+      name: Laturin virta / Current of the charger
+      description: Laturin säädettävä virta ampeereina. / The adjustable current of the charger in amperes.
+      selector:
+        entity:
+          filter:
+            - domain: number
+    phases:
+      name: Latauksen vaiheet / Phases of the charging
+      description: Monellako vaiheella auto latautuu? / How many phases does the car use?
+      default: "1"
+      selector:
+        select:
+          options:
+            - label: "1"
+              value: "1"
+            - label: "3"
+              value: "3"
+    lowest:
+      name: Pienin virta / Lowest current
+      description: Virta ei laske tämän alle, vaikka katto ylittyisi. / The current stays at least at this.
+      default: 6
+      selector:
+        number:
+          min: 1
+          max: 32
+          unit_of_measurement: A
+    highest:
+      name: Suurin virta / Highest current
+      description: Enintään laturin ja sen sulakkeen kestämä virta. / At most what the charger and its fuse allow.
+      default: 16
+      selector:
+        number:
+          min: 6
+          max: 32
+          unit_of_measurement: A
+mode: single
+max_exceeded: silent
+variables:
+  room: !input room
+  current: !input current
+  phases: !input phases
+  lowest: !input lowest
+  highest: !input highest
+triggers:
+  - trigger: time_pattern
+    minutes: "/1"
+conditions:
+  - condition: template
+    value_template: "{{ state_attr(room, 'change_kw') is number and is_number(states(current)) }}"
+actions:
+  - variables:
+      now_a: "{{ states(current) | float }}"
+      wanted: >-
+        {% set change = state_attr(room, 'change_kw') * 1000 / (230 * phases | int) %}
+        {{ [lowest, [highest, now_a + change] | min] | max | round(0, 'floor') }}
+  - condition: template
+    value_template: "{{ wanted != now_a }}"
+  - action: number.set_value
+    target:
+      entity_id: !input current
+    data:
+      value: "{{ wanted }}"

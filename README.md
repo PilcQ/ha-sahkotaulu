@@ -103,7 +103,7 @@ Kun tehomaksu tai simulointi on päällä, mittari saa neljä uutta sensoria:
 
 Luvut ovat arvioita, ja lasku tulee verkkoyhtiön mittauksesta. Ennen käyttöönottoa kertyneet tunnit arvioidaan Home Assistantin tilastoista.
 
-<img src="docs/tehomaksu.png" width="680" alt="Kuluvan tunnin palkki, kolmanneksi korkeimman tunnin tehomaksu ja kuukauden sähkökuitti">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu.png" width="680" alt="Kuluvan tunnin palkki, kolmanneksi korkeimman tunnin tehomaksu ja kuukauden sähkökuitti">
 
 Kortit näyttävät tehomaksun, kun se tai simulointi on päällä:
 
@@ -112,7 +112,11 @@ Kortit näyttävät tehomaksun, kun se tai simulointi on päällä:
 - **Mahtuuko vielä:** sulake ratkaisee ensin. Jos laite mahtuu mutta nostaa tehomaksua, näet nousun euroina. Kun tuntia on jäljellä enintään puoli tuntia ja seuraava tunti riittää laitteelle, kortti neuvoo odottamaan.
 - **Sähkökuitti:** tehomaksu on mukana kuukauden ja vuoden summassa omalla rivillään. Simulointi ja vertailu toiseen siirtotuotteeseen näkyvät summan alla. Vertailu on vain kuukauden näkymässä, ja siinä ovat mukana siirto, perusmaksu ja tehomaksu. Jos siirtosopimus vaihtuu kesken kuukauden, kummankin maksu lasketaan sen omilta päiviltä.
 
-**Esimerkki: sähköauton lataus katon alla.** Tämä säätää yksivaiheisen latauksen virtaa minuutin välein. Vaihda entiteetit omiksesi. Kolmivaiheisessa latauksessa luku 230 on 690.
+**Sähköauton lataus katon alla** ([tiedosto](blueprints/automation/sahkotaulu/autonlataus_katon_alla.yaml))
+
+[![Tuo blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-sahkotaulu%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsahkotaulu%2Fautonlataus_katon_alla.yaml)
+
+Tämä säätää latauksen virtaa minuutin välein. Tuo blueprint, luo siitä automaatio ja valitse sensori **Vapaa lopputunnin teho**, laturin virta ja latauksen vaiheet. Saman voi kirjoittaa itse näin. Vaihda entiteetit omiksesi, ja kolmivaiheisessa latauksessa luku 230 on 690.
 
 ```yaml
 triggers:

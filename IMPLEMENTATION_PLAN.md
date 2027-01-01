@@ -157,7 +157,7 @@ Tests: an entry with the options of 1.3.1 loads with the fee off; Helen and 25 A
 - [x] **`Receipt`:** the command returns each month's fee with its own contract, and the comparison. The fee joins the month's and year's sum; the simulation does not. Tests: the same answer as before when the fee is off; a contract that changes in the middle of a month; a year with months that have no data; an alternative that is cheaper and one that is dearer.
 - [x] **Checks:** render every view with Playwright in Finnish and English, and check for console errors. Page jumps in WebKit were not tested: the drawing code that holds the height did not change.
 - [x] **README:** settings, sensors, EV example with `change_kw`, limits of the estimate. Badges and the support section stay.
-- [ ] **After merging:** add the power fee rows to the monthly price check and the change to the next release notes.
+- [x] **After merging:** add the power fee rows to the monthly price check and the change to the next release notes.
 
 **As built:** Jukka picked the bar. The fees of past months are worked out in a new file, `fee_receipt.py`. Two contracts in one month share it by their days, each with its own hours; a new price of the same product keeps the hours of the whole month. The comparison is only for a month with one contract. The year shows the sum of the fees.
 
