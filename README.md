@@ -155,7 +155,7 @@ Katso **sähkön siirron laskua** tai verkkoyhtiön hinnastoa. Jos siinä on riv
 | Laskussa ei ole tehomaksua | Voit [kokeilla tulevaa tehomaksua](#tai-kokeile-tulevaa-tehomaksua). Se ei muuta mitään kuitissa |
 | Harkitset tuotetta, jossa on tehomaksu | [Vertaa tuotteita](#vertaa-toiseen-siirtotuotteeseen) omalla kulutuksellasi |
 
-Näiden yhtiöiden (tarkista aina oikea hinta / sopimustyyppi) tehomaksu on Sähkötaulussa valmiina:
+Näiden yhtiöiden tehomaksu on Sähkötaulussa valmiina, tarkista aina oikea hinta / sopimustyyppi:
 
 | Yhtiö | Valitse siirtotavaksi | Mikä tunti ratkaisee | Kynnys | Yö |
 |---|---|---|---|---|
