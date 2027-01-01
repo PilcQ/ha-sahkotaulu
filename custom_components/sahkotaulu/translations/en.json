@@ -107,7 +107,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Could not reach the reader. Check the address and that the reader is on the same network."
+      "cannot_connect": "Could not reach the reader. Check the address and that the reader is on the same network.",
+      "no_fuse": "Give the size of the main fuse."
     },
     "abort": {
       "already_configured": "This reader is already added.",

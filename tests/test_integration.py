@@ -217,6 +217,16 @@ async def test_first_time_can_wait(hass):
     await hass.async_block_till_done()
 
 
+async def test_first_time_in_a_new_options_window(hass):
+    r = await add_other_meter(hass)
+    entry, options = r["result"], hass.config_entries.options
+    opened = await options.async_init(entry.entry_id)
+    assert opened["step_id"] == "first" and len(options.async_progress_by_handler(entry.entry_id)) == 1
+    await options.async_configure(opened["flow_id"], {"next_step_id": "later"})
+    assert (await options.async_init(entry.entry_id))["step_id"] == "init"
+    await hass.async_block_till_done()
+
+
 async def test_group_meter_asks_nothing_more(hass):
     r = await add_other_meter(hass, "production")
     assert r["type"] is FlowResultType.CREATE_ENTRY and "next_flow" not in r
@@ -240,6 +250,8 @@ async def test_other_meter(hass):
     r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "entities"})
     r = await hass.config_entries.flow.async_configure(r["flow_id"], {"name": "Keskus", "role": "main", "power": "sensor.p"})
     assert r["step_id"] == "fuse"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {})
+    assert r["errors"] == {"main_fuse": "no_fuse"}
     r = await hass.config_entries.flow.async_configure(r["flow_id"], {"main_fuse": 20})
     assert r["type"] is FlowResultType.CREATE_ENTRY and r["options"]["main_fuse"] == 20
     await hass.async_block_till_done()

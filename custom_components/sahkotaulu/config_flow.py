@@ -180,10 +180,13 @@ class SahkotauluConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_fuse(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the main fuse. There is no default, because a wrong one would promise room that is not there."""
-        if user_input is not None:
+        if user_input and CONF_FUSE in user_input:
             return self._create(user_input[CONF_FUSE])
+        # Not required in the form, because Home Assistant fills a required number with its smallest value
         return self.async_show_form(
-            step_id="fuse", data_schema=probatio.Schema({probatio.Required(CONF_FUSE): _number("A", 250, 1, 6)})
+            step_id="fuse",
+            data_schema=probatio.Schema({probatio.Optional(CONF_FUSE): _number("A", 250, 1, 6)}),
+            errors={} if user_input is None else {CONF_FUSE: "no_fuse"},
         )
 
     async def async_on_create_entry(self, result: ConfigFlowResult) -> ConfigFlowResult:
@@ -301,6 +304,12 @@ class SahkotauluOptionsFlow(OptionsFlow):
         """Ask what to change. Only the main meter has a price."""
         if user_input == FIRST_TIME:
             return await self.async_step_first()
+        # Home Assistant 2026.10 opens the options anew and leaves the flow that was made for it waiting
+        manager = self.hass.config_entries.options
+        for flow in manager.async_progress_by_handler(self.handler):
+            if flow["step_id"] == "first" and flow["flow_id"] != self.flow_id:
+                manager.async_abort(flow["flow_id"])
+                return await self.async_step_first()
         if self.config_entry.data[CONF_ROLE] != ROLE_MAIN:
             return await self.async_step_limits()
         new = ["new_appliances"] if can_learn(self.config_entry) else []

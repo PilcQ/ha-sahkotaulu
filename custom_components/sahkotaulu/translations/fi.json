@@ -107,7 +107,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Lukijaan ei saatu yhteyttä. Tarkista osoite ja että lukija on samassa verkossa."
+      "cannot_connect": "Lukijaan ei saatu yhteyttä. Tarkista osoite ja että lukija on samassa verkossa.",
+      "no_fuse": "Anna pääsulakkeen koko."
     },
     "abort": {
       "already_configured": "Tämä lukija on jo lisätty.",
