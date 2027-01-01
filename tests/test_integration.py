@@ -329,6 +329,12 @@ async def test_transfer_from_price_list(hass, reader, entry, freezer):
     prices = {"transfer_price": 5, "transfer_price_low": 3, "transfer_month": 21.89, "electricity_tax": 2.92}
     await options(hass, entry, {"next_step_id": "transfer"}, choice, own, prices)
     assert state(hass, "transfer_price").attributes["month_fee"] == 21.89
+    # The day of the typed prices moves when they are saved again, and the list has its own day
+    assert state(hass, "transfer_price").attributes["price_checked"] == "2027-01-01"
+    freezer.move_to("2027-01-02 12:00:00+02:00")
+    await options(hass, entry, {"next_step_id": "transfer"}, choice, own, prices)
+    move = state(hass, "transfer_price").attributes
+    assert move["price_checked"] == "2027-01-02" and "price_list" not in move
     r = await options(hass, entry, {"next_step_id": "transfer"}, choice, own)
     suggested = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
     assert suggested["transfer_month"] == 21.89

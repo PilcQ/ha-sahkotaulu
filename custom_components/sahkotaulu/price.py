@@ -32,6 +32,7 @@ from .const import (
     CONF_SELLER_MONTH,
     CONF_TAX,
     CONF_TRANSFER,
+    CONF_TRANSFER_CHECKED,
     CONF_TRANSFER_LISTED,
     CONF_TRANSFER_LOW,
     CONF_TRANSFER_MONTH,
@@ -210,6 +211,8 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         self.transfer = parse_transfer(entry.options)
         # The price list that the transfer follows, or nothing when the user typed the prices
         self.listed: str = entry.options.get(CONF_COMPANY, "") if entry.options.get(CONF_TRANSFER_LISTED) else ""
+        # The day when the user saved the typed prices. Older settings do not have it.
+        self.typed: str = "" if self.listed else entry.options.get(CONF_TRANSFER_CHECKED, "")
         self.seller: str = entry.options.get(CONF_SELLER, "")
         self.month = float(entry.options.get(CONF_SELLER_MONTH, 0))  # the fee of the seller
         # The card asks for its receipt again when this changes

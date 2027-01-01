@@ -68,6 +68,7 @@ from .const import (
     CONF_SPOT_FIRST,
     CONF_TAX,
     CONF_TRANSFER,
+    CONF_TRANSFER_CHECKED,
     CONF_TRANSFER_LISTED,
     CONF_TRANSFER_LOW,
     CONF_TRANSFER_MONTH,
@@ -669,7 +670,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
             named = {} if finnish else {CONF_COMPANY: _name(user_input.get(CONF_COMPANY))}
             # An emptied field is missing from the answer
             limit = {CONF_POWER_THRESHOLD: user_input.get(CONF_POWER_THRESHOLD)} if self._choice[CONF_POWER_FEE] else {}
-            return self._save(self._choice, user_input, named, limit)
+            checked = {CONF_TRANSFER_CHECKED: dt_util.now().date().isoformat()}
+            return self._save(self._choice, user_input, named, limit, checked)
         options = self.config_entry.options
         fields: dict[Any, Any] = {} if finnish else {probatio.Optional(CONF_COMPANY): TextSelector()}
         fields |= {probatio.Required(key): _number("c/kWh", 1000, 0.001) for key in prices}

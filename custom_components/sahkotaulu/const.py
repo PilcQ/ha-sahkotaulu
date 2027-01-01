@@ -103,6 +103,7 @@ CONF_TRANSFER_MONTH = "transfer_month"
 CONF_TAX = "electricity_tax"
 CONF_COMPANY = "transfer_company"
 CONF_TRANSFER_LISTED = "transfer_listed"  # follow the price list of the company in transfer_prices.json
+CONF_TRANSFER_CHECKED = "transfer_checked"  # the day when the user last saved typed prices
 CONF_TRANSFER_UPDATES = "transfer_updates"  # fetch the price lists once a day, see price_list.py
 CONF_FAULT_PHONE = "fault_phone"  # typed by the user. None or missing: that of the company in fault_services.py
 CONF_POWER_FEE = "power_fee_enabled"  # the contract of transfer has a power fee
