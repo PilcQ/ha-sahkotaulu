@@ -258,7 +258,7 @@ class PowerFeeSensor(SahkotauluEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_state_class = SensorStateClass.TOTAL
     _attr_suggested_display_precision = 2
-    _unrecorded_attributes = frozenset({"top_hours", "expires_in_days"})
+    _unrecorded_attributes = frozenset({"top_hours", "month_peaks", "expires_in_days"})
 
     def __init__(self, coordinator: SahkotauluCoordinator, key: str) -> None:
         """Use the currency of the home."""

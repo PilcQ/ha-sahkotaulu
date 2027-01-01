@@ -165,6 +165,11 @@ def _billing(fee: PowerFee, hours: list[Hour], now: float) -> dict[str, Any]:
         origin = month_of(highest[0].start)
         leaves = months_back(origin, -12)
         window = {
+            "month_peaks": [
+                [key, round(max(kws), 2)]
+                for key in (months_back(month, n) for n in range(11, -1, -1))
+                if (kws := [hour.kw * weight(fee, hour.start) for hour in hours if month_of(hour.start) == key])
+            ],
             "rolling_peak_month": origin,
             "peak_expires_date": _first_day(leaves).isoformat(),
             "expires_in_days": (_first_day(leaves) - dt_util.as_local(dt_util.utc_from_timestamp(now)).date()).days,

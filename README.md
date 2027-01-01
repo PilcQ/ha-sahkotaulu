@@ -101,7 +101,38 @@ Kun tehomaksu tai simulointi on päällä, mittari saa neljä uutta sensoria:
 - **Kuukauden tehomaksu:** kuukauden maksu tähän mennessä. Simuloinnissa se on 0,00, ja arvio on attribuutissa `shadow_monthly_fee_eur`.
 - **Tehomaksu leikkaus:** päällä, kun tunti on ylittämässä katon. Tunnin ensimmäiset 10 minuuttia eivät hälytä, koska lyhyt kuorma ehtii tasoittua.
 
-Luvut ovat arvioita, ja lasku tulee verkkoyhtiön mittauksesta. Ennen käyttöönottoa kertyneet tunnit arvioidaan Home Assistantin tilastoista. Kortit ja osuus kuitin summassa puuttuvat vielä.
+Luvut ovat arvioita, ja lasku tulee verkkoyhtiön mittauksesta. Ennen käyttöönottoa kertyneet tunnit arvioidaan Home Assistantin tilastoista.
+
+<img src="docs/tehomaksu.png" width="680" alt="Kuluvan tunnin palkki, kolmanneksi korkeimman tunnin tehomaksu ja kuukauden sähkökuitti">
+
+Kortit näyttävät tehomaksun, kun se tai simulointi on päällä:
+
+- **Sähkötaulu:** kuluvan tunnin palkki. Tumma osa on jo kulunut, haalea on ennuste ja pystyviiva on katto. Kortin asetuksissa `show_power_fee_bar` on `auto`, `always` (aina), `compact` (yksi rivi, kunnes katto uhkaa ylittyä) tai `none`.
+- **Tuleeko kallis tunti:** mistä tunneista maksu tulee. Näkymä vaihtuu laskutusperusteen mukaan.
+- **Mahtuuko vielä:** sulake ratkaisee ensin. Jos laite mahtuu mutta nostaa tehomaksua, näet nousun euroina. Kun tuntia on jäljellä enintään puoli tuntia ja seuraava tunti riittää laitteelle, kortti neuvoo odottamaan.
+- **Sähkökuitti:** tehomaksu on mukana kuukauden ja vuoden summassa omalla rivillään. Simulointi ja vertailu toiseen siirtotuotteeseen näkyvät summan alla. Vertailu on vain kuukauden näkymässä, ja siinä ovat mukana siirto, perusmaksu ja tehomaksu. Jos siirtosopimus vaihtuu kesken kuukauden, kummankin maksu lasketaan sen omilta päiviltä.
+
+**Esimerkki: sähköauton lataus katon alla.** Tämä säätää yksivaiheisen latauksen virtaa minuutin välein. Vaihda entiteetit omiksesi. Kolmivaiheisessa latauksessa luku 230 on 690.
+
+```yaml
+triggers:
+  - trigger: time_pattern
+    minutes: "/1"
+conditions:
+  - condition: template
+    value_template: "{{ state_attr('sensor.mittari_vapaa_lopputunnin_teho', 'change_kw') is number }}"
+actions:
+  - action: number.set_value
+    target:
+      entity_id: number.laturin_virta
+    data:
+      value: >
+        {% set nyt = states('number.laturin_virta') | float(6) %}
+        {% set muutos = state_attr('sensor.mittari_vapaa_lopputunnin_teho', 'change_kw') * 1000 / 230 %}
+        {{ [6, [16, nyt + muutos] | min] | max | round(0, 'floor') }}
+```
+
+Automaatio ei valvo pääsulaketta eikä pysäytä latausta, joten pidä laturin oma kuormanhallinta käytössä.
 
 ## Kortit
 

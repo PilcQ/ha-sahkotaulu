@@ -13,6 +13,7 @@ from typing import Any
 
 import probatio
 from homeassistant.components import websocket_api
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
@@ -20,6 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .contracts import for_receipt, tax_at
+from .fee_receipt import for_card, other_price, whole_months
 
 # Rows of so many days are in memory at a time
 CHUNK = timedelta(days=31)
@@ -72,10 +74,12 @@ def summarize(
     transfer: str | None,
     others: Iterable[str],
     taxes: Sequence[tuple[float, float]] = (),
+    other_price: Callable[[float], float] | None = None,
 ) -> dict[str, Any]:
     """Sum the time between the edges: the bought energy of each step, and each appliance over the whole time.
 
-    The electricity tax is given from each start on, oldest first.
+    The electricity tax is given from each start on, oldest first. With the prices of another transfer product
+    the energy is priced by it too.
     """
     tax_starts = [at for at, _ in taxes]
     start, end = edges[0], min(edges[-1], now)
@@ -84,9 +88,10 @@ def summarize(
     items = {entity_id: Sum() for entity_id in others}
     ids = {main, *items, *filter(None, (price, transfer))}
     first: float | None = None
+    other = 0.0
 
     def add(rows: Rows, hours: float) -> float | None:
-        nonlocal first
+        nonlocal first, other
         prices, moves = ({row["start"]: row.get("mean") for row in rows.get(key or "", [])} for key in (price, transfer))
         for row in rows.get(main, []):
             at = row["start"]
@@ -97,6 +102,8 @@ def summarize(
             total = steps[step] = steps[step] or Sum()
             known = bisect_right(tax_starts, at) - 1
             total.add(_energy(row, hours), prices.get(at), moves.get(at), taxes[known][1] if known >= 0 else 0.0)
+            if other_price and prices.get(at) is not None and moves.get(at) is not None:
+                other += _energy(row, hours) * other_price(at)
         for entity_id, total in items.items():
             for row in rows.get(entity_id, []):
                 total.add(_energy(row, hours), prices.get(row["start"]), moves.get(row["start"]))
@@ -122,6 +129,7 @@ def summarize(
         "items": {entity_id: total.as_dict() for entity_id, total in items.items()},
         "first": None if first is None else round(first * 1000),
         "earlier": earlier,
+        **({"other": other} if other_price else {}),
     }
 
 
@@ -156,6 +164,9 @@ async def ws_receipt(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     entry = hass.config_entries.async_get_entry(entity.config_entry_id) if entity and entity.config_entry_id else None
     options = entry.options if entry and entry.domain == DOMAIN else {}
 
+    months = whole_months(edges[0].timestamp(), edges[-1].timestamp(), dt_util.utcnow().timestamp())
+    peaks = entry.runtime_data.peaks if entry and options and entry.state is ConfigEntryState.LOADED else None
+
     def read(start: datetime, end: datetime, ids: set[str], period: str) -> Rows:
         return statistics_during_period(hass, start, end, ids, period, UNITS, TYPES)
 
@@ -169,7 +180,11 @@ async def ws_receipt(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         msg.get("transfer"),
         msg["others"],
         tax_at(options),
+        other_price(options, months[0] if len(months) == 1 else None),
     )
+    other, moved = result.pop("other", None), sum(step["move"] for step in result["steps"] if step)
+    if power := for_card(options, peaks.hours if peaks else (), months, moved, other):
+        result["power"] = power
     connection.send_result(msg["id"], {**result, **for_receipt(options, edges[0].timestamp(), edges[-1].timestamp())})
 
 

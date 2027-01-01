@@ -138,6 +138,7 @@ async def test_5_peak_leaves_after_12_months(hass, home, give, freezer):
         1,
     )
     assert found["next_highest_peak_kw"] == 9
+    assert found["month_peaks"] == [["2026-02", 11.2], ["2026-12", 9]]
     await give(at(1, 0, 1, month=2), 1)
     assert value(hass, "power_fee") == pytest.approx(9 * 1.13, abs=0.01)
 
