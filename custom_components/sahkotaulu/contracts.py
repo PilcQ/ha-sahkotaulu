@@ -15,15 +15,23 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_COMPANY,
+    CONF_COMPARISON,
     CONF_FIXED_FROM,
     CONF_FIXED_NEXT,
     CONF_FUSE,
     CONF_HISTORY,
+    CONF_POWER_FEE,
+    CONF_POWER_NIGHT,
+    CONF_POWER_PRICE,
+    CONF_POWER_RULE,
+    CONF_POWER_THRESHOLD,
     CONF_PRICE_ENTITY,
     CONF_PRICE_EXTRA,
     CONF_PRICE_SOURCE,
     CONF_SELLER,
     CONF_SELLER_MONTH,
+    CONF_SHADOW,
+    CONF_SHADOW_PRICE,
     CONF_TAX,
     CONF_TRANSFER,
     CONF_TRANSFER_LISTED,
@@ -31,21 +39,25 @@ from .const import (
     CONF_TRANSFER_MONTH,
     CONF_TRANSFER_PRICE,
     DEFAULT_FUSE,
+    DEFAULT_SHADOW_PRICE,
     FINNISH_TAX,
+    NATIONAL_THRESHOLD,
     PRICE_FIXED,
     PRICE_NONE,
     PRICE_SENSOR,
     TRANSFERS,
 )
+from .power_fee import PowerFee, Rule, threshold
 from .price import FixedPrice
-from .transfer_tariffs import all_tariffs
+from .transfer_tariffs import Tariff, all_tariffs, find_tariffs
 
 ELECTRICITY = "elec"
 TRANSFER = "move"
 SIDES = (ELECTRICITY, TRANSFER)
 UNTIL = "until"
 
-# What a contract is made of: company, contract, price, low, margin, tax and fuse. Prices are in cents.
+# What a contract is made of: company, contract, price, low, margin, tax, fuse and power. Prices are in cents, but
+# the power fee has its own terms in euros.
 Term = dict[str, Any]
 
 
@@ -83,22 +95,50 @@ def _electricity(options: Mapping[str, Any]) -> list[Period]:
     return periods
 
 
+def _power(fee: PowerFee) -> Term:
+    return {"price": fee.price, "threshold": fee.threshold, "rule": str(fee.rule), "night": fee.night_weight}
+
+
+def _typed_power(options: Mapping[str, Any], fuse: float) -> Term:
+    """Return the power fee that the user typed."""
+    own = options.get(CONF_POWER_THRESHOLD)
+    return _power(
+        PowerFee(
+            float(options.get(CONF_POWER_PRICE) or 0),
+            threshold(None if own is None else float(own), NATIONAL_THRESHOLD, fuse),
+            Rule(options.get(CONF_POWER_RULE) or Rule.TOP_1),
+            float(options.get(CONF_POWER_NIGHT) or 100) / 100,
+        )
+    )
+
+
+def _listed(tariff: Tariff, fuse: float) -> Term:
+    """Return the prices of a tariff."""
+    term = {"price": tariff.high, "low": tariff.low, "tax": FINNISH_TAX, "month": tariff.month(fuse) or 0}
+    if tariff.power:
+        listed = tariff.power
+        term["power"] = {**_power(listed), "threshold": threshold(None, listed.threshold, fuse)}
+    return term
+
+
+def _typed(options: Mapping[str, Any], fuse: float) -> Term:
+    """Return the prices of transfer that the user typed."""
+    keys = {"price": CONF_TRANSFER_PRICE, "low": CONF_TRANSFER_LOW, "tax": CONF_TAX, "month": CONF_TRANSFER_MONTH}
+    term: Term = {key: float(options.get(name) or 0) for key, name in keys.items()}
+    return {**term, "power": _typed_power(options, fuse)} if options.get(CONF_POWER_FEE) else term
+
+
 def _transfer(options: Mapping[str, Any]) -> list[Period]:
     """Return the present contract of transfer. The price list of a company tells also its changes."""
     if (kind := options.get(CONF_TRANSFER)) not in TRANSFERS:
         return []
     company, fuse = options.get(CONF_COMPANY) or "", float(options.get(CONF_FUSE) or DEFAULT_FUSE)
     term: Term = {"company": company, "contract": kind, "fuse": fuse}
-    if options.get(CONF_TRANSFER_LISTED) and (tariffs := all_tariffs(company, kind, fuse)):
-        return [
-            Period(
-                tariff.start if n else None,
-                {**term, "price": tariff.high, "low": tariff.low, "tax": FINNISH_TAX, "month": tariff.month(fuse) or 0},
-            )
-            for n, tariff in enumerate(tariffs)
-        ]
-    keys = {"price": CONF_TRANSFER_PRICE, "low": CONF_TRANSFER_LOW, "tax": CONF_TAX, "month": CONF_TRANSFER_MONTH}
-    return [Period(None, {**term, **{key: float(options.get(name) or 0) for key, name in keys.items()}})]
+    if options.get(CONF_TRANSFER_LISTED) and (
+        tariffs := all_tariffs(company, kind, fuse, bool(options.get(CONF_POWER_FEE)))
+    ):
+        return [Period(tariff.start if n else None, {**term, **_listed(tariff, fuse)}) for n, tariff in enumerate(tariffs)]
+    return [Period(None, {**term, **_typed(options, fuse)})]
 
 
 def present(options: Mapping[str, Any], side: str) -> list[Period]:
@@ -148,6 +188,9 @@ def compare(old: Term | None, new: Term | None) -> list[list[Any]]:
                 *([term["contract"], term.get("price") if term["contract"] == PRICE_FIXED else None] for term in (old, new)),
             ]
         )
+    # A contract that was added by hand does not tell its prices, so its power fee is not known either
+    if "price" in old and "price" in new and old.get("power") != new.get("power"):
+        found.append(["power", old.get("power"), new.get("power")])
     for key in ("fuse", "price", "low", "margin", "tax", "month"):
         before, after = old.get(key), new.get(key)
         if before is None or after is None or abs(before - after) < 0.00005:
@@ -193,6 +236,8 @@ def for_receipt(options: Mapping[str, Any], start: float, end: float) -> dict[st
     def whole(what: str, value: Any) -> Any:
         if what == "contract":
             return [value[0], None if value[1] is None else round(value[1] / 100, 6)]
+        if what == "power":
+            return value["price"] if value else 0
         return round(value / 100, 6) if what in ("price", "low", "margin", "tax") else value
 
     end = min(end, time.time())
@@ -223,3 +268,36 @@ def for_receipt(options: Mapping[str, Any], start: float, end: float) -> dict[st
 def tax_at(options: Mapping[str, Any]) -> list[tuple[float, float]]:
     """Return the electricity tax in whole currency units from each start on, oldest first."""
     return [(p.begins or 0.0, (p.term or {}).get("tax", 0) / 100) for p in timeline(options, TRANSFER)]
+
+
+def power_fee_at(options: Mapping[str, Any], day: date) -> PowerFee | None:
+    """Return the power fee of the contract that is in force on a day."""
+    term = in_force(timeline(options, TRANSFER), day)
+    return as_power_fee(term.get("power")) if term else None
+
+
+def as_power_fee(power: Term | None) -> PowerFee | None:
+    """Turn the stored terms into a power fee."""
+    return PowerFee(power["price"], power["threshold"], Rule(power["rule"]), power["night"]) if power else None
+
+
+def shadow_fee(options: Mapping[str, Any], day: date) -> PowerFee | None:
+    """Return the coming national power fee, when the user wants to see it and the contract has none yet."""
+    if not options.get(CONF_SHADOW) or power_fee_at(options, day):
+        return None
+    price, fuse = options.get(CONF_SHADOW_PRICE, DEFAULT_SHADOW_PRICE), float(options.get(CONF_FUSE) or DEFAULT_FUSE)
+    return PowerFee(float(price), threshold(None, NATIONAL_THRESHOLD, fuse), Rule.TOP_1)
+
+
+def comparison(options: Mapping[str, Any], day: date) -> Term | None:
+    """Return the other transfer product that the user wants to compare with, if its prices are known."""
+    if not (other := options.get(CONF_COMPARISON)):
+        return None
+    company, kind = options.get(CONF_COMPANY) or "", other[CONF_TRANSFER]
+    fuse, term = float(options.get(CONF_FUSE) or DEFAULT_FUSE), {"company": company, "contract": kind}
+    if not other.get(CONF_TRANSFER_LISTED):
+        return {**term, **_typed({CONF_TAX: options.get(CONF_TAX), **other}, fuse)}
+    if (kind, bool(other.get(CONF_POWER_FEE))) == (options.get(CONF_TRANSFER), bool(options.get(CONF_POWER_FEE))):
+        return None  # the user has moved to it
+    tariffs = find_tariffs(company, kind, fuse, day, bool(other.get(CONF_POWER_FEE)))
+    return {**term, **_listed(tariffs[0], fuse)} if tariffs else None

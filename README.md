@@ -55,7 +55,7 @@ Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin teh
 
 ### Sähkön hinta
 
-Integraation asetuksissa on kuusi kohtaa: **Sähkön hinta & sähköyhtiö**, **Sähkön siirto ja vero & siirtoyhtiö**, **Muokkaa sähkö- ja siirtosopimuksia**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
+Integraation asetuksissa ovat kohdat **Sähkön hinta & sähköyhtiö**, **Sähkön siirto ja vero & siirtoyhtiö**, [**Vertaa toiseen siirtotuotteeseen**](#tehomaksu), [**Tulevan tehomaksun simulointi**](#tehomaksu), **Muokkaa sähkö- ja siirtosopimuksia**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Näkyvissä ovat vain ne kohdat, joita sinun asetuksillasi voi käyttää. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
 
 **Mistä sähkön hinta haetaan?**
 
@@ -72,7 +72,7 @@ Samaan paikkaan voit antaa **sähkön kuukausimaksun**, jos sopimuksessasi on se
 
 **Sähkön siirto ja vero:** valitse siirtotapa, siirtoyhtiö ja pääsulake. Jos yhtiön hinnat ovat mukana, ne näkyvät valmiina, ja voit ottaa ne käyttöön yhdellä painalluksella. Silloin myös tiedossa oleva uusi hinta vaihtuu alkamispäivänään.
 
-Mukana ovat näiden yhtiöiden sulakepohjaiset tuotteet 63 A:n pääsulakkeeseen asti: Alva Sähköverkko, Caruna Espoo, Caruna, Elenia Verkko, Helen Sähköverkko, Järvi-Suomen Energia, Kuopion Sähköverkko, Kymenlaakson Sähköverkko, Lahti Energia Sähköverkko (vain tuotteet ilman tehomaksua), Leppäkosken Sähkö, Oulun Energia Sähköverkko, PKS Sähkönsiirto, Pori Energia Sähköverkot, Savon Voima Verkko, Tampereen Energia Sähköverkko, Turku Energia Sähköverkot, Vaasan Sähköverkko ja Vantaan Energia Sähköverkot. Hinnat on koottu käsin yhtiöiden omista hinnastoista, ja ne päivittyvät integraation uusissa versioissa, joten **vertaa niitä laskuusi**. Tuotteet, joissa on tehomaksu, puuttuvat, esimerkiksi Helenin ja Kuopion aikasiirto. Kerros- ja rivitalossa kuukausimaksu voi olla pienempi, ja silloin sen voi syöttää itse.
+Mukana ovat näiden yhtiöiden sulakepohjaiset tuotteet 63 A:n pääsulakkeeseen asti: Alva Sähköverkko, Caruna Espoo, Caruna, Elenia Verkko, Helen Sähköverkko, Järvi-Suomen Energia, Kuopion Sähköverkko, Kymenlaakson Sähköverkko, Lahti Energia Sähköverkko, Leppäkosken Sähkö, Oulun Energia Sähköverkko, PKS Sähkönsiirto, Pori Energia Sähköverkot, Savon Voima Verkko, Tampereen Energia Sähköverkko, Turku Energia Sähköverkot, Vaasan Sähköverkko ja Vantaan Energia Sähköverkot. Hinnat on koottu käsin yhtiöiden omista hinnastoista, ja ne päivittyvät integraation uusissa versioissa, joten **vertaa niitä laskuusi**. Helenin, Kuopion ja Lahden tuotteista mukana ovat myös ne, joissa on [tehomaksu](#tehomaksu). Kerros- ja rivitalossa kuukausimaksu voi olla pienempi, ja silloin sen voi syöttää itse.
 
 Muiden yhtiöiden hinnat kopioidaan hinnastosta arvonlisäveroineen:
 
@@ -86,6 +86,15 @@ Muiden yhtiöiden hinnat kopioidaan hinnastosta arvonlisäveroineen:
 Kuitissa merkki ≈ tarkoittaa arviota. Jokainen tunti lasketaan sillä hinnalla, joka silloin oli käytössä. Jos lisäät siirron tai vaihdat hinnan kesken päivän, päivän aiemmat tunnit eivät muutu.
 
 Hinta nyt ja sähkökuitti näyttävät sähkön, siirron ja veron erikseen. **Anna siirto ja vero vain kerran.** Jos kiinteässä hinnassasi tai hintasensorissasi on jo siirto mukana, vaihda siihen pelkkä sähkön hinta tai jätä siirto antamatta.
+
+### Tehomaksu
+
+Joidenkin siirtotuotteiden laskuun kuuluu tehomaksu, joka määräytyy kuukauden korkeimmista tunneista. Jos sinun laskussasi on sellainen, laita siirron asetuksissa päälle **Tuotteessa on tehomaksu**. Helenin, Kuopion ja Lahden hinnat ovat valmiina. Helenin ja Kuopion aikasiirto valitaan siirtotapana **Yösiirto**. Muille yhtiöille annat hinnan, kynnyksen, laskutusperusteen ja yön osuuden itse.
+
+- **Vertaa toiseen siirtotuotteeseen:** valitse saman yhtiön toinen tuote, johon nykyistä verrataan. Hinnat tulevat hinnastosta, tai voit syöttää ne itse.
+- **Tulevan tehomaksun simulointi:** Energiaviraston määräyksen mukainen tehomaksu tulee voimaan vuonna 2029. Simuloinnin hinta 2,00 €/kW on oletus, jonka voit vaihtaa. Simulointia ei lasketa mukaan kuittiin.
+
+Asetukset tallentuvat ja korkeimmat tunnit kerätään jo nyt. Tehomaksun sensorit, kortit ja osuus kuitin summassa puuttuvat vielä.
 
 ## Kortit
 
