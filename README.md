@@ -72,7 +72,7 @@ Samaan paikkaan voit antaa **sähkön kuukausimaksun**, jos sopimuksessasi on se
 
 **Sähkön siirto ja vero:** valitse siirtotapa, siirtoyhtiö ja pääsulake. Jos yhtiön hinnat ovat mukana, ne näkyvät valmiina, ja voit ottaa ne käyttöön yhdellä painalluksella. Silloin myös tiedossa oleva uusi hinta vaihtuu alkamispäivänään.
 
-Mukana ovat näiden yhtiöiden sulakepohjaiset tuotteet 63 A:n pääsulakkeeseen asti: Alva Sähköverkko, Caruna Espoo, Caruna, Elenia Verkko, Helen Sähköverkko, Järvi-Suomen Energia, Kuopion Sähköverkko, Kymenlaakson Sähköverkko, Lahti Energia Sähköverkko, Leppäkosken Sähkö, Oulun Energia Sähköverkko, PKS Sähkönsiirto, Pori Energia Sähköverkot, Savon Voima Verkko, Tampereen Energia Sähköverkko, Turku Energia Sähköverkot, Vaasan Sähköverkko ja Vantaan Energia Sähköverkot. Hinnat on koottu käsin yhtiöiden omista hinnastoista, ja ne päivittyvät integraation uusissa versioissa, joten **vertaa niitä laskuusi**. Helenin, Kuopion ja Lahden tuotteista mukana ovat myös ne, joissa on [tehomaksu](#tehomaksu). Kerros- ja rivitalossa kuukausimaksu voi olla pienempi, ja silloin sen voi syöttää itse.
+Mukana ovat näiden yhtiöiden sulakepohjaiset tuotteet 63 A:n pääsulakkeeseen asti: Alva Sähköverkko, Caruna Espoo, Caruna, Elenia Verkko, Helen Sähköverkko, Järvi-Suomen Energia, Kuopion Sähköverkko, Kymenlaakson Sähköverkko, Lahti Energia Sähköverkko, Leppäkosken Sähkö, Oulun Energia Sähköverkko, PKS Sähkönsiirto, Pori Energia Sähköverkot, Savon Voima Verkko, Tampereen Energia Sähköverkko, Turku Energia Sähköverkot, Vaasan Sähköverkko ja Vantaan Energia Sähköverkot. Hinnat on koottu käsin yhtiöiden omista hinnastoista, joten **vertaa niitä laskuusi**. Kun käytät yhtiön valmiita hintoja, Sähkötaulu hakee ne kerran vuorokaudessa, eikä uusi hinta vaadi integraation päivitystä. **Milloin kannattaa?** -kortti ja asetukset kertovat, milloin hinta on viimeksi tarkistettu yhtiön hinnastosta. Jos haku ei onnistu, viimeksi haetut hinnat jäävät käyttöön. Haun saa pois siirron asetuksista kohdasta **Päivitä valmiit hinnat kerran vuorokaudessa**. Helenin, Kuopion ja Lahden tuotteista mukana ovat myös ne, joissa on [tehomaksu](#tehomaksu). Kerros- ja rivitalossa kuukausimaksu voi olla pienempi, ja silloin sen voi syöttää itse.
 
 Muiden yhtiöiden hinnat kopioidaan hinnastosta arvonlisäveroineen:
 
@@ -536,6 +536,8 @@ Paina painiketta, tuo blueprint, luo siitä automaatio ja valitse sensori ja toi
 ## Tietolähde
 
 Cozify HANin paikallinen [rajapinta](https://cozify.github.io/docs/files/han-1.0.html). Mittarin tiedot eivät lähde kotiverkosta. Integraatio vain lukee eikä muuta lukijan asetuksia. Tämä ei ole Cozifyn tuote.
+
+Siirtoyhtiöiden valmiit hinnat ja sähkövero haetaan [GitHubista](custom_components/sahkotaulu/transfer_prices.json), jos olet valinnut ne. Kaikki hakevat saman tiedoston, joten GitHub näkee IP-osoitteesi mutta ei siirtoyhtiötäsi tai kulutustasi.
 
 Pörssihinta haetaan palvelusta [porssisahko.net](https://porssisahko.net/api) tai [spot-hinta.fi](https://spot-hinta.fi/), jos olet valinnut sen. Palveluihin otetaan yhteyttä vain silloin, eikä niille lähetetä kulutustietoja. Ne ovat ilmaisia palveluja, joiden toimintaa ei taata, joten vertaa hintoja laskuusi.
 

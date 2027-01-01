@@ -102,7 +102,8 @@ CONF_TRANSFER_LOW = "transfer_price_low"
 CONF_TRANSFER_MONTH = "transfer_month"
 CONF_TAX = "electricity_tax"
 CONF_COMPANY = "transfer_company"
-CONF_TRANSFER_LISTED = "transfer_listed"  # follow the price list of the company in transfer_tariffs.py
+CONF_TRANSFER_LISTED = "transfer_listed"  # follow the price list of the company in transfer_prices.json
+CONF_TRANSFER_UPDATES = "transfer_updates"  # fetch the price lists once a day, see price_list.py
 CONF_FAULT_PHONE = "fault_phone"  # typed by the user. None or missing: that of the company in fault_services.py
 CONF_POWER_FEE = "power_fee_enabled"  # the contract of transfer has a power fee
 CONF_POWER_PRICE = "power_fee_price"  # euros for a kilowatt in a month
@@ -115,7 +116,6 @@ DEFAULT_SHADOW_PRICE = 2.0  # an assumption, because no company has told its pri
 NATIONAL_THRESHOLD = 8.0  # kilowatts without a fee in the national model, up to 63 A
 CONF_COMPARISON = "comparison"  # another transfer product of the same company, see contracts.py
 CONF_HISTORY = "contract_history"  # earlier contracts of electricity and transfer, see contracts.py
-FINNISH_TAX = 2.92  # class I with VAT 25.5 %, c/kWh, since April 2026
 
 # Finnish network companies, from the list by the ELY Centres of their areas. Any other name can be typed.
 FINNISH_COMPANIES = [

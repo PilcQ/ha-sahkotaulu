@@ -38,7 +38,6 @@ from .const import (
     CONF_TRANSFER_PRICE,
     DEFAULT_FUSE,
     DOMAIN,
-    FINNISH_TAX,
     PRICE_FIXED,
     PRICE_NONE,
     PRICE_READER,
@@ -153,7 +152,7 @@ def parse_transfer(options: Mapping[str, Any]) -> Transfer | None:
         parts = [
             (
                 dt_util.start_of_local_day(tariff.start).timestamp(),
-                Transfer(kind, tariff.high / 100, tariff.low / 100, FINNISH_TAX / 100, tariff.month(fuse) or 0, company),
+                Transfer(kind, tariff.high / 100, tariff.low / 100, tariff.tax / 100, tariff.month(fuse) or 0, company),
             )
             for tariff in find_tariffs(company, kind, fuse, dt_util.now().date(), bool(options.get(CONF_POWER_FEE)))
         ]
@@ -209,6 +208,8 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         self.spot = SpotMarket(hass, entry, reader) if source == PRICE_SPOT else None
         self.extra = float(entry.options.get(CONF_PRICE_EXTRA, 0)) / 100 if self.fixed is None else 0.0
         self.transfer = parse_transfer(entry.options)
+        # The price list that the transfer follows, or nothing when the user typed the prices
+        self.listed: str = entry.options.get(CONF_COMPANY, "") if entry.options.get(CONF_TRANSFER_LISTED) else ""
         self.seller: str = entry.options.get(CONF_SELLER, "")
         self.month = float(entry.options.get(CONF_SELLER_MONTH, 0))  # the fee of the seller
         # The card asks for its receipt again when this changes
@@ -292,7 +293,7 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         return None if value is None else self._whole(now, value)
 
     def _whole(self, when: float, price: float) -> float:
-        added = self.transfer.at(when) + self.transfer.tax if self.transfer else 0.0
+        added = self.transfer.at(when) + self.transfer.in_force(when).tax if self.transfer else 0.0
         return round(price + self.extra + added, 6)
 
     @property

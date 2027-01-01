@@ -28,7 +28,7 @@ Sähkötaulu: Home Assistant integration for electricity meters, prices and appl
 - Entities: `sensor.py`, `binary_sensor.py`; setup UI: `config_flow.py`
 - Appliance learning: `learn.py`, `appliances.py` (large); guard: `guard.py`
 - Hour and power fee: `hour.py` (running hour), `power_fee.py` (rules), `peaks.py` (stored highest hours), `fee_watch.py` (what the power fee entities show)
-- Prices: `price.py`, `spot.py`, `transfer_tariffs.py`, `receipt.py`, `fee_receipt.py` (power fee on the receipt)
+- Prices: `price.py`, `spot.py`, `transfer_prices.json` (transfer prices and electricity tax), `transfer_tariffs.py` (reads it), `price_list.py` (daily fetch), `receipt.py`, `fee_receipt.py` (power fee on the receipt)
 - `frontend/sahkotaulu-cards.js` is about 200 kB: search it, never read it whole
 - Translations: `translations/` (change every language together); tests: `tests/`
 
@@ -43,6 +43,7 @@ pytest   # Python 3.14
 ## Do not break
 
 - Release: set the manifest version and publish a GitHub release with the matching tag; `.github/workflows/release.yml` attaches `sahkotaulu.zip`.
+- `transfer_prices.json` in `main` is in every home within a day, without a release. Merge a changed price only with permission; a pull request that only moves `checked` dates may be merged when the tests pass. Keep `schema` and the meaning of the fields, because older versions read the same file.
 - Distribution is the Home Assistant Marketplace, not HACS. Once accepted to the Marketplace, the major version is at least 1.
 - Releases are GitHub Releases with a downloadable file attached.
 - `README.md` keeps its badges and, at the bottom, the support info with the Buy Me a Coffee (pilcq) link and badge.

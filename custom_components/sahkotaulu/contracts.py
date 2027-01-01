@@ -40,7 +40,6 @@ from .const import (
     CONF_TRANSFER_PRICE,
     DEFAULT_FUSE,
     DEFAULT_SHADOW_PRICE,
-    FINNISH_TAX,
     NATIONAL_THRESHOLD,
     PRICE_FIXED,
     PRICE_NONE,
@@ -114,7 +113,7 @@ def _typed_power(options: Mapping[str, Any], fuse: float) -> Term:
 
 def _listed(tariff: Tariff, fuse: float) -> Term:
     """Return the prices of a tariff."""
-    term = {"price": tariff.high, "low": tariff.low, "tax": FINNISH_TAX, "month": tariff.month(fuse) or 0}
+    term = {"price": tariff.high, "low": tariff.low, "tax": tariff.tax, "month": tariff.month(fuse) or 0}
     if tariff.power:
         listed = tariff.power
         term["power"] = {**_power(listed), "threshold": threshold(None, listed.threshold, fuse)}

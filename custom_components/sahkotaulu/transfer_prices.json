@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "electricity_tax": [
+    {"start": "2026-04-01", "price": 2.92}
+  ],
+  "companies": {
+    "Alva Sähköverkko Oy": {
+      "source": "https://www.alva.fi/sahkoverkko/tuotteet-palvelut-hinnastot/hinnastot-ja-sopimusehdot/verkkopalveluhinnastot/",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-04-01", "high": 2.26, "low": 0, "fees": {"25": 12.11, "35": 21.59, "50": 38.63, "63": 51.03}},
+          {"start": "2027-01-01", "high": 2.41, "low": 0, "fees": {"25": 12.95, "35": 23.1, "50": 41.33, "63": 54.59}}
+        ],
+        "season": [
+          {"start": "2026-04-01", "high": 3.16, "low": 1.92, "fees": {"25": 12.11, "35": 21.59, "50": 38.63, "63": 51.03}},
+          {"start": "2027-01-01", "high": 3.36, "low": 2.03, "fees": {"25": 12.95, "35": 23.1, "50": 41.33, "63": 54.59}}
+        ]
+      }
+    },
+    "Caruna Espoo Oy": {
+      "source": "https://caruna.fi/hinnasto",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-01-01", "high": 2.77, "low": 0, "fees": {"63": 8.18}},
+          {"start": "2027-01-01", "high": 2.77, "low": 0, "fees": {"25": 8.75, "35": 9.65, "50": 10.63, "63": 11.62}}
+        ],
+        "night": [
+          {"start": "2026-01-01", "high": 2.64, "low": 1.15, "fees": {"63": 16.0}},
+          {"start": "2027-01-01", "high": 2.64, "low": 1.15, "fees": {"25": 16.64, "35": 17.76, "50": 18.88, "63": 20.0}}
+        ],
+        "season": [
+          {"start": "2026-01-01", "high": 3.77, "low": 1.34, "fees": {"63": 16.0}},
+          {"start": "2027-01-01", "high": 3.77, "low": 1.34, "fees": {"25": 16.64, "35": 17.76, "50": 18.88, "63": 20.0}}
+        ]
+      }
+    },
+    "Caruna Oy": {
+      "source": "https://caruna.fi/hinnasto",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2024-09-01", "high": 5.26, "low": 0, "fees": {"16": 22.25, "25": 29.71, "35": 51.68, "50": 88.54, "63": 138.75}}
+        ],
+        "night": [
+          {"start": "2024-09-01", "high": 5.11, "low": 3.12, "fees": {"16": 29.88, "25": 38.03, "35": 69.94, "50": 115.1, "63": 179.58}}
+        ],
+        "season": [
+          {"start": "2024-09-01", "high": 6.73, "low": 3.23, "fees": {"16": 29.88, "25": 38.03, "35": 69.94, "50": 115.1, "63": 179.58}}
+        ]
+      }
+    },
+    "Elenia Verkko Oyj": {
+      "source": "https://www.elenia.fi/asiointi-ja-palvelut/hinnastot/verkkopalvelutuotteet-ja-maksut",
+      "checked": "2026-12-26",
+      "note": "Lowered for January-April 2027. The same list gives the normal prices, which are expected back in May.",
+      "products": {
+        "general": [
+          {"start": "2026-12-01", "high": 5.89, "low": 0, "fees": {"25": 22.79, "35": 39.34, "50": 73.79, "63": 98.58}},
+          {"start": "2027-01-01", "high": 0.29, "low": 0, "fees": {"25": 1.13, "35": 1.96, "50": 3.69, "63": 4.92}},
+          {"start": "2027-05-01", "high": 5.89, "low": 0, "fees": {"25": 22.79, "35": 39.34, "50": 73.79, "63": 98.58}}
+        ],
+        "night": [
+          {"start": "2026-12-01", "high": 4.53, "low": 2.76, "fees": {"25": 39.58, "35": 66.11, "50": 106.36, "63": 156.61}},
+          {"start": "2027-01-01", "high": 0.23, "low": 0.14, "fees": {"25": 1.97, "35": 3.3, "50": 5.31, "63": 7.82}},
+          {"start": "2027-05-01", "high": 4.53, "low": 2.76, "fees": {"25": 39.58, "35": 66.11, "50": 106.36, "63": 156.61}}
+        ],
+        "season": [
+          {"start": "2026-12-01", "high": 5.56, "low": 2.76, "fees": {"25": 47.1, "35": 85.93, "50": 126.98, "63": 174.76}},
+          {"start": "2027-01-01", "high": 0.28, "low": 0.14, "fees": {"25": 2.35, "35": 4.29, "50": 6.34, "63": 8.73}},
+          {"start": "2027-05-01", "high": 5.56, "low": 2.76, "fees": {"25": 47.1, "35": 85.93, "50": 126.98, "63": 174.76}}
+        ]
+      }
+    },
+    "Helen Sähköverkko Oy": {
+      "source": "https://www.helensahkoverkko.fi/henkiloasiakkaat/tietoa-sahkonkulutuksesta/Verkkopalvelutuotteet-ja-hinnat",
+      "checked": "2026-12-26",
+      "note": "The power fee has no threshold also for small main fuses. From 2029 on it has to follow the national model.",
+      "products": {
+        "general": [
+          {"start": "2026-10-01", "high": 4.72, "low": 0, "fees": {"63": 6.53}}
+        ]
+      },
+      "power_products": {
+        "night": [
+          {"start": "2026-10-01", "high": 2.96, "low": 1.56, "fees": {"80": 20.46}, "power": {"price": 1.97, "threshold": 0, "rule": "top_3_monthly", "night": 0.8}}
+        ]
+      }
+    },
+    "Järvi-Suomen Energia Oy": {
+      "source": "https://www.jseoy.fi/palvelut-ja-hinnat/verkkopalvelumaksut/",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-07-01", "high": 5.49, "low": 0, "fees": {"25": 47.55, "35": 84.54, "50": 131.23, "63": 166.77}}
+        ],
+        "night": [
+          {"start": "2026-07-01", "high": 4.68, "low": 3.06, "fees": {"25": 81.21, "35": 140.66, "50": 205.93, "63": 268.29}}
+        ],
+        "season": [
+          {"start": "2026-07-01", "high": 6.06, "low": 3.58, "fees": {"25": 81.21, "35": 140.66, "50": 205.93, "63": 268.29}}
+        ]
+      }
+    },
+    "Kuopion Sähköverkko Oy": {
+      "source": "https://www.kuopionenergia.fi/wp-content/uploads/2026/10/ke_sahkon_verkkopalveluhinnasto_a4_2026_261022.pdf",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-07-01", "high": 3.21, "low": 0, "fees": {"63": 6.78}}
+        ]
+      },
+      "power_products": {
+        "night": [
+          {"start": "2026-07-01", "high": 2.27, "low": 1.36, "fees": {"63": 12.32}, "power": {"price": 1.32, "threshold": 0, "rule": "top_1_monthly", "night": 1.0}}
+        ]
+      }
+    },
+    "Kymenlaakson Sähköverkko Oy": {
+      "source": "https://www.ksoy.fi/wp-content/uploads/2026/07/Pienasiakkaat-hinnasto-2026.pdf",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-04-01", "high": 2.845, "low": 0, "fees": {"25": 23.87, "35": 49.05, "50": 66.83, "63": 98.32}}
+        ],
+        "night": [
+          {"start": "2026-04-01", "high": 2.821, "low": 0.968, "fees": {"25": 47.6, "35": 77.23, "50": 107.67, "63": 133.97}}
+        ],
+        "season": [
+          {"start": "2026-04-01", "high": 3.919, "low": 1.263, "fees": {"25": 47.6, "35": 77.23, "50": 107.67, "63": 133.97}}
+        ]
+      }
+    },
+    "Lahti Energia Sähköverkko Oy": {
+      "source": "https://www.lahtienergia.fi/en/lahti-energia-sahkoverkko-en/electricity-network-prices/electricity-distribution-fees",
+      "checked": "2027-01-01",
+      "note": "The products without a power fee are those of houses. A flat has a lower monthly fee.",
+      "products": {
+        "general": [
+          {"start": "2027-01-01", "high": 3.95, "low": 0, "fees": {"25": 20.08, "35": 25.23, "50": 33.01, "63": 39.78}}
+        ],
+        "night": [
+          {"start": "2027-01-01", "high": 4.66, "low": 2.0, "fees": {"25": 25.73, "35": 30.87, "50": 38.78, "63": 45.56}}
+        ]
+      },
+      "power_products": {
+        "general": [
+          {"start": "2027-01-01", "high": 3.11, "low": 0, "fees": {"63": 7.97}, "power": {"price": 1.13, "threshold": 0, "rule": "rolling_12_months_max", "night": 1.0}}
+        ],
+        "night": [
+          {"start": "2027-01-01", "high": 3.6, "low": 1.48, "fees": {"63": 14.43}, "power": {"price": 1.13, "threshold": 0, "rule": "rolling_12_months_max", "night": 1.0}}
+        ]
+      }
+    },
+    "Leppäkosken Sähkö Oy": {
+      "source": "https://leppakoski.fi/wp-content/uploads/2026/09/Verkkopalveluhinnasto-1.11.2026.pdf",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-11-01", "high": 4.86, "low": 0, "fees": {"25": 21.56, "35": 30.16, "50": 54.65, "63": 69.94}}
+        ],
+        "night": [
+          {"start": "2026-11-01", "high": 5.16, "low": 3.04, "fees": {"25": 37.65, "35": 62.35, "50": 91.8, "63": 115.89}}
+        ],
+        "season": [
+          {"start": "2026-11-01", "high": 5.67, "low": 3.24, "fees": {"25": 37.65, "35": 62.35, "50": 91.8, "63": 115.89}}
+        ]
+      }
+    },
+    "Oulun Energia Sähköverkko Oy": {
+      "source": "https://www.oulunenergia.fi/sahkoverkko/hinnastot-oulu/verkkopalveluhinnasto/",
+      "checked": "2026-12-26",
+      "note": "The fees of 2026 are given for a year.",
+      "products": {
+        "general": [
+          {"start": "2026-01-01", "high": 3.18, "low": 0, "fees": {"63": 6.99}},
+          {"start": "2027-01-01", "high": 3.31, "low": 0, "fees": {"63": 7.83}}
+        ],
+        "night": [
+          {"start": "2026-01-01", "high": 2.69, "low": 1.63, "fees": {"25": 20.33, "35": 25.99, "63": 41.15}},
+          {"start": "2027-01-01", "high": 2.8, "low": 1.71, "fees": {"25": 22.77, "35": 29.12, "63": 46.08}}
+        ],
+        "season": [
+          {"start": "2026-01-01", "high": 2.91, "low": 1.95, "fees": {"25": 25.99, "35": 35.48, "63": 61.03}},
+          {"start": "2027-01-01", "high": 3.04, "low": 2.03, "fees": {"25": 29.12, "35": 39.73, "63": 68.36}}
+        ]
+      }
+    },
+    "PKS Sähkönsiirto Oy": {
+      "source": "https://pkssahkonsiirto.fi/wp-content/uploads/pkss_verkkopalveluhinnasto_01082026.pdf",
+      "checked": "2026-12-26",
+      "note": "The list shows the prices with the electricity tax too. These are without it.",
+      "products": {
+        "general": [
+          {"start": "2026-08-01", "high": 5.463, "low": 0, "fees": {"25": 42.0, "35": 65.62, "50": 102.43, "63": 139.37}}
+        ],
+        "night": [
+          {"start": "2026-08-01", "high": 5.837, "low": 2.279, "fees": {"25": 61.84, "35": 90.42, "50": 134.39, "63": 175.81}}
+        ],
+        "season": [
+          {"start": "2026-08-01", "high": 7.491, "low": 2.323, "fees": {"25": 61.84, "35": 90.42, "50": 134.39, "63": 175.81}}
+        ]
+      }
+    },
+    "Pori Energia Sähköverkot Oy": {
+      "source": "https://porienergia.fi/sahkonsiirto/tietoa-sahkonsiirrosta/siirtohinnastot-ja-sopimusehdot/sahkon-verkkopalveluhinnasto/",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-10-01", "high": 3.87, "low": 0, "fees": {"25": 15.55, "35": 21.76, "50": 31.85, "63": 40.46}}
+        ],
+        "night": [
+          {"start": "2026-10-01", "high": 3.87, "low": 1.97, "fees": {"25": 27.15, "35": 38.67, "50": 57.6, "63": 74.69}}
+        ],
+        "season": [
+          {"start": "2026-10-01", "high": 7.34, "low": 2.21, "fees": {"25": 27.15, "35": 38.67, "50": 57.6, "63": 74.69}}
+        ]
+      }
+    },
+    "Savon Voima Verkko Oy": {
+      "source": "https://savonvoima.fi/hinnastot-ja-sopimusehdot/verkkopalveluhinnasto/",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-06-01", "high": 5.2, "low": 0, "fees": {"25": 36.8, "35": 56.2, "50": 80.9, "63": 104.6}}
+        ],
+        "season": [
+          {"start": "2026-06-01", "high": 9.1, "low": 3.1, "fees": {"25": 39.6, "35": 65.2, "50": 110.9, "63": 150.9}}
+        ]
+      }
+    },
+    "Tampereen Energia Sähköverkko Oy": {
+      "source": "https://www.tampereenenergia.fi/sahko/verkkopalvelutuotteet/verkkopalveluhinnasto/",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-01-01", "high": 3.26, "low": 0, "fees": {"25": 6.02, "35": 7.78, "50": 17.01, "63": 31.4}}
+        ],
+        "night": [
+          {"start": "2026-01-01", "high": 3.48, "low": 1.41, "fees": {"25": 14.61, "35": 20.46, "50": 35.94, "63": 56.26}}
+        ],
+        "season": [
+          {"start": "2026-01-01", "high": 5.57, "low": 2.41, "fees": {"25": 26.3, "35": 48.48, "63": 82.32}}
+        ]
+      }
+    },
+    "Turku Energia Sähköverkot Oy": {
+      "source": "https://www.turkuenergia.fi/sahkoverkot/hinnastot/verkkopalveluhinnasto",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2024-09-01", "high": 1.91, "low": 0, "fees": {"25": 7.63, "35": 14.31, "50": 25.53, "63": 35.29}}
+        ],
+        "night": [
+          {"start": "2024-09-01", "high": 1.87, "low": 0.89, "fees": {"25": 20.57, "35": 30.03, "50": 44.21, "63": 56.51}}
+        ],
+        "season": [
+          {"start": "2024-09-01", "high": 4.25, "low": 1.71, "fees": {"25": 20.57, "35": 30.03, "50": 44.21, "63": 56.51}}
+        ]
+      }
+    },
+    "Vaasan Sähköverkko Oy": {
+      "source": "https://www.vaasansahkoverkko.fi/sahkonsiirto/siirtohinnat/",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-04-01", "high": 4.83, "low": 0, "fees": {"25": 11.51, "35": 16.11, "63": 26.47}}
+        ],
+        "night": [
+          {"start": "2026-04-01", "high": 4.32, "low": 1.46, "fees": {"25": 31.91, "35": 50.54, "63": 83.36}}
+        ],
+        "season": [
+          {"start": "2026-04-01", "high": 6.06, "low": 1.63, "fees": {"25": 31.91, "35": 50.54, "63": 83.36}}
+        ]
+      }
+    },
+    "Vantaan Energia Sähköverkot Oy": {
+      "source": "https://www.vantaanenergiasahkoverkot.fi/tuotteet-ja-palvelut/verkkopalvelut/",
+      "checked": "2026-12-26",
+      "products": {
+        "general": [
+          {"start": "2026-04-01", "high": 3.3, "low": 0, "fees": {"63": 6.0}}
+        ],
+        "night": [
+          {"start": "2026-04-01", "high": 3.8, "low": 1.61, "fees": {"63": 12.0}}
+        ],
+        "season": [
+          {"start": "2026-04-01", "high": 4.3, "low": 2.7, "fees": {"63": 12.0}}
+        ]
+      }
+    }
+  }
+}
