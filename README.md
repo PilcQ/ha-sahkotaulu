@@ -55,7 +55,7 @@ Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin teh
 
 ### Sähkön hinta
 
-Integraation asetuksissa on viisi kohtaa: **Sähkön hinta**, **Sähkön siirto ja vero**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
+Integraation asetuksissa on kuusi kohtaa: **Sähkön hinta & sähköyhtiö**, **Sähkön siirto ja vero & siirtoyhtiö**, **Sopimusten vaihdot**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
 
 **Mistä sähkön hinta haetaan?**
 
@@ -403,7 +403,7 @@ Nollavika on harvinainen mutta hengenvaarallinen. Jos yhden vaiheen jännite on 
 
 #### Ota varoitus käyttöön
 
-1. **Valitse verkkoyhtiösi.** Avaa Asetukset, Laitteet ja palvelut, Sähkötaulu, ja valitse asetuksista **Sähkön siirto ja vero**. Yhtiön voi valita, vaikka et anna siirtohintoja.
+1. **Valitse verkkoyhtiösi.** Avaa Asetukset, Laitteet ja palvelut, Sähkötaulu, ja valitse asetuksista **Sähkön siirto ja vero & siirtoyhtiö**. Yhtiön voi valita, vaikka et anna siirtohintoja.
 2. **Tarkista vikapalvelun numero** saman valikon kohdassa **Vikapalvelun numero**. Se on valmiina 31 yhtiöltä, kun yhtiö on valittu. Muuten kenttä on tyhjä, ja kirjoitat numeron itse. Voit aina vaihtaa numeron.
 3. **Lisää jännitekortti** näkymääsi. Se muuttuu itsestään punaiseksi.
 4. **Luo ilmoitus puhelimeen** [valmiista pohjasta](#automaatiot). Valitse sensori ja kaikkien kotona asuvien puhelimet. Salli iPhonessa kriittiset ilmoitukset Home Assistant -sovellukselle.
