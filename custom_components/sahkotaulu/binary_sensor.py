@@ -48,6 +48,20 @@ class PowerFeeCut(SahkotauluEntity, BinarySensorEntity):
     """On when the hour is going over the ceiling of the power fee."""
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _unrecorded_attributes = frozenset({"forecast_kw", "ceiling_kw", "remaining_minutes", "extra_cost_eur", "simulated"})
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Tell the blueprint of the phone notification what is happening."""
+        if (fee := self.coordinator.data.fee) is None:
+            return None
+        return {
+            "forecast_kw": fee.hour["forecast_real_kw"],
+            "ceiling_kw": fee.ceiling,
+            "remaining_minutes": fee.hour["remaining_minutes"],
+            "extra_cost_eur": fee.hour["forecast_extra_cost_eur"],
+            "simulated": fee.billing["shadow_mode"],
+        }
 
     @property
     def is_on(self) -> bool | None:

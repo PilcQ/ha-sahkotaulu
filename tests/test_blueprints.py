@@ -283,6 +283,46 @@ async def test_neutral_fault_trial(hass, blueprints, phones, freezer):
     assert first["data"]["tag"] != calls[APPLE][2].data["data"]["tag"]
 
 
+async def test_expensive_hour_tells_the_phones(hass, blueprints, phones, freezer):
+    ids, calls = phones
+    freezer.move_to("2027-01-04 10:20:00+00:00")
+    facts = {"forecast_kw": 9.42, "ceiling_kw": 8.0, "remaining_minutes": 40, "extra_cost_eur": 3.188, "simulated": False}
+    hass.states.async_set("binary_sensor.w", "off", facts)
+    for name, watts in (("Kiuas", "6000"), ("Liesi", "900"), ("Auto", "unavailable")):
+        hass.states.async_set(f"sensor.{name.lower()}", watts, {"phase_watts": [1, 1, 1], "appliance": name})
+    own = await start(hass, "kallis_tunti_ilmoitus", {"warning": "binary_sensor.w", "phones": list(ids.values())})
+
+    async def turn(value):
+        hass.states.async_set("binary_sensor.w", value, facts)
+        await settle()
+
+    await turn("on")
+    assert len(own) == 1
+    sent = [got[0].data for got in calls.values()]
+    assert sent[0]["title"] == sent[1]["title"] == "Kallis tunti tulossa"
+    assert sent[0]["message"] == (
+        "Ennuste 9,4 kW, katto 8,0 kW. Tehomaksu nousisi noin 3,19 €. Eniten vie nyt Kiuas. "
+        "Siirrä jokin iso laite seuraavaan tuntiin, se alkaa 40 min päästä."
+    )
+    await turn("off")
+    await turn("on")
+    assert len(calls[APPLE]) == 1  # once an hour
+    freezer.move_to("2027-01-04 11:20:00+00:00")
+    await turn("off")
+    await turn("on")
+    assert len(calls[APPLE]) == 2
+
+
+async def test_expensive_hour_trial(hass, blueprints, phones):
+    hass.states.async_set("binary_sensor.w", "off")
+    inputs = {"warning": "binary_sensor.w", "phones": list(phones[0].values()), "language": "en"}
+    own = await start(hass, "kallis_tunti_ilmoitus", inputs)
+    await try_out(hass)
+    sent = phones[1][ANDROID][0].data
+    assert sent["title"] == "TRIAL: Expensive hour ahead" and sent["message"] == "This is a trial, nothing needs to be done."
+    assert not own
+
+
 @pytest.mark.parametrize("language", ["fi", "en"])
 async def test_neutral_fault_says_what_the_card_says(hass, blueprints, phones, language):
     await warn(hass, phones, language=language)

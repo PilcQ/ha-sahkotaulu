@@ -627,7 +627,7 @@
         "name": "Mahdollinen nollavika"
       },
       "power_fee_cut": {
-        "name": "Tehomaksu leikkaus"
+        "name": "Tehohuippu uhkaa"
       }
     }
   },

@@ -627,7 +627,7 @@
         "name": "Possible neutral fault"
       },
       "power_fee_cut": {
-        "name": "Power fee cut"
+        "name": "Power peak ahead"
       }
     }
   },
