@@ -4,6 +4,7 @@
   if (document.querySelector("home-assistant")) await customElements.whenDefined("home-assistant");
   const TEXT = {
     fi: {
+      costMore: "Kulutus maksoi {a} enemmän kuin {b}.", costLess: "Kulutus maksoi {a} vähemmän kuin {b}.", costSame: "Kulutus maksoi saman verran kuin {b}.", usedMore: "Sähköä kului {a} enemmän kuin {b}.", usedLess: "Sähköä kului {a} vähemmän kuin {b}.", usedSame: "Sähköä kului saman verran kuin {b}.", inMonth: "{m}ssa", inYear: "vuonna {m}", sameTime: "{b} samaan aikaan", v_day: "eilen", v_week: "viime viikolla", v_day_old: "edellisenä päivänä", v_week_old: "edellisellä viikolla", colder: "Ulkona oli {a}° kylmempää.", warmer: "Ulkona oli {a}° lämpimämpää.", wholeMonth: "Koko {m} on arviolta {a}.", billTempHow: "Kuitti kertoo, oliko ulkona kylmempää vai lämpimämpää kuin vertailujaksolla. Sensorilla pitää olla tilastot.",
       fromTo: "Klo {a}–{b}", nowBest: "Nyt", today2: "tänään", cheapHour: "halvin tunti", cheapHours: "halvin {n} tunnin jakso", bestThen: "{w} {d}, {a}.", bestNow: "{w} alkaa nyt, {a}.", insteadNow: "Nyt {a}.", savesLittle: "Ero nykyhetkeen on niin pieni, ettei ajankohdalla ole juuri väliä.", savesOne: "{n}: säästät noin {a}", savesHow: "Kun {a} kWh kuluu silloin eikä heti ({h} h)", savesAny: "10 kWh säästää noin {a}", savesThen: "Kun käytät sen silloin etkä heti", usedToday2: "Tänään kulunut", anyTime: "Milloin vain", samePrice: "Hinta on sama kaikkina tunteina.", noAhead: "Hintasensori ei kerro tulevia hintoja.", fewPrices: "Tulevia hintoja ei ole vielä tarpeeksi. Huomisen hinnat tulevat noin klo 14.", priceNow: "Hinta nyt", priceParts: "sähkö, siirto ja vero",
       now_: "Sähkö nyt", now_D: "Onko kaikki kunnossa, mitä sähkö maksaa ja mitä vielä mahtuu", path: "Sivu, joka avautuu napautuksesta", pathHow: "Jätä tyhjäksi, niin napautus avaa sensorin tiedot.", fine: "Kaikki kunnossa", noChecks: "Mittari on yhteydessä", checkFuse: "sulake", checkVolt: "jännitteet", checkHour: "tämä tunti", full: "{p} yli pääsulakkeen", fullHow: "{a} A, pääsulake {b} A. Vähennä kuormaa tällä vaiheella.", onPhase: "Arvion mukaan vaihetta kuormittaa nyt {n}.", tight: "{p} on lähellä rajaa", tightHow: "{a} A, pääsulake {b} A.", voltOut: "Jännite poikkeaa", hourOver: "Tunti ylittämässä katon", hourOverHow: "Ennuste {a} kW, katto {b} kW.", noReading: "Mittariin ei ole yhteyttä", tNow: "Nyt", tSell: "Myyt nyt", tToday: "Tänään", tRoom: "Mahtuu vielä", tCheap: "Halvinta", tPrice: "Hinta nyt", tHour: "Tämä tunti", roomHow: "vaiheelle {p}, {a} A", noRoom: "Ei mahdu", sameAll: "sama koko ajan", estimateHour: "ennuste", newOne: "Uusi laite löytyi, {a}", newAsk: "Mikä se on? Vastaa Laitteet-kortissa.",
       viewNow: "Nyt", viewApp: "Laitteet", viewMoney: "Hinta", viewUse: "Kulutus", dashD: "Valmis näkymä: yhteenveto, laitteet, hinta ja kulutus",
@@ -52,8 +53,8 @@
       receiptD: "Päivän, viikon, kuukauden ja vuoden sähkön hinta laitteittain", baseD: "Jatkuva pohjakuorma ja sen hinta vuodessa",
       tomorrow: "huomenna", now: "nyt", hour: "Klo {a}", used: "{a} kWh", hours: "Halvimman jakson pituus tunteina",
       clockNoPrice: "Hintaa ei ole. Anna se Sähkötaulun asetuksissa.",
-      stays: "Pysyy {a}\u00a0kW:n rajan alla.", exceeds: "Tämä tunti on ylittämässä {a}\u00a0kW:n rajan.", moveLoad: "Siirrä jokin kuorma seuraavaan tuntiin", roomLeft: "Rajaan on {a}\u00a0kW.", nextHour: "Uusi tunti alkaa {m}\u00a0min päästä.", canWait: "Voisiko {n} odottaa {m}\u00a0min?", takesMost: "Se ottaa nyt eniten, {a}.", waitGives: "Ilman sitä tunti jäisi noin {a}\u00a0kW:iin.", waitOver: "Ilman sitä tunti olisi noin {a}\u00a0kW, silti yli rajan.", hours: "Tämän päivän tunnit", hoursTop: "Tämän päivän tunnit. Korkein {a}\u00a0kW, {b}.", limitMark: "raja {a}\u00a0kW",
-      peakNote: "Haalea palkki on ennuste. Verkkoyhtiö voi laskuttaa kuukauden korkeimmasta tunnista.", monthPeak: "Kuukauden korkein tunti", noPeak: "Ei vielä kokonaista tuntia",
+      stays: "Pysyy {a}\u00a0kW:n rajan alla.", exceeds: "Tämä tunti menee yli {a}\u00a0kW:n rajan.", moveLoad: "Siirrä jokin kuorma seuraavaan tuntiin", roomLeft: "Rajaan on {a}\u00a0kW.", nextHour: "Uusi tunti alkaa {m}\u00a0min päästä.", canWait: "Voisiko {n} odottaa {m}\u00a0min?", takesMost: "Se ottaa nyt eniten, {a}.", waitGives: "Ilman sitä tunti jäisi noin {a}\u00a0kW:iin.", waitOver: "Ilman sitä tunti olisi noin {a}\u00a0kW, silti yli rajan.", hours: "Tämän päivän tunnit", hoursTop: "Tämän päivän tunnit. Korkein {a}\u00a0kW, {b}.", limitMark: "raja {a}\u00a0kW",
+      peakNote: "Haalea palkki on ennuste. Raja on vertailuluku, koska tehomaksua ei ole asetettu. Jos siirtolaskussasi on tehomaksu, lisää se asetuksissa.", monthPeak: "Kuukauden korkein tunti", noPeak: "Ei vielä kokonaista tuntia",
       readerPage: "Avaa lukijan oma sivu. Toimii vain kotiverkossa.",
       swing: "Miten teho vaihtelee?", swingD: "Vaiheet nyt, päivän teho ja viikon heilahtelu kilowatteina tai ampeereina", unit: "Yksikkö, jossa kortti avautuu", home: "Koko koti", busiest: "Kuormitetuin vaihe", isNow: "{a} nyt", week: "Viikko", mean: "keskiarvo", span: "pienin–suurin", usual: "tavallisesti", mainFuse: "pääsulake {a} A", peakAt: "{a} klo {b}", rangeOf: "{a}: pienin {b}, suurin {c}, keskiarvo {d}", noDayShort: "ei tietoa", lastHours: "Kolme viime tuntia",
       day: "Päivä", month: "Kuukausi", year: "Vuosi", before: "Edellinen", later: "Seuraava", highest: "Suurin: {a} {b}", usage: "Kulutus", soFar: "Yhteensä tähän asti", changes: "Näytä muutokset avattuna", changesHow: "Muuten lista sopimusten vaihtumisista on kiinni, ja sen saa auki napauttamalla.", changesN: "{n} muutosta", changesLast: "viimeisin {a}", c_elec_company: "Sähköyhtiö vaihtui", c_elec_contract: "Sähkösopimus vaihtui", c_elec_price: "Sähkön hinta muuttui", c_elec_margin: "Sähkön hinta muuttui", c_elec_month: "Sähkön kuukausimaksu muuttui", c_move_company: "Siirtoyhtiö vaihtui", c_move_contract: "Siirtosopimus vaihtui", c_move_fuse: "Pääsulake vaihtui", c_move_price: "Siirtohinta muuttui", c_move_low: "Siirtohinta muuttui", c_move_tax: "Sähkövero muuttui", c_move_month: "Siirron perusmaksu muuttui", c_move_power: "Tehomaksu muuttui", p_low: "Muu aika", p_margin: "Marginaali", p_tax: "Sähkövero", p_month: "Kuukausimaksu", p_power: "Tehomaksu", newTerms: "ehdot muuttuivat", perKw: "{a}/kW", k_spot: "Pörssihinta", k_fixed: "Kiinteä hinta", k_cozify: "Cozify HAN", k_sensor: "Hintasensori", weekFee: "Kuukausimaksut, noin {b} viikossa, eivät ole mukana.", since: "Laskettu {a} alkaen.", today: "Tänään", yesterday: "Eilen", total: "Yhteensä", rest: "Muu kulutus", noDay: "Tältä päivältä ei ole vielä tietoa.", noTime: "Tältä ajalta ei ole tietoa.",
@@ -72,6 +73,7 @@
       sauna: "Kiuas", car: "Auton lataus", water: "Lämminvesivaraaja", oven: "Uuni",
     },
     en: {
+      costMore: "The use cost {a} more than {b}.", costLess: "The use cost {a} less than {b}.", costSame: "The use cost the same as {b}.", usedMore: "{a} more electricity was used than {b}.", usedLess: "{a} less electricity was used than {b}.", usedSame: "As much electricity was used as {b}.", inMonth: "in {m}", inYear: "in {m}", sameTime: "{b} by the same time", v_day: "yesterday", v_week: "last week", v_day_old: "on the day before", v_week_old: "in the week before", colder: "It was {a}° colder outside.", warmer: "It was {a}° warmer outside.", wholeMonth: "The whole of {m} is about {a}.", billTempHow: "The receipt tells whether it was colder or warmer outside than in the time it compares with. The sensor needs statistics.",
       fromTo: "{a}–{b}", nowBest: "Now", today2: "today", cheapHour: "the cheapest hour", cheapHours: "the cheapest {n} hours", bestThen: "{w} {d}, {a}.", bestNow: "{w} start now, {a}.", insteadNow: "Now {a}.", savesLittle: "The difference from now is so small that the time hardly matters.", savesOne: "{n}: you save about {a}", savesHow: "When {a} kWh is used then and not at once ({h} h)", savesAny: "10 kWh saves about {a}", savesThen: "When you use it then and not at once", usedToday2: "Used today", anyTime: "Any time", samePrice: "The price is the same in every hour.", noAhead: "The price sensor does not tell coming prices.", fewPrices: "There are not enough coming prices yet. Tomorrow's prices come at about 14:00 in Finland.", priceNow: "Price now", priceParts: "electricity, transfer and tax",
       now_: "Electricity now", now_D: "Whether all is well, what electricity costs and what still fits", path: "Page that a tap opens", pathHow: "Leave empty, and a tap opens the details of the sensor.", fine: "All is well", noChecks: "The meter is connected", checkFuse: "fuse", checkVolt: "voltages", checkHour: "this hour", full: "{p} over the main fuse", fullHow: "{a} A, main fuse {b} A. Reduce the load on this phase.", onPhase: "By the estimate the phase is now loaded by {n}.", tight: "{p} is near the limit", tightHow: "{a} A, main fuse {b} A.", voltOut: "The voltage is off", hourOver: "The hour is going over the ceiling", hourOverHow: "Forecast {a} kW, ceiling {b} kW.", noReading: "No connection to the meter", tNow: "Now", tSell: "Selling now", tToday: "Today", tRoom: "Still fits", tCheap: "Cheapest", tPrice: "Price now", tHour: "This hour", roomHow: "on phase {p}, {a} A", noRoom: "Does not fit", sameAll: "the same all the time", estimateHour: "forecast", newOne: "New appliance found, {a}", newAsk: "What is it? Answer on the Appliances card.",
       viewNow: "Now", viewApp: "Appliances", viewMoney: "Price", viewUse: "Use", dashD: "A ready view: summary, appliances, price and use",
@@ -120,8 +122,8 @@
       receiptD: "Electricity cost of a day, a week, a month and a year by appliance", baseD: "Constant base load and its yearly cost",
       tomorrow: "tomorrow", now: "now", hour: "At {a}", used: "{a} kWh", hours: "Length of the cheapest period in hours",
       clockNoPrice: "There is no price. Give it in the settings of Sähkötaulu.",
-      stays: "Stays under the {a}\u00a0kW limit.", exceeds: "This hour is about to exceed the {a}\u00a0kW limit.", moveLoad: "Move a load to the next hour", roomLeft: "{a}\u00a0kW below the limit.", nextHour: "The next hour starts in {m}\u00a0min.", canWait: "Could {n} wait {m}\u00a0min?", takesMost: "It takes the most now, {a}.", waitGives: "Without it the hour would end at about {a}\u00a0kW.", waitOver: "Without it the hour would be about {a}\u00a0kW, still over the limit.", hours: "Today's hours", hoursTop: "Today's hours. Highest {a}\u00a0kW, {b}.", limitMark: "limit {a}\u00a0kW",
-      peakNote: "The pale bar is a forecast. The network company may charge for the highest hour of the month.", monthPeak: "Highest hour of the month", noPeak: "No full hour yet",
+      stays: "Stays under the {a}\u00a0kW limit.", exceeds: "This hour goes over the {a}\u00a0kW limit.", moveLoad: "Move a load to the next hour", roomLeft: "{a}\u00a0kW below the limit.", nextHour: "The next hour starts in {m}\u00a0min.", canWait: "Could {n} wait {m}\u00a0min?", takesMost: "It takes the most now, {a}.", waitGives: "Without it the hour would end at about {a}\u00a0kW.", waitOver: "Without it the hour would be about {a}\u00a0kW, still over the limit.", hours: "Today's hours", hoursTop: "Today's hours. Highest {a}\u00a0kW, {b}.", limitMark: "limit {a}\u00a0kW",
+      peakNote: "The pale bar is a forecast. The limit is only for comparison, because no power fee is set. If your transfer bill has one, add it in the settings.", monthPeak: "Highest hour of the month", noPeak: "No full hour yet",
       readerPage: "Open the reader's own page. Works only in the home network.",
       swing: "How does the power vary?", swingD: "Phases now, the day's power and the swings of the week in kilowatts or amperes", unit: "Unit when the card opens", home: "Whole home", busiest: "Busiest phase", isNow: "{a} now", week: "Week", mean: "average", span: "lowest to highest", usual: "usually", mainFuse: "main fuse {a} A", peakAt: "{a} at {b}", rangeOf: "{a}: lowest {b}, highest {c}, average {d}", noDayShort: "no data", lastHours: "Last three hours",
       day: "Day", month: "Month", year: "Year", before: "Previous", later: "Next", highest: "Highest: {a} {b}", usage: "Use", soFar: "Total so far", changes: "Show changes opened", changesHow: "Otherwise the list of changed contracts is closed, and a tap opens it.", changesN: "{n} changes", changesLast: "latest {a}", c_elec_company: "New electricity company", c_elec_contract: "New electricity contract", c_elec_price: "New electricity price", c_elec_margin: "New electricity price", c_elec_month: "New monthly electricity fee", c_move_company: "New network company", c_move_contract: "New transfer contract", c_move_fuse: "New main fuse", c_move_price: "New transfer price", c_move_low: "New transfer price", c_move_tax: "New electricity tax", c_move_month: "New monthly transfer fee", c_move_power: "New power fee", p_low: "Other hours", p_margin: "Margin", p_tax: "Electricity tax", p_month: "Monthly fee", p_power: "Power fee", newTerms: "new terms", perKw: "{a}/kW", k_spot: "Spot price", k_fixed: "Fixed price", k_cozify: "Cozify HAN", k_sensor: "Price sensor", weekFee: "Monthly fees, about {b} a week, are not included.", since: "Counted since {a}.", today: "Today", yesterday: "Yesterday", total: "Total", rest: "Other use", noDay: "There is no data for this day yet.", noTime: "There is no data for this time.",
@@ -192,11 +194,11 @@
     svg{display:block;width:100%}svg text{fill:var(--primary-text-color);font-size:14px;font-family:inherit}svg .d{fill:var(--secondary-text-color)}
     .daily{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;height:104px;align-items:end}.daily i{--c:var(--buy);background:color-mix(in srgb,var(--c) 60%,transparent);border-radius:3px 3px 0 0;min-height:2px;display:flex;align-items:end;overflow:hidden}.daily .over{--c:var(--bad)}.daily .none{background:var(--soft)}.daily .here{background:color-mix(in srgb,var(--c) 38%,transparent)}.daily .here b{width:100%;background:var(--buy)}
     .daily u{position:absolute;left:0;right:0;border-top:1.5px dashed var(--secondary-text-color)}.daily u span{position:absolute;left:0;bottom:2px;font-size:var(--ha-font-size-s,12px);line-height:1.3;color:var(--secondary-text-color)}.daymarks{position:relative;height:20px;margin:2px 0 10px;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.daymarks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.daymarks span:first-child{transform:none;left:0!important}
-    h4{font-size:inherit;font-weight:500;margin:18px 0 6px}.row.top{border-top:1px solid var(--divider-color)}.wait{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 10px;padding:12px}.wait ha-icon{color:var(--warn)!important}.wait p{grid-column:1/-1;margin:0}
+    h4{font-size:inherit;font-weight:500;margin:18px 0 6px}.row.top{border-top:1px solid var(--divider-color)}.wait{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 10px;padding:12px}.wait ha-icon{color:var(--warn)!important}.wait.calm{background:var(--soft);border-color:transparent}.wait.calm ha-icon{color:var(--secondary-text-color)!important}.wait p{grid-column:1/-1;margin:0}
     .drove{display:flex;flex-wrap:wrap;gap:4px 16px}.drove button{display:flex;align-items:center;gap:8px;min-height:40px;line-height:1.25}.drove ha-state-icon{width:32px;height:32px;flex:none;--mdc-icon-size:20px;border-radius:50%;display:grid;place-items:center;color:var(--state-inactive-color,#9e9e9e);background:color-mix(in srgb,var(--state-inactive-color,#9e9e9e) 20%,transparent)}
     .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-bottom:8px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);overflow:hidden}.tabs button{min-height:40px;text-align:center;font-weight:500;border-radius:var(--ha-border-radius-lg,12px)}.tabs [aria-pressed=true]{background:var(--accent);color:var(--text-primary-color,#fff)}
     .turn{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;margin:0 -8px 4px}.turn b{font-weight:500;font-size:16px;line-height:1.3}.turn button{height:44px;display:grid;place-items:center}.turn button:disabled{opacity:.3;cursor:default}
-    .steps{display:flex;align-items:flex-end;gap:2px;height:88px}.steps button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.steps button:disabled{cursor:default}.steps i{width:100%;max-width:28px;border-radius:3px 3px 0 0;background:var(--buy);opacity:.55}.steps i.top,.steps button:hover i,.steps button:focus-visible i{opacity:1}.steps small{display:flex;justify-content:center;width:0;height:20px;line-height:20px;white-space:nowrap;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.best{margin:2px 0 6px;font-size:13px}.whole{font-size:16px}
+    .steps{display:flex;align-items:flex-end;gap:2px;height:88px}.steps button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.steps button:disabled{cursor:default}.steps i{width:100%;max-width:28px;border-radius:3px 3px 0 0;background:var(--buy);opacity:.55}.steps i.top,.steps button:hover i,.steps button:focus-visible i{opacity:1}.steps small{display:flex;justify-content:center;width:0;height:20px;line-height:20px;white-space:nowrap;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.best{margin:2px 0 6px;font-size:13px}
     .steps em{flex:none;width:8px;height:8px;margin-bottom:3px;border-radius:50%}.steps em.elec{background:var(--price)}.steps em.move{background:var(--move)}
     .changes{margin:10px 0 12px;border-radius:8px;background:var(--soft)}.changes>button{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;gap:10px;align-items:center;width:100%;min-height:44px;padding:6px 12px;text-align:start}.changes b{font-weight:500}.changes ha-icon{color:var(--secondary-text-color)}.changes>div{padding:0 12px 8px}.was{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;margin:0 0 8px;padding-left:9px;border-left:3px solid var(--price);overflow-wrap:anywhere}.was.move{border-color:var(--move)}.was b{min-width:3em}.was .dim{display:block}
     .goto{display:flex;align-items:center;gap:12px;width:calc(100% + 32px);min-height:56px;margin:16px -16px -16px;padding:10px 16px;box-sizing:border-box;border-top:1px solid var(--divider-color);text-align:start}.goto>span{flex:1;min-width:0}.goto b,.goto .dim{display:block}.goto b{font-weight:500;color:var(--accent)}.goto ha-icon{flex:none;color:var(--secondary-text-color)}.goto ha-icon:first-child{color:var(--accent)}.goto:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}.goto:focus-visible{outline-offset:-3px}
@@ -385,10 +387,10 @@
     }
     slots() { return this._hass.states[this.e.price]?.attributes.slots || []; }
     /** Bought energy and price of a day in five-minute steps, and the energy of other sensors. */
-    day(offset, others = []) {
+    day(offset, others = [], name = "day") {
       const main = this.e.energy_import || this.e.power_import;
       const start = this.midnight(offset), end = offset < 0 ? this.midnight(offset + 1) : null;
-      const data = this.stats("day", start, end, "5minute", [main, this.e.price, this.e.transfer_price, ...others].filter(Boolean), ["change", "mean"]);
+      const data = this.stats(name, start, end, "5minute", [main, this.e.price, this.e.transfer_price, ...others].filter(Boolean), ["change", "mean"]);
       if (!data) return data;
       const means = (id) => new Map((data[id] || []).map((r) => [r.start, r.mean])), prices = means(this.e.price), moves = means(this.e.transfer_price), slots = this.slots();
       const priceAt = (t) => {
@@ -1023,7 +1025,8 @@
 
   class Receipt extends Base {
     static key = "receipt";
-    static schema() { return [{ name: "entities", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "energy" } } } }, { name: "changes", help: "changesHow", selector: { boolean: {} } }]; }
+    static schema() { return [{ name: "entities", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "energy" } } } }, { name: "changes", help: "changesHow", selector: { boolean: {} } }, { name: "temperature", help: "billTempHow", selector: { entity: { filter: { domain: "sensor", device_class: "temperature" } } } }]; }
+    static getStubConfig(hass) { const { temperature } = Weather.getStubConfig(hass); return { ...super.getStubConfig(hass), ...(temperature ? { temperature } : {}) }; }
     watch() { return [this.e.transfer_price, this.e.power_fee].filter(Boolean); }
     act(cmd) {
       if (cmd === "prices") return openSettings();
@@ -1067,6 +1070,49 @@
       if (view === "day") return this.when({ weekday: "long", ...day }, edges[0]);
       if (view === "week") return this.when({ ...day, month: "short" }, edges[0], edges[edges.length - 1] - 43200000);
       return this.when(view === "year" ? { year: "numeric" } : { month: "long", year: "numeric" }, edges[0]);
+    }
+    /** The time to compare with: the one before, as far as the present one has come. A year is compared with the year before. */
+    past(view, offset, edges) {
+      const { edges: old } = this.range(view, offset - 1), last = old[old.length - 1], now = Date.now();
+      if (offset < 0) return [old[0], last];
+      const i = edges.findLastIndex((e) => e <= now), until = old[i] === undefined ? last : Math.min(old[i + 1] ?? last, old[i] + now - edges[i]);
+      // Too little of a week, a month or a year has gone to compare anything
+      // Whole hours, because a question that changes all the time would never get its answer
+      return view !== "day" && now - edges[0] < 86400000 ? null : [old[0], Math.floor(until / 3600000) * 3600000];
+    }
+    /** How the use differs from the time before, and whether it was colder then. */
+    versus(view, offset, edges, all, hasPrice, first, end, message) {
+      const past = this.past(view, offset, edges), hour = 3600000;
+      if (!past || !(first - edges[0] <= hour)) return "";
+      let old;
+      if (view === "day" && offset > -8) {
+        const rows = this.day(offset - 1, [], "before")?.main, until = offset ? Infinity : past[0] + end - edges[0];
+        old = rows?.length && rows[0].t - past[0] <= hour ? total(rows.filter((r) => r.t < until)) : null;
+      } else {
+        const found = this.ask("before", [past, message.main, message.price, message.transfer], { ...message, edges: past, others: [] }, hour);
+        old = found?.steps[0] && found.first - past[0] <= hour ? found.steps[0] : null;
+      }
+      if (!old || !(old.kwh > 0)) return "";
+      const whole = (x) => x.priced >= x.kwh * 0.99, money = hasPrice && whole(all) && whole(old), [a, b] = money ? [all.cost, old.cost] : [all.kwh, old.kwh], gap = Math.abs(a - b);
+      const name = view === "month" ? this.t("inMonth", { m: this.when({ month: "long" }, past[0]) }) : view === "year" ? this.t("inYear", { m: this.when({ year: "numeric" }, past[0]) }) : this.t(`v_${view}${offset ? "_old" : ""}`);
+      const amount = money ? this.money(gap, gap < 10 ? 2 : 0) : `${this.fmt(gap, gap < 10 ? 1 : 0)} kWh`, kind = gap < Math.abs(b) * 0.02 ? "Same" : a > b ? "More" : "Less";
+      return `<p>${esc(this.t(`${money ? "cost" : "used"}${kind}`, { a: amount, b: offset ? name : this.t("sameTime", { b: name }) }))}${this.weather(view, offset, edges, past)}</p>`;
+    }
+    weather(view, offset, edges, past) {
+      const id = this._config.temperature;
+      if (!id || past[1] <= past[0]) return "";
+      const step = view === "day" ? "hour" : "day", rows = (name, from, to) => (this.stats(name, from, to, step, [id], ["mean"])?.[id] || []).map((r) => r.mean).filter(Number.isFinite);
+      const now = rows("warm", edges[0], offset ? edges[edges.length - 1] : null), then = rows("warmBefore", past[0], past[1]), n = Math.min(now.length, then.length), mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+      if (!n || Math.max(now.length, then.length) > n * 1.15 + 1) return "";
+      const gap = Math.round(mean(now) - mean(then));
+      return gap ? ` ${esc(this.t(gap < 0 ? "colder" : "warmer", { a: Math.abs(gap) }))}` : "";
+    }
+    /** What the whole month will cost if the rest of it goes as the month so far. */
+    forecast(edges, cost, fees, first) {
+      const now = Date.now(), from = Math.max(edges[0], first), gone = now - from;
+      if (gone < 3 * 86400000) return "";
+      const sum = cost + (cost / gone) * (edges[edges.length - 1] - now) + fees;
+      return `<p class="dim">${esc(this.t("wholeMonth", { m: this.when({ month: "long" }, edges[0]), a: this.money(sum, 0) }))}</p>`;
     }
     opened() { return this._opened ?? !!this._config.changes; }
     /** What is not in the sum: the simulated power fee, and the other product of the same company. */
@@ -1119,9 +1165,8 @@
       const view = this._view || "day", offset = this._offset || 0, ids = this.chosen("energy").filter((id) => id !== this.e.energy_import);
       const range = this.range(view, offset), { edges } = range, main = this.e.energy_import || this.e.power_import;
       const move = this.transfer(), seller = this._hass.states[this.e.price]?.attributes || {};
-      const found = this.ask("receipt", [edges, main, this.e.price, this.e.transfer_price, ids, seller.contract_changes, seller.company, seller.month_fee, move?.company, move?.kind, move?.month, move?.tax, this._hass.states[this.e.power_fee]?.state], {
-        type: "sahkotaulu/receipt", edges, main, ...(this.e.price ? { price: this.e.price } : {}), ...(this.e.transfer_price ? { transfer: this.e.transfer_price } : {}), others: ids,
-      }, offset === 0 && view !== "year" ? 300000 : 3600000);
+      const message = { type: "sahkotaulu/receipt", edges, main, ...(this.e.price ? { price: this.e.price } : {}), ...(this.e.transfer_price ? { transfer: this.e.transfer_price } : {}), others: ids };
+      const found = this.ask("receipt", [edges, main, this.e.price, this.e.transfer_price, ids, seller.contract_changes, seller.company, seller.month_fee, move?.company, move?.kind, move?.month, move?.tax, this._hass.states[this.e.power_fee]?.state], message, offset === 0 && view !== "year" ? 300000 : 3600000);
       const arrow = (n, icon, key, on) => `<button data-h="go:${n}" aria-label="${this.t(key)}" ${on ? "" : "disabled"}><ha-icon icon="mdi:chevron-${icon}"></ha-icon></button>`;
       const tabs = `<div class="tabs four">${["day", "week", "month", "year"].map((k) => `<button data-h="view:${k}" aria-pressed="${k === view}">${this.t(k)}</button>`).join("")}</div><div class="turn">${arrow(-1, "left", "before", found?.earlier)}<b aria-live="polite">${esc(this.heading(view, offset, edges))}</b>${arrow(1, "right", "later", offset < 0)}</div>`;
       // Five-minute values are kept for ten days. After that a day is made of its hours
@@ -1159,9 +1204,11 @@
       const whole = this.t(offset || view === "day" ? "total" : "soFar"), how = view === "year" ? (even ? `${spans.length} × ${this.money(each[0])}` : "") : fees.length > 1 ? fees.map(([, v]) => this.money(v)).join(" + ") : "";
       const line = (name, last) => `<div class="row sum"><span>${name}</span><span>${energy(all.kwh)}</span>${hasPrice ? `<span>${this.money(last)}</span>` : ""}</div>`;
       const powerHow = view === "year" ? this.t("months", { a: new Set(peaks.map((m) => m.at)).size }) : peaks.length === 1 && peaks[0].billable_kw > 0 ? this.t("feeAll", { a: this.fmt(peaks[0].billable_kw), b: this.perKw(peaks[0].price) }) : "";
-      const sumUp = fee || peaks.length ? `${line(this.t("usage"), all.cost)}${fee ? `<div class="row"><span>${this.t("monthFees")}</span><span class="dim">${how}</span><span>${this.money(fee)}</span></div>` : ""}${peaks.length ? `<div class="row"><span>${this.t("powerFee")}</span><span class="dim">${esc(powerHow)}</span><span>${this.money(power)}</span></div>` : ""}<div class="row sum whole"><span>${whole}</span><span></span><span>${this.money(all.cost + fee + power)}</span></div>` : line(whole, all.cost);
+      const sumUp = fee || peaks.length ? `${line(this.t("usage"), all.cost)}${fee ? `<div class="row"><span>${this.t("monthFees")}</span><span class="dim">${how}</span><span>${this.money(fee)}</span></div>` : ""}${peaks.length ? `<div class="row"><span>${this.t("powerFee")}</span><span class="dim">${esc(powerHow)}</span><span>${this.money(power)}</span></div>` : ""}` : line(whole, all.cost);
+      const first = near ? data.main[0].t : data.first, last = near ? data.main[data.main.length - 1].t + 300000 : null;
+      const hero = `<div class="lead"><b class="big">${hasPrice ? esc(this.money(all.cost + fee + power)) : energy(all.kwh)}</b>${this.versus(view, offset, edges, all, hasPrice, first, last, message)}${view === "month" && !offset && hasPrice && all.priced >= all.kwh * 0.99 ? this.forecast(edges, all.cost, fee + power, first) : ""}</div>`;
       const since = found && !found.earlier && found.first - edges[0] > 3600000 ? `<p class="dim">${this.t("since", { a: esc(this.when({ day: "numeric", month: "long" }, found.first)) })}</p>` : "";
-      return `${tabs}${view === "day" ? "" : this.bars(view, range, data.steps, hasPrice, changes)}${changed}<div class="bill ${hasPrice ? "" : "free"}">${rows}${sumUp}</div>${hasPrice ? this.besides(found?.power, view) : ""}${split}${aside}${since}${note ? `<p class="dim">${this.t(note)}</p>` : ""}${this._hass.user?.is_admin ? `<button class="goto" data-h="prices"><ha-icon icon="mdi:cog-outline"></ha-icon><span><b>${this.t("toPrices")}</b><span class="dim">${this.t("toPage")}</span></span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}`;
+      return `${tabs}${hero}${view === "day" ? "" : this.bars(view, range, data.steps, hasPrice, changes)}${changed}<div class="bill ${hasPrice ? "" : "free"}">${rows}${sumUp}</div>${hasPrice ? this.besides(found?.power, view) : ""}${split}${aside}${since}${note ? `<p class="dim">${this.t(note)}</p>` : ""}${this._hass.user?.is_admin ? `<button class="goto" data-h="prices"><ha-icon icon="mdi:cog-outline"></ha-icon><span><b>${this.t("toPrices")}</b><span class="dim">${this.t("toPage")}</span></span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}`;
     }
   }
 
@@ -1378,7 +1425,7 @@
       const best = list.reduce((a, v, n) => ((v ?? -1) > (list[a] ?? -1) ? n : a), present), text = this.t("hoursTop", { a: this.fmt(list[best] / 1000), b: this.hourText(at(best)) });
       const bar = (v, n) => {
         if (v === null) return "<i class=\"none\"></i>";
-        const title = `title="${esc(this.hourText(at(n)))}: ${this.fmt(v / 1000)} kW"`, over = v > limit ? "over" : "";
+        const title = `title="${esc(this.hourText(at(n)))}: ${this.fmt(v / 1000)} kW"`, over = v > limit && this.power() ? "over" : "";
         return n === present ? `<i class="here ${over}" style="height:${h(v)}" ${title}><b style="height:${v > 0 ? Math.min(100, (used / v) * 100).toFixed(1) : 0}%"></b></i>` : `<i class="${over}" style="height:${h(v)}" ${title}></i>`;
       };
       const marks = Array.from({ length: count }, (_, n) => n).filter((n) => at(n) % 6 === 0 && (n === 0 || at(n) !== at(n - 1)));
@@ -1395,7 +1442,7 @@
         title = this.t("canWait", { n: on.name, m: minutes });
         text = `${this.t("takesMost", { a: this.kw(on.power, on.now, 1) })} ${this.t(without > limit ? "waitOver" : "waitGives", { a: this.fmt(without / 1000) })}`;
       }
-      return `<div class="twins wait"><ha-icon icon="mdi:alert-outline"></ha-icon><b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ""}</div>`;
+      return `<div class="twins wait ${this.power() ? "" : "calm"}"><ha-icon icon="mdi:${this.power() ? "alert-outline" : "information-outline"}"></ha-icon><b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ""}</div>`;
     }
     /** The appliances that ran in the highest hour. Without the meter's own list they are looked up in the runs. */
     ran(from, ids) {
@@ -1409,7 +1456,7 @@
       const top = this._hass.states[this.e.month_peak]?.attributes || {}, peak = this.num(this.e.month_peak), when = Date.parse(top.hour_start), known = peak !== null && Number.isFinite(when), over = f > limit;
       const now = Date.now(), gone = now % 3600000, left = 3600000 - gone, used = Math.min(f, ((a.average_so_far ?? f) * gone) / 3600000), minutes = Math.ceil(left / 60000);
       const next = this.t("nextHour", { m: minutes }), room = over || fee ? next : `${this.t("roomLeft", { a: this.fmt((limit - f) / 1000) })} ${next}`;
-      return `<button class="big ${over ? "bad" : ""}" data-e="${esc(this.e.hour_forecast)}">${this.fmt(f / 1000)}<small>kW</small></button><p class="${over ? "bad" : ""}" style="margin-top:4px">${this.t(over ? (fee ? "exceedsTop" : "exceeds") : fee ? "staysUnder" : "stays", { a: this.limitText(limit) })}</p><p class="dim" style="margin-top:4px">${room}</p>${over ? this.advice(f, used, limit, left) : ""}${this.hours(now, used, f, limit)}${fee ? this.fee(fee) : `<button class="row top" data-e="${esc(this.e.month_peak)}"><span>${this.t("monthPeak")}${known ? `<br><span class="dim">${esc(this.dateText(when))} ${esc(this.hourText(this.local(when).hour))}</span>` : ""}</span><span>${peak === null ? this.t("noPeak") : `${this.fmt(peak / 1000)} kW`}</span></button>${known ? this.ran(when, top.appliances) : ""}<p class="dim">${this.t("peakNote")}</p>`}`;
+      return `<button class="big ${over && fee ? "bad" : ""}" data-e="${esc(this.e.hour_forecast)}">${this.fmt(f / 1000)}<small>kW</small></button><p class="${over && fee ? "bad" : ""}" style="margin-top:4px">${this.t(over ? (fee ? "exceedsTop" : "exceeds") : fee ? "staysUnder" : "stays", { a: this.limitText(limit) })}</p><p class="dim" style="margin-top:4px">${room}</p>${over ? this.advice(f, used, limit, left) : ""}${this.hours(now, used, f, limit)}${fee ? this.fee(fee) : `<button class="row top" data-e="${esc(this.e.month_peak)}"><span>${this.t("monthPeak")}${known ? `<br><span class="dim">${esc(this.dateText(when))} ${esc(this.hourText(this.local(when).hour))}</span>` : ""}</span><span>${peak === null ? this.t("noPeak") : `${this.fmt(peak / 1000)} kW`}</span></button>${known ? this.ran(when, top.appliances) : ""}<p class="dim">${this.t("peakNote")}</p>`}`;
     }
   }
 
@@ -2296,7 +2343,7 @@
       return { views: [
         view("viewNow", "now", "mdi:flash", [card("now-card", { pages }), card("card"), card("flow-card")]),
         ...(phases ? [view("viewApp", "appliances", "mdi:power-plug", [card("appliances-card"), has("free_current") && card("fit-card"), card("base-card")])] : []),
-        view("viewMoney", "money", "mdi:cash", [card("receipt-card"), card("clock-card"), has("hour_forecast") && card("peak-card")]),
+        view("viewMoney", "money", "mdi:cash", [card("receipt-card", Receipt.getStubConfig(hass)), card("clock-card"), has("hour_forecast") && card("peak-card")]),
         view("viewUse", "use", "mdi:chart-line", [card("swing-card"), has("voltage_l1") && card("voltage-card"), card("weather-card", WeatherDays.getStubConfig(hass)), card("cold-card", Cold.getStubConfig(hass))]),
       ] };
     }
