@@ -23,14 +23,14 @@ Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtu
 ## Sisällys
 
 - **Aloitus:** [Asennus](#asennus) · [Käyttöönotto](#käyttöönotto) · [Mitkä laitteet tunnistetaan parhaiten?](#mitkä-laitteet-tunnistetaan-parhaiten)
-- **Hinta ja maksut:** [Sähkön hinta](#sähkön-hinta) · [Tehomaksu](#tehomaksu) · [Tuleeko kallis tunti?](#tuleeko-kallis-tunti) · [Sähkökuitti](#sähkökuitti)
-- **Kortit:** [Kaikki kortit](#kortit) · [Kulutus ja ulkolämpötila](#kulutus-ja-ulkolämpötila) · [Oma tuotanto](#oma-tuotanto)
+- **Hinta ja maksut:** [Sähkön hinta](#sähkön-hinta) · [Milloin kannattaa?](#milloin-kannattaa) · [Tehomaksu](#tehomaksu) · [Tuleeko kallis tunti?](#tuleeko-kallis-tunti) · [Sähkökuitti](#sähkökuitti)
+- **Kortit:** [Kaikki kortit ja valmis näkymä](#kortit) · [Sähkö nyt](#sähkö-nyt) · [Kulutus ja ulkolämpötila](#kulutus-ja-ulkolämpötila) · [Oma tuotanto](#oma-tuotanto)
 - **Omat laitteet:** [Laitteiden opettaminen](#laitteiden-tunnistus) · [Liesi ja sen levyt](#liesi-ja-sen-levyt) · [Osat ja ryhmät](#osat-ja-ryhmät) · [Laite näyttää olevan päällä, vaikka ei ole](#laite-näyttää-olevan-päällä-vaikka-ei-ole)
 - **Turvallisuus:** [Mahdollinen nollavika](#mahdollinen-nollavika)
 - **Sensorit ja automaatiot:** [Sensorit](#sensorit) · [Automaatiot](#automaatiot)
 - **Apua:** [Vianetsintä](#vianetsintä) · [Tietolähde](#tietolähde) · [Poistaminen](#poistaminen) · [Tuki](#tuki)
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kortit-leveana.png" alt="Sähkötaulun kortit: laitteet, jännitteet, vaiheiden kuorma, mahtuuko vielä, sähkökuitti, yön kulutus, sähkön kulku, halvin aika ja kallis tunti" width="830">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kortit-kaikki.png" alt="Sähkötaulun kortit: sähkö nyt, laitteet, vaiheiden kuorma, mahtuuko vielä, jännitteet, halvin aika, sähkökuitti, kallis tunti, sähkön kulku ja yön kulutus" width="830">
 
 Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: nimetyt laitteet ovat joko Home Assistantin omia sensoreita, jotka valitset korttiin, tai [laitteita, jotka olet opettanut](#laitteiden-tunnistus).
 
@@ -61,20 +61,22 @@ Asetukset, Laitteet ja palvelut, Lisää integraatio, Sähkötaulu.
 - **Cozify HAN** löytyy yleensä itsestään. Muuten anna sen osoite. Pääsulakkeen koko luetaan lukijasta. Lukijan oma sivu avautuu Sähkötaulu-kortin kulmasta ja laitteen sivulta, kun olet samassa verkossa.
 - **Muu mittari:** valitse sensorit, jotka mittarilla on. Anna päämittarille kaikkien kolmen vaiheen teho, virta ja jännite. Asetuksissa pakollinen on vain kokonaisteho, mutta ilman vaiheita suurin osa korteista jää vajaiksi. Valitse myös, mittaako se koko taloa, tuotantoa vai yhtä laitetta tai ryhmää.
 
+Jos pääsulaketta ei voi lukea mittarista, se kysytään seuraavaksi. Sen jälkeen voit antaa heti sähkön hinnan ja siirron. Voit myös valita **Teen sen myöhemmin**, sillä mittari on jo käytössä.
+
 Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin tehorajan, vikapalvelun numeron ja pienimmän uuden laitteen.
 
 ### Sähkön hinta
 
-Integraation asetuksissa ovat kohdat **Sähkön hinta & sähköyhtiö**, **Sähkön siirto ja vero & siirtoyhtiö**, [**Vertaa toiseen siirtotuotteeseen**](#tehomaksu), [**Tulevan tehomaksun simulointi**](#tehomaksu), **Muokkaa sähkö- ja siirtosopimuksia**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Näkyvissä ovat vain ne kohdat, joita sinun asetuksillasi voi käyttää. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
+Integraation asetuksissa ovat kohdat **Sähkön hinta & sähköyhtiö**, **Sähkön siirto ja vero & siirtoyhtiö**, [**Vertaa toiseen siirtotuotteeseen**](#tehomaksu), [**Tulevan tehomaksun simulointi**](#tehomaksu), **Muokkaa sähkö- ja siirtosopimuksia**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Näkyvissä ovat vain ne kohdat, joita sinun asetuksillasi voi käyttää. Milloin kannattaa -kortin rivi **Hinta nyt** näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
 
 **Mistä sähkön hinta haetaan?**
 
-- **Pörssihinta:** Suomen pörssisähkön varttihinnat arvonlisäveroineen. Toimii kaikilla mittareilla, eikä tunnuksia tarvita. Valitset, mistä hinnat haetaan **ensisijaisesti** ja mikä palvelu on **varalla**: [porssisahko.net](https://porssisahko.net/api), [spot-hinta.fi](https://spot-hinta.fi/) tai Cozify HAN, jos se on lisätty. Varalla olevaa käytetään, jos ensisijainen ei vastaa tai huomisen hinnat puuttuvat siitä vielä klo 15. Milloin kannattaa -kortin rataskuvake näyttää, kummasta hinta tuli. Hinnat haetaan yleensä kerran tai kaksi päivässä, ja huomisen hinnat tulevat noin klo 14.
+- **Pörssihinta:** Suomen pörssisähkön varttihinnat arvonlisäveroineen. Toimii kaikilla mittareilla, eikä tunnuksia tarvita. Valitset, mistä hinnat haetaan **ensisijaisesti** ja mikä palvelu on **varalla**: [porssisahko.net](https://porssisahko.net/api), [spot-hinta.fi](https://spot-hinta.fi/) tai Cozify HAN, jos se on lisätty. Varalla olevaa käytetään, jos ensisijainen ei vastaa tai huomisen hinnat puuttuvat siitä vielä klo 15. Milloin kannattaa -kortin rivi **Hinta nyt** näyttää, kummasta hinta tuli. Hinnat haetaan yleensä kerran tai kaksi päivässä, ja huomisen hinnat tulevat noin klo 14.
 - **Cozify HANissa valittu hinta:** käytössä heti. Hinta on se, jonka olet valinnut lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Lukijassa tehty muutos näkyy noin viiden minuutin kuluessa.
 - **Kiinteä hinta:** kirjoitat sopimuksen hinnan itse. Energiamaksulle, marginaalille ja muulle maksulle on omat kentät, ja Sähkötaulu laskee ne yhteen. Jos hinta muuttuu ajoittain, voit antaa uuden energiamaksun ja sen alkamispäivän etukäteen. Hinta vaihtuu silloin itsestään, ja aiemmat päivät säilyvät vanhalla hinnalla.
 - **Muu hintasensori:** yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh. Hinnassa pitää olla arvonlisävero mukana. Home Assistantin oma Nord Pool -sensori näyttää hinnan ilman arvonlisäveroa eikä kerro tulevia hintoja, joten valitse pörssisähkölle mieluummin **Pörssihinta**.
 
-Samalla voit antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita itse, jos yhtiötä ei ole listalla. Nimi näkyy korteissa sähkön hinnan vieressä, kun siirto on annettu, ja aina hinnan asetuksissa kortin rataskuvakkeen alla. Se ei hae hintaa eikä muuta sitä.
+Samalla voit antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita itse, jos yhtiötä ei ole listalla. Nimi näkyy korteissa sähkön hinnan vieressä, kun siirto on annettu, ja aina Milloin kannattaa -kortissa, kun painat riviä Hinta nyt. Se ei hae hintaa eikä muuta sitä.
 
 Samaan paikkaan voit antaa **sähkön kuukausimaksun**, jos sopimuksessasi on sellainen. Kuitti näyttää sähkön ja siirron kuukausimaksut omassa kohdassaan. Ne ovat mukana kuukauden ja vuoden summassa, mutta eivät päivän ja viikon summassa eivätkä laitteiden hinnoissa.
 
@@ -97,7 +99,7 @@ Muiden yhtiöiden hinnat kopioidaan hinnastosta arvonlisäveroineen:
 - **Siirron perusmaksu:** kuukausimaksu pääsulakkeen koon mukaan. Kuitti näyttää sen omana rivinään, eikä se nosta kilowattitunnin hintaa.
 - **Sähkövero:** verkkoyhtiö laskuttaa sen yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen (1.4.2026 alkaen), ja luku on kentässä valmiina.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/hinta.png" alt="Hinta nyt ja mistä se tulee" width="135"> <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kuitti.png" alt="Kuukauden sähkökuitti: laitteiden kilowattitunnit ja eurot" width="270">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/milloin.png" alt="Milloin kannattaa -kortti: halvin aika, tulevien tuntien hinnat, säästö, hinta nyt ja mistä se tulee" width="270"> <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kuitti.png" alt="Kuukauden sähkökuitti: laitteiden kilowattitunnit ja eurot" width="270">
 
 Kuitissa merkki ≈ tarkoittaa arviota. Jokainen tunti lasketaan sillä hinnalla, joka silloin oli käytössä. Jos lisäät siirron tai vaihdat hinnan kesken päivän, päivän aiemmat tunnit eivät muutu.
 
@@ -404,6 +406,7 @@ Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
 
 | Kortti | Tyyppi |
 |---|---|
+| Sähkö nyt | `custom:sahkotaulu-now-card` |
 | Sähkötaulu | `custom:sahkotaulu-card` |
 | Laitteet | `custom:sahkotaulu-appliances-card` |
 | Miten teho vaihtelee? | `custom:sahkotaulu-swing-card` |
@@ -417,7 +420,31 @@ Kortit tulevat integraation mukana ja löytyvät korttivalitsimesta.
 | Paljonko pakkanen vie? | `custom:sahkotaulu-cold-card` |
 | Sää ja sähkö | `custom:sahkotaulu-weather-card` |
 
+Kortit ovat oletuksena osion levyisiä. Leveyttä voi muuttaa kortin asettelusta.
+
 Kortit käyttävät Home Assistantin teemaa ja Energia-näkymän värejä: sininen on ostettua, oranssi omaa tuotantoa ja violetti myytyä sähköä. Puhelimessa ne toimivat Home Assistantin omassa sovelluksessa, erillistä sovellusta ei ole.
+
+**Valmis näkymä:** avaa **Asetukset > Kojelaudat > Lisää kojelauta** ja valitse kohdasta **Yhteisön kojelaudat** Sähkötaulu. Saat neljä sivua: nyt, laitteet, hinta ja kulutus. Omat näkymäsi eivät muutu. Näkymä muokkautuu mittarin mukaan, eli siinä ovat vain ne kortit, joihin mittarista on tietoa.
+
+### Sähkö nyt
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/sahko-nyt.png" alt="Sähkö nyt -kortti: kaikki kunnossa, teho nyt, tämän päivän hinta, paljonko mahtuu vielä ja halvin aika" width="270">
+
+Yksi kortti kertoo tärkeimmän:
+
+- **Tila:** onko kaikki kunnossa ja mitä on tarkistettu. Kortti varoittaa, kun vaihe on lähellä pääsulaketta tai yli sen, jännite poikkeaa tai tunti on ylittämässä tehokaton. Tunnin ylityksestä se varoittaa vain, kun tehomaksu tai sen simulointi on päällä. Mahdollisesta nollaviasta näkyvät samat ohjeet kuin jännitekortissa.
+- **Nyt:** teho ja suurin tunnettu laite, joka käy.
+- **Tänään:** eurot ja kilowattitunnit. Kuukausimaksut eivät ole mukana.
+- **Mahtuu vielä:** paljonko kuormitetuimmalle vaiheelle voi vielä lisätä.
+- **Halvinta:** halvin aika tästä hetkestä eteenpäin. Kiinteällä hinnalla ruudussa on hinta nyt.
+
+Ruutu, johon mittarista ei ole tietoa, jää pois. Napautus avaa sensorin tiedot tai sivun, jonka valitset kortin asetuksissa. Valmiissa näkymässä se avaa aiheen sivun.
+
+### Milloin kannattaa?
+
+Kortti näyttää jokaisen tulevan tunnin hinnan, myös huomisen, kun hinnat ovat tulleet noin kello 14. Halvin yhtenäinen jakso on korostettu. Sen pituus on oletuksena kolme tuntia, ja voit muuttaa sen kortin asetuksissa. Napauta palkkia tai liu'uta sormea niiden päällä, niin näet tunnin hinnan.
+
+Säästö verrataan siihen, että käyttäisit saman sähkön heti. Jos olet opettanut auton latauksen tai lämminvesivaraajan, kortti laskee säästön sen teholla. Muuten esimerkkinä on 10 kWh. Alempana ovat tänään kulunut sähkö tunneittain ja **Hinta nyt**, jota painamalla näet, mistä hinta tulee.
 
 Sähkötaulu-kortissa yksi ruutu on yksi ampeeri, suurilla pääsulakkeilla useampi. Kortti näyttää, ottaako laite sähköä, mutta ei tiedä sulakkeen tai kytkimen asentoa. **Lepäävä laite voi olla jännitteinen.** Kun termostaatti pitää laitetta hetken pois päältä, kortti kertoo sen olevan tauolla. Mittari ei erota taukoa sammutuksesta, joten teksti vaihtuu vasta, kun tauko venyy tavallista pidemmäksi.
 
