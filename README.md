@@ -135,7 +135,7 @@ Kynnys on teho, josta ei makseta mitään. Kaikilla yhtiöillä sitä ei ole.
 
 Kuvassa molempina iltoina kuluu yhtä paljon sähköä. Kun laitteet käyvät peräkkäin, tehomaksua ei tule.
 
-**Mikä tunti ratkaisee?** Yhtiöillä on kolme tapaa. Oma tapasi lukee verkkoyhtiön hinnastossa.
+**Mikä tunti ratkaisee?** Yhtiöillä on (ainakin) kolme tapaa. Oma tapasi lukee verkkoyhtiön hinnastossa.
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-laskutus.png" width="680" alt="Kolme laskutusperustetta: kuukauden korkein tunti, kuukauden kolmanneksi korkein tunti ja 12 kuukauden korkein tunti">
 
