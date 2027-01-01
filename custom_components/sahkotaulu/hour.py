@@ -8,6 +8,7 @@ from typing import Any
 
 HOUR = 3600
 QUARTER = 900  # bought and sold energy are netted inside this, as in the billing
+CLOCK_BACK = 90  # seconds back that cannot be two readings in the wrong order, so the clock was moved
 MAX_GAP = 90  # seconds that one power reading may stand for
 COMPLETE = 0.95  # share of the hour that must be measured before it can be a peak
 TOO_MUCH = 250_000  # watts that no home takes, so the counter was changed
@@ -37,7 +38,9 @@ class HourTracker:
     def add(self, now: float, power: float | None, counters: Counters = (None, None)) -> None:
         """Add a reading. The previous one is held until this one, or the counters tell what was used in a break."""
         if self.last_time is not None and now <= self.last_time:
-            return
+            if self.last_time - now <= CLOCK_BACK:
+                return
+            self._begin_again()
         # Most counters show more than a tenth. A coarser one cannot tell the energy of a part of an hour
         self.fine = self.fine or (counters[0] is not None and abs(counters[0] * 10 - round(counters[0] * 10)) > 1e-4)
         if self.last_time is not None and self.last_power is not None:
@@ -49,6 +52,12 @@ class HourTracker:
         self._roll(int(now // HOUR))
         self._turn(int(now // QUARTER))
         self.last_time, self.last_power, self.counters = now, power, counters
+
+    def _begin_again(self) -> None:
+        """Forget the running hour: the clock was moved back, and the hour would wait until it catches up."""
+        self.hour = self.quarter = self.last_time = self.last_power = None
+        self.watt_seconds = self.quarter_seconds = self.measured = 0.0
+        self.counters = (None, None)
 
     def _from_counters(self, now: float, power: float | None, counters: Counters) -> float | None:
         """Return the average power of a break inside the hour, or nothing when it cannot be known."""

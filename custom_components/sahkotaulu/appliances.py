@@ -45,6 +45,7 @@ from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
 from .entity import meter_device
 from .learn import Learner, Load, guess
 from .meters import Match, MeterWatch
+from .storage import WRONG_SHAPE, async_forget_copy, async_set_aside
 
 VERSION = 1
 SAVE_SOON, SAVE_LATER = 10, 300  # seconds
@@ -69,7 +70,9 @@ def _store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
 
 async def async_forget_all(hass: HomeAssistant, entry_id: str) -> None:
     """Remove the stored appliances of a removed meter."""
-    await _store(hass, entry_id).async_remove()
+    store = _store(hass, entry_id)
+    await store.async_remove()
+    await async_forget_copy(hass, store.key)
 
 
 # The first match wins, so the words that are a part of another name come last
@@ -165,11 +168,19 @@ class ApplianceBook:
 
     async def async_start(self) -> None:
         """Load what is known and begin to learn."""
+        readable = True
         if data := await self._store.async_load():
-            self.learner.restore(data, time.time())
-            self.meters.restore(data.get("meters", {}))
-            self._day = data.get("day")
-        self._drop_strays()
+            try:
+                self.learner.restore(data, time.time())
+                self.meters.restore(data.get("meters", {}))
+                self._day = data.get("day")
+            except WRONG_SHAPE:
+                await async_set_aside(self.hass, self._store.key, data)
+                smallest, self.learner, self.meters = self.learner.smallest, Learner(), MeterWatch()
+                self.learner.smallest = smallest
+                readable = False
+        if readable:  # otherwise the sensors of every appliance would be removed
+            self._drop_strays()
         self.learner.read = self._read
         self.coordinator.learner = self.learner
         self.coordinator.on_learned = self.changed

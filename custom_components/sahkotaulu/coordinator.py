@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from collections.abc import Callable
@@ -43,6 +44,7 @@ POLL = timedelta(seconds=30)  # only runs when the live readings pause
 POLL_NEW = timedelta(seconds=9)
 POLL_AGAIN = timedelta(seconds=2)
 AGAIN_MOST = 3
+LISTEN_AGAIN = 60  # seconds after an unexpected error in the live readings. Polling covers the break
 SILENT = 300  # seconds without a reading before the log tells about the hour
 
 type SahkotauluConfigEntry = ConfigEntry[SahkotauluCoordinator]
@@ -124,7 +126,12 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
 
     async def async_listen(self) -> None:
         """Follow the live readings until the entry is unloaded."""
-        await self.source.async_listen(self._on_reading)
+        while True:
+            try:
+                return await self.source.async_listen(self._on_reading)
+            except Exception:
+                _LOGGER.exception("The live readings stopped. They are started again in %s seconds", LISTEN_AGAIN)
+            await asyncio.sleep(LISTEN_AGAIN)
 
     @callback
     def _on_reading(self, reading: Reading) -> None:
