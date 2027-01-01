@@ -1,0 +1,135 @@
+blueprint:
+  name: "Sähkötaulu: ilmoitus kalliista tunnista"
+  description: >-
+    Lähettää puhelimiin ilmoituksen, kun tunti on ylittämässä tehokaton. Ilmoitus kertoo ennusteen, paljonko
+    tehomaksu nousisi ja mikä opetettu laite vie eniten. Tulee enintään kerran tunnissa. Tarvitsee tehomaksun tai sen
+    simuloinnin Sähkötaulun asetuksissa.
+
+
+    **Kokeile:** tallenna automaatio ja valitse sen valikosta Suorita toiminnot.
+
+
+    / Sends a notification to the phones when the hour is going over the ceiling of the power fee, once an hour at
+    most. It tells the forecast, how much the fee would rise and which taught appliance takes the most. Needs the power
+    fee or its simulation in the settings of Sähkötaulu. To try it, choose Run actions in the menu of the automation.
+  domain: automation
+  author: PilcQ
+  source_url: https://github.com/PilcQ/ha-sahkotaulu/blob/main/blueprints/automation/sahkotaulu/kallis_tunti_ilmoitus.yaml
+  homeassistant:
+    min_version: "2026.10.0"
+  input:
+    warning:
+      name: Tehohuippu uhkaa / Power peak ahead
+      description: >-
+        Sähkötaulun sensori Tehohuippu uhkaa (aiemmin Tehomaksu leikkaus). Älä valitse pääsulakkeen ylikuormaa.
+        / The Power peak ahead sensor of Sähkötaulu (earlier Power fee cut). Not the main fuse overload.
+      selector:
+        entity:
+          filter:
+            - integration: sahkotaulu
+              domain: binary_sensor
+              device_class: problem
+    phones:
+      name: Puhelimet / Phones
+      description: Puhelimissa pitää olla Home Assistant -sovellus. / The phones need the Home Assistant app.
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: mobile_app
+    more:
+      name: Lisävalinnat / More options
+      icon: mdi:tune
+      collapsed: true
+      input:
+        language:
+          name: Ilmoituksen kieli / Language of the notification
+          default: fi
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Suomi
+                  value: fi
+                - label: English
+                  value: en
+        actions:
+          name: Muut toiminnot / Other actions
+          description: >-
+            Esimerkiksi lämminvesivaraajan tauko. Ei tehdä kokeilussa.
+            / For example a pause of the water heater. Not done in a trial.
+          default: []
+          selector:
+            action:
+mode: single
+max_exceeded: silent
+triggers:
+  - trigger: state
+    entity_id: !input warning
+    from: "off"
+    to: "on"
+variables:
+  warning: !input warning
+  phones: !input phones
+  language: !input language
+  trial: "{{ (trigger | default({})).platform | default(none) != 'state' and not is_state(warning, 'on') }}"
+  forecast: "{{ state_attr(warning, 'forecast_kw') }}"
+  ceiling: "{{ state_attr(warning, 'ceiling_kw') }}"
+  minutes: "{{ state_attr(warning, 'remaining_minutes') }}"
+  extra: "{{ state_attr(warning, 'extra_cost_eur') | float(0) }}"
+  simulated: "{{ state_attr(warning, 'simulated') | default(false, true) }}"
+  # The taught appliance that takes the most now. Its power is an estimate unless it has a meter
+  biggest: >-
+    {% set ns = namespace(name='', watts=500) %}
+    {% for item in states.sensor | selectattr('attributes.phase_watts', 'defined') if item.state | float(0) > ns.watts %}
+      {% set ns.name = item.attributes.appliance | default(item.name, true) %}
+      {% set ns.watts = item.state | float(0) %}
+    {% endfor %}
+    {{ ns.name }}
+  title: >-
+    {{ ('KOKEILU: ' if language == 'fi' else 'TRIAL: ') if trial }}
+    {{- 'Kallis tunti tulossa' if language == 'fi' else 'Expensive hour ahead' }}
+  message: >-
+    {% macro kw(v) %}{{ (v | round(1) | string).replace('.', ',' if language == 'fi' else '.') }} kW{% endmacro %}
+    {% macro eur(v) %}{{ ('%.2f' | format(v)).replace('.', ',' if language == 'fi' else '.') }} €{% endmacro %}
+    {% set known = forecast is number and ceiling is number %}
+    {% if language == 'fi' %}
+      {%- if trial %}Tämä on kokeilu, mitään ei tarvitse tehdä. {% endif %}
+      {%- if known %}Ennuste {{ kw(forecast) }}, katto {{ kw(ceiling) }}. {% endif %}
+      {%- if extra >= 0.01 %}{{ 'Simuloitu tehomaksu' if simulated else 'Tehomaksu' }} nousisi noin {{ eur(extra) }}. {% endif %}
+      {%- if biggest %}Eniten vie nyt {{ biggest }}. {% endif %}
+      {%- if not trial %}Siirrä jokin iso laite seuraavaan tuntiin{{ ', se alkaa ' ~ minutes ~ ' min päästä' if minutes is number }}.{% endif %}
+    {% else %}
+      {%- if trial %}This is a trial, nothing needs to be done. {% endif %}
+      {%- if known %}Forecast {{ kw(forecast) }}, ceiling {{ kw(ceiling) }}. {% endif %}
+      {%- if extra >= 0.01 %}The {{ 'simulated ' if simulated }}power fee would rise by about {{ eur(extra) }}. {% endif %}
+      {%- if biggest %}{{ biggest }} takes the most now. {% endif %}
+      {%- if not trial %}Move a large appliance to the next hour{{ ', which starts in ' ~ minutes ~ ' min' if minutes is number }}.{% endif %}
+    {% endif %}
+conditions:
+  - condition: template
+    value_template: >-
+      {{ this.attributes.last_triggered is none
+         or as_local(this.attributes.last_triggered) < now().replace(minute=0, second=0, microsecond=0) }}
+actions:
+  - if: "{{ not trial }}"
+    then: !input actions
+  - repeat:
+      # An unknown notify action stops the loop even with continue_on_error, so phones that surely have one go first
+      for_each: >-
+        {% set ns = namespace(sure=[], rest=[]) %}
+        {% for phone in phones %}
+          {% if device_entities(phone) | select('match', 'notify[.]') | list %}{% set ns.sure = ns.sure + [phone] %}
+          {% else %}{% set ns.rest = ns.rest + [phone] %}{% endif %}
+        {% endfor %}
+        {{ ns.sure + ns.rest }}
+      sequence:
+        - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+          continue_on_error: true
+          data:
+            title: "{{ title }}"
+            message: "{{ message | trim }}"
+            data:
+              tag: sahkotaulu_kallis_tunti
+              # Useless after the hour
+              timeout: 3600

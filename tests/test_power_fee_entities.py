@@ -211,6 +211,15 @@ async def test_new_hour_without_a_reading(hass, home, give, entry, freezer):
     assert [h.kw for h in entry.runtime_data.peaks.hours][-1] == pytest.approx(2, abs=0.05)
 
 
+async def test_warning_tells_what_is_coming(hass, home, give):
+    await home(NATIONAL, at(12, 18))
+    await give(at(12, 18, 20), 12)
+    found = state(hass, "power_fee_cut", "binary_sensor")
+    assert found.state == "on" and found.attributes["ceiling_kw"] == 8 and found.attributes["simulated"] is False
+    assert found.attributes["forecast_kw"] > 11 and found.attributes["extra_cost_eur"] > 0
+    assert found.attributes["remaining_minutes"] == 40
+
+
 async def test_simulation_costs_nothing(hass, home, give):
     await home({"shadow_calculation_enabled": True, "shadow_price": 2}, at(12, 18), one(3, 12, 10))
     await give(at(12, 18, 1), 1)
