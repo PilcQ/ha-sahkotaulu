@@ -429,6 +429,8 @@ Miten teho vaihtelee -kortissa ovat vaiheet nyt, yksi päivä ja viikko. Valitsi
 
 Mihin sähkö menee -kortin yläreunassa on viisari jokaiselle vaiheelle. Se näyttää vaiheen virran pääsulaketta vasten, ja alla on vaiheen teho. Viisareita on kolme, koska yhden vaiheen sulake voi olla täynnä, vaikka talon kokonaisteho on pieni. Koko talon teho on kohdassa *Verkko*. Viisarin napautus avaa vaiheen virran historian. Jos et halua viisareita, avaa kortin asetukset ja ota pois valinta **Näytä vaiheiden mittarit**, tai kirjoita korttiin `gauges: false`.
 
+Laitteet, joilla on oma mittaus, saavat kortissa osuutensa ensin. Jos arvioitu laite ei enää mahdu talon tehoon, se on juuri sammunut: sen kohdalla näkyy hetken *Tunnistamaton*, kunnes seuraava lukema vahvistaa asian.
+
 Mahtuuko vielä -kortissa valitaan laitteet, jotka halutaan päälle yhtä aikaa. Opetetut laitteet tulevat korttiin itsestään, ja niiden teho vaiheittain on se, joka mittarista on nähty. Kortin valmiit esimerkkilaitteet väistyvät, kun ensimmäinen laite on opetettu. Muita laitteita voi lisätä kortin asetuksista tai näin: Jos laitteelle annetaan tehosensori, tila varataan myös silloin, kun termostaatti pitää taukoa.
 
 ```yaml
