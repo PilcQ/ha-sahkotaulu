@@ -68,6 +68,38 @@ async def test_peak_coming(hass, blueprints, freezer):
     await hass.services.async_call("automation", "turn_off", {"entity_id": "all"}, blocking=True)
 
 
+@pytest.mark.parametrize(
+    ("phases", "amps", "change", "wanted"),
+    [
+        ("1", "10", 0.5, 12),
+        ("1", "10", -0.5, 7),
+        ("1", "10", -5, 6),
+        ("1", "10", 9, 16),
+        ("3", "10", 3, 14),
+        ("1", "10", 0.1, None),
+    ],
+)
+async def test_car_charging_stays_under_the_ceiling(hass, blueprints, freezer, phases, amps, change, wanted):
+    freezer.move_to("2027-01-04 10:00:30+00:00")
+    calls = async_mock_service(hass, "number", "set_value")
+    inputs = {"room": "sensor.room", "current": "number.amps", "phases": phases}
+    config = {"use_blueprint": {"path": "sahkotaulu/autonlataus_katon_alla.yaml", "input": inputs}}
+    assert await async_setup_component(hass, "automation", {"automation": config})
+
+    async def at(clock, amps, change):
+        hass.states.async_set("number.amps", amps)
+        hass.states.async_set("sensor.room", "5000", {"change_kw": change})
+        freezer.move_to(f"2027-01-04 {clock}+00:00")
+        async_fire_time_changed(hass, dt_util.utcnow())
+        await hass.async_block_till_done()
+        return [call.data["value"] for call in calls]
+
+    assert await at("10:01:00.6", "unavailable", change) == []
+    assert await at("10:02:00.6", amps, None) == []
+    assert await at("10:03:00.6", amps, change) == ([] if wanted is None else [wanted])
+    await hass.services.async_call("automation", "turn_off", {"entity_id": "all"}, blocking=True)
+
+
 APPLE, ANDROID, GONE = "Oma iPhone", "Galaxy A15", "Vanha puhelin"
 
 
