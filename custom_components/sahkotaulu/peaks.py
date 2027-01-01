@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_POWER_FEE, CONF_ROLE, CONF_SHADOW, DOMAIN, ROLE_MAIN
 from .hour import HourTracker
 from .power_fee import Hour, is_night, month_of, months_back
+from .storage import WRONG_SHAPE, async_forget_copy, async_set_aside
 
 VERSION = 1
 KEEP_MONTHS = 25  # this month and two years before it
@@ -36,7 +37,9 @@ def _store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
 
 async def async_forget(hass: HomeAssistant, entry_id: str) -> None:
     """Remove the stored hours of a removed meter."""
-    await _store(hass, entry_id).async_remove()
+    store = _store(hass, entry_id)
+    await store.async_remove()
+    await async_forget_copy(hass, store.key)
 
 
 class PeakBook:
@@ -57,10 +60,16 @@ class PeakBook:
 
     async def async_load(self) -> None:
         """Bring back the hours. Call before the first reading."""
-        if data := await self._store.async_load():
-            self.hours = [Hour(*hour) for hour in data["hours"]]
-            self._filled = data["filled"]
+        if not (data := await self._store.async_load()):
+            return
+        try:
+            hours = [Hour(int(start), float(kw), bool(estimated)) for start, kw, estimated in data["hours"]]
+            filled = bool(data["filled"])
             self.tracker.restore(data["running"], time.time())
+        except WRONG_SHAPE:
+            await async_set_aside(self.hass, self._store.key, data)
+            return  # the hours are looked for in the statistics again
+        self.hours, self._filled = hours, filled
 
     @callback
     def async_start(self) -> None:

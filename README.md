@@ -552,6 +552,7 @@ Pörssihinta haetaan palvelusta [porssisahko.net](https://porssisahko.net/api) t
 - **Laite näyttää olevan päällä, vaikka ei ole:** katso [kuvallinen ohje](#laite-näyttää-olevan-päällä-vaikka-ei-ole).
 - **Lukijaan ei saada yhteyttä:** avaa selaimessa `http://LUKIJAN-OSOITE/han`. Jos osoite on vaihtunut, valitse integraation valikosta Määritä uudelleen.
 - **Laitteet tunnistuvat huonosti päivityksen tai uudelleenkäynnistyksen jälkeen:** varmista, että käytössä on vähintään versio 0.22.1. Cozify HAN antaa suoran yhteyden vain muutamalle ohjelmalle kerrallaan. Jos muut ovat varanneet ne, Sähkötaulu kysyy lukemat itse noin 10 sekunnin välein eli yhtä usein kuin mittari ne antaa. Näet varatut yhteydet osoitteesta `http://LUKIJAN-OSOITE/health` kohdasta `sse`: `c` on käytössä ja `m` on enimmäismäärä.
+- **Lokissa lukee "The stored file ... cannot be read":** laitteiden tai tehomaksun tallennetut tiedot olivat vioittuneet, ja mittari käynnistyi ilman niitä. Kopio jäi kansioon `/config/.storage/`, ja sen nimen lopussa on `.unreadable`. Jos opetetut laitteet katosivat, palauta varmuuskopio.
 - **Kortti ei näy:** päivitä sivu näppäimillä Ctrl+F5.
 - Liitä vikailmoitukseen integraation vianmääritystiedot. Niissä ei ole osoitteita tai tunnisteita.
 
