@@ -115,7 +115,7 @@
         "menu_options": {
           "price": "Sähkön hinta & sähköyhtiö",
           "transfer": "Sähkön siirto ja vero & siirtoyhtiö",
-          "contracts": "Sopimusten vaihdot",
+          "contracts": "Muokkaa sähkö- ja siirtosopimuksia",
           "limits": "Pääsulake ja tehoraja",
           "fault_service": "Vikapalvelun numero",
           "new_appliances": "Uudet laitteet"
@@ -311,7 +311,7 @@
         }
       },
       "contracts": {
-        "title": "Sopimusten vaihdot",
+        "title": "Muokkaa sähkö- ja siirtosopimuksia",
         "description": "Kun muutat hintaa tai siirtoa, Sähkötaulu tallentaa vaihdon itse. Täällä voit lisätä vanhan vaihdon tai poistaa väärän.",
         "menu_options": {
           "past_price": "Lisää aiempi sähkösopimus",
@@ -358,7 +358,7 @@
       "phone": "Tarkista numero. Siinä on liian vähän numeroita.",
       "same_source": "Valitse varalle eri palvelu kuin ensisijaiseksi.",
       "future_day": "Päivä ei voi olla tulevaisuudessa. Tulevan kiinteän hinnan voit antaa kohdassa Sähkön hinta.",
-      "early_day": "Päivän pitää olla edellisen vaihdon jälkeen. Vanhemman vaihdon voit lisätä kohdassa Sopimusten vaihdot.",
+      "early_day": "Päivän pitää olla edellisen vaihdon jälkeen. Vanhemman vaihdon voit lisätä kohdassa Muokkaa sähkö- ja siirtosopimuksia.",
       "same_day": "Tälle päivälle on jo vaihto."
     }
   },

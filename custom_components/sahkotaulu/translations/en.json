@@ -115,7 +115,7 @@
         "menu_options": {
           "price": "Price of electricity & Electricity company",
           "transfer": "Transfer and electricity tax & Network company",
-          "contracts": "Changes of contracts",
+          "contracts": "Edit electricity & network contracts",
           "limits": "Main fuse and power limit",
           "fault_service": "Fault service number",
           "new_appliances": "New appliances"
@@ -311,7 +311,7 @@
         }
       },
       "contracts": {
-        "title": "Changes of contracts",
+        "title": "Edit electricity & network contracts",
         "description": "When you change the price or the transfer, Sähkötaulu saves the change by itself. Here you can add an old change or remove a wrong one.",
         "menu_options": {
           "past_price": "Add an earlier electricity contract",
@@ -358,7 +358,7 @@
       "phone": "Check the number. It has too few digits.",
       "same_source": "Choose a different service for the backup.",
       "future_day": "The day cannot be in the future. You can give a coming fixed price in Price of electricity.",
-      "early_day": "The day must be after the previous change. You can add an older one in Changes of contracts.",
+      "early_day": "The day must be after the previous change. You can add an older one in Edit electricity & network contracts.",
       "same_day": "There is already a change on this day."
     }
   },

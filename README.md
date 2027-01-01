@@ -55,7 +55,7 @@ Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin teh
 
 ### Sähkön hinta
 
-Integraation asetuksissa on kuusi kohtaa: **Sähkön hinta & sähköyhtiö**, **Sähkön siirto ja vero & siirtoyhtiö**, **Sopimusten vaihdot**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
+Integraation asetuksissa on kuusi kohtaa: **Sähkön hinta & sähköyhtiö**, **Sähkön siirto ja vero & siirtoyhtiö**, **Muokkaa sähkö- ja siirtosopimuksia**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Milloin kannattaa -kortin rataskuvake näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
 
 **Mistä sähkön hinta haetaan?**
 
@@ -191,7 +191,7 @@ Kuitti näyttää **päivän, viikon, kuukauden tai vuoden** sähkön laitteitta
 - **Opetetut laitteet:** laite on mukana siitä päivästä, jona se opetettiin. Sitä ennen sen sähkö on kohdassa *Muu kulutus*.
 - **Hinnan muutokset:** jokainen tunti lasketaan sillä hinnalla, joka oli silloin voimassa. Myös yhtiö, kuukausimaksut ja sähkövero ovat silloisia. Jos sopimus vaihtuu kesken kuukauden, kuukausimaksu lasketaan päivien mukaan molemmista.
 - **Sopimuksen vaihtuminen:** kun muutat hintaa, yhtiötä, siirtotapaa tai pääsulaketta, asetukset kysyvät, vaihtuiko sopimus ja mistä päivästä alkaen, vai korjasitko vain tietoja. Vaihtuminen näkyy sen päivän, viikon, kuukauden ja vuoden kuitissa: piste on pylvään päällä, ja rivin napautus kertoo, mikä vaihtui. Kortin asetuksista listan saa näkymään aina avattuna.
-- **Vanhat vaihdot:** ennen tätä toimintoa tapahtuneen vaihdon voit lisätä itse kohdassa *Asetukset → Sopimusten vaihdot*. Samasta paikasta poistat väärän. Jo mitattujen tuntien kilowattituntihinnat eivät muutu.
+- **Vanhat vaihdot:** ennen tätä toimintoa tapahtuneen vaihdon voit lisätä itse kohdassa *Asetukset → Muokkaa sähkö- ja siirtosopimuksia*. Samasta paikasta poistat väärän. Jo mitattujen tuntien kilowattituntihinnat eivät muutu.
 - **Pörssisähkö:** viikko, kuukausi ja vuosi lasketaan tunnin keskihinnalla, joten summa voi poiketa laskusta hieman.
 
 Kuitti on arvio. Laskusi perustuu aina verkkoyhtiön mittariin.
