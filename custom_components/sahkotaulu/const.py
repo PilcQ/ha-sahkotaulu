@@ -104,6 +104,8 @@ CONF_TAX = "electricity_tax"
 CONF_COMPANY = "transfer_company"
 CONF_TRANSFER_LISTED = "transfer_listed"  # follow the price list of the company in transfer_tariffs.py
 CONF_FAULT_PHONE = "fault_phone"  # typed by the user. None or missing: that of the company in fault_services.py
+CONF_POWER_FEE = "power_fee_enabled"  # the contract of transfer has a power fee
+CONF_SHADOW = "shadow_calculation_enabled"  # the coming power fee is only worked out
 CONF_HISTORY = "contract_history"  # earlier contracts of electricity and transfer, see contracts.py
 FINNISH_TAX = 2.92  # class I with VAT 25.5 %, c/kWh, since April 2026
 
@@ -142,12 +144,12 @@ FINNISH_COMPANIES = [
     "Kuoreveden Sähkö Oy",
     "Kymenlaakson Sähköverkko Oy",
     "Köyliön-Säkylän Sähkö Oy",
+    "Lahti Energia Sähköverkko Oy",
     "Lammaisten Energia Oy",
     "Lankosken Sähkö Oy",
     "Lappeenrannan Energiaverkot Oy",
     "Lehtimäen Sähkö Oy",
     "Leppäkosken Sähkö Oy",
-    "LE-Sähköverkko Oy",
     "Mariehamns Energi Ab",
     "Muonion Sähköosuuskunta",
     "Naantalin Energia Oy",

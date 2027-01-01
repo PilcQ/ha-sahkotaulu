@@ -11,6 +11,10 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
+from custom_components.sahkotaulu.hour import HourTracker
+from custom_components.sahkotaulu.peaks import PeakBook
+from custom_components.sahkotaulu.power_fee import Hour
+
 
 @pytest.fixture(autouse=True)
 def _custom(recorder_mock, enable_custom_integrations):
@@ -69,3 +73,35 @@ async def test_command_tells_the_contracts_of_the_meter(hass, hass_ws_client):
     result = (await client.receive_json())["result"]
     assert [term["company"] for term in result["terms"]["elec"]] == ["Vanha", "Uusi"] and result["terms"]["move"] == []
     assert [change["side"] for change in result["changes"]] == ["elec"]
+
+
+async def test_highest_hours_are_filled_from_the_statistics(hass, freezer):
+    """A new version knows the months before it. What was measured stays."""
+    now = dt_util.utcnow().replace(month=6, day=15, hour=12, minute=30, second=0, microsecond=0)
+    freezer.move_to(now)
+    entry = MockConfigEntry(domain="sahkotaulu", unique_id="meter", data={"role": "main"})
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    sensor = registry.async_get_or_create("sensor", "sahkotaulu", "meter_power_import", config_entry=entry)
+    meta = {
+        "statistic_id": sensor.entity_id,
+        "source": "recorder",
+        "name": None,
+        "unit_of_measurement": "W",
+        "unit_class": "power",
+        "mean_type": StatisticMeanType.ARITHMETIC,
+        "has_sum": False,
+    }
+    start = now.replace(minute=0) - timedelta(days=60)
+    rows = [{"start": start + timedelta(hours=n), "mean": watts} for n, watts in enumerate((3000, 9000))]
+    async_import_statistics(hass, meta, rows)
+    await async_wait_recording_done(hass)
+
+    book = PeakBook(hass, entry, HourTracker())
+    measured = Hour(int(start.timestamp()), 4.0)
+    book.add(measured)
+    await book.async_fill()
+    assert book.hours == [measured, Hour(int(start.timestamp()) + 3600, 9.0, estimated=True)]
+    again = PeakBook(hass, entry, HourTracker())
+    await again.async_load()
+    assert again.hours == book.hours and again._filled

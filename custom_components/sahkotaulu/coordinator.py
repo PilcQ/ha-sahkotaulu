@@ -32,6 +32,7 @@ from .sources import Source, SourceError
 
 if TYPE_CHECKING:
     from .appliances import ApplianceBook
+    from .peaks import PeakBook
 
 _LOGGER = logging.getLogger(__name__)
 SOLD_BEFORE = 1.0  # kWh sold so far that shows a home with production
@@ -41,6 +42,7 @@ POLL = timedelta(seconds=30)  # only runs when the live readings pause
 POLL_NEW = timedelta(seconds=9)
 POLL_AGAIN = timedelta(seconds=2)
 AGAIN_MOST = 3
+SILENT = 300  # seconds without a reading before the log tells about the hour
 
 type SahkotauluConfigEntry = ConfigEntry[SahkotauluCoordinator]
 
@@ -74,6 +76,8 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
         self.prices: PriceCoordinator | None = None
         self.learner: Learner | None = None
         self.book: ApplianceBook | None = None
+        self.peaks: PeakBook | None = None
+        self._told = False  # whether the log knows that the readings have stopped
         self.on_learned: Callable[[], None] | None = None
         self.live = False  # whether the latest reading came from the stream
         self._same = 0  # how many times in a row the reading was the previous one
@@ -102,6 +106,10 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
             reading = await self.source.async_read()
         except SourceError as err:
             self.update_interval = POLL_NEW if self.last_update_success else POLL
+            last = self.hours.last_time
+            if not self._told and last is not None and time.time() - last > SILENT:
+                self._told = True
+                _LOGGER.warning("No power reading for %s seconds, so the average of this hour may stay incomplete", SILENT)
             raise UpdateFailed(str(err)) from err
         self.live = False
         self._same = 0 if self._is_new(reading) else self._same + 1
@@ -146,7 +154,11 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
         free, basis = NO_PHASES, BASIS_GRID
         if self.config_entry.data[CONF_ROLE] == ROLE_MAIN:
             free, basis = reading.free_current(self.fuse, self._production(reading))
-        self.hours.add(now, reading.power_import)
+        self._told = False
+        self.hours.add(now, reading.power, (reading.energy_import, reading.energy_export))
+        finished = tuple(self.hours.pop_finished())
+        if self.peaks:
+            self.peaks.async_reading(finished)
         a, b, c = reading.phase_power
         if self.learner and a is not None and b is not None and c is not None and self._is_new(reading):
             # Sold power is negative, so a jump is the same with and without own production
@@ -157,7 +169,7 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
             free=free,
             hour_forecast=self.hours.forecast(now),
             hour_average=self.hours.average(),
-            finished_hours=tuple(self.hours.pop_finished()),
+            finished_hours=finished,
             free_basis=basis,
             overload=self.overload.add(now, reading.current, self.fuse),
             neutral_fault=self.neutral.add(now, reading.stamp, reading.voltage),

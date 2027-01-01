@@ -72,7 +72,7 @@ Samaan paikkaan voit antaa **sähkön kuukausimaksun**, jos sopimuksessasi on se
 
 **Sähkön siirto ja vero:** valitse siirtotapa, siirtoyhtiö ja pääsulake. Jos yhtiön hinnat ovat mukana, ne näkyvät valmiina, ja voit ottaa ne käyttöön yhdellä painalluksella. Silloin myös tiedossa oleva uusi hinta vaihtuu alkamispäivänään.
 
-Mukana ovat näiden yhtiöiden sulakepohjaiset tuotteet 63 A:n pääsulakkeeseen asti: Alva Sähköverkko, Caruna Espoo, Caruna, Elenia Verkko, Helen Sähköverkko, Järvi-Suomen Energia, Kuopion Sähköverkko, Kymenlaakson Sähköverkko, Leppäkosken Sähkö, Oulun Energia Sähköverkko, PKS Sähkönsiirto, Pori Energia Sähköverkot, Savon Voima Verkko, Tampereen Energia Sähköverkko, Turku Energia Sähköverkot, Vaasan Sähköverkko ja Vantaan Energia Sähköverkot. Hinnat on koottu käsin yhtiöiden omista hinnastoista, ja ne päivittyvät integraation uusissa versioissa, joten **vertaa niitä laskuusi**. Tuotteet, joissa on tehomaksu, puuttuvat, esimerkiksi Helenin ja Kuopion aikasiirto. Kerros- ja rivitalossa kuukausimaksu voi olla pienempi, ja silloin sen voi syöttää itse.
+Mukana ovat näiden yhtiöiden sulakepohjaiset tuotteet 63 A:n pääsulakkeeseen asti: Alva Sähköverkko, Caruna Espoo, Caruna, Elenia Verkko, Helen Sähköverkko, Järvi-Suomen Energia, Kuopion Sähköverkko, Kymenlaakson Sähköverkko, Lahti Energia Sähköverkko (vain tuotteet ilman tehomaksua), Leppäkosken Sähkö, Oulun Energia Sähköverkko, PKS Sähkönsiirto, Pori Energia Sähköverkot, Savon Voima Verkko, Tampereen Energia Sähköverkko, Turku Energia Sähköverkot, Vaasan Sähköverkko ja Vantaan Energia Sähköverkot. Hinnat on koottu käsin yhtiöiden omista hinnastoista, ja ne päivittyvät integraation uusissa versioissa, joten **vertaa niitä laskuusi**. Tuotteet, joissa on tehomaksu, puuttuvat, esimerkiksi Helenin ja Kuopion aikasiirto. Kerros- ja rivitalossa kuukausimaksu voi olla pienempi, ja silloin sen voi syöttää itse.
 
 Muiden yhtiöiden hinnat kopioidaan hinnastosta arvonlisäveroineen:
 
@@ -455,7 +455,7 @@ Kortit ja ilmoitukset eivät korvaa sulaketta, suojalaitetta tai verkkoyhtiön v
 - Osto- ja myyntiteho sekä teho, virta ja jännite vaiheittain
 - Ostettu ja myyty energia Energia-näkymään
 - Vapaa virta vaiheittain ja tiukimman vaiheen mukaan
-- Tunnin ennuste: tunnin keskiteho, jos nykyinen kulutus jatkuu
+- Tunnin ennuste: tunnin keskiteho, jos nykyinen kulutus jatkuu. Oma myynti vähentää ostoa saman vartin sisällä
 - Kuukauden korkein tunti, vain alusta loppuun mitatuista tunneista
 - Sähkön hinta nyt ja tiedossa olevat hinnat, mukana siirto ja vero, jos ne on annettu
 - Siirtohinta nyt, jos se on annettu

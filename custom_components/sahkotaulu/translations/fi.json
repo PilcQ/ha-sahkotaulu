@@ -490,5 +490,36 @@
         "name": "Mahdollinen nollavika"
       }
     }
+  },
+  "services": {
+    "reset_power_fee_peaks": {
+      "name": "Korjaa kuukauden laskutusteho",
+      "description": "Unohtaa kuukauden korkeimmat tunnit ja aloittaa annetusta tehosta. Hyödyllinen, kun Sähkötaulu on asennettu kesken kuukauden tai talven.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Mittari",
+          "description": "Päämittari, jonka tehoa korjataan."
+        },
+        "month_key": {
+          "name": "Kuukausi",
+          "description": "Vuosi ja kuukausi, esimerkiksi 2027-01."
+        },
+        "kw": {
+          "name": "Laskutusteho",
+          "description": "Teho verkkoyhtiön laskusta, ennen kynnyksen vähentämistä. 0 tyhjentää kuukauden."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_main_meter": {
+      "message": "Valitse Sähkötaulun päämittari."
+    },
+    "not_loaded": {
+      "message": "Mittari ei ole nyt käytössä."
+    },
+    "wrong_month": {
+      "message": "Kuukausi voi olla kuluva tai enintään 24 kuukautta vanha."
+    }
   }
 }

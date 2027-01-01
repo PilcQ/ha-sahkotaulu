@@ -1,0 +1,22 @@
+reset_power_fee_peaks:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: sahkotaulu
+    month_key:
+      required: true
+      example: "2027-01"
+      selector:
+        text:
+    kw:
+      required: true
+      example: 8.4
+      selector:
+        number:
+          min: 0
+          max: 250
+          step: 0.01
+          unit_of_measurement: kW
+          mode: box

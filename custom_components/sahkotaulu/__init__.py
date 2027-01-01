@@ -13,7 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from . import fmi, receipt
+from . import fmi, peaks, receipt
 from .appliances import ApplianceBook, async_forget_all, async_notify, async_register, can_learn
 from .const import CONF_ROLE, CONF_SOURCE, DOMAIN, PRICE_NONE, ROLE_MAIN, SOURCE_COZIFY
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
@@ -35,6 +35,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async_register(hass)
     receipt.async_register(hass)
     fmi.async_register(hass)
+    peaks.async_register(hass)
     add_extra_js_url(hass, f"{CARDS_URL}?v={integration.version}")
     return True
 
@@ -51,6 +52,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -
     else:
         source = EntitySource(hass, entry.title, entry.data)
     coordinator = SahkotauluCoordinator(hass, entry, source)
+    if entry.data[CONF_ROLE] == ROLE_MAIN:
+        coordinator.peaks = peaks.PeakBook(hass, entry, coordinator.hours)
+        await coordinator.peaks.async_load()
     await coordinator.async_config_entry_first_refresh()
     reader = source if isinstance(source, CozifyHan) else None
     if entry.data[CONF_ROLE] == ROLE_MAIN and price_source(entry.options, reader is not None) != PRICE_NONE:
@@ -64,6 +68,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -
         await coordinator.book.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     async_notify(hass)
+    if coordinator.peaks:
+        coordinator.peaks.async_start()
     entry.async_create_background_task(hass, coordinator.async_listen(), f"{DOMAIN} live readings")
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
@@ -77,9 +83,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) 
     """Stop reading."""
     if entry.runtime_data.book:
         await entry.runtime_data.book.async_save()
+    if entry.runtime_data.peaks:
+        await entry.runtime_data.peaks.async_save()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -> None:
-    """Forget the appliances of a removed meter."""
+    """Forget the appliances and the highest hours of a removed meter."""
     await async_forget_all(hass, entry.entry_id)
+    await peaks.async_forget(hass, entry.entry_id)

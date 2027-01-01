@@ -490,5 +490,36 @@
         "name": "Possible neutral fault"
       }
     }
+  },
+  "services": {
+    "reset_power_fee_peaks": {
+      "name": "Correct the billed power of a month",
+      "description": "Forgets the highest hours of a month and starts from the given power. Useful when Sähkötaulu was installed in the middle of a month or a winter.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Meter",
+          "description": "The main meter to correct."
+        },
+        "month_key": {
+          "name": "Month",
+          "description": "Year and month, for example 2027-01."
+        },
+        "kw": {
+          "name": "Billed power",
+          "description": "Power on the bill of the network company, before the threshold is taken off. 0 empties the month."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_main_meter": {
+      "message": "Choose a main meter of Sähkötaulu."
+    },
+    "not_loaded": {
+      "message": "The meter is not in use now."
+    },
+    "wrong_month": {
+      "message": "The month can be this one or at most 24 months old."
+    }
   }
 }
