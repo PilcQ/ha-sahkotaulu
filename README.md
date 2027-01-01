@@ -71,7 +71,7 @@ Integraation asetuksissa ovat kohdat **Sähkön hinta & sähköyhtiö**, **Sähk
 
 **Mistä sähkön hinta haetaan?**
 
-- **Pörssihinta:** Suomen pörssisähkön varttihinnat arvonlisäveroineen. Toimii kaikilla mittareilla, eikä tunnuksia tarvita. Valitset, mistä hinnat haetaan **ensisijaisesti** ja mikä palvelu on **varalla**: [porssisahko.net](https://porssisahko.net/api), [spot-hinta.fi](https://spot-hinta.fi/) tai Cozify HAN, jos se on lisätty. Varalla olevaa käytetään, jos ensisijainen ei vastaa tai huomisen hinnat puuttuvat siitä vielä klo 15. Milloin kannattaa -kortin rivi **Hinta nyt** näyttää, kummasta hinta tuli. Hinnat haetaan yleensä kerran tai kaksi päivässä, ja huomisen hinnat tulevat noin klo 14.
+- **Pörssihinta:** Suomen pörssisähkön varttihinnat arvonlisäveroineen. Toimii kaikilla mittareilla, eikä tunnuksia tarvita. Valitset, mistä hinnat haetaan **ensisijaisesti** ja mikä palvelu on **varalla**: [porssisahko.net](https://porssisahko.net/api), [spot-hinta.fi](https://spot-hinta.fi/) tai Cozify HAN, jos se on lisätty. Varalla olevaa käytetään, jos ensisijainen ei vastaa tai huomisen hinnat puuttuvat siitä vielä klo 15. Milloin kannattaa -kortin rivi **Hinta nyt** näyttää, kummasta hinta tuli. Hinnat haetaan yleensä kerran tai kaksi päivässä, ja huomisen hinnat tulevat noin klo 14. Haetut hinnat säilyvät Home Assistantin uudelleenkäynnistyksen yli, joten palvelun katkos ei heti näy.
 - **Cozify HANissa valittu hinta:** käytössä heti. Hinta on se, jonka olet valinnut lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Lukijassa tehty muutos näkyy noin viiden minuutin kuluessa.
 - **Kiinteä hinta:** kirjoitat sopimuksen hinnan itse. Energiamaksulle, marginaalille ja muulle maksulle on omat kentät, ja Sähkötaulu laskee ne yhteen. Jos hinta muuttuu ajoittain, voit antaa uuden energiamaksun ja sen alkamispäivän etukäteen. Hinta vaihtuu silloin itsestään, ja aiemmat päivät säilyvät vanhalla hinnalla.
 - **Muu hintasensori:** yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh. Hinnassa pitää olla arvonlisävero mukana. Home Assistantin oma Nord Pool -sensori näyttää hinnan ilman arvonlisäveroa eikä kerro tulevia hintoja, joten valitse pörssisähkölle mieluummin **Pörssihinta**.
@@ -230,7 +230,7 @@ leave:
 
 Vertailu tehdään kokonaisina päivinä, koska talo reagoi pakkaseen hitaasti. Siihen tarvitaan vähintään 10 päivää ja 5 asteen ero kylmien ja lämpimien päivien välille. Luvut ovat arvioita. Lämmityksen raja löytyy vasta, kun myös lämpimiä päiviä on kertynyt, ja siihen asti kortti olettaa sen olevan +12 °C. Jos kodissa on omaa tuotantoa, kortit laskevat vain verkosta ostetun sähkön.
 
-Ilmatieteen laitoksen lämpötilat ovat päivien keskiarvoja [avoimesta datasta](https://www.ilmatieteenlaitos.fi/avoin-data) (lisenssi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)). Eilisen tieto voi tulla vasta myöhemmin aamulla.
+Ilmatieteen laitoksen lämpötilat ovat päivien keskiarvoja [avoimesta datasta](https://www.ilmatieteenlaitos.fi/avoin-data) (lisenssi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)). Eilisen tieto voi tulla vasta myöhemmin aamulla. Haetut päivät säilyvät uudelleenkäynnistyksen yli.
 
 ### Tuleeko kallis tunti?
 

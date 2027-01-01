@@ -6,7 +6,7 @@ import asyncio
 import logging
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date, timedelta
 from typing import Any
 from xml.etree import ElementTree
@@ -16,11 +16,13 @@ from aiohttp import ClientError
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.location import distance
 
 from .const import DOMAIN
 from .sources import SourceError
+from .storage import WRONG_SHAPE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -101,6 +103,37 @@ class FmiWeather:
         self._days: dict[date, float] = {}
         self._since: date | None = None
         self._asked = -math.inf
+        self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}_fmi")
+        self._loaded = False
+
+    async def _load(self) -> None:
+        """Bring back the days that were known before a restart."""
+        if self._loaded:
+            return
+        self._loaded = True
+        if not (saved := await self._store.async_load()):
+            return
+        try:
+            latitude, longitude = saved["home"]
+            station = Station(**saved["station"])
+            days = {date.fromisoformat(day): float(value) for day, value in saved["days"].items()}
+            since = date.fromisoformat(saved["since"])
+        except WRONG_SHAPE:
+            _LOGGER.debug("The saved days cannot be read")
+            return
+        self._home, self._station, self._days, self._since = (latitude, longitude), station, days, since
+
+    async def _save(self) -> None:
+        """Keep the days over a restart."""
+        if self._home and self._station and self._since:
+            days = {str(day): value for day, value in self._days.items()}
+            await self._store.async_save(
+                {"home": self._home, "station": asdict(self._station), "since": str(self._since), "days": days}
+            )
+
+    async def async_forget(self) -> None:
+        """Remove the saved days."""
+        await self._store.async_remove()
 
     async def _get(self, query: str, first: date, last: date, **where: str) -> bytes:
         params = {
@@ -164,6 +197,7 @@ class FmiWeather:
     async def async_days(self, count: int) -> dict[str, Any]:
         """Return the station and its latest whole days as (start in milliseconds, Celsius)."""
         async with self._lock:
+            await self._load()
             today = dt_util.now().date()
             first, yesterday = today - timedelta(days=count), today - timedelta(days=1)
             home = (self._hass.config.latitude, self._hass.config.longitude)
@@ -183,6 +217,7 @@ class FmiWeather:
                         await self._find(today)
                     if self._far(self._station) <= FARTHEST:
                         await self._fill(first, yesterday)
+                        await self._save()
                 except SourceError as err:
                     if not self._days:
                         raise
@@ -219,6 +254,12 @@ async def ws_fmi(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, str(err))
         return
     connection.send_result(msg["id"], result)
+
+
+async def async_forget(hass: HomeAssistant) -> None:
+    """Remove the saved days when the last meter is removed."""
+    if not hass.config_entries.async_entries(DOMAIN):
+        await hass.data.pop(f"{DOMAIN}_fmi", FmiWeather(hass)).async_forget()
 
 
 @callback

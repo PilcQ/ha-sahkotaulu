@@ -233,3 +233,46 @@ async def test_diagnostics_have_no_address(hass, aioclient_mock, home, caplog):
     await setup(hass, home)
     assert "https://api." not in str(home.runtime_data.prices.last_exception)
     assert timedelta(minutes=5) == home.runtime_data.prices.update_interval
+
+
+async def restart(hass, entry):
+    """Forget what is only in memory."""
+    await hass.config_entries.async_unload(entry.entry_id)
+    hass.data.pop("sahkotaulu_spot")
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_restart_during_an_outage_keeps_the_prices(hass, aioclient_mock, home, hass_storage):
+    aioclient_mock.get(FIRST, json=rows(FIRST, "2026-12-29T00:00", 24, 10))
+    await hass.config_entries.async_setup(home.entry_id)
+    await hass.async_block_till_done()
+    before = home.runtime_data.prices.price
+    assert before is not None
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(FIRST, exc=TimeoutError)
+    aioclient_mock.get(SECOND, exc=TimeoutError)
+    await restart(hass, home)
+    prices = home.runtime_data.prices
+    assert (prices.price, prices.spot.source, len(prices.slots)) == (before, "porssisahko", 96)
+    await hass.config_entries.async_remove(home.entry_id)
+    assert not [key for key in hass_storage if "spot" in key]
+
+
+@pytest.mark.parametrize("saved", [[], {"slots": [["x"]]}, {"slots": 5}])
+async def test_saved_prices_that_cannot_be_read(hass, aioclient_mock, home, hass_storage, saved):
+    hass_storage[f"sahkotaulu_spot_{home.entry_id}"] = {"version": 1, "minor_version": 1, "data": saved}
+    aioclient_mock.get(FIRST, json=rows(FIRST, "2026-12-29T00:00", 24, 10))
+    await hass.config_entries.async_setup(home.entry_id)
+    await hass.async_block_till_done()
+    assert home.runtime_data.prices.price is not None
+
+
+async def test_saved_prices_of_a_source_that_was_left(hass, aioclient_mock, home, hass_storage):
+    start = datetime(2026, 12, 29, tzinfo=FINLAND).timestamp()
+    data = {"slots": [[start + n * 900, 0.9, "somewhere"] for n in range(96)]}
+    hass_storage[f"sahkotaulu_spot_{home.entry_id}"] = {"version": 1, "minor_version": 1, "data": data}
+    aioclient_mock.get(FIRST, json=rows(FIRST, "2026-12-29T00:00", 24, 10))
+    await hass.config_entries.async_setup(home.entry_id)
+    await hass.async_block_till_done()
+    assert home.runtime_data.prices.price < 0.5

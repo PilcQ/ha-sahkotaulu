@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.sahkotaulu.fmi import ERROR, RETRY, URL, FmiWeather, parse_days, parse_stations
+from custom_components.sahkotaulu.fmi import ERROR, RETRY, URL, FmiWeather, async_forget, parse_days, parse_stations
 from custom_components.sahkotaulu.sources import SourceError
 
 FINLAND = ZoneInfo("Europe/Helsinki")
@@ -161,3 +161,23 @@ async def test_home_outside_finland(hass, entry, reader, service, hass_ws_client
         assert answer["success"]
         assert (answer["result"]["near"], answer["result"]["days"]) == (False, [])
     assert len(service.asked) == 1
+
+
+async def test_days_stay_over_a_restart(hass, service, clock, hass_storage):
+    before = await FmiWeather(hass).async_days(30)
+    asked = len(service.asked)
+    service.status = 503
+    assert await FmiWeather(hass).async_days(30) == before
+    assert len(service.asked) == asked
+    # A home that moved does not get the days of the old station
+    hass.config.latitude = 60.2
+    with pytest.raises(SourceError):
+        await FmiWeather(hass).async_days(30)
+    await async_forget(hass)
+    assert "sahkotaulu_fmi" not in hass_storage
+
+
+@pytest.mark.parametrize("saved", [[1], {"home": [1, 2]}, {"home": 5}])
+async def test_saved_days_that_cannot_be_read(hass, service, clock, hass_storage, saved):
+    hass_storage["sahkotaulu_fmi"] = {"version": 1, "minor_version": 1, "data": saved}
+    assert len((await FmiWeather(hass).async_days(30))["days"]) == 30

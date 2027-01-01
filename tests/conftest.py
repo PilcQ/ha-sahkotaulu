@@ -47,8 +47,8 @@ def bundled_prices():
 
 
 @pytest.fixture(autouse=True)
-def _custom(enable_custom_integrations):
-    """Let Home Assistant load the integration."""
+def _custom(enable_custom_integrations, hass_storage):
+    """Let Home Assistant load the integration, and keep what it stores out of the disk."""
 
 
 @pytest.fixture

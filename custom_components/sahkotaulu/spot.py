@@ -17,6 +17,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -32,6 +33,7 @@ from .const import (
 from .models import Prices
 from .sources import SourceError
 from .sources.cozify import CozifyHan, parse_reader
+from .storage import WRONG_SHAPE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -95,6 +97,15 @@ def parse_answer(source: str, raw: bytes) -> Slots:
     return tuple(sorted(slots))
 
 
+def _store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
+    return Store(hass, 1, f"{DOMAIN}_spot_{entry_id}")
+
+
+async def async_forget(hass: HomeAssistant, entry_id: str) -> None:
+    """Remove the saved prices of a removed meter."""
+    await _store(hass, entry_id).async_remove()
+
+
 class SpotMarket:
     """Keeps the spot prices of today and tomorrow, and asks for more only when they are needed."""
 
@@ -106,6 +117,8 @@ class SpotMarket:
         self._slots: Slots = ()
         self._from: dict[float, str] = {}  # which source each slot came from
         self._asked = -math.inf
+        self._store = _store(hass, entry.entry_id)
+        self._loaded = False
         self._opens = PUBLISHED + random.uniform(0, SPREAD)
         # Shared by reloads of the entry
         self._answers: dict[str, tuple[float, Slots]] = hass.data.setdefault(f"{DOMAIN}_spot", {})
@@ -165,11 +178,29 @@ class SpotMarket:
         self._answers[source] = (time.monotonic(), slots)
         return slots
 
+    async def _load(self) -> None:
+        """Bring back the prices that were known before a restart, so that an outage of the service does not show."""
+        if self._loaded:
+            return
+        self._loaded = True
+        try:
+            saved = (await self._store.async_load() or {}).get("slots", [])
+            rows = [(float(start), float(price), source) for start, price, source in saved]
+        except WRONG_SHAPE:
+            _LOGGER.debug("The saved spot prices cannot be read")
+            return
+        for source in (self.backup, self.first):  # those of a source that is no longer chosen are left out
+            self._add(source, tuple((start, price) for start, price, by in rows if by == source), over=True)
+
     async def async_prices(self) -> Prices:
         """Return the known prices, after fetching what is missing."""
+        await self._load()
         if self._missing() and (not self._known(time.time()) or time.monotonic() - self._asked >= RETRY):
             self._asked = time.monotonic()
+            old = self._slots
             await self._ask()
+            if self._slots != old:
+                await self._store.async_save({"slots": [[*slot, self._from[slot[0]]] for slot in self._slots]})
         if not self._known(time.time()):
             raise SourceError("No spot price for this moment")
         return Prices("EUR", None, self._slots)
