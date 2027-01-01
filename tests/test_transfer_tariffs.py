@@ -5,8 +5,9 @@ from datetime import date
 import pytest
 
 from custom_components.sahkotaulu.const import FINNISH_COMPANIES, TRANSFER_GENERAL, TRANSFERS
-from custom_components.sahkotaulu.transfer_tariffs import PRICE_LISTS, find_tariffs
+from custom_components.sahkotaulu.transfer_tariffs import PRICE_LISTS, all_tariffs, find_tariffs
 
+POWER_PRODUCTS = [(name, kind) for name, prices in PRICE_LISTS.items() for kind in prices.power_products]
 PRODUCTS = [(name, kind) for name, prices in PRICE_LISTS.items() for kind in prices.products]
 
 
@@ -21,6 +22,24 @@ def test_products(company, kind):
         fees = [tariff.fees[size] for size in sorted(tariff.fees)]
         assert fees == sorted(fees) and 0 < fees[0] and fees[-1] < 300
         assert max(tariff.fees) == 63 and tariff.month(64) is None
+
+
+@pytest.mark.parametrize(("company", "kind"), POWER_PRODUCTS)
+def test_products_with_a_power_fee(company, kind):
+    assert company in FINNISH_COMPANIES and PRICE_LISTS[company].source.startswith("https://")
+    for tariff in PRICE_LISTS[company].power_products[kind]:
+        assert 0 < tariff.high < 15 and (tariff.low == 0 if kind == TRANSFER_GENERAL else 0 < tariff.low < tariff.high)
+        assert tariff.power and 0.5 < tariff.power.price < 10 and 0 < tariff.power.night_weight <= 1
+
+
+def test_power_fee_is_asked_for_apart():
+    today, name = date(2027, 1, 1), "Helen Sähköverkko Oy"
+    helen = find_tariffs(name, "night", 80, today, power=True)[0]
+    assert (helen.power.price, helen.power.rule, helen.power.night_weight) == (1.97, "top_3_monthly", 0.8)
+    assert find_tariffs(name, "night", 100, today, power=True) == []
+    assert find_tariffs(name, "general", 25, today)[0].power is None
+    lahti = "Lahti Energia Sähköverkko Oy"
+    assert [all_tariffs(lahti, "general", 25, power)[0].high for power in (False, True)] == [3.95, 3.11]
 
 
 def test_find_tariffs():

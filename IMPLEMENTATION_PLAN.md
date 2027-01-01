@@ -1,6 +1,6 @@
 # Power Fee Implementation Plan
 
-**Status:** Phase 0 is done. Nothing below is built before Jukka approves it. Each phase is its own pull request.
+**Status:** approved by Jukka on 1 January 2027 with the changes in section 2. Phase 1 is built. Each phase is its own pull request.
 
 **Goal:** tell during the hour whether it will raise the power fee (tehomaksu), and show the fee on the cards and the receipt.
 
@@ -65,7 +65,7 @@ Checked on `e2da453`: `ruff check .` is clean and all 443 tests pass. Finnish an
 | Lahti without the fee | Confirmed: houses 20.08 to 39.78 €/month by fuse, 3.95 c/kWh. The product can be changed once in 12 months |
 | Paneliankoski 3.00 €/kW over 8 kW | **Not confirmed.** Only from [a third party](https://tehomaksut.fi/verkkoyhtiot/); the company's page did not open. Not added before its own price list is read |
 | 2.00 €/kW in the simulation | **An assumption,** not a published price. Shown as such and can be changed |
-| Fixed clock hour | The regulation says "four adjacent 15-minute periods" and does not say whether they start on the hour. [Rakentaja.fi](https://rakentaja.fi/artikkelit/mita-sahkon-tehomaksu-tarkoittaa-nain-tulee-toimia/) says they do, citing the Energy Authority's guide, which did not open here. To be read before Phase 1 |
+| Fixed clock hour | The regulation says "four adjacent 15-minute periods" and does not say whether they start on the hour. [Rakentaja.fi](https://rakentaja.fi/artikkelit/mita-sahkon-tehomaksu-tarkoittaa-nain-tulee-toimia/) says they do, citing the Energy Authority's guide, which did not open here. The hour stays aligned to the clock until the guide says otherwise |
 
 The regulation bases the fee on the month's highest hour, so as we read it the third highest (Helen), the 12-month window (Lahti) and a zero threshold up to 63 A (also Kuopio) end by 2029. Every fee therefore has a first day, and a new row can follow.
 
@@ -105,14 +105,16 @@ class PeakBook:
     def add(self, hour: Hour) -> None; def reset(self, month: str, kw: float) -> None
 ```
 
-- [ ] **Netting.** `HourTracker.add(now, power, counters=None)` takes signed power and closes each quarter at zero or above. The forecast applies the same rule to the rest of the hour. Tests: +4 kW for 15 min, then -4 kW for 15 min, then 0 gives 1.0 kWh, not 0; within one quarter the same swing gives 0; the old tracker tests pass unchanged.
-- [ ] **Gaps.** Counters fill a break inside the hour. Tests: a 20 min break with fine counters completes the hour; with 1 kWh steps or a counter that went down the hour is not a peak; one warning after 300 s without power.
-- [ ] **Rules.** Tests: 10.8 kW with threshold 8 and 3.00 €/kW gives a ceiling of 10.8 and 8.40 €; hours 10, 7, 3 plus 9 move the third highest from 3 to 7; fewer than three hours give 0; 10 kW at night with weight 0.8 counts as 8, and a billing ceiling of 8 allows 10 at night; an 80 A fuse has threshold 0; a February 2026 peak counts in January 2027 and not in February.
-- [ ] **Storage.** `Store(hass, 1, f"sahkotaulu_power_fee_{entry_id}")` keeps the running hour and, for 25 months, the five highest day hours and five highest night hours of each month without the weight. So any rule, the simulation, a changed contract and last year's receipt use the same data. Save at most every 120 s, and at once on a new hour, unload and stop. Remove the file with the entry. Tests: a restart at 18:42 continues the hour; an hour that ended during a restart is counted only if it is complete; readings every 10 s for 10 min cause at most 5 writes.
-- [ ] **Statistics and service.** Fill missing months from hourly statistics once the recorder is ready. Register `sahkotaulu.reset_power_fee_peaks` (`config_entry_id`, `month_key`, `kw`) in `async_setup`. Tests: no recorder is not an error; measured hours are not replaced by estimates; a wrong month gives a translated error.
-- [ ] **Price list.** `Tariff` gets `power: PowerFee | None = None` and `PriceList` gets `power_products`. Add the confirmed Helen, Kuopio and Lahti products, and Lahti's products without the fee. First check whether `LE-Sähköverkko Oy` in `const.py` is today's Lahti Energia Sähköverkko. Tests: each row has a price, a rule and a source.
+- [x] **Netting.** `HourTracker.add(now, power, counters=None)` takes signed power and closes each quarter at zero or above. The forecast applies the same rule to the rest of the hour. Tests: +4 kW for 15 min, then -4 kW for 15 min, then 0 gives 1.0 kWh, not 0; within one quarter the same swing gives 0; the old tracker tests pass unchanged.
+- [x] **Gaps.** Counters fill a break inside the hour. Tests: a 20 min break with fine counters completes the hour; with 1 kWh steps or a counter that went down the hour is not a peak; one warning after 300 s without power.
+- [x] **Rules.** Tests: 10.8 kW with threshold 8 and 3.00 €/kW gives a ceiling of 10.8 and 8.40 €; hours 10, 7, 3 plus 9 move the third highest from 3 to 7; fewer than three hours give 0; 10 kW at night with weight 0.8 counts as 8, and a billing ceiling of 8 allows 10 at night; an 80 A fuse has threshold 0; a February 2026 peak counts in January 2027 and not in February.
+- [x] **Storage.** `Store(hass, 1, f"sahkotaulu_power_fee_{entry_id}")` keeps the running hour and, for 25 months, the five highest day hours and five highest night hours of each month without the weight. So any rule, the simulation, a changed contract and last year's receipt use the same data. Save at most every 120 s, and at once on a new hour, unload and stop. Remove the file with the entry. Tests: a restart at 18:42 continues the hour; an hour that ended during a restart is counted only if it is complete; readings every 10 s for 10 min cause at most 5 writes.
+- [x] **Statistics and service.** Fill missing months from hourly statistics once the recorder is ready. Register `sahkotaulu.reset_power_fee_peaks` (`config_entry_id`, `month_key`, `kw`) in `async_setup`. Tests: no recorder is not an error; measured hours are not replaced by estimates; a wrong month gives a translated error.
+- [x] **Price list.** `Tariff` gets `power: PowerFee | None = None` and `PriceList` gets `power_products`. Add the confirmed Helen, Kuopio and Lahti products, and Lahti's products without the fee. First check whether `LE-Sähköverkko Oy` in `const.py` is today's Lahti Energia Sähköverkko. Tests: each row has a price, a rule and a source.
 
 **Done when** all tests pass and a normal installation shows no change.
+
+**As built:** the running hour is saved every 120 s only when the fee or the simulation is on; otherwise only when a stored hour changes, and at unload and stop. This spares memory cards. `LE-Sähköverkko Oy` is today's Lahti Energia Sähköverkko Oy (same business id 2075131-1), so the list has the new name.
 
 ### Phase 2: settings
 

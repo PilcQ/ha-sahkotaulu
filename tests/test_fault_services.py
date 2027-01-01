@@ -18,8 +18,12 @@ def test_numbers(company):
     assert service.source.startswith("https://")
 
 
+# Lahti gives two numbers at any hour and does not tell which is for a neutral fault, so the user types it
+UNCLEAR = {"Lahti Energia Sähköverkko Oy"}
+
+
 def test_every_company_with_prices_has_a_number():
-    assert set(PRICE_LISTS) <= set(FAULT_SERVICES)
+    assert set(PRICE_LISTS) - set(FAULT_SERVICES) == UNCLEAR
 
 
 def test_no_default():

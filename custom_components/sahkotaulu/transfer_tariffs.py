@@ -2,7 +2,7 @@
 
 Prices are in cents for a kilowatt-hour and euros for a month, with VAT 25.5 % and without the electricity tax.
 Every product here has the same hours: the day is 7-22, and a winter day is 7-22 from November to March, Monday to
-Saturday. A product with a power fee is left out, because its price does not fit in these fields.
+Saturday. A product with a power fee is apart from the others, because a company may have both.
 
 To update: add a Tariff with its first day after the old ones, and leave the old ones in place. Old receipts show
 their fees.
@@ -10,10 +10,11 @@ their fees.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 from .const import TRANSFER_GENERAL, TRANSFER_NIGHT, TRANSFER_SEASON
+from .power_fee import PowerFee, Rule
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +25,7 @@ class Tariff:
     high: float
     low: float
     fees: dict[int, float]
+    power: PowerFee | None = None
 
     def month(self, fuse: float) -> float | None:
         """Monthly fee for a main fuse, or nothing for a fuse that the product is not for."""
@@ -36,6 +38,7 @@ class PriceList:
 
     source: str
     products: dict[str, tuple[Tariff, ...]]
+    power_products: dict[str, tuple[Tariff, ...]] = field(default_factory=dict)  # those with a power fee
 
 
 def _fees(*fees: float) -> dict[int, float]:
@@ -56,6 +59,10 @@ _VAASA_TIMED = {25: 31.91, 35: 50.54, 63: 83.36}
 _ALVA_2026 = _fees(12.11, 21.59, 38.63, 51.03)
 _ALVA_2027 = _fees(12.95, 23.10, 41.33, 54.59)
 _ESPOO_2027 = _fees(16.64, 17.76, 18.88, 20.00)
+# Without a threshold also for small main fuses. From 2029 on the fee has to follow the national model
+_HELEN_POWER = PowerFee(1.97, 0, Rule.TOP_3, night_weight=0.8)
+_KUOPIO_POWER = PowerFee(1.32, 0, Rule.TOP_1)
+_LAHTI_POWER = PowerFee(1.13, 0, Rule.ROLLING_12)
 
 PRICE_LISTS: dict[str, PriceList] = {
     "Alva Sähköverkko Oy": PriceList(
@@ -117,10 +124,10 @@ PRICE_LISTS: dict[str, PriceList] = {
             ),
         },
     ),
-    # Its two-time product has a power fee
     "Helen Sähköverkko Oy": PriceList(
         "https://www.helensahkoverkko.fi/henkiloasiakkaat/tietoa-sahkonkulutuksesta/Verkkopalvelutuotteet-ja-hinnat",
         {TRANSFER_GENERAL: (Tariff(date(2026, 10, 1), 4.72, 0, {63: 6.53}),)},
+        {TRANSFER_NIGHT: (Tariff(date(2026, 10, 1), 2.96, 1.56, {80: 20.46}, _HELEN_POWER),)},
     ),
     "Järvi-Suomen Energia Oy": PriceList(
         "https://www.jseoy.fi/palvelut-ja-hinnat/verkkopalvelumaksut/",
@@ -130,10 +137,10 @@ PRICE_LISTS: dict[str, PriceList] = {
             TRANSFER_SEASON: (Tariff(date(2026, 7, 1), 6.06, 3.58, _JSE_TIMED),),
         },
     ),
-    # Its two-time product has a power fee
     "Kuopion Sähköverkko Oy": PriceList(
         "https://www.kuopionenergia.fi/wp-content/uploads/2026/10/ke_sahkon_verkkopalveluhinnasto_a4_2026_261022.pdf",
         {TRANSFER_GENERAL: (Tariff(date(2026, 7, 1), 3.21, 0, {63: 6.78}),)},
+        {TRANSFER_NIGHT: (Tariff(date(2026, 7, 1), 2.27, 1.36, {63: 12.32}, _KUOPIO_POWER),)},
     ),
     "Kymenlaakson Sähköverkko Oy": PriceList(
         "https://www.ksoy.fi/wp-content/uploads/2026/07/Pienasiakkaat-hinnasto-2026.pdf",
@@ -141,6 +148,18 @@ PRICE_LISTS: dict[str, PriceList] = {
             TRANSFER_GENERAL: (Tariff(date(2026, 4, 1), 2.845, 0, _fees(23.87, 49.05, 66.83, 98.32)),),
             TRANSFER_NIGHT: (Tariff(date(2026, 4, 1), 2.821, 0.968, _KSOY_TIMED),),
             TRANSFER_SEASON: (Tariff(date(2026, 4, 1), 3.919, 1.263, _KSOY_TIMED),),
+        },
+    ),
+    # The products without a power fee are those of houses. A flat has a lower monthly fee
+    "Lahti Energia Sähköverkko Oy": PriceList(
+        "https://www.lahtienergia.fi/en/lahti-energia-sahkoverkko-en/electricity-network-prices/electricity-distribution-fees",
+        {
+            TRANSFER_GENERAL: (Tariff(date(2027, 1, 1), 3.95, 0, _fees(20.08, 25.23, 33.01, 39.78)),),
+            TRANSFER_NIGHT: (Tariff(date(2027, 1, 1), 4.66, 2.00, _fees(25.73, 30.87, 38.78, 45.56)),),
+        },
+        {
+            TRANSFER_GENERAL: (Tariff(date(2027, 1, 1), 3.11, 0, {63: 7.97}, _LAHTI_POWER),),
+            TRANSFER_NIGHT: (Tariff(date(2027, 1, 1), 3.60, 1.48, {63: 14.43}, _LAHTI_POWER),),
         },
     ),
     "Leppäkosken Sähkö Oy": PriceList(
@@ -229,15 +248,20 @@ PRICE_LISTS: dict[str, PriceList] = {
 }
 
 
-def all_tariffs(company: str, kind: str, fuse: float) -> list[Tariff]:
+def _known(company: str, kind: str, power: bool) -> tuple[Tariff, ...]:
+    if (prices := PRICE_LISTS.get(company)) is None:
+        return ()
+    return (prices.power_products if power else prices.products).get(kind, ())
+
+
+def all_tariffs(company: str, kind: str, fuse: float, power: bool = False) -> list[Tariff]:
     """Return every known tariff that has a fee for the main fuse, oldest first."""
-    known = PRICE_LISTS[company].products.get(kind, ()) if company in PRICE_LISTS else ()
-    return [tariff for tariff in known if tariff.month(fuse) is not None]
+    return [tariff for tariff in _known(company, kind, power) if tariff.month(fuse) is not None]
 
 
-def find_tariffs(company: str, kind: str, fuse: float, today: date) -> list[Tariff]:
+def find_tariffs(company: str, kind: str, fuse: float, today: date, power: bool = False) -> list[Tariff]:
     """Find the tariff in force today and the known later ones. Empty when the list has none for the main fuse."""
-    known = PRICE_LISTS[company].products.get(kind, ()) if company in PRICE_LISTS else ()
+    known = _known(company, kind, power)
     now = [tariff for tariff in known if tariff.start <= today][-1:]
     found = [*now, *(tariff for tariff in known if tariff.start > today)] if now else []
     return found if all(tariff.month(fuse) is not None for tariff in found) else []
