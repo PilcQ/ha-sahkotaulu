@@ -113,8 +113,8 @@
         "title": "Settings",
         "description": "What do you want to change?",
         "menu_options": {
-          "price": "Price of electricity",
-          "transfer": "Transfer and electricity tax",
+          "price": "Price of electricity & Electricity company",
+          "transfer": "Transfer and electricity tax & Network company",
           "contracts": "Changes of contracts",
           "limits": "Main fuse and power limit",
           "fault_service": "Fault service number",

@@ -113,8 +113,8 @@
         "title": "Asetukset",
         "description": "Mitä haluat muuttaa?",
         "menu_options": {
-          "price": "Sähkön hinta",
-          "transfer": "Sähkön siirto ja vero",
+          "price": "Sähkön hinta & sähköyhtiö",
+          "transfer": "Sähkön siirto ja vero & siirtoyhtiö",
           "contracts": "Sopimusten vaihdot",
           "limits": "Pääsulake ja tehoraja",
           "fault_service": "Vikapalvelun numero",
