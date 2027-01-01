@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_utc_time_change
@@ -26,6 +28,7 @@ from .sources.entities import EntitySource
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PRICE_WAIT = 2  # seconds
 CARDS_URL = "/sahkotaulu/sahkotaulu-cards.js"
 
 
@@ -48,9 +51,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -
     if entry.data[CONF_SOURCE] == SOURCE_COZIFY:
         source = CozifyHan(async_get_clientsession(hass), entry.data[CONF_HOST])
         try:
+            await source.async_read()  # a reader that is away is waited for only once
+        except SourceError as err:
+            raise ConfigEntryNotReady(str(err)) from err
+        try:
             await source.async_identify()
         except SourceError:
-            pass  # the first reading below decides whether the reader is reachable
+            pass  # the name can wait, the readings come
     else:
         source = EntitySource(hass, entry.title, entry.data)
     coordinator = SahkotauluCoordinator(hass, entry, source)
@@ -64,8 +71,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -
     reader = source if isinstance(source, CozifyHan) else None
     if entry.data[CONF_ROLE] == ROLE_MAIN and price_source(entry.options, reader is not None) != PRICE_NONE:
         coordinator.prices = PriceCoordinator(hass, entry, reader)
-        # A missing price must not stop the meter
-        await coordinator.prices.async_refresh()
+        # Usually the price comes at once. A slow or missing one must not hold the meter or the start of Home Assistant
+        fetch = entry.async_create_background_task(hass, coordinator.prices.async_refresh(), f"{DOMAIN} first price")
+        await asyncio.wait([fetch], timeout=PRICE_WAIT)
         coordinator.prices.async_start()
     entry.runtime_data = coordinator
     if can_learn(entry):

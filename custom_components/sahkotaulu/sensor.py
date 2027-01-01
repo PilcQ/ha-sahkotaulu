@@ -299,8 +299,6 @@ class PriceSensor(SahkotauluEntity, SensorEntity):
         """Follow the prices instead of the meter."""
         super().__init__(coordinator, key)
         self._prices = prices
-        currency = prices.data.currency if prices.data else coordinator.hass.config.currency
-        self._attr_native_unit_of_measurement = f"{currency}/{UnitOfEnergy.KILO_WATT_HOUR}"
 
     async def async_added_to_hass(self) -> None:
         """Follow the prices."""
@@ -310,6 +308,12 @@ class PriceSensor(SahkotauluEntity, SensorEntity):
     @callback
     def _handle_coordinator_update(self) -> None:
         """Ignore meter readings: the price does not come from them."""
+
+    @property
+    def native_unit_of_measurement(self) -> str:
+        """Return the currency of the prices. The first prices may come after the sensor was added."""
+        data = self._prices.data
+        return f"{data.currency if data else self.coordinator.hass.config.currency}/{UnitOfEnergy.KILO_WATT_HOUR}"
 
     @property
     def available(self) -> bool:
