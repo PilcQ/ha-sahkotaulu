@@ -7,7 +7,7 @@ from datetime import date
 from typing import Any
 
 import probatio
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, FlowType, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -107,6 +107,7 @@ from .sources.cozify import CozifyHan
 from .spot import chosen_sources, spot_sources
 from .transfer_tariffs import Tariff, find_tariffs, price_list, tax_at
 
+FIRST_TIME = {"first_time": True}  # the options open by themselves after a main meter was added
 HOST_SCHEMA = probatio.Schema({probatio.Required(CONF_HOST): TextSelector()})
 
 
@@ -147,6 +148,7 @@ class SahkotauluConfigFlow(ConfigFlow, domain=DOMAIN):
         """Start with nothing found."""
         self._host = ""
         self._title = ""
+        self._data: dict[str, Any] = {}
 
     @staticmethod
     @callback
@@ -167,11 +169,30 @@ class SahkotauluConfigFlow(ConfigFlow, domain=DOMAIN):
             fuse = await client.async_main_fuse()
         except SourceError:
             fuse = None
+        self._title = client.name
+        self._data = {CONF_SOURCE: SOURCE_COZIFY, CONF_ROLE: ROLE_MAIN, CONF_HOST: host}
+        return self._create(fuse) if fuse else await self.async_step_fuse()
+
+    def _create(self, fuse: float) -> ConfigFlowResult:
         return self.async_create_entry(
-            title=client.name,
-            data={CONF_SOURCE: SOURCE_COZIFY, CONF_ROLE: ROLE_MAIN, CONF_HOST: host},
-            options={CONF_FUSE: fuse or DEFAULT_FUSE, CONF_HOUR_LIMIT: DEFAULT_HOUR_LIMIT},
+            title=self._title, data=self._data, options={CONF_FUSE: fuse, CONF_HOUR_LIMIT: DEFAULT_HOUR_LIMIT}
         )
+
+    async def async_step_fuse(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask the main fuse. There is no default, because a wrong one would promise room that is not there."""
+        if user_input is not None:
+            return self._create(user_input[CONF_FUSE])
+        return self.async_show_form(
+            step_id="fuse", data_schema=probatio.Schema({probatio.Required(CONF_FUSE): _number("A", 250, 1, 6)})
+        )
+
+    async def async_on_create_entry(self, result: ConfigFlowResult) -> ConfigFlowResult:
+        """Go on to the price and the transfer. Closing the window leaves the meter in use without them."""
+        entry = result["result"]
+        if entry.data[CONF_ROLE] == ROLE_MAIN:
+            flow = await self.hass.config_entries.options.async_init(entry.entry_id, data=FIRST_TIME)
+            result["next_flow"] = (FlowType.OPTIONS_FLOW, flow["flow_id"])
+        return result
 
     async def async_step_cozify_han(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Add a Cozify HAN by its address."""
@@ -219,12 +240,10 @@ class SahkotauluConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_entities(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Build a meter from sensors."""
         if user_input is not None:
-            name = user_input.pop(CONF_NAME)
-            return self.async_create_entry(
-                title=name,
-                data={CONF_SOURCE: SOURCE_ENTITIES, **user_input},
-                options={CONF_FUSE: DEFAULT_FUSE, CONF_HOUR_LIMIT: DEFAULT_HOUR_LIMIT},
-            )
+            self._title = user_input.pop(CONF_NAME)
+            self._data = {CONF_SOURCE: SOURCE_ENTITIES, **user_input}
+            # Only the main meter is compared with the main fuse
+            return await self.async_step_fuse() if user_input[CONF_ROLE] == ROLE_MAIN else self._create(DEFAULT_FUSE)
         return self.async_show_form(step_id=SOURCE_ENTITIES, data_schema=_entities_schema(True))
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -276,9 +295,12 @@ class SahkotauluOptionsFlow(OptionsFlow):
 
     _choice: dict[str, Any]
     _new: dict[str, Any]  # options that wait for an answer about a change of the contract
+    _first = False  # the price and the transfer are asked one after the other, right after the meter was added
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask what to change. Only the main meter has a price."""
+        if user_input == FIRST_TIME:
+            return await self.async_step_first()
         if self.config_entry.data[CONF_ROLE] != ROLE_MAIN:
             return await self.async_step_limits()
         new = ["new_appliances"] if can_learn(self.config_entry) else []
@@ -286,6 +308,15 @@ class SahkotauluOptionsFlow(OptionsFlow):
         return self.async_show_menu(
             step_id="init", menu_options=["price", "transfer", *self._power_menu(), "contracts", "limits", *fault, *new]
         )
+
+    async def async_step_first(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Offer the price and the transfer right after the meter was added."""
+        self._first = True
+        return self.async_show_menu(step_id="first", menu_options=["price", "later"])
+
+    async def async_step_later(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Leave the price for later."""
+        return self.async_create_entry(data=dict(self.config_entry.options))
 
     def _power_menu(self) -> list[str]:
         """Return the pages about a power fee. The coming national fee is only for Finland."""
@@ -295,7 +326,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
         shadow = finnish and not (known and options.get(CONF_POWER_FEE))
         return [*(["comparison"] if known else []), *(["shadow"] if shadow else [])]
 
-    def _save(self, *changes: dict[str, Any]) -> ConfigFlowResult:
+    async def _save(self, *changes: dict[str, Any]) -> ConfigFlowResult:
         options = dict(self.config_entry.options)
         old = options.get(CONF_COMPANY) or ""
         for change in changes:
@@ -306,6 +337,12 @@ class SahkotauluOptionsFlow(OptionsFlow):
             options[CONF_FAULT_PHONE] = None
         if company != old and CONF_COMPARISON in options:
             options[CONF_COMPARISON] = None  # it was a product of the other company
+        if self._first:
+            # Nothing was in use before, so there is no change of a contract to ask about
+            if CONF_TRANSFER in options:
+                return self.async_create_entry(data=options)
+            self.hass.config_entries.async_update_entry(self.config_entry, options=options)
+            return await self.async_step_transfer()
         self._new = options
         if self._changed():
             return self._ask_change()
@@ -480,11 +517,11 @@ class SahkotauluOptionsFlow(OptionsFlow):
             self._choice = {**user_input, CONF_SELLER: _name(user_input.get(CONF_SELLER))}
             source = user_input[CONF_PRICE_SOURCE]
             if source == PRICE_NONE:
-                return self._save(self._choice)
+                return await self._save(self._choice)
             return await getattr(self, f"async_step_price_{source}")()
-        now = {CONF_PRICE_SOURCE: price_source(self.config_entry.options, reader)}
+        source = price_source(self.config_entry.options, reader)
         # The web services give the price of Finland
-        spot = self.hass.config.country in (None, "FI") or now[CONF_PRICE_SOURCE] == PRICE_SPOT
+        spot = self.hass.config.country in (None, "FI") or source == PRICE_SPOT
         sources = [
             *([PRICE_SPOT] if spot else []),
             *([PRICE_READER] if reader else []),
@@ -500,14 +537,15 @@ class SahkotauluOptionsFlow(OptionsFlow):
             probatio.Optional(CONF_SELLER): self._names(FINNISH_SELLERS),
             probatio.Required(CONF_SELLER_MONTH, default=0): self._per_month(),
         }
-        return self._form("price", fields, now)
+        # The first time nothing is chosen for the user, except the price of the reader
+        return self._form("price", fields, {} if self._first and not reader else {CONF_PRICE_SOURCE: source})
 
     async def async_step_price_spot(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask where the spot price is fetched first, and where if that fails."""
         errors: dict[str, str] = {}
         if user_input is not None:
             if user_input[CONF_SPOT_FIRST] != user_input[CONF_SPOT_BACKUP]:
-                return self._save(self._choice, user_input)
+                return await self._save(self._choice, user_input)
             errors[CONF_SPOT_BACKUP] = "same_source"
         select = SelectSelector(
             SelectSelectorConfig(
@@ -531,7 +569,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
     async def async_step_price_cozify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the margin that the seller adds to the price of the reader."""
         if user_input is not None:
-            return self._save(self._choice, user_input)
+            return await self._save(self._choice, user_input)
         fields = {probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001)}
         return self._form("price_cozify", fields)
 
@@ -542,7 +580,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
             coming = {key: user_input.get(key) for key in (CONF_FIXED_NEXT, CONF_FIXED_FROM)}
             if (coming[CONF_FIXED_NEXT] is None) == (coming[CONF_FIXED_FROM] is None):
                 # Emptied fields are missing from the answer
-                return self._save(self._choice, user_input, coming)
+                return await self._save(self._choice, user_input, coming)
             errors["base"] = "next_price"
         cents = _number("c/kWh", 1000, 0.001)
         schema = probatio.Schema(
@@ -562,7 +600,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
     async def async_step_price_sensor(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the sensor that knows the price."""
         if user_input is not None:
-            return self._save(self._choice, user_input)
+            return await self._save(self._choice, user_input)
         return self._form(
             "price_sensor",
             {
@@ -580,7 +618,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
                 self._choice[CONF_COMPANY] = _name(user_input.get(CONF_COMPANY))
             if user_input[CONF_TRANSFER] == TRANSFER_NONE:
                 self._choice[CONF_POWER_FEE] = False
-                return self._save(self._choice)
+                return await self._save(self._choice)
             if self._tariffs():
                 return await self.async_step_transfer_found()
             return await self.async_step_transfer_own()
@@ -641,13 +679,13 @@ class SahkotauluOptionsFlow(OptionsFlow):
     async def async_step_transfer_listed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Follow the price list. The prices of today are kept too, for the case that the list loses the company."""
         prices = as_options(self._tariffs()[0], self._choice[CONF_FUSE])
-        return self._save(self._choice, prices, {CONF_TRANSFER_LISTED: True})
+        return await self._save(self._choice, prices, {CONF_TRANSFER_LISTED: True})
 
     async def async_step_transfer_own(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Go to the prices of the chosen kind."""
         return await getattr(self, f"async_step_transfer_{self._choice[CONF_TRANSFER]}")()
 
-    def _transfer(self, step: str, user_input: dict[str, Any] | None, *prices: str) -> ConfigFlowResult:
+    async def _transfer(self, step: str, user_input: dict[str, Any] | None, *prices: str) -> ConfigFlowResult:
         finnish = self.hass.config.country == "FI"
         if user_input is not None:
             named = {} if finnish else {CONF_COMPANY: _name(user_input.get(CONF_COMPANY))}
@@ -656,7 +694,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
             today = dt_util.now().date()
             seen = what_is_seen({**self.config_entry.options, **self._choice}, today)
             checked = {CONF_TRANSFER_CHECKED: today.isoformat(), CONF_TRANSFER_SEEN: seen}
-            return self._save(self._choice, user_input, named, limit, checked)
+            return await self._save(self._choice, user_input, named, limit, checked)
         options = self.config_entry.options
         fields: dict[Any, Any] = {} if finnish else {probatio.Optional(CONF_COMPANY): TextSelector()}
         fields |= {probatio.Required(key): _number("c/kWh", 1000, 0.001) for key in prices}
@@ -692,7 +730,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
     async def async_step_shadow(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask whether to work out the coming national power fee."""
         if user_input is not None:
-            return self._save(user_input)
+            return await self._save(user_input)
         fields = {
             probatio.Required(CONF_SHADOW, default=False): BooleanSelector(),
             probatio.Required(CONF_SHADOW_PRICE, default=DEFAULT_SHADOW_PRICE): self._per_kilowatt(),
@@ -717,7 +755,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
         if user_input is not None:
             if (choice := user_input["product"]) == "own":
                 return await self.async_step_comparison_own()
-            return self._save(
+            return await self._save(
                 {CONF_COMPARISON: {**listed[choice], CONF_TRANSFER_LISTED: True} if choice in listed else None}
             )
         present = "none" if not now else name(now) if now.get(CONF_TRANSFER_LISTED) else "own"
@@ -733,7 +771,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
     async def async_step_comparison_own(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the prices of the other product. Without a price for the power it has no power fee."""
         if user_input is not None:
-            return self._save({CONF_COMPARISON: {**user_input, CONF_POWER_FEE: user_input[CONF_POWER_PRICE] > 0}})
+            return await self._save({CONF_COMPARISON: {**user_input, CONF_POWER_FEE: user_input[CONF_POWER_PRICE] > 0}})
         kinds = SelectSelector(
             SelectSelectorConfig(options=TRANSFERS, translation_key=CONF_TRANSFER, mode=SelectSelectorMode.LIST)
         )
@@ -750,15 +788,15 @@ class SahkotauluOptionsFlow(OptionsFlow):
 
     async def async_step_transfer_general(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the one price of the general transfer."""
-        return self._transfer("transfer_general", user_input, CONF_TRANSFER_PRICE)
+        return await self._transfer("transfer_general", user_input, CONF_TRANSFER_PRICE)
 
     async def async_step_transfer_night(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the prices of the day and the night."""
-        return self._transfer("transfer_night", user_input, CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW)
+        return await self._transfer("transfer_night", user_input, CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW)
 
     async def async_step_transfer_season(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the prices of winter days and other times."""
-        return self._transfer("transfer_season", user_input, CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW)
+        return await self._transfer("transfer_season", user_input, CONF_TRANSFER_PRICE, CONF_TRANSFER_LOW)
 
     async def async_step_fault_service(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the number to call in a neutral fault. That of the chosen company is filled in, if it is known."""
@@ -772,7 +810,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
             else:
                 # The number of the company, or nothing when it has none, is not saved, so that it is kept up to date
                 same = digits(number) == digits(known.number) if known else not number
-                return self._save({CONF_FAULT_PHONE: None if same else number})
+                return await self._save({CONF_FAULT_PHONE: None if same else number})
         fields = {probatio.Optional(CONF_FAULT_PHONE): TextSelector(TextSelectorConfig(type=TextSelectorType.TEL))}
         return self.async_show_form(
             step_id="fault_service_listed" if known else "fault_service",
@@ -788,14 +826,14 @@ class SahkotauluOptionsFlow(OptionsFlow):
     async def async_step_new_appliances(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask how small an unknown load is worth showing. The meter does not tell apart much smaller ones."""
         if user_input is not None:
-            return self._save(user_input)
+            return await self._save(user_input)
         field = probatio.Required(CONF_SMALLEST_NEW, default=DEFAULT_SMALLEST_NEW)
         return self._form("new_appliances", {field: _number("W", 5000, 50, 300)})
 
     async def async_step_limits(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the main fuse and the hourly limit."""
         if user_input is not None:
-            return self._save(user_input)
+            return await self._save(user_input)
         return self._form(
             "limits",
             {

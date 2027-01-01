@@ -94,6 +94,16 @@
           "energy_import": "A growing kWh reading.",
           "energy_export": "A growing kWh reading of energy sold to the grid."
         }
+      },
+      "fuse": {
+        "title": "Main fuse",
+        "description": "The \"Does it still fit?\" card and the overload warning compare the current with this. Check the size, do not guess.",
+        "data": {
+          "main_fuse": "Main fuse"
+        },
+        "data_description": {
+          "main_fuse": "Size of one phase, for example 25 if the fuses are 3 x 25 A. It is marked on the switchboard and in the electricity contract."
+        }
       }
     },
     "error": {
@@ -121,6 +131,18 @@
           "limits": "Main fuse and power limit",
           "fault_service": "Fault service number",
           "new_appliances": "New appliances"
+        }
+      },
+      "first": {
+        "title": "The meter was added",
+        "description": "Give the price of electricity and the transfer too, and the cards also show money. It takes a couple of minutes, and the details are on your electricity bills.",
+        "menu_options": {
+          "price": "Give the price and the transfer",
+          "later": "I will do it later"
+        },
+        "menu_option_descriptions": {
+          "price": "First the price of electricity, then the transfer and the tax.",
+          "later": "You find the price and the transfer later in the settings of the meter, behind the cog."
         }
       },
       "price": {

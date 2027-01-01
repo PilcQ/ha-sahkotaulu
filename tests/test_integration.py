@@ -176,13 +176,72 @@ async def test_options_change_fuse(hass, reader, entry):
     assert float(state(hass, "free_current").state) == pytest.approx(18.3)
 
 
+async def add_other_meter(hass, role="main"):
+    """Add a meter from sensors."""
+    hass.config.country = "FI"
+    hass.states.async_set("sensor.p", "1.5", {"unit_of_measurement": "kW"})
+    flow = hass.config_entries.flow
+    r = await flow.async_init(DOMAIN, context={"source": "user"})
+    r = await flow.async_configure(r["flow_id"], {"next_step_id": "entities"})
+    r = await flow.async_configure(r["flow_id"], {"name": "Keskus", "role": role, "power": "sensor.p"})
+    return r if role != "main" else await flow.async_configure(r["flow_id"], {"main_fuse": 20})
+
+
+async def test_first_time_asks_price_and_transfer(hass):
+    r = await add_other_meter(hass)
+    entry, options = r["result"], hass.config_entries.options
+    kind, flow = r["next_flow"]
+    assert kind == "options_flow" and options.async_get(flow)["step_id"] == "first"
+    r = await options.async_configure(flow, {"next_step_id": "price"})
+    source = next(key for key in r["data_schema"].schema if key == "price_source")
+    assert not (source.description or {}).get("suggested_value")  # the user chooses
+    await options.async_configure(flow, {"price_source": "fixed", "price_month": 4})
+    r = await options.async_configure(flow, {"price_fixed": 8, "price_fixed_margin": 0, "price_fixed_other": 0})
+    assert r["step_id"] == "transfer" and entry.options["price_fixed"] == 8  # kept, also if the window is closed now
+    await hass.async_block_till_done()
+    await options.async_configure(flow, {"transfer_type": "general", "main_fuse": 20, "power_fee_enabled": False})
+    prices = {"transfer_price": 4, "transfer_month": 10, "electricity_tax": 2.9}
+    r = await options.async_configure(flow, prices)
+    assert r["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options["transfer_price"] == 4 and entry.options["price_fixed"] == 8 and entry.options["main_fuse"] == 20
+    assert float(state(hass, "price", uid=entry.entry_id).state) == pytest.approx(0.149)
+    assert not entry.options.get("contract_history")
+
+
+async def test_first_time_can_wait(hass):
+    r = await add_other_meter(hass)
+    before = dict(r["result"].options)
+    done = await hass.config_entries.options.async_configure(r["next_flow"][1], {"next_step_id": "later"})
+    assert done["type"] is FlowResultType.CREATE_ENTRY and dict(r["result"].options) == before
+    await hass.async_block_till_done()
+
+
+async def test_group_meter_asks_nothing_more(hass):
+    r = await add_other_meter(hass, "production")
+    assert r["type"] is FlowResultType.CREATE_ENTRY and "next_flow" not in r
+    await hass.async_block_till_done()
+
+
+async def test_reader_without_fuse_asks_it(hass, reader):
+    with patch("custom_components.sahkotaulu.config_flow.CozifyHan.async_main_fuse", return_value=None):
+        r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "zeroconf"}, data=discovered(HOST))
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {})
+    assert r["step_id"] == "fuse"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"main_fuse": 25})
+    assert r["options"]["main_fuse"] == 25 and r["next_flow"][0] == "options_flow"
+    await hass.async_block_till_done()
+
+
 async def test_other_meter(hass):
     kw = {"unit_of_measurement": "kW"}
     hass.states.async_set("sensor.p", "1.5", kw)
     r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "entities"})
     r = await hass.config_entries.flow.async_configure(r["flow_id"], {"name": "Keskus", "role": "main", "power": "sensor.p"})
-    assert r["type"] is FlowResultType.CREATE_ENTRY
+    assert r["step_id"] == "fuse"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"main_fuse": 20})
+    assert r["type"] is FlowResultType.CREATE_ENTRY and r["options"]["main_fuse"] == 20
     await hass.async_block_till_done()
     uid = r["result"].entry_id
     assert float(state(hass, "power_import", uid=uid).state) == 1500
