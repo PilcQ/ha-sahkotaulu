@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 
@@ -49,9 +50,10 @@ class PeakBook:
         self.hours: list[Hour] = []
         self._filled = False  # whether the statistics have been read
         self._asked = time.time()
+        self.on_change: Callable[[], None] | None = None  # the hours changed without a reading
         self._store = _store(hass, entry.entry_id)
         # Without the fee nobody needs the running hour after a power cut, and a memory card is spared
-        self._active = bool(entry.options.get(CONF_POWER_FEE) or entry.options.get(CONF_SHADOW))
+        self.active = bool(entry.options.get(CONF_POWER_FEE) or entry.options.get(CONF_SHADOW))
 
     async def async_load(self) -> None:
         """Bring back the hours. Call before the first reading."""
@@ -87,9 +89,9 @@ class PeakBook:
         before = self.hours
         for start, watts in finished:
             self.add(Hour(start, round(watts / 1000, 3)))
-        if self.hours != before or (finished and self._active):
+        if self.hours != before or (finished and self.active):
             self._store.async_delay_save(self._stored)
-        elif self._active and time.time() - self._asked >= SAVE_EVERY:
+        elif self.active and time.time() - self._asked >= SAVE_EVERY:
             self._asked = time.time()
             self._store.async_delay_save(self._stored)
 
@@ -146,6 +148,8 @@ class PeakBook:
             at = until
         self._filled = True
         await self.async_save()
+        if self.on_change:
+            self.on_change()
 
 
 async def _async_reset(call: ServiceCall) -> None:
@@ -161,7 +165,8 @@ async def _async_reset(call: ServiceCall) -> None:
     book: PeakBook = entry.runtime_data.peaks
     book.reset(month, call.data["kw"])
     await book.async_save()
-    entry.runtime_data.async_update_listeners()
+    if book.on_change:
+        book.on_change()
 
 
 @callback

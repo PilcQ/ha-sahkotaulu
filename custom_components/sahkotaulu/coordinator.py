@@ -5,8 +5,8 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
-from datetime import timedelta
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
@@ -32,6 +32,7 @@ from .sources import Source, SourceError
 
 if TYPE_CHECKING:
     from .appliances import ApplianceBook
+    from .fee_watch import FeeState, FeeWatch
     from .peaks import PeakBook
 
 _LOGGER = logging.getLogger(__name__)
@@ -59,6 +60,7 @@ class Snapshot:
     free_basis: str = BASIS_GRID
     overload: bool | None = None
     neutral_fault: bool | None = None
+    fee: FeeState | None = None
 
 
 class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
@@ -77,6 +79,7 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
         self.learner: Learner | None = None
         self.book: ApplianceBook | None = None
         self.peaks: PeakBook | None = None
+        self.fee: FeeWatch | None = None
         self._told = False  # whether the log knows that the readings have stopped
         self.on_learned: Callable[[], None] | None = None
         self.live = False  # whether the latest reading came from the stream
@@ -128,6 +131,25 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
         self.live, self._same, self.update_interval = True, 0, POLL
         self.async_set_updated_data(self._snapshot(reading))
 
+    @callback
+    def async_recount(self, now: datetime | None = None) -> None:
+        """Work out the hour and the power fee without a reading: a new hour began, or the stored hours changed."""
+        if self.data is None:
+            return
+        at = time.time()
+        self.hours.tick(at)
+        finished = tuple(self.hours.pop_finished())
+        if self.peaks:
+            self.peaks.async_reading(finished)
+        self.data = replace(
+            self.data,
+            hour_forecast=self.hours.forecast(at),
+            hour_average=self.hours.average(),
+            finished_hours=finished,
+            fee=self.fee.update(at) if self.fee else None,
+        )
+        self.async_update_listeners()
+
     def _production(self, reading: Reading) -> Phases | None:
         """Amperes of own production per phase, zeros without production, None when not known."""
         producers = [
@@ -173,4 +195,5 @@ class SahkotauluCoordinator(DataUpdateCoordinator[Snapshot]):
             free_basis=basis,
             overload=self.overload.add(now, reading.current, self.fuse),
             neutral_fault=self.neutral.add(now, reading.stamp, reading.voltage),
+            fee=self.fee.update(now) if self.fee else None,
         )

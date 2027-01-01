@@ -10,6 +10,7 @@ from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
@@ -17,6 +18,7 @@ from . import fmi, peaks, receipt
 from .appliances import ApplianceBook, async_forget_all, async_notify, async_register, can_learn
 from .const import CONF_ROLE, CONF_SOURCE, DOMAIN, PRICE_NONE, ROLE_MAIN, SOURCE_COZIFY
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
+from .fee_watch import FeeWatch
 from .price import PriceCoordinator, price_source
 from .sources import Source, SourceError
 from .sources.cozify import CozifyHan
@@ -55,6 +57,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -
     if entry.data[CONF_ROLE] == ROLE_MAIN:
         coordinator.peaks = peaks.PeakBook(hass, entry, coordinator.hours)
         await coordinator.peaks.async_load()
+        if coordinator.peaks.active:
+            coordinator.fee = FeeWatch(entry.options, coordinator.hours, coordinator.peaks)
     await coordinator.async_config_entry_first_refresh()
     reader = source if isinstance(source, CozifyHan) else None
     if entry.data[CONF_ROLE] == ROLE_MAIN and price_source(entry.options, reader is not None) != PRICE_NONE:
@@ -69,7 +73,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     async_notify(hass)
     if coordinator.peaks:
+        coordinator.peaks.on_change = coordinator.async_recount
         coordinator.peaks.async_start()
+    if coordinator.fee:
+        entry.async_on_unload(async_track_utc_time_change(hass, coordinator.async_recount, minute=0, second=0))
     entry.async_create_background_task(hass, coordinator.async_listen(), f"{DOMAIN} live readings")
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True

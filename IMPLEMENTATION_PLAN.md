@@ -1,6 +1,6 @@
 # Power Fee Implementation Plan
 
-**Status:** approved by Jukka on 1 January 2027 with the changes in section 2. Phases 1 and 2 are built. Each phase is its own pull request.
+**Status:** approved by Jukka on 1 January 2027 with the changes in section 2. Phases 1 to 3 are built. Each phase is its own pull request.
 
 **Goal:** tell during the hour whether it will raise the power fee (tehomaksu), and show the fee on the cards and the receipt.
 
@@ -141,8 +141,10 @@ Tests: an entry with the options of 1.3.1 loads with the fee off; Helen and 25 A
 | `power_fee` (Kuukauden tehomaksu) | Home Assistant's currency, `TOTAL` with `last_reset` at the start of the month; 0.00 in the simulation; billing attributes |
 | `power_fee_cut` (Tehomaksu leikkaus) | On after 600 s of the hour when the forecast is over the ceiling; off 0.15 kW below it and at a new hour |
 
-- [ ] The spec's eight acceptance scenarios as tests, with number 1 as in 2.6, number 4 with the fee of the third highest hour, and number 8 on 28 March and 31 October 2027.
-- [ ] Tests also for: no entities when both choices are off; no alarm on the first day of the month for Helen at 5 kW; an hour timer at xx:00:00 closes the hour without a new reading; a second meter gets its own entities.
+- [x] The spec's eight acceptance scenarios as tests, with number 1 as in 2.6, number 4 with the fee of the third highest hour, and number 8 on 28 March and 31 October 2027.
+- [x] Tests also for: no entities when both choices are off; no alarm on the first day of the month for Helen at 5 kW; an hour timer at xx:00:00 closes the hour without a new reading; a second meter gets its own entities.
+
+**As built:** the state is worked out in a new file, `fee_watch.py`. `power_rest_of_hour` is never more than the main fuse lets through on three phases, because the formula alone allows hundreds of kilowatts in the last minutes. The alarm works in the simulation too. When the contract changes in the middle of a month, the sensor uses today's terms for the whole month; the receipt handles each contract in Phase 4. `monthly_fee_eur` is the state of the sensor and not an attribute.
 
 ### Phase 4: cards and README
 

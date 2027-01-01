@@ -92,6 +92,17 @@ def _volts(key: str, value: Callable[[Snapshot], float | None]) -> Description:
     )
 
 
+def _kilowatts(key: str, value: Callable[[Snapshot], float | None]) -> Description:
+    return Description(
+        key=key,
+        value=value,
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfPower.KILO_WATT,
+        suggested_display_precision=1,
+    )
+
+
 def _tightest(snapshot: Snapshot) -> float | None:
     # One missing phase may be the tightest one, so the answer needs all three
     if any(value is None for value in snapshot.free):
@@ -146,6 +157,12 @@ async def async_setup_entry(
     ]
     if entry.data[CONF_ROLE] == ROLE_MAIN:
         entities.append(MonthPeakSensor(coordinator))
+        if coordinator.fee:
+            entities += [
+                MeterSensor(coordinator, _kilowatts("power_ceiling", lambda s: s.fee.ceiling if s.fee else None)),
+                RestOfHourSensor(coordinator, _kilowatts("power_rest_of_hour", lambda s: s.fee.rest if s.fee else None)),
+                PowerFeeSensor(coordinator, "power_fee"),
+            ]
         if coordinator.prices:
             entities.append(PriceSensor(coordinator, coordinator.prices))
             if coordinator.prices.transfer:
@@ -189,16 +206,82 @@ class FreeCurrentSensor(MeterSensor):
 
 
 class ForecastSensor(MeterSensor):
-    """Where the hourly average is heading."""
+    """Where the hourly average is heading, and the running hour of the power fee."""
+
+    _unrecorded_attributes = frozenset(
+        {
+            "average_so_far",
+            "hour_window_label",
+            "accumulated_kwh",
+            "forecast_real_kw",
+            "forecast_weighted_kw",
+            "elapsed_minutes",
+            "remaining_minutes",
+            "threshold_kw",
+            "active_billing_ceiling_kw",
+            "active_real_ceiling_kw",
+            "night_discount_active",
+            "night_weight",
+            "status_level",
+            "required_reduction_kw",
+            "forecast_extra_cost_eur",
+            "locked_extra_cost_eur",
+        }
+    )
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the limit and the average of the hour so far."""
-        average = self.coordinator.data.hour_average
+        average, fee = self.coordinator.data.hour_average, self.coordinator.data.fee
         return {
+            **(fee.hour if fee else {}),
             "limit": self.coordinator.hour_limit * 1000,
             "average_so_far": None if average is None else round(average, 1),
         }
+
+
+class RestOfHourSensor(MeterSensor):
+    """Power that the whole home may take for the rest of the hour."""
+
+    _unrecorded_attributes = frozenset({"change_kw"})
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return how much more the home may take than now. Below zero tells how much to cut."""
+        fee = self.coordinator.data.fee
+        return {"change_kw": fee.change if fee else None}
+
+
+class PowerFeeSensor(SahkotauluEntity, SensorEntity):
+    """The power fee of the month so far. A simulated fee is only in the attributes."""
+
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_suggested_display_precision = 2
+    _unrecorded_attributes = frozenset({"top_hours", "expires_in_days"})
+
+    def __init__(self, coordinator: SahkotauluCoordinator, key: str) -> None:
+        """Use the currency of the home."""
+        super().__init__(coordinator, key)
+        self._attr_native_unit_of_measurement = coordinator.hass.config.currency
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the fee."""
+        fee = self.coordinator.data.fee
+        return fee.fee if fee else None
+
+    @property
+    def last_reset(self) -> datetime | None:
+        """Return the start of the month."""
+        fee = self.coordinator.data.fee
+        return fee.month_start if fee else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the terms and the hours that the fee is made of."""
+        fee = self.coordinator.data.fee
+        return dict(fee.billing) if fee else {}
 
 
 SPECIAL: dict[str, type[MeterSensor]] = {"free_current": FreeCurrentSensor, "hour_forecast": ForecastSensor}

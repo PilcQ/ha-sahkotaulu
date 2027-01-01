@@ -28,6 +28,8 @@ async def async_setup_entry(
         entities.append(FuseOverload(entry.runtime_data, "fuse_overload"))
     if has_voltages(entry):
         entities.append(NeutralFault(entry.runtime_data, "neutral_fault"))
+    if entry.runtime_data.fee:
+        entities.append(PowerFeeCut(entry.runtime_data, "power_fee_cut"))
     async_add_entities(entities)
 
 
@@ -40,6 +42,18 @@ class FuseOverload(SahkotauluEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         """Return None when no phase is over and one is unknown."""
         return self.coordinator.data.overload
+
+
+class PowerFeeCut(SahkotauluEntity, BinarySensorEntity):
+    """On when the hour is going over the ceiling of the power fee."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return None when the hour is not known."""
+        fee = self.coordinator.data.fee
+        return fee.cut if fee else None
 
 
 class NeutralFault(SahkotauluEntity, BinarySensorEntity):
