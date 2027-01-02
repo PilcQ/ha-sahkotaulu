@@ -132,6 +132,7 @@ async def test_change_and_remove(hass, reader, entry):
         "price_fixed_margin": "0",
         "price_fixed_other": "0",
         "contract_end": None,
+        "contract_remind": 30,
     }
     r = await hass.config_entries.options.async_configure(r["flow_id"], {**PRICE, "price_fixed": "0"})
     assert r["errors"] == {"price_fixed": "no_price"}

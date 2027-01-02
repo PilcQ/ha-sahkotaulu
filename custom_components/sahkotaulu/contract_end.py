@@ -10,11 +10,11 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_CONTRACT_END, CONF_NEXT, CONF_SELLER, DOMAIN
+from .const import CONF_CONTRACT_END, CONF_CONTRACT_REMIND, CONF_NEXT, CONF_SELLER, DOMAIN
 
 ISSUE = "contract_ending"
 ENDED = "contract_ended"
-REMIND = 30  # days before the end
+REMIND = 30  # days before the end, if the user has not chosen
 
 
 def end_day(options: dict) -> date | None:
@@ -29,6 +29,14 @@ def days_left(options: dict, today: date) -> int | None:
     """Return the days to the last day of the contract. It is negative when the contract has ended."""
     end = end_day(options)
     return None if end is None else (end - today).days
+
+
+def remind_days(options: dict) -> int:
+    """Return how many days before the end the reminder comes."""
+    try:
+        return max(1, int(options.get(CONF_CONTRACT_REMIND) or REMIND))
+    except TypeError, ValueError:
+        return REMIND
 
 
 def _name(entry: ConfigEntry) -> str:
@@ -46,7 +54,7 @@ def async_check(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Show the reminder when the end is near or has passed, and take it away when it is no longer true."""
     left = days_left(entry.options, dt_util.now().date())
     # A contract that is coming has already been given, so there is nothing to remind
-    if left is None or left > REMIND or CONF_NEXT in entry.options:
+    if left is None or left > remind_days(entry.options) or CONF_NEXT in entry.options:
         async_forget(hass, entry)
         return
     end = end_day(entry.options)
