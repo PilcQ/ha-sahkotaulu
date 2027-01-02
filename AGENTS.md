@@ -39,10 +39,12 @@ Sähkötaulu: Home Assistant integration for electricity meters, prices and appl
 pip install -r requirements_test.txt
 ruff check .
 pytest   # Python 3.14
+node tests/card.test.mjs   # the cards in Chromium, needs the npm package playwright
 ```
 
 ## Do not break
 
+- Cards register only after Home Assistant has started (top of `sahkotaulu-cards.js`), or they show "Configuration error".
 - Release: set the manifest version and publish a GitHub release with the matching tag; `.github/workflows/release.yml` attaches `sahkotaulu.zip`.
 - `transfer_prices.json` in `main` is in every home within a day, without a release. Merge a changed price only with permission; a pull request that only moves `checked` dates may be merged when the tests pass. Keep `schema` and the meaning of the fields, because older versions read the same file.
 - Distribution is the Home Assistant Marketplace, not HACS. Once accepted to the Marketplace, the major version is at least 1.
