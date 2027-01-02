@@ -221,7 +221,7 @@ Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yön
 
 - **Lämpöhäviö**: montako wattia lisää tarvitaan jokaista kylmempää astetta kohti (W/K), ja tilastollinen vaihteluväli (±). Luku lasketaan marras–helmikuun päivistä, joita tarvitaan vähintään 30, koska silloin aurinko lämmittää vähän. Lämpöpumpulla tai lisälämmöllä (takka, ilmalämpöpumppu) luku on nimeltään **Sähköä lisää**, koska se ei ole talon lämpöhäviö.
 - **Kun on −26 … −38°**: arvio vuorokauden keskitehosta valitsemasi säävyöhykkeen mitoituspakkasella. Hetkellinen huippu on suurempi, ja lämpöpumpulla todellinen tarve on todennäköisesti suurempi.
-- **Ostosähkö 12 kk**: ostosähkö neliötä kohti (kWh/m²), kun päiviä on vähintään 350. **Jätä pois vertailusta** -laitteita ei lasketa mukaan. Lukua ei ole korjattu sään mukaan.
+- **Ostosähkö 12 kk**: ostosähkö neliötä kohti (kWh/m²), kun päiviä on vähintään 350. **Jätä pois vertailusta** -laitteita ei lasketa mukaan. Suomessa sähkölämmitteisen talon ruudussa on myös **säällä korjattu** luku: lämmityksen osuus muutetaan vastaamaan lähimmän vertailupaikkakunnan normaalivuotta 1991–2020 (lämmitystarveluku S17, Ilmatieteen laitos, CC BY 4.0).
 
 Kun annat remontin päivän, kortti vertaa talvipäiviä ennen ja jälkeen samassa säässä, kun niitä on vähintään 30 kummaltakin puolelta. Kaukolämmöllä, öljyllä ja puulla näytetään vain ostosähkö, koska sähkömittari ei näe lämmitystä. Selitykset löytyvät kohdasta **Mistä luvut tulevat?** Luvut eivät ole energiatodistuksen E-luku.
 
