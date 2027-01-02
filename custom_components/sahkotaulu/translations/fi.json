@@ -500,7 +500,7 @@
         },
         "data_description": {
           "extra_heat": "Takka tai ilmalämpöpumppu pienentää sähkömittarista laskettua lukua.",
-          "floor_area": "Vapaaehtoinen. Kortti laskee sillä vuoden sähkönkulutuksen neliötä kohti.",
+          "floor_area": "Vapaaehtoinen. Lämmitetty nettoala energiatodistuksesta. Jos et tiedä sitä, käytä huoneistoalaa, älä kokonaisalaa.",
           "climate_zone": "Vapaaehtoinen. Kortti arvioi sillä sähkön tarpeen vyöhykkeen kovimmalla mitoituspakkasella.",
           "renovation": "Vapaaehtoinen, esimerkiksi ikkunoiden vaihto. Kortti vertaa talvipäiviä ennen ja jälkeen."
         }
