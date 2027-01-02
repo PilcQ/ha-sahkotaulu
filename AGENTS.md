@@ -48,3 +48,4 @@ pytest   # Python 3.14
 - Distribution is the Home Assistant Marketplace, not HACS. Once accepted to the Marketplace, the major version is at least 1.
 - Releases are GitHub Releases with a downloadable file attached.
 - `README.md` keeps its badges and, at the bottom, the support info with the Buy Me a Coffee (pilcq) link and badge.
+- Side-by-side pictures always have a clear gap between them (about 14 px on the page, transparent), also cards joined into one picture. Applies to the README, guides and release notes. Join them into one PNG instead of placing `<img>` tags next to each other, and give a changed README picture a new file name, because older releases load theirs from `main`.

@@ -30,7 +30,7 @@ Sähkötaulu näyttää kodin sähkön vaiheittain ja kertoo, mitä vielä mahtu
 - **Sensorit ja automaatiot:** [Sensorit](#sensorit) · [Automaatiot](#automaatiot)
 - **Apua:** [Vianetsintä](#vianetsintä) · [Tietolähde](#tietolähde) · [Poistaminen](#poistaminen) · [Tuki](#tuki)
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kortit-kaikki.png" alt="Sähkötaulun kortit: sähkö nyt, laitteet, vaiheiden kuorma, mahtuuko vielä, jännitteet, halvin aika, sähkökuitti, kallis tunti, sähkön kulku ja yön kulutus" width="830">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kortit-kaikki-vali.png" alt="Sähkötaulun kortit: sähkö nyt, laitteet, vaiheiden kuorma, mahtuuko vielä, jännitteet, halvin aika, sähkökuitti, kallis tunti, sähkön kulku ja yön kulutus" width="830">
 
 Kuvassa on esimerkkitietoja. Sähkömittari ei tiedä yksittäisiä laitteita: nimetyt laitteet ovat joko Home Assistantin omia sensoreita, jotka valitset korttiin, tai [laitteita, jotka olet opettanut](#laitteiden-tunnistus).
 
@@ -99,7 +99,7 @@ Muiden yhtiöiden hinnat kopioidaan hinnastosta arvonlisäveroineen:
 - **Siirron perusmaksu:** kuukausimaksu pääsulakkeen koon mukaan. Kuitti näyttää sen omana rivinään, eikä se nosta kilowattitunnin hintaa.
 - **Sähkövero:** verkkoyhtiö laskuttaa sen yleensä siirtohinnan lisäksi. Suomessa se on kodeissa 2,92 c/kWh arvonlisäveroineen (1.4.2026 alkaen), ja luku on kentässä valmiina.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/milloin.png" alt="Milloin kannattaa -kortti: halvin aika, tulevien tuntien hinnat, säästö, hinta nyt ja mistä se tulee" width="270"> <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kuitti-kuukausi.png" alt="Kuukauden sähkökuitti: laitteiden kilowattitunnit ja eurot" width="270">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/milloin-ja-kuitti-vali.png" alt="Vasemmalla Milloin kannattaa -kortti: halvin aika, tulevien tuntien hinnat, säästö, hinta nyt ja mistä se tulee. Oikealla kuukauden sähkökuitti: laitteiden kilowattitunnit ja eurot" width="555">
 
 Kuitissa merkki ≈ tarkoittaa arviota. Jokainen tunti lasketaan sillä hinnalla, joka silloin oli käytössä. Jos lisäät siirron tai vaihdat hinnan kesken päivän, päivän aiemmat tunnit eivät muutu.
 
@@ -205,7 +205,7 @@ Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yön
 
 ### Kulutus ja ulkolämpötila
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/saa.png" alt="Paljonko pakkanen vie? ja Sää ja sähkö: päivien kulutus ulkolämpötilaa vasten" width="500">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/saa-vali.png" alt="Paljonko pakkanen vie? ja Sää ja sähkö: päivien kulutus ulkolämpötilaa vasten" width="500">
 
 **Paljonko pakkanen vie** näyttää jokaisen päivän pisteenä. Mitä kylmempää on, sitä vasemmalla piste on, ja mitä enemmän sähköä kului, sitä ylempänä. Viiva on talosi tavallinen kulutus, ja iso luku kertoo, paljonko yksi kylmempi aste lisää päivän kulutusta. Eilinen on oranssi: näet, kuluiko sähköä säähän nähden tavalliseen tapaan, vähemmän vai enemmän.
 
@@ -236,7 +236,7 @@ Ilmatieteen laitoksen lämpötilat ovat päivien keskiarvoja [avoimesta datasta]
 
 Osa verkkoyhtiöistä laskuttaa kuukauden korkeimmista tunneista. [Tehomaksun ohje](docs/tehomaksu.md) neuvoo, miten maksun saa korttiin. Kortti näyttää päivän tunnit rajaa vasten, ennusteen tälle tunnille ja kuukauden korkeimman tunnin. Rajan voi muuttaa integraation asetuksista kohdasta **Pääsulake ja tehoraja**, ja se on aluksi 8 kW.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kallis-tunti.png" alt="Rauhallinen tunti ja tunti, joka on ylittämässä rajan" width="340">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kallis-tunti-vali.png" alt="Rauhallinen tunti ja tunti, joka on ylittämässä rajan" width="340">
 
 Raja on vertailuluku, kunnes otat tehomaksun tai sen simuloinnin käyttöön. Punainen varoitus näkyy vain silloin, koska muuten ylitys ei maksa mitään.
 
@@ -265,7 +265,7 @@ Kuitti on arvio. Laskusi perustuu aina verkkoyhtiön mittariin.
 
 Aluksi yhtään laitetta ei tunneta. Mittari näkee vain koko talon, mutta kun iso laite käynnistyy, vaiheiden teho hyppää laitteelle ominaisella tavalla.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/opetus.png" alt="Laitteen opettaminen" width="680">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/opetus-vali.png" alt="Laitteen opettaminen" width="662">
 
 > [!IMPORTANT]
 > **Kahta samanlaista laitetta samalla vaiheella voi olla vaikea erottaa toisistaan.** Mittari näkee vain tehon ja vaiheen, ei laitetta.
@@ -376,7 +376,7 @@ Laitetta, jolla on oma tehosensori, ei tarvitse opettaa. Se voi olla esimerkiksi
 2. Valitse laite listasta. Tehosensorit ovat ensin, ja rivillä näkyy teho nyt.
 3. Tarkista nimi ja paina **Lisää laite**.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/valitse-laite.png" alt="Laitteen valinta Home Assistantista kolmessa vaiheessa" width="680">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/valitse-laite-vali.png" alt="Laitteen valinta Home Assistantista kolmessa vaiheessa" width="680">
 
 Myös yksittäinen valo tai kytkin sopii. Se ei kerro tehoaan, joten annat sen watteina, ja himmennys lasketaan arviona. Sähkötaulu näkee sensorista, milloin teho kuuluu tälle laitteelle, eikä sekoita sitä toiseen yhtä tehokkaaseen, kuten vedenkeittimeen.
 
@@ -384,7 +384,7 @@ Myös yksittäinen valo tai kytkin sopii. Se ei kerro tehoaan, joten annat sen w
 
 Uusi laite ja ryhmä lisätään plus-kuvakkeesta **Lisää**. Laitteessa voi olla osia, esimerkiksi lieden levyt, ja ryhmässä voi olla vaikka kodin koko valaistus. Kortilla näkyy yksi rivi, jonka alta osat saa auki, ja koko ryhmällä on yhteinen teho ja energia.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/ryhmat.png" alt="Liesi ja valaistus osineen" width="520">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/ryhmat-vali.png" alt="Liesi ja valaistus osineen" width="526">
 
 - **Liesi:** valitse **Opeta laite** ja **Liesi tai uuni**. Kytke levyt täydelle teholle yksi kerrallaan. Sammuta levy, kun kortti pyytää, ja paina lopuksi **Valmis**.
 - **Oma ryhmä:** paina **Luo ryhmä** ja anna sille nimi. Valitse sitten **Opeta osat yksi kerrallaan** tai **Valitse Home Assistantista**. Opetetut osat voit nimetä jälkeenpäin napauttamalla osaa.
