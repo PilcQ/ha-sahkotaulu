@@ -28,13 +28,13 @@ Maksu lasketaan kuukauden korkeimmista tunneista:
 
 Kynnys on teho, josta ei makseta mitään. Kaikilla yhtiöillä sitä ei ole.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-idea.png" width="520" alt="Kiuas, auto ja liesi samaan aikaan: 12 kW ja tehomaksu 8 euroa. Samat laitteet peräkkäin: korkein tunti 6 kW ja tehomaksu 0 euroa.">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-idea.png" width="504" alt="Kiuas, auto ja liesi samaan aikaan: 12 kW ja tehomaksu 8 euroa. Samat laitteet peräkkäin: korkein tunti 6 kW ja tehomaksu 0 euroa.">
 
-Kuvassa molempina iltoina kuluu yhtä paljon sähköä. Kun laitteet käyvät peräkkäin, tehomaksua ei tule.
+Kuvassa molempina iltoina kuluu sama 12 kWh. Esimerkin hinta on 2 €/kW ja maksuton raja 8 kW. Kun laitteet käyvät peräkkäin, tehomaksua ei tule.
 
 **Mikä tunti ratkaisee?** Yhtiöillä on (ainakin) kolme tapaa. Oma tapasi lukee verkkoyhtiön hinnastossa.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-laskutus.png" width="680" alt="Kolme laskutusperustetta: kuukauden korkein tunti, kuukauden kolmanneksi korkein tunti ja 12 kuukauden korkein tunti">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-laskutus.png" width="669" alt="Kolme laskutusperustetta: kuukauden korkein tunti, kuukauden kolmanneksi korkein tunti ja 12 kuukauden korkein tunti">
 
 - **Kuukauden korkein tunti:** yksikin korkea tunti määrää koko kuukauden maksun. Seuraava kuukausi alkaa alusta.
 - **Kuukauden kolmanneksi korkein tunti:** kaksi korkeinta tuntia jää pois, joten yksi tai kaksi vahinkoa ei vielä maksa.
@@ -151,7 +151,7 @@ Näitä varten ei tarvitse asentaa mitään. Kortit löytyvät korttivalitsimest
 - **Haalea osa** on ennuste: näin paljon tunti kerää, jos kulutus jatkuu samana.
 - **Pystyviiva** on katto. Pysy sen vasemmalla puolella.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-palkki.png" width="520" alt="Palkki neljässä tilanteessa: kaikki hyvin, katto uhkaa ylittyä, katto ylittyi ja yötunti">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-palkki.png" width="505" alt="Palkki neljässä tilanteessa: kaikki hyvin, katto uhkaa ylittyä, katto ylittyi ja yötunti">
 
 | Väri | Mitä se tarkoittaa | Mitä teen? |
 |---|---|---|
@@ -163,7 +163,7 @@ Tunnin alussa väri voi käväistä keltaisena, koska ennuste on silloin epätar
 
 **Tuleeko kallis tunti? -kortti: mistä tunneista maksan?**
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-kortti-tunnit.png" width="680" alt="Kortti kolmella laskutusperusteella: kuukauden korkein tunti, kolmanneksi korkein tunti ja 12 kuukauden korkein tunti">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-kortti-tunnit.png" width="671" alt="Kortti kolmella laskutusperusteella: kuukauden korkein tunti, kolmanneksi korkein tunti ja 12 kuukauden korkein tunti">
 
 Kortin yläosassa on tämä tunti ja päivän tunnit, alaosassa kuukauden tehomaksu ja lasku, josta se tulee. Näkymä riippuu laskutusperusteesta:
 
@@ -179,7 +179,7 @@ Kortti tarkistaa ensin pääsulakkeen ja sitten tehomaksun. Kuvassa auton lataus
 
 **Sähkökuitti: paljonko tehomaksu on laskusta?**
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-kortti-kuitti.png" width="480" alt="Vasemmalla kuitti, jossa tehomaksu on omana rivinään. Oikealla simulointi, joka ei ole mukana summassa.">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-kortti-kuitti.png" width="465" alt="Vasemmalla kuitti, jossa tehomaksu on omana rivinään. Oikealla simulointi, joka ei ole mukana summassa.">
 
 - **Vasemmalla oikea tehomaksu:** oma rivi kuukauden ja vuoden summassa. Päivän ja viikon kuitissa sitä ei ole, koska maksu koskee koko kuukautta.
 - **Oikealla simulointi:** summan alla, eikä mukana summassa.
