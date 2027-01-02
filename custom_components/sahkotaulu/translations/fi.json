@@ -132,6 +132,7 @@
           "shadow": "Tulevan tehomaksun simulointi",
           "contracts": "Muokkaa sähkö- ja siirtosopimuksia",
           "limits": "Pääsulake ja tehoraja",
+          "home": "Talon tiedot",
           "fault_service": "Vikapalvelun numero",
           "new_appliances": "Uudet laitteet"
         },
@@ -485,6 +486,17 @@
           "transfer_price": "Yösiirrossa päivän ja kausisiirrossa talvipäivän hinta.",
           "transfer_price_low": "Vain yö- ja kausisiirrossa."
         }
+      },
+      "home": {
+        "title": "Talon tiedot",
+        "description": "Näiden avulla *Paljonko pakkanen vie?* -kortti nimeää lukunsa oikein.",
+        "data": {
+          "heating": "Päälämmitys",
+          "extra_heat": "Lisälämpö"
+        },
+        "data_description": {
+          "extra_heat": "Takka tai ilmalämpöpumppu pienentää sähkömittarista laskettua lukua."
+        }
       }
     },
     "error": {
@@ -565,6 +577,23 @@
         "power_fee_threshold": "Tehomaksun kynnys, kW",
         "power_fee_rule": "Tehomaksun laskutusperuste",
         "power_fee_night": "Yötehon osuus, %"
+      }
+    },
+    "heating": {
+      "options": {
+        "direct": "Suora sähkö (patterit tai lattia)",
+        "storage": "Varaava sähkö",
+        "air_water": "Ilma-vesilämpöpumppu",
+        "ground_source": "Maalämpö",
+        "district": "Kaukolämpö",
+        "other": "Öljy, puu tai muu"
+      }
+    },
+    "extra_heat": {
+      "options": {
+        "none": "Ei ole",
+        "air_pump": "Ilmalämpöpumppu",
+        "wood": "Takka tai puu-uuni"
       }
     }
   },

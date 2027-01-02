@@ -203,6 +203,12 @@ FINNISH_COMPANIES = [
     "Äänekosken Energia Oy",
 ]
 
+# What the user tells about the house. The weather card names its numbers by these
+CONF_HEATING = "heating"
+CONF_EXTRA_HEAT = "extra_heat"
+HEATINGS = ["direct", "storage", "air_water", "ground_source", "district", "other"]
+EXTRA_HEATS = ["none", "air_pump", "wood"]
+
 # Entity ids of a meter that is already in Home Assistant
 CONF_POWER = "power"
 CONF_POWER_EXPORT = "power_export"

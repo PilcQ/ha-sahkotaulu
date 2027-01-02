@@ -64,6 +64,7 @@
       coldD: "Jokainen päivä pisteenä: paljonko kylmempi aste lisää kulutusta ja oliko eilinen tavallinen", weatherD: "Ulkolämpötila ja päivien kulutus allekkain, ja mikä osa meni kylmyyteen",
       weatherFrom: "Ulkolämpötila haetaan", weatherFromHow: "Oma sensori valitaan alla olevasta kentästä. Ilmatieteen laitoksen piste on Home Assistantin sijaintia lähin, ja sen päivä näkyy vasta päivän päätyttyä.", w_own: "Omasta sensorista", w_fmi: "Ilmatieteen laitoksen lähimmältä mittauspisteeltä", temperature: "Oma ulkolämpötilan sensori", temperatureHow: "Sensorilla pitää olla tilastot, joten sää-entiteetti ei käy.", older: "Vanhempi mittari", olderHow: "Jos talon kulutusta on mitattu jo ennen Sähkötaulua, valitse sen energia tai teho. Sillä täytetään päivät, joilta Sähkötaululla ei ole tietoa.",
       leave: "Jätä pois vertailusta", leaveHow: "Laitteet, joiden käyttö ei riipu säästä, esimerkiksi kiuas. Niiden energia vähennetään päivän kulutuksesta.", compare: "Vertailun päivät", compareHow: "Monelta viime päivältä talon tavallinen kulutus lasketaan, 30–730.", bars: "Päivien määrä", barsHow: "Montako päivää palkkeina näytetään, 7–31.",
+      homeAsk: "Täydennä talon tiedot", homeAskWhy: "Kerro lämmitystapa, niin näet lämpöherkkyyden (W/K).", homeLoss: "Lämpöhäviö, arvio", homeMore: "Sähköä lisää astetta kohti", homeHow: "Kuinka paljon enemmän tehoa tarvitaan jokaista kylmempää astetta kohti.", homePump: "Lämpöpumppu tuottaa lämpöä enemmän kuin kuluttaa sähköä, joten luku ei ole talon lämpöhäviö.", homeExtra: "Takka tai ilmalämpöpumppu pienentää lukua.", homeWait: "Kertyy vielä",
       coldPick: "Valitse kortin asetuksista, mistä ulkolämpötila haetaan: omasta sensorista vai Ilmatieteen laitoksen lähimmältä mittauspisteeltä.", fmiFailed: "Ilmatieteen laitokselta ei saatu lämpötiloja. Kortti yrittää hetken päästä uudelleen.", fmiFar: "Ilmatieteen laitoksen lähin mittauspiste on yli 100 km päässä. Valitse kortin asetuksista oma sensori.", fmiFrom: "Lämpötila: Ilmatieteen laitos, {a}, {b} km kotoa.", coldNone: "Yhdeltäkään kokonaiselta päivältä ei ole vielä sekä kulutusta että lämpötilaa.", coldWait: "Vertailuun tarvitaan vähintään {a} päivää ja {b} asteen ero kylmien ja lämpimien päivien välille. Nyt päiviä on {c}.", coldOlder: "Jos kulutusta on mitattu jo ennen Sähkötaulua, valitse kortin asetuksista Vanhempi mittari. Sen päivät otetaan mukaan heti.", coldFlat: "Ulkolämpötila ei näytä juuri vaikuttavan kulutukseen.",
       coldEach: "Jokainen kylmempi aste lisää päivän kulutusta näin paljon.", coldCost: "Jokainen kylmempi aste lisää päivän kulutusta näin paljon, eli {a}.", perDayAxis: "kWh päivässä", outAxis: "Ulkona, päivän keskilämpö", outside: "Ulkona", power24: "Sähkö, kWh päivässä",
       yLess: "Eilen {a} % tavallista vähemmän", yMore: "Eilen {a} % tavallista enemmän", ySame: "Eilen kului tavalliseen tapaan", yHow: "Tässä säässä tavallinen on noin {a} kWh, eilen kului {b} kWh.",
@@ -133,6 +134,7 @@
       coldD: "Each day as a dot: how much a colder degree adds to the use, and whether yesterday was usual", weatherD: "Outdoor temperature above the use of each day, and the part that went to the cold",
       weatherFrom: "Outdoor temperature comes from", weatherFromHow: "Choose your own sensor in the field below. The station of the Finnish Meteorological Institute is the one nearest to the location in Home Assistant, and its day shows only after the day has ended.", w_own: "My own sensor", w_fmi: "The nearest station of the Finnish Meteorological Institute", temperature: "My outdoor temperature sensor", temperatureHow: "The sensor needs statistics, so a weather entity does not work.", older: "Older meter", olderHow: "If the use of the home was measured before Sähkötaulu, choose its energy or power. It fills the days that Sähkötaulu has no data for.",
       leave: "Leave out of the comparison", leaveHow: "Appliances whose use does not depend on the weather, such as a sauna heater. Their energy is taken off the use of the day.", compare: "Days to compare", compareHow: "From how many of the latest days the usual use of the home is worked out, 30–730.", bars: "Number of days", barsHow: "How many days are shown as bars, 7–31.",
+      homeAsk: "Tell about the house", homeAskWhy: "Tell how the house is heated to see its heat sensitivity (W/K).", homeLoss: "Heat loss, estimate", homeMore: "More electricity per degree", homeHow: "How much more power is needed for each colder degree.", homePump: "A heat pump gives more heat than the electricity it uses, so this is not the heat loss of the house.", homeExtra: "A fireplace or an air source heat pump makes the number smaller.", homeWait: "Still collecting days",
       coldPick: "Choose in the card settings where the outdoor temperature comes from: your own sensor or the nearest station of the Finnish Meteorological Institute.", fmiFailed: "The Finnish Meteorological Institute gave no temperatures. The card tries again in a moment.", fmiFar: "The nearest station of the Finnish Meteorological Institute is over 100 km away. Choose your own sensor in the card settings.", fmiFrom: "Temperature: Finnish Meteorological Institute, {a}, {b} km from home.", coldNone: "No full day has both the use and the temperature yet.", coldWait: "The comparison needs at least {a} days and a difference of {b} degrees between cold and warm days. There are {c} days now.", coldOlder: "If the use was measured before Sähkötaulu, choose Older meter in the settings of the card. Its days are added at once.", coldFlat: "The outdoor temperature does not seem to affect the use much.",
       coldEach: "Each colder degree adds about this much to the use of a day.", coldCost: "Each colder degree adds about this much to the use of a day, or {a}.", perDayAxis: "kWh a day", outAxis: "Outside, average of the day", outside: "Outside", power24: "Electricity, kWh a day",
       yLess: "Yesterday {a}% less than usual", yMore: "Yesterday {a}% more than usual", ySame: "Yesterday's use was usual", yHow: "In this weather about {a} kWh is usual. Yesterday took {b} kWh.",
@@ -212,6 +214,7 @@
     .tiles .top{display:flex;justify-content:space-between;gap:4px;height:26px}.tiles .top svg{flex:none;width:auto;height:auto;margin:0}.needle{fill:var(--primary-text-color)}.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}.dials button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;line-height:1.35;white-space:nowrap;color:var(--secondary-text-color)}.dials b{font-weight:500;color:var(--primary-text-color)}.dials svg{flex:none;width:auto;height:auto;margin:0}
     .two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px}.two h3,.pick{font-size:14px;margin:22px 0 6px;display:flex;justify-content:space-between;gap:12px}.pick{align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px}.pick .tabs{margin:0;grid-auto-columns:auto}.pick .tabs button{padding:0 14px}.pick .read{margin-left:auto}.two h3 span,.pick span{font-weight:400;color:var(--secondary-text-color);text-align:right;font-variant-numeric:tabular-nums}.plot{position:relative}.plot text{font-size:12px;fill:var(--secondary-text-color);paint-order:stroke;stroke:var(--ha-card-background,var(--card-background-color,#fff));stroke-width:3px;stroke-linejoin:round}.plot text.s{fill:var(--primary-text-color);font-weight:500}.plot text.bare{stroke:none}.plot svg{overflow:visible}.day{touch-action:pan-y;cursor:crosshair}
     .week{position:absolute;inset:0 0 0 28px;display:grid;grid-template-columns:repeat(7,1fr)}.week button{border-radius:8px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.key i{display:inline-block;margin-right:6px;vertical-align:middle;background:var(--buy)}
+    .house{margin-top:14px;padding:10px 12px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);line-height:1.35}.house b,.house span{display:block}.house b{font-size:20px;font-weight:500}
     .verdict{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;margin-top:14px;padding:10px 12px;border-radius:var(--ha-border-radius-lg,12px);background:var(--soft);line-height:1.35}.verdict b{font-weight:500;display:block}.verdict ha-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;--mdc-icon-size:22px;color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent)}
     .plot .axis{display:flex;justify-content:space-between;gap:12px;min-height:18px;margin:10px 0 4px;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.plot .axis .read{color:var(--primary-text-color);font-weight:500;text-align:right;font-variant-numeric:tabular-nums}.plot .under{text-align:center;font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color)}.ring{fill:none;stroke:var(--primary-text-color);stroke-width:2}
     @container (min-width:640px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two h3{min-height:40px;margin-bottom:10px;align-items:center}}@container (max-width:250px){.tiles{grid-template-columns:minmax(0,1fr)}}
@@ -295,7 +298,7 @@
       const device = meterOf(hass, this._config.device);
       this.e = device ? entitiesOf(hass, device) : {};
       const ids = this.watch();
-      const seen = [Math.floor(Date.now() / 300000), device, hass.locale, hass.themes?.darkMode, ...ids, ...ids.map((id) => hass.states[id])];
+      const seen = [Math.floor(Date.now() / 300000), device, this.also(), hass.locale, hass.themes?.darkMode, ...ids, ...ids.map((id) => hass.states[id])];
       if (this._seen?.length === seen.length && seen.every((v, i) => v === this._seen[i])) return;
       this._seen = seen;
       this.classList.toggle("dark", !!hass.themes?.darkMode);
@@ -303,6 +306,8 @@
     }
     get hass() { return this._hass; }
     extra() { return []; }
+    /** What else than states makes the card paint again. */
+    also() { return ""; }
     watch() { return [...Object.values(this.e), ...this.extra()]; }
     t(key, v = {}) { return TEXT[lang(this._hass)][key].replace(/\{(\w)\}/g, (_, k) => v[k]); }
     tag() {
@@ -2252,6 +2257,21 @@
   }
   class Cold extends Weather {
     static key = "cold";
+    /** What the user has told about the house in the settings of the integration. */
+    home() { return this._hass.states[this.e.power_import]?.attributes || {}; }
+    also() { const { heating = "", extra_heat = "" } = this.home(); return `${heating} ${extra_heat}`; }
+    act(what) { if (what === "home") openSettings(); else super.act(what); }
+    /** The slope as watts for each degree. With district heat, oil or wood the meter does not see the heating. */
+    house(m) {
+      const { heating, extra_heat } = this.home();
+      if (!heating) return this._hass.user?.is_admin ? `<button class="goto" data-h="home"><ha-icon icon="mdi:home-thermometer-outline"></ha-icon><span><b>${this.t("homeAsk")}</b><span class="dim">${this.t("homeAskWhy")}</span></span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
+      const pump = heating === "air_water" || heating === "ground_source";
+      if (!pump && heating !== "direct" && heating !== "storage") return "";
+      // From kWh a day for one degree of the card to watts for one degree Celsius
+      const value = m.slope === undefined ? this.t("homeWait") : `${this.fmt((m.slope * this.c(1, true) * 1000) / 24, 0)} W/K`;
+      const why = [this.t(pump ? "homePump" : "homeHow"), m.slope !== undefined && extra_heat && extra_heat !== "none" ? this.t("homeExtra") : ""].filter(Boolean).join(" ");
+      return `<div class="house"><span class="dim">${this.t(pump ? "homeMore" : "homeLoss")}</span><b>${value}</b><span class="dim">${why}</span></div>`;
+    }
     draw(days, m, price, hint, W) {
       const H = 236, left = 28, right = 6, top = 10, bottom = 22, step = this.degrees() === "°F" ? 10 : 5, t = days.map((d) => d.t), low = Math.floor((Math.min(...t) - step / 5) / step) * step, high = Math.ceil((Math.max(...t) + step / 5) / step) * step;
       const known = m.slope !== undefined, marks = this.steps(Math.max(1, known ? this.usual(m, low) + m.band : 0, ...days.map((d) => d.kwh * 1.05))), most = marks.at(-1);
@@ -2274,14 +2294,14 @@
         out += `<circle cx="${px}" cy="${py}" r="6.5" style="fill:var(--sun);stroke:var(--ha-card-background,var(--card-background-color,#fff));stroke-width:2"/><text class="s" x="${corner ? left + 4 : px + (under ? 6 : side === "end" ? -9 : 9)}" y="${corner && W < 300 ? H - bottom - 8 : Math.min(H - bottom - 6, Math.max(12, py + (under ? 21 : -10)))}" text-anchor="${corner ? "start" : side}">${esc(this.t("yesterday"))} ${this.kwh(last.d.kwh)} kWh</text>`;
       }
       const plot = `<div class="plot"><div class="axis"><span>${this.t("perDayAxis")}</span><span class="read"></span></div><svg class="day" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(this.t("coldD"))}">${out}<circle class="ring" data-at="a" r="8" hidden/></svg><div class="under">${this.t("outAxis")}</div></div>`;
-      if (!known) return `<p>${hint}</p>${plot}${this.out(days)}<p class="dim">${this.notes(m)}</p>`;
+      if (!known) return `<p>${hint}</p>${plot}${this.house(m)}${this.out(days)}<p class="dim">${this.notes(m)}</p>`;
       let verdict = "";
       if (isLast) {
         const usual = this.usual(m, last.d.t), diff = last.d.kwh - usual, part = Math.round((Math.abs(diff) / Math.max(0.1, usual)) * 100), same = Math.abs(diff) <= m.band || !part;
         const [key, icon, colour] = same ? ["ySame", "mdi:check", "var(--success-color,#43a047)"] : diff < 0 ? ["yLess", "mdi:arrow-down", "var(--success-color,#43a047)"] : ["yMore", "mdi:arrow-up", "var(--warn)"];
         verdict = `<div class="verdict" style="--c:${colour}"><ha-icon icon="${icon}"></ha-icon><span><b>${this.t(key, { a: part })}</b><span class="dim">${this.t("yHow", { a: this.kwh(usual), b: this.kwh(last.d.kwh) })}</span></span></div>`;
       }
-      return `<button class="big" data-e="${esc(this.fmi() ? this.e.energy_import || this.e.power_import : this._config.temperature)}">${this.fmt(m.slope, 1)}<small>kWh</small></button><p style="margin-top:4px">${price === null ? this.t("coldEach") : this.t("coldCost", { a: this.money(m.slope * price) })}</p>${plot}${verdict}${this.out(days)}<p class="dim">${this.t("coldNote", { n: days.length })} ${this.notes(m)}</p>`;
+      return `<button class="big" data-e="${esc(this.fmi() ? this.e.energy_import || this.e.power_import : this._config.temperature)}">${this.fmt(m.slope, 1)}<small>kWh</small></button><p style="margin-top:4px">${price === null ? this.t("coldEach") : this.t("coldCost", { a: this.money(m.slope * price) })}</p>${plot}${verdict}${this.house(m)}${this.out(days)}<p class="dim">${this.t("coldNote", { n: days.length })} ${this.notes(m)}</p>`;
     }
   }
   class WeatherDays extends Weather {

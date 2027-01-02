@@ -132,6 +132,7 @@
           "shadow": "Simulation of the coming power fee",
           "contracts": "Edit electricity & network contracts",
           "limits": "Main fuse and power limit",
+          "home": "About the house",
           "fault_service": "Fault service number",
           "new_appliances": "New appliances"
         },
@@ -485,6 +486,17 @@
           "transfer_price": "The price of the day in night transfer, and of winter days in seasonal transfer.",
           "transfer_price_low": "Only in night and seasonal transfer."
         }
+      },
+      "home": {
+        "title": "About the house",
+        "description": "With these the *What does the cold take?* card names its numbers correctly.",
+        "data": {
+          "heating": "Main heating",
+          "extra_heat": "Additional heat"
+        },
+        "data_description": {
+          "extra_heat": "A fireplace or an air source heat pump makes the number from the electricity meter smaller."
+        }
       }
     },
     "error": {
@@ -565,6 +577,23 @@
         "power_fee_threshold": "Threshold of the power fee, kW",
         "power_fee_rule": "Basis of the power fee",
         "power_fee_night": "Share of night power, %"
+      }
+    },
+    "heating": {
+      "options": {
+        "direct": "Direct electric (radiators or floor)",
+        "storage": "Storage electric",
+        "air_water": "Air to water heat pump",
+        "ground_source": "Ground source heat pump",
+        "district": "District heating",
+        "other": "Oil, wood or other"
+      }
+    },
+    "extra_heat": {
+      "options": {
+        "none": "None",
+        "air_pump": "Air source heat pump",
+        "wood": "Fireplace or wood stove"
       }
     }
   },

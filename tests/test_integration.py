@@ -176,6 +176,15 @@ async def test_options_change_fuse(hass, reader, entry):
     assert float(state(hass, "free_current").state) == pytest.approx(18.3)
 
 
+async def test_home_details_reach_the_cards(hass, reader, entry):
+    await setup(hass, entry)
+    assert "heating" not in state(hass, "power_import").attributes
+    await options(hass, entry, {"next_step_id": "home"}, {"heating": "ground_source", "extra_heat": "wood"})
+    attributes = state(hass, "power_import").attributes
+    assert attributes["heating"] == "ground_source"
+    assert attributes["extra_heat"] == "wood"
+
+
 async def add_other_meter(hass, role="main"):
     """Add a meter from sensors."""
     hass.config.country = "FI"

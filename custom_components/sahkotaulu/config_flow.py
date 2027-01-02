@@ -39,12 +39,14 @@ from .const import (
     CONF_CURRENT_PHASES,
     CONF_ENERGY_EXPORT,
     CONF_ENERGY_IMPORT,
+    CONF_EXTRA_HEAT,
     CONF_FAULT_PHONE,
     CONF_FIXED_FROM,
     CONF_FIXED_MARGIN,
     CONF_FIXED_NEXT,
     CONF_FIXED_OTHER,
     CONF_FUSE,
+    CONF_HEATING,
     CONF_HISTORY,
     CONF_HOUR_LIMIT,
     CONF_NEXT,
@@ -84,8 +86,10 @@ from .const import (
     DEFAULT_SHADOW_PRICE,
     DEFAULT_SMALLEST_NEW,
     DOMAIN,
+    EXTRA_HEATS,
     FINNISH_COMPANIES,
     FINNISH_SELLERS,
+    HEATINGS,
     PRICE_FIXED,
     PRICE_NONE,
     PRICE_READER,
@@ -329,6 +333,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
                 *self._power_menu(),
                 "contracts",
                 "limits",
+                "home",
                 *fault,
                 *new,
             ],
@@ -955,6 +960,20 @@ class SahkotauluOptionsFlow(OptionsFlow):
             return await self._save(user_input)
         field = probatio.Required(CONF_SMALLEST_NEW, default=DEFAULT_SMALLEST_NEW)
         return self._form("new_appliances", {field: _number("W", 5000, 50, 300)})
+
+    async def async_step_home(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask how the house is heated. Nothing is assumed before the user has answered."""
+        if user_input is not None:
+            return await self._save(user_input)
+        heating = SelectSelector(SelectSelectorConfig(options=HEATINGS, translation_key=CONF_HEATING))
+        extra = SelectSelector(SelectSelectorConfig(options=EXTRA_HEATS, translation_key=CONF_EXTRA_HEAT))
+        return self._form(
+            "home",
+            {
+                probatio.Required(CONF_HEATING): heating,
+                probatio.Required(CONF_EXTRA_HEAT, default="none"): extra,
+            },
+        )
 
     async def async_step_limits(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the main fuse and the hourly limit."""
