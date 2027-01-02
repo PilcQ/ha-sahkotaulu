@@ -161,7 +161,7 @@ async def test_settings_without_a_reader(hass, aioclient_mock, home):
     await setup(hass, home)
     r = await hass.config_entries.options.async_init(home.entry_id)
     r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "price"})
-    assert spot_choices(r, "price_source") == ["spot", "fixed", "sensor", "none"]
+    assert spot_choices(r, "price_source") == ["spot", "sensor", "fixed", "none"]
     r = await hass.config_entries.options.async_configure(r["flow_id"], {"price_source": "spot"})
     assert spot_choices(r, "spot_first") == ["porssisahko", "spot_hinta"]
     same = {"spot_first": "spot_hinta", "spot_backup": "spot_hinta", "price_extra": 0.4}
@@ -179,7 +179,7 @@ async def test_not_offered_abroad(hass, reader, entry):
     hass.config.country = "SE"
     r = await hass.config_entries.options.async_init(entry.entry_id)
     r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "price"})
-    assert spot_choices(r, "price_source") == ["cozify", "fixed", "sensor"]
+    assert spot_choices(r, "price_source") == ["cozify", "sensor", "fixed"]
 
 
 async def test_reader_is_the_first_choice(hass, reader, entry, home):
