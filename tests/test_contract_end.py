@@ -38,9 +38,12 @@ async def test_end_is_given_shown_and_removed(hass, reader, entry):
     """The date is on the page of the price, the sensor tells it, and an emptied date is removed."""
     await ready(hass, entry)
     r = await options(hass, entry, {"next_step_id": "price"}, {"price_source": "fixed"})
-    assert "contract_end" in [str(k) for k in r["data_schema"].schema][-1:]
-    r = await hass.config_entries.options.async_configure(r["flow_id"], {**PAGE, "contract_end": "2027-03-31"})
+    assert [str(k) for k in r["data_schema"].schema][-2:] == ["contract_end", "contract_remind"]
+    r = await hass.config_entries.options.async_configure(
+        r["flow_id"], {**PAGE, "contract_end": "2027-03-31", "contract_remind": 60}
+    )
     assert r["type"] == "create_entry" and entry.options["contract_end"] == "2027-03-31"
+    assert entry.options["contract_remind"] == 60
     await hass.async_block_till_done()
     attributes = state(hass, "price").attributes
     assert attributes["contract_end"] == "2027-03-31" and attributes["contract_days_left"] == 101
@@ -74,4 +77,16 @@ async def test_no_reminder_when_the_next_contract_is_given(hass, reader, entry):
     """A contract that is coming has already been given."""
     later = {"at": "2027-01-16 00:00:00", "options": {"price_source": "fixed", "price_fixed": 7.0}}
     await ready(hass, entry, contract_end="2027-01-15", next_contract=later)
+    assert issue(hass, entry) is None
+
+
+async def test_reminder_day_is_chosen(hass, reader, entry):
+    """The reminder comes as many days before the end as the user chose, 30 if nothing was chosen."""
+    await ready(hass, entry, contract_end="2027-02-15")  # 57 days ahead
+    assert issue(hass, entry) is None
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "contract_remind": 60})
+    await hass.async_block_till_done()
+    assert issue(hass, entry) and issue(hass, entry).translation_placeholders["days"] == "57"
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "contract_remind": None})
+    await hass.async_block_till_done()
     assert issue(hass, entry) is None

@@ -39,6 +39,7 @@ from .const import (
     CONF_COMPANY,
     CONF_COMPARISON,
     CONF_CONTRACT_END,
+    CONF_CONTRACT_REMIND,
     CONF_CURRENT_PHASES,
     CONF_ENERGY_EXPORT,
     CONF_ENERGY_IMPORT,
@@ -111,6 +112,7 @@ from .const import (
     TRANSFERS,
     WATERS,
 )
+from .contract_end import REMIND
 from .contracts import ELECTRICITY, SIDES, TRANSFER, UNTIL, close, compare, history, in_force, present, settle
 from .coordinator import SahkotauluConfigEntry
 from .fault_services import FAULT_SERVICES, digits, fault_number, has_voltages
@@ -335,6 +337,8 @@ def _read(
             continue
         read[key] = round(number, 6)
     read[CONF_CONTRACT_END] = values.get(CONF_CONTRACT_END) or None  # an emptied date is missing from the answer
+    given = values.get(CONF_CONTRACT_REMIND)
+    read[CONF_CONTRACT_REMIND] = int(given) if given else None  # empty is the usual time
     return read, errors
 
 
@@ -698,8 +702,16 @@ class SahkotauluOptionsFlow(OptionsFlow):
         shown = {CONF_SELLER_MONTH: 0, **self._shown, **values}
         if not shown.get(CONF_CONTRACT_END):
             shown.pop(CONF_CONTRACT_END, None)
+        shown[CONF_CONTRACT_REMIND] = shown.get(CONF_CONTRACT_REMIND) or REMIND
         schema = self.add_suggested_values_to_schema(
-            probatio.Schema({**self._month_field(), **fields, probatio.Optional(CONF_CONTRACT_END): DateSelector()}),
+            probatio.Schema(
+                {
+                    **self._month_field(),
+                    **fields,
+                    probatio.Optional(CONF_CONTRACT_END): DateSelector(),
+                    probatio.Optional(CONF_CONTRACT_REMIND): _number("", 365, 1, 1),
+                }
+            ),
             self._texts(shown, TYPED),
         )
         return self.async_show_form(step_id=step, data_schema=schema, errors=errors or {})
@@ -726,7 +738,9 @@ class SahkotauluOptionsFlow(OptionsFlow):
             self._choice = {**user_input, CONF_SELLER: _name(user_input.get(CONF_SELLER))}
             source = user_input[CONF_PRICE_SOURCE]
             if source == PRICE_NONE:
-                return await self._save(self._choice, {CONF_SELLER_MONTH: 0, CONF_CONTRACT_END: None})
+                return await self._save(
+                    self._choice, {CONF_SELLER_MONTH: 0, CONF_CONTRACT_END: None, CONF_CONTRACT_REMIND: None}
+                )
             return await getattr(self, f"async_step_price_{source}")()
         source = price_source(self.config_entry.options, reader)
         fields = {
