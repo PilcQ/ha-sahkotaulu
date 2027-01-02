@@ -39,6 +39,7 @@ CONF_FIXED_OTHER = "price_fixed_other"
 CONF_FIXED_NEXT = "price_fixed_next"  # the next energy price and the day it begins
 CONF_FIXED_FROM = "price_fixed_from"
 CONF_PRICE_ENTITY = "price_entity"
+CONF_NEXT = "next_contract"  # a contract of electricity that begins later: "at" and its "options", see coming.py
 CONF_PRICE_EXTRA = "price_extra"
 CONF_SELLER = "price_seller"
 CONF_SELLER_MONTH = "price_month"

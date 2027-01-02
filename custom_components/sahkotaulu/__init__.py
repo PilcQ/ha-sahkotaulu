@@ -16,7 +16,7 @@ from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from . import fmi, new_price, peaks, price_list, receipt, spot
+from . import coming, fmi, new_price, peaks, price_list, receipt, spot
 from .appliances import ApplianceBook, async_forget_all, async_notify, async_register, can_learn
 from .const import CONF_ROLE, CONF_SOURCE, DOMAIN, PRICE_NONE, ROLE_MAIN, SOURCE_COZIFY
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
@@ -47,6 +47,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -> bool:
     """Start reading one meter."""
+    coming.async_switch(hass, entry)
     source: Source
     if entry.data[CONF_SOURCE] == SOURCE_COZIFY:
         source = CozifyHan(async_get_clientsession(hass), entry.data[CONF_HOST])
@@ -89,6 +90,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -
     entry.async_create_background_task(hass, coordinator.async_listen(), f"{DOMAIN} live readings")
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     price_list.async_start(hass, entry)
+    coming.async_start(hass, entry)
     return True
 
 
