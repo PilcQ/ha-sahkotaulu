@@ -67,13 +67,13 @@ Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin teh
 
 ### Sähkön hinta
 
-Integraation asetuksissa ovat kohdat **Sähkön hinta & sähköyhtiö**, [**Lisää tuleva sähkösopimus**](#tuleva-sähkösopimus), **Sähkön siirto ja vero & siirtoyhtiö**, [**Vertaa toiseen siirtotuotteeseen**](docs/tehomaksu.md#vertaa-toiseen-siirtotuotteeseen), [**Tulevan tehomaksun simulointi**](docs/tehomaksu.md#tai-kokeile-tulevaa-tehomaksua), **Muokkaa sähkö- ja siirtosopimuksia**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Näkyvissä ovat vain ne kohdat, joita sinun asetuksillasi voi käyttää. Milloin kannattaa -kortin rivi **Hinta nyt** näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
+Integraation asetuksissa ovat kohdat **Sähkön hinta & sähköyhtiö**, [**Lisää tai muuta tulevaa sähkösopimusta**](#tuleva-sähkösopimus), **Sähkön siirto ja vero & siirtoyhtiö**, [**Vertaa toiseen siirtotuotteeseen**](docs/tehomaksu.md#vertaa-toiseen-siirtotuotteeseen), [**Tulevan tehomaksun simulointi**](docs/tehomaksu.md#tai-kokeile-tulevaa-tehomaksua), **Muokkaa sähkö- ja siirtosopimuksia**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Näkyvissä ovat vain ne kohdat, joita sinun asetuksillasi voi käyttää. Milloin kannattaa -kortin rivi **Hinta nyt** näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
 
 **Mistä sähkön hinta haetaan?**
 
 - **Pörssihinta:** Suomen pörssisähkön varttihinnat arvonlisäveroineen. Toimii kaikilla mittareilla, eikä tunnuksia tarvita. Valitset, mistä hinnat haetaan **ensisijaisesti** ja mikä palvelu on **varalla**: [porssisahko.net](https://porssisahko.net/api), [spot-hinta.fi](https://spot-hinta.fi/) tai Cozify HAN, jos se on lisätty. Varalla olevaa käytetään, jos ensisijainen ei vastaa tai huomisen hinnat puuttuvat siitä vielä klo 15. Milloin kannattaa -kortin rivi **Hinta nyt** näyttää, mistä hinta tuli. Hinnat haetaan yleensä kerran tai kaksi päivässä, ja huomisen hinnat tulevat noin klo 14. Haetut hinnat säilyvät Home Assistantin uudelleenkäynnistyksen yli, joten palvelun katkos ei heti näy.
 - **Cozify HAN hinta:** käytössä heti. Hinta on se, jonka olet valinnut lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Lukijassa tehty muutos näkyy noin viiden minuutin kuluessa.
-- **Kiinteä hinta:** kirjoitat sopimuksen hinnan itse. Energiamaksulle, marginaalille ja muulle maksulle on omat kentät, ja Sähkötaulu laskee ne yhteen. Kun tiedät uuden hinnan etukäteen, anna se kohdassa [Lisää tuleva sähkösopimus](#tuleva-sähkösopimus).
+- **Kiinteä hinta:** kirjoitat sopimuksen hinnan itse. Energiamaksulle, marginaalille ja muulle maksulle on omat kentät, ja Sähkötaulu laskee ne yhteen. Kun tiedät uuden hinnan etukäteen, anna se kohdassa [Lisää tai muuta tulevaa sähkösopimusta](#tuleva-sähkösopimus).
 - **Muu hintasensori:** yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh. Hinnassa pitää olla arvonlisävero mukana. Home Assistantin oma Nord Pool -sensori näyttää hinnan ilman arvonlisäveroa eikä kerro tulevia hintoja, joten valitse pörssisähkölle mieluummin **Pörssihinta**.
 
 Samalla voi antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita itse, jos yhtiötä ei ole listalla. Nimi näkyy korteissa sähkön hinnan vieressä, kun siirto on annettu, ja aina Milloin kannattaa -kortissa, kun painat riviä Hinta nyt. Se ei hae hintaa eikä muuta sitä.
@@ -84,7 +84,7 @@ Samaan paikkaan voi antaa **sähkön kuukausimaksun**, jos sopimuksessasi on sel
 
 <a id="tuleva-sähkösopimus"></a>**Tuleva sähkösopimus:** kun olet tehnyt uuden sopimuksen, voit syöttää sen heti, vaikka se alkaisi vasta kuukausien päästä. Sama tapa käy uuteen yhtiöön ja saman yhtiön uuteen hintaan.
 
-1. Valitse asetuksista **Lisää tuleva sähkösopimus**.
+1. Valitse asetuksista **Lisää tai muuta tulevaa sähkösopimusta**.
 2. Anna päivä ja kellonaika, jolloin uusi sopimus alkaa, sekä yhtiö, hintatyyppi ja kuukausimaksu. Kellonaika on valmiina 0.00. Jos vanha sopimus päättyy 28.2., uusi alkaa 1.3. klo 0.00.
 3. Anna uusi hinta. Näet nykyisen ja uuden sopimuksen rinnakkain ennen tallennusta.
 
