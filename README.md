@@ -156,7 +156,13 @@ Kortit käyttävät Home Assistantin teemaa ja Energia-näkymän värejä: sinin
 
 ### Sähkö nyt
 
+<table>
+<tr>
+<td width="270" valign="top">
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/sahko-nyt.png" alt="Sähkö nyt -kortti: kaikki kunnossa, teho nyt, tämän päivän hinta, paljonko mahtuu vielä ja halvin aika" width="270">
+</td>
+<td width="24"></td>
+<td valign="top">
 
 Yksi kortti kertoo tärkeimmän:
 
@@ -168,6 +174,10 @@ Yksi kortti kertoo tärkeimmän:
 
 Ruutu, johon mittarista ei ole tietoa, jää pois. Napautus avaa sensorin tiedot tai sivun, jonka valitset kortin asetuksissa. Valmiissa näkymässä se avaa aiheen sivun.
 
+</td>
+</tr>
+</table>
+
 ### Milloin kannattaa?
 
 Kortti näyttää jokaisen tulevan tunnin hinnan, myös huomisen, kun hinnat ovat tulleet noin kello 14. Halvin yhtenäinen jakso on korostettu. Sen pituus on oletuksena kolme tuntia, ja voit muuttaa sen kortin asetuksissa. Napauta palkkia tai liu'uta sormea niiden päällä, niin näet tunnin hinnan.
@@ -176,15 +186,35 @@ Säästö verrataan siihen, että käyttäisit saman sähkön heti. Jos olet ope
 
 Sähkötaulu-kortissa yksi ruutu on yksi ampeeri, suurilla pääsulakkeilla useampi. Kortti näyttää, ottaako laite sähköä, mutta ei tiedä sulakkeen tai kytkimen asentoa. **Lepäävä laite voi olla jännitteinen.** Kun termostaatti pitää laitetta hetken pois päältä, kortti kertoo sen olevan tauolla. Mittari ei erota taukoa sammutuksesta, joten teksti vaihtuu vasta, kun tauko venyy tavallista pidemmäksi.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/teho.png" alt="Miten teho vaihtelee?" width="500">
+<table>
+<tr>
+<td width="400" valign="top">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/teho.png" alt="Miten teho vaihtelee?" width="400">
+</td>
+<td width="24"></td>
+<td valign="top">
 
 Miten teho vaihtelee -kortissa ovat vaiheet nyt, yksi päivä ja viikko. Valitsin **kW / A** vaihtaa luvut ja graafit. Jokaisen vaiheen viisari näyttää virran pääsulaketta vasten: keltainen alkaa 80 prosentista ja punainen pääsulakkeen koosta. Vaiheen napautus näyttää graafeissa vain sen, ja viikonpäivän napautus avaa sen päivän. Valitsin **Tänään / Eilen** vaihtaa päivän. Päivän graafista luetaan arvo osoittamalla. Ampeereina näytetään kuormitetuin vaihe, koska sulake on jokaisella vaiheella erikseen. Viikossa vaalea pylväs ulottuu pienimmästä suurimpaan ja tumma kattaa 80 % tunneista. `unit: A` avaa kortin ampeereina.
 
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="270" valign="top">
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/virta.png" alt="Mihin sähkö menee?" width="270">
+</td>
+<td width="24"></td>
+<td valign="top">
 
 Mihin sähkö menee -kortin yläreunassa on viisari jokaiselle vaiheelle. Se näyttää vaiheen virran pääsulaketta vasten, ja alla on vaiheen teho. Viisareita on kolme, koska yhden vaiheen sulake voi olla täynnä, vaikka talon kokonaisteho on pieni. Koko talon teho on kohdassa *Verkko*. Viisarin napautus avaa vaiheen virran historian. Jos et halua viisareita, avaa kortin asetukset ja ota pois valinta **Näytä vaiheiden mittarit**, tai kirjoita korttiin `gauges: false`.
 
 Laitteet, joilla on oma mittaus, saavat kortissa osuutensa ensin. Jos arvioitu laite ei enää mahdu talon tehoon, se on juuri sammunut: sen kohdalla näkyy hetken *Tunnistamaton*, kunnes seuraava lukema vahvistaa asian.
+
+</td>
+</tr>
+</table>
 
 Mahtuuko vielä -kortissa valitaan laitteet, jotka halutaan päälle yhtä aikaa. Opetetut laitteet tulevat korttiin itsestään, ja niiden teho vaiheittain on se, joka mittarista on nähty. Kortin valmiit esimerkkilaitteet väistyvät, kun ensimmäinen laite on opetettu. Muita laitteita voi lisätä kortin asetuksista tai näin: Jos laitteelle annetaan tehosensori, tila varataan myös silloin, kun termostaatti pitää taukoa.
 
@@ -205,17 +235,37 @@ loads:
 
 Mahtuuko vielä -kortti olettaa 230 voltin jännitteen ja tehokertoimen 1, ja se laskee vain pääsulakkeen. Kuitti ja vuorokausikello käyttävät Home Assistantin tilastoja, joten ne täyttyvät asennuksesta alkaen.
 
+<table>
+<tr>
+<td width="150" valign="top">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/yo.png" alt="Yön pohjakuorma, öiden kulutus palkkeina ja yöllä käyneet laitteet" width="150">
+</td>
+<td width="24"></td>
+<td valign="top">
+
 Mitä talo syö yöllä -kortti tarvitsee vähintään yhden kokonaan mitatun yön. Iso luku on pohjakuorma: öiden matalimpien tuntitehojen mediaani. Jokainen palkki on yhden yön kulutus kello 0–6, ja kilowattitunnit lukevat palkissa. Nuoli ylös merkitsee yön, joka kulutti eniten, ja nuoli alas yön, joka kulutti vähiten. Kohdassa **Viime yönä** näet, minkä tunnin teho oli korkein ja minkä matalin. Palkkeja on 7. Voit valita kortin asetuksista kohdasta **Öiden määrä** 2–14 yötä tai kirjoittaa korttiin esimerkiksi `nights: 14`. Iso luku lasketaan samoista öistä.
 
 Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yönä kello 0–6, ja kunkin käyntiajan ja kilowattitunnit. Alla on koko kodin verkosta ottama energia samalta ajalta. Ryhmän energia tulee sen omasta sensorista. Muilla opetetuilla laitteilla se on arvio: tavallinen teho kertaa käyntiaika.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/yo.png" alt="Yön pohjakuorma, öiden kulutus palkkeina ja yöllä käyneet laitteet" width="150">
+</td>
+</tr>
+</table>
 
 ### Kulutus ja ulkolämpötila
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/saa-vali-talo.png" alt="Paljonko pakkanen vie? lämpöhäviön, keskitehon, ostosähkön ja remonttivertailun kanssa, sekä Sää ja sähkö: päivien kulutus ulkolämpötilaa vasten" width="500">
+<table>
+<tr>
+<td width="400" valign="top">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/saa-vali-talo.png" alt="Paljonko pakkanen vie? lämpöhäviön, keskitehon, ostosähkön ja remonttivertailun kanssa, sekä Sää ja sähkö: päivien kulutus ulkolämpötilaa vasten" width="400">
+</td>
+<td width="24"></td>
+<td valign="top">
 
 **Paljonko pakkanen vie tai aurinko tuo** näyttää jokaisen päivän pisteenä. Mitä kylmempää on, sitä vasemmalla piste on, ja mitä enemmän sähköä kului, sitä ylempänä. Myös toisinpäin, lämpimänä kesäpäivänä kulutus on vähäisempää. Pitää muistaa, jotta jos kiintesitössä on aurinkopaneelit, se muuttaa käyrää myös pakkasella aurinkoisina päivinä. Toimii perusasetuksina parhaiten ei aurinkopaneelisille kiintesitöille. Viiva on talosi tavallinen kulutus, ja iso luku kertoo, paljonko yksi kylmempi aste lisää päivän kulutusta. Eilinen on oranssi: näet, kuluiko sähköä säähän nähden tavalliseen tapaan, vähemmän vai enemmän.
+
+</td>
+</tr>
+</table>
 
 **Talon tiedot:** valitse integraation asetuksista **Talon tiedot**: päälämmitys, lisälämpö ja käyttövesi sekä halutessasi lämmitetty pinta-ala, säävyöhyke ja remontin päivä. Pinta-alaksi käy energiatodistuksen lämmitetty nettoala tai sen puuttuessa huoneistoala, ei kokonaisala. Paljonko pakkanen vie? -kortti näyttää niiden perusteella kolme lukua vierekkäin:
 
@@ -254,11 +304,21 @@ Ilmatieteen laitoksen lämpötilat ovat päivien keskiarvoja [avoimesta datasta]
 
 Osa verkkoyhtiöistä laskuttaa kuukauden korkeimmista tunneista. [Tehomaksun ohje](docs/tehomaksu.md) neuvoo, miten maksun saa korttiin. Kortti näyttää päivän tunnit rajaa vasten, ennusteen tälle tunnille ja kuukauden korkeimman tunnin. Rajan voi muuttaa integraation asetuksista kohdasta **Pääsulake ja tehoraja**, ja se on aluksi 8 kW.
 
+<table>
+<tr>
+<td width="340" valign="top">
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kallis-tunti-vali.png" alt="Rauhallinen tunti ja tunti, joka on ylittämässä rajan" width="340">
+</td>
+<td width="24"></td>
+<td valign="top">
 
 Raja on vertailuluku, kunnes otat tehomaksun tai sen simuloinnin käyttöön. Punainen varoitus näkyy vain silloin, koska muuten ylitys ei maksa mitään.
 
 Kun tunti on ylittämässä rajan, kortti kertoo, mikä opetettu laite ottaa eniten tehoa ja kuinka kauan se voisi odottaa. Korkeimman tunnin alla ovat opetetut laitteet, jotka silloin kävivät.
+
+</td>
+</tr>
+</table>
 
 ### Sähkökuitti
 
@@ -289,6 +349,14 @@ Aluksi yhtään laitetta ei tunneta. Mittari näkee vain koko talon, mutta kun i
 > [!IMPORTANT]
 > **Kahta samanlaista laitetta samalla vaiheella voi olla vaikea erottaa toisistaan.** Mittari näkee vain tehon ja vaiheen, ei laitetta.
 
+<table>
+<tr>
+<td width="270" valign="top">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/sekoittuvat.png" alt="Varoitus laitteista, jotka voivat sekoittua" width="270">
+</td>
+<td width="24"></td>
+<td valign="top">
+
 Esimerkki: kun kahvinkeitin käynnistyy, mittari näkee "vaihe L2, +1,1 kW". Kun mikro käynnistyy, mittari voi nähdä aivan saman.
 
 | Toinen laite | Kahvinkeitin: L2, 1,1 kW | Erottuuko? |
@@ -302,7 +370,9 @@ Myös keittolevy sekoittuu helposti muihin laitteisiin. Katso [Liesi ja sen levy
 
 Kortti varoittaa tällaisista laitteista. Kun jompikumpi käy, rivillä lukee esimerkiksi "Voi olla myös Mikro".
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/sekoittuvat.png" alt="Varoitus laitteista, jotka voivat sekoittua" width="270">
+</td>
+</tr>
+</table>
 
 **Näin opetat laitteen**
 
@@ -320,11 +390,21 @@ Kuinka pienen laitteen voi opettaa?
 
 Kolmivaiheisen laitteen teho jakautuu vaiheille, joten sen kokonaistehon pitää olla yli noin 900 W. Opetettu laite näkyy aina, vaikka sen teho olisi alle [ehdotusten rajan](#kuinka-pieniä-laitteita-ehdotetaan).
 
+<table>
+<tr>
+<td width="270" valign="top">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/laitteet.png" alt="Kysymys ja tunnistetut laitteet" width="270">
+</td>
+<td width="24"></td>
+<td valign="top">
+
 Kun tuntematon iso laite on ollut päällä minuutin, se näkyy kortin yläosassa kohdassa **Tuntematon laite on päällä**. Paina **Anna nimi**, jos tiedät, mikä se on. Laitetta ei tarvitse sammuttaa.
 
 Lisäksi Sähkötaulu kysyy kuormista, jotka toistuvat eri päivinä tai monta kertaa saman päivän aikana. Kysymyksen alla näet palkkeina, milloin laite on viime päivinä käynyt. Näin löytyy myös laite, jota et voi käynnistää itse, esimerkiksi vakionopeuksinen lämpöpumppu. Sen teho saa hiipiä käynnin aikana. Annat nimen itse, ja voit vastata myös "En tiedä". Jos laite tunnistetaan väärin, katso [Laite näyttää olevan päällä, vaikka ei ole](#laite-näyttää-olevan-päällä-vaikka-ei-ole).
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/laitteet.png" alt="Kysymys ja tunnistetut laitteet" width="270">
+</td>
+</tr>
+</table>
 
 #### Liesi ja sen levyt
 
@@ -415,19 +495,36 @@ Samassa ryhmässä voi olla opetettuja ja Home Assistantista valittuja osia. Kun
 
 #### Mitä on käynyt
 
+<table>
+<tr>
+<td width="200" valign="top">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kaynnit.png" alt="Päivän käynnit aikajanalla" width="200">
+</td>
+<td width="24"></td>
+<td valign="top">
+
 Laitteet-kortin toinen välilehti näyttää päivän kulutuksen neljänä osana: tuntemattomat, tunnetut, pohjakulutus ja muu kulutus. Jokaisen laitteen käynnit näkyvät aikajanalla. Tänään viiva ja kellonaika näyttävät nykyhetken, ja tuleva osa päivästä on haaleampi. Tuntemattomat on eroteltu tehon ja vaiheiden mukaan. Napauta tuntematonta ja anna sille nimi, niin sen aiemmatkin käynnit näkyvät nimellä. Jos kyseessä on jo tuttu laite, valitse se kohdasta **Sama laite kuin**, niin käynnit siirtyvät sille. Turhan tuntemattoman voi poistaa: sen kulutus siirtyy muuhun kulutukseen, ja jos sama kuorma käy uudelleen, se alkaa kertyä alusta.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/kaynnit.png" alt="Päivän käynnit aikajanalla" width="270">
 
 - Käynnit muistetaan noin viikon.
 - Pohjakulutus on arvio päivän pienimmistä viiden minuutin tehoista.
 - Nimetyn laitteen teho- ja energiasensori alkaa nimeämisestä. Aiemmat käynnit näkyvät vain aikajanalla.
 
+</td>
+</tr>
+</table>
+
 #### Laitteen jättäminen taustalle
 
 Jos laitetta ei kannata tunnistaa, esimerkiksi kahvinkeitintä joka sekoittuu mikroon, jätä se taustalle.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tausta.png" alt="Laitteen jättäminen taustalle ja palautus" width="480">
+<table>
+<tr>
+<td width="360" valign="top">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tausta.png" alt="Laitteen jättäminen taustalle ja palautus" width="360">
+</td>
+<td width="24"></td>
+<td valign="top">
 
 1. Avaa laite ja paina **Jätä taustalle**. Tuntemattoman kuorman voit jättää taustalle välilehdellä Mitä on käynyt.
 2. Laite katoaa listasta ja muista korteista. Sen kulutus näkyy päivän kohdassa **Muu kulutus**, eikä kortti enää kysy siitä.
@@ -435,11 +532,21 @@ Jos laitetta ei kannata tunnistaa, esimerkiksi kahvinkeitintä joka sekoittuu mi
 
 Taustalla oleva laite tunnistetaan yhä hiljaa, jotta sen käyntejä ei merkitä muille laitteille. Jos kaksi laitetta näyttää mittarista aivan samalta, käynti voi silti mennä väärälle. Oma mittaus, kuten mittaava pistorasia, voi auttaa.
 
+</td>
+</tr>
+</table>
+
 #### Laite näyttää olevan päällä, vaikka ei ole
 
 Mittari näkee vain tehon, ei laitetta. Jos kaksi laitetta ottaa saman tehon samalla vaiheella, ne voivat mennä sekaisin. Esimerkiksi pesukoneen lämmitysvastus voi näyttää vedenkeittimeltä.
 
+<table>
+<tr>
+<td width="270" valign="top">
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/ei-ole-paalla.png" alt="Merkitse laite pois päältä" width="270">
+</td>
+<td width="24"></td>
+<td valign="top">
 
 **Korjaa heti**
 
@@ -454,15 +561,30 @@ Mittari näkee vain tehon, ei laitetta. Jos kaksi laitetta ottaa saman tehon sam
 
 Sen jälkeen Sähkötaulu näkee sensorista, milloin teho kuuluu tälle laitteelle. Laitteet, joilla ei ole omaa mittausta, voivat silti sekoittua keskenään.
 
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="270" valign="top">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/mittarin-ehdotus.png" alt="Kortti ehdottaa tiskikoneen mittarin liittämistä, koska uunille merkitty käynti näkyy samaan aikaan mittarissa" width="270">
+</td>
+<td width="24"></td>
+<td valign="top">
+
 **Sähkötaulu ehdottaa liittämistä myös itse** versiosta 0.23.0 alkaen. Se vertaa tunnistettuja käyntejä Home Assistantin tehosensoreihin. Kun käynti alkaa ja loppuu samaan aikaan ja lähes samalla teholla kuin jokin sensori, kortti näyttää molemmat allekkain.
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/mittarin-ehdotus.png" alt="Kortti ehdottaa tiskikoneen mittarin liittämistä, koska uunille merkitty käynti näkyy samaan aikaan mittarissa" width="270">
 
 - **Liitä:** laite saa oman rivin, ja sen teho tulee mittarista.
 - **Mittaa laitetta Uuni:** sensori kuuluu laitteelle, jonka kortti jo tuntee. Laitteen teho tulee sen jälkeen mittarista eikä arviona.
 - **Ei ole sama laite:** samaa paria ei ehdoteta uudelleen.
 
 Mitään ei liitetä ilman lupaasi. Jo kertyneet kilowattitunnit eivät muutu. Ainakin viiden minuutin käynti riittää ehdotukseen, lyhyempiä tarvitaan kaksi. Ehdotus näkyy järjestelmänvalvojalle.
+
+</td>
+</tr>
+</table>
 
 **Jos oikealla laitteella ei ole omaa mittaria**, opeta sekin Sähkötauluun. Kortti kertoo, jos se näyttää samalta kuin toinen laite. Kahta aivan samanlaista laitetta ei voi silloin erottaa varmasti.
 
@@ -499,15 +621,31 @@ Jos olet antanut numeron jo kortin asetuksiin tai automaatioon, se on yhä käyt
 
 #### Jännitekortti
 
+<table>
+<tr>
+<td width="270" valign="top">
 <img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/punainen.png" alt="Punainen jännitekortti: mahdollinen nollavika, viisi toimintaohjetta, verkkoyhtiön nimi ja numero sekä vaiheiden jännitteet" width="270">
+</td>
+<td width="24"></td>
+<td valign="top">
 
 Kortti palaa tavalliseksi, kun jännitteet ovat olleet kunnossa minuutin. Kuvan yhtiö, numero ja jännitteet ovat esimerkkejä.
 
 Jos verkkoyhtiösi neuvoo toisin, noudata sen ohjetta. Ohjeita nollavian varalle antavat esimerkiksi [Caruna](https://caruna.fi/en/power-cuts/neutral-fault) ja [Elenia](https://www.elenia.fi/en/power-outages/fault-in-the-neutral-conductor).
 
+</td>
+</tr>
+</table>
+
 #### Ilmoitus puhelimeen
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/nollavika.png" alt="Nollavikailmoitus lukitulla näytöllä ja avattuna: toimintaohjeet, verkkoyhtiön nimi ja numero, Soita vikapalveluun ja Kuittaa" width="480">
+<table>
+<tr>
+<td width="400" valign="top">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/nollavika.png" alt="Nollavikailmoitus lukitulla näytöllä ja avattuna: toimintaohjeet, verkkoyhtiön nimi ja numero, Soita vikapalveluun ja Kuittaa" width="400">
+</td>
+<td width="24"></td>
+<td valign="top">
 
 Kuva on hahmotelma, ja sen yhtiö ja numero ovat esimerkkejä.
 
@@ -517,6 +655,10 @@ Kuva on hahmotelma, ja sen yhtiö ja numero ovat esimerkkejä.
 - **Tarvitsee verkkoyhteyden:** jos netti tai Home Assistant on poikki, ilmoitusta ei tule.
 
 **Jos toit pohjan ennen versiota 0.19.0,** tuo se uudelleen, koska ohjeteksti on pohjassa. Avaa Blueprintit, valitse pohjan valikosta uudelleentuonti ja tarkista kokeilulla, että teksti vaihtui. Automaatiosi valinnat säilyvät.
+
+</td>
+</tr>
+</table>
 
 #### Oikea vika ja kokeilu
 
