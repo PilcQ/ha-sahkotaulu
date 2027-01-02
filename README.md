@@ -213,7 +213,7 @@ Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yön
 
 ### Kulutus ja ulkolämpötila
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/saa-vali.png" alt="Paljonko pakkanen vie? ja Sää ja sähkö: päivien kulutus ulkolämpötilaa vasten" width="500">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/saa-vali-talo.png" alt="Paljonko pakkanen vie? lämpöhäviön, keskitehon, ostosähkön ja remonttivertailun kanssa, sekä Sää ja sähkö: päivien kulutus ulkolämpötilaa vasten" width="500">
 
 **Paljonko pakkanen vie tai aurinko tuo** näyttää jokaisen päivän pisteenä. Mitä kylmempää on, sitä vasemmalla piste on, ja mitä enemmän sähköä kului, sitä ylempänä. Myös toisinpäin, lämpimänä kesäpäivänä kulutus on vähäisempää. Pitää muistaa, jotta jos kiintesitössä on aurinkopaneelit, se muuttaa käyrää myös pakkasella aurinkoisina päivinä. Toimii perusasetuksina parhaiten ei aurinkopaneelisille kiintesitöille. Viiva on talosi tavallinen kulutus, ja iso luku kertoo, paljonko yksi kylmempi aste lisää päivän kulutusta. Eilinen on oranssi: näet, kuluiko sähköä säähän nähden tavalliseen tapaan, vähemmän vai enemmän.
 
