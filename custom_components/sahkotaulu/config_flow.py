@@ -706,8 +706,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
         sources = [
             *([PRICE_SPOT] if spot else []),
             *([PRICE_READER] if reader else []),
-            PRICE_FIXED,
             PRICE_SENSOR,
+            PRICE_FIXED,
             *([PRICE_NONE] if none else []),
         ]
         return SelectSelector(

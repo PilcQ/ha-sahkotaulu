@@ -162,7 +162,8 @@
         "data_description": {
           "price_source": "Anna tässä vain sähkön hinnan lähde. Seuraavalla sivulla kysytään hinnat ja kuukausimaksu. Siirto ja sähkövero lisätään kohdassa Sähkön siirto ja vero.",
           "price_seller": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se hae tai muuta hintaa. Voit jättää tyhjäksi."
-        }
+        },
+        "description": "> [!NOTE]\n> **Seuraavalla sivulla: valitsemasi tyypin hinnat ja kuukausimaksu.**"
       },
       "price_spot": {
         "title": "Pörssihinta",
@@ -226,7 +227,7 @@
       },
       "coming": {
         "title": "Tuleva sähkösopimus",
-        "description": "Nykyinen sopimus jatkuu siihen asti, ja uusi hinta vaihtuu itsestään. Sama lomake käy uuteen yhtiöön ja saman yhtiön uuteen sopimukseen.",
+        "description": "Nykyinen sopimus jatkuu siihen asti, ja uusi hinta vaihtuu itsestään. Sama lomake käy uuteen yhtiöön ja saman yhtiön uuteen sopimukseen.\n\n> [!NOTE]\n> **Seuraavalla sivulla: valitsemasi tyypin hinnat ja kuukausimaksu.**",
         "data": {
           "at": "Milloin uusi sopimus alkaa?",
           "price_seller": "Sähköyhtiö",
@@ -234,8 +235,7 @@
         },
         "data_description": {
           "at": "Jos vanha sopimus päättyy 28.2., uusi alkaa 1.3. klo 0.00.",
-          "price_seller": "Jos yhtiö vaihtuu, valitse uusi luettelosta tai kirjoita nimi.",
-          "price_source": "Hinnat ja kuukausimaksu kysytään seuraavaksi."
+          "price_seller": "Jos yhtiö vaihtuu, valitse uusi luettelosta tai kirjoita nimi."
         }
       },
       "coming_check": {

@@ -162,7 +162,8 @@
         "data_description": {
           "price_source": "Give only the price of electricity here. The next page asks the prices and the monthly fee. Transfer and electricity tax have their own place in the settings.",
           "price_seller": "Choose from the list or type the name. The cards show it, and it does not fetch or change the price. You can leave it empty."
-        }
+        },
+        "description": "> [!NOTE]\n> **Next page: the prices and the monthly fee of the type you choose.**"
       },
       "price_spot": {
         "title": "Spot price",
@@ -226,7 +227,7 @@
       },
       "coming": {
         "title": "Coming electricity contract",
-        "description": "The present contract goes on until then, and the price changes by itself. Use this for a new company and for a new contract with the same one.",
+        "description": "The present contract goes on until then, and the price changes by itself. Use this for a new company and for a new contract with the same one.\n\n> [!NOTE]\n> **Next page: the prices and the monthly fee of the type you choose.**",
         "data": {
           "at": "When does the new contract begin?",
           "price_seller": "Electricity company",
@@ -234,8 +235,7 @@
         },
         "data_description": {
           "at": "If the old contract ends on 28 February, the new one begins on 1 March at 0:00.",
-          "price_seller": "If the company changes, choose the new one from the list or type the name.",
-          "price_source": "The prices and the monthly fee are asked next."
+          "price_seller": "If the company changes, choose the new one from the list or type the name."
         }
       },
       "coming_check": {
