@@ -45,6 +45,7 @@ from .const import (
     CONF_FIXED_MARGIN,
     CONF_FIXED_NEXT,
     CONF_FIXED_OTHER,
+    CONF_FLOOR_AREA,
     CONF_FUSE,
     CONF_HEATING,
     CONF_HISTORY,
@@ -81,6 +82,7 @@ from .const import (
     CONF_TRANSFER_SEEN,
     CONF_TRANSFER_UPDATES,
     CONF_VOLTAGE_PHASES,
+    CONF_WATER_ELECTRIC,
     DEFAULT_FUSE,
     DEFAULT_HOUR_LIMIT,
     DEFAULT_SHADOW_PRICE,
@@ -964,7 +966,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
     async def async_step_home(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask how the house is heated. Nothing is assumed before the user has answered."""
         if user_input is not None:
-            return await self._save(user_input)
+            # An emptied field is not sent, so the old area must not stay
+            return await self._save({CONF_FLOOR_AREA: None, **user_input})
         heating = SelectSelector(SelectSelectorConfig(options=HEATINGS, translation_key=CONF_HEATING))
         extra = SelectSelector(SelectSelectorConfig(options=EXTRA_HEATS, translation_key=CONF_EXTRA_HEAT))
         return self._form(
@@ -972,7 +975,10 @@ class SahkotauluOptionsFlow(OptionsFlow):
             {
                 probatio.Required(CONF_HEATING): heating,
                 probatio.Required(CONF_EXTRA_HEAT, default="none"): extra,
+                probatio.Optional(CONF_FLOOR_AREA): _number("m²", 2000, 1, 10),
+                probatio.Required(CONF_WATER_ELECTRIC, default=True): BooleanSelector(),
             },
+            dict(self.config_entry.options),
         )
 
     async def async_step_limits(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

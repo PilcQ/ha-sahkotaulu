@@ -492,10 +492,13 @@
         "description": "With these the *What does the cold take?* card names its numbers correctly.",
         "data": {
           "heating": "Main heating",
-          "extra_heat": "Additional heat"
+          "extra_heat": "Additional heat",
+          "floor_area": "Heated floor area",
+          "water_electric": "Tap water is heated with electricity"
         },
         "data_description": {
-          "extra_heat": "A fireplace or an air source heat pump makes the number from the electricity meter smaller."
+          "extra_heat": "A fireplace or an air source heat pump makes the number from the electricity meter smaller.",
+          "floor_area": "Optional. The card uses it for the electricity of a year per square metre."
         }
       }
     },

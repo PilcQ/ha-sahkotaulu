@@ -492,10 +492,13 @@
         "description": "Näiden avulla *Paljonko pakkanen vie?* -kortti nimeää lukunsa oikein.",
         "data": {
           "heating": "Päälämmitys",
-          "extra_heat": "Lisälämpö"
+          "extra_heat": "Lisälämpö",
+          "floor_area": "Lämmitetty pinta-ala",
+          "water_electric": "Käyttövesi lämpiää sähköllä"
         },
         "data_description": {
-          "extra_heat": "Takka tai ilmalämpöpumppu pienentää sähkömittarista laskettua lukua."
+          "extra_heat": "Takka tai ilmalämpöpumppu pienentää sähkömittarista laskettua lukua.",
+          "floor_area": "Vapaaehtoinen. Kortti laskee sillä vuoden sähkönkulutuksen neliötä kohti."
         }
       }
     },

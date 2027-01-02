@@ -206,6 +206,8 @@ FINNISH_COMPANIES = [
 # What the user tells about the house. The weather card names its numbers by these
 CONF_HEATING = "heating"
 CONF_EXTRA_HEAT = "extra_heat"
+CONF_FLOOR_AREA = "floor_area"  # square metres that are heated. None or missing: not told
+CONF_WATER_ELECTRIC = "water_electric"  # the tap water is heated with electricity
 HEATINGS = ["direct", "storage", "air_water", "ground_source", "district", "other"]
 EXTRA_HEATS = ["none", "air_pump", "wood"]
 
