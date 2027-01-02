@@ -9,8 +9,8 @@ from .test_contracts import FIXED, MOVE, _time, ms, ready, receipt  # noqa: F401
 from .test_integration import options, setup, state
 
 AT = "2027-01-01 00:00:00"
-START = ({"next_step_id": "coming"}, {"at": AT, "price_source": "fixed", "price_seller": "Uusi", "price_month": 4.0})
-PRICE = {"price_fixed": 7.0, "price_fixed_margin": 0.5, "price_fixed_other": 0}
+START = ({"next_step_id": "coming"}, {"at": AT, "price_source": "fixed", "price_seller": "Uusi"})
+PRICE = {"price_month": "4", "price_fixed": "7", "price_fixed_margin": "0.5", "price_fixed_other": "0"}
 SPOT = {"spot_first": "cozify", "spot_backup": "porssisahko", "price_extra": 0.4}
 
 
@@ -126,8 +126,8 @@ async def test_change_and_remove(hass, reader, entry):
     hass.config_entries.options.async_abort(r["flow_id"])
     # The margin of the old company is not offered for the new one, and the old price never
     r = await options(hass, entry, *START)
-    assert suggested(r) == {"price_fixed": None, "price_fixed_margin": 0.0, "price_fixed_other": 0.0}
-    r = await hass.config_entries.options.async_configure(r["flow_id"], {**PRICE, "price_fixed": 0})
+    assert suggested(r) == {"price_month": "3", "price_fixed": None, "price_fixed_margin": "0", "price_fixed_other": "0"}
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {**PRICE, "price_fixed": "0"})
     assert r["errors"] == {"price_fixed": "no_price"}
     r = await hass.config_entries.options.async_configure(r["flow_id"], PRICE)
     await hass.config_entries.options.async_configure(r["flow_id"], {})
@@ -136,13 +136,13 @@ async def test_change_and_remove(hass, reader, entry):
     r = await options(hass, entry, {"next_step_id": "coming_edit"})
     assert r["description_placeholders"]["coming"] == "Uusi, fixed 7.50 c/kWh, 2027-01-01 at 00:00"
     r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "coming"})
-    assert suggested(r)["price_seller"] == "Uusi" and suggested(r)["price_month"] == 4.0
+    assert suggested(r)["price_seller"] == "Uusi"
     r = await hass.config_entries.options.async_configure(r["flow_id"], START[1])
-    assert suggested(r)["price_fixed"] == 7.0 and suggested(r)["price_fixed_margin"] == 0.5
+    assert suggested(r)["price_fixed"] == "7" and suggested(r)["price_fixed_margin"] == "0.5"
     hass.config_entries.options.async_abort(r["flow_id"])
     # Correcting the present contract leaves the coming one alone
     await options(
-        hass, entry, {"next_step_id": "price"}, {"price_source": "fixed", "price_month": 3.0}, {**PRICE, "price_fixed": 8}
+        hass, entry, {"next_step_id": "price"}, {"price_source": "fixed"}, {**PRICE, "price_month": "3", "price_fixed": "8"}
     )
     assert entry.options["next_contract"]["options"]["price_fixed"] == 7.0 and entry.options["price_fixed"] == 8
 
@@ -155,7 +155,7 @@ async def test_same_company_keeps_the_margin_and_the_past_is_refused(hass, reade
     r = await options(hass, entry, START[0], {**START[1], "at": "2026-12-20 11:59:00"})
     assert r["errors"] == {"at": "past_moment"}
     r = await hass.config_entries.options.async_configure(r["flow_id"], {**START[1], "price_seller": "Vanha"})
-    assert suggested(r)["price_fixed_margin"] == 0.9
+    assert suggested(r)["price_fixed_margin"] == "0.9"
 
 
 async def test_first_contract_and_spot_steps(hass, reader, entry):

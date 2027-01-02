@@ -157,23 +157,23 @@
         "title": "Price of electricity",
         "data": {
           "price_source": "Where does the price of electricity come from?",
-          "price_seller": "Electricity company",
-          "price_month": "Monthly electricity fee"
+          "price_seller": "Electricity company"
         },
         "data_description": {
-          "price_source": "Give only the price of electricity here. Transfer and electricity tax have their own place in the settings.",
-          "price_seller": "Choose from the list or type the name. The cards show it, and it does not fetch or change the price. You can leave it empty.",
-          "price_month": "The fixed monthly fee of your contract including tax, or 0 if there is none. The receipt shows it on its own line, not in the price per kilowatt-hour."
+          "price_source": "Give only the price of electricity here. The next page asks the prices and the monthly fee. Transfer and electricity tax have their own place in the settings.",
+          "price_seller": "Choose from the list or type the name. The cards show it, and it does not fetch or change the price. You can leave it empty."
         }
       },
       "price_spot": {
         "title": "Spot price",
         "data": {
+          "price_month": "Monthly electricity fee",
           "spot_first": "Primary",
           "spot_backup": "Backup",
           "price_extra": "Margin of the seller"
         },
         "data_description": {
+          "price_month": "The fixed monthly fee of the contract including tax, in euros, for example 5.99, or 0 if there is none. The receipt shows it on its own line, not in the price per kilowatt-hour.",
           "spot_first": "The prices are fetched from here.",
           "spot_backup": "Used if the primary gives no prices.",
           "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none."
@@ -183,15 +183,18 @@
         "title": "Price from the Cozify HAN",
         "description": "The price you choose on the reader's own page is used: the spot price or a fixed price. A fixed price must not include transfer or electricity tax if you give them here separately.",
         "data": {
+          "price_month": "Monthly electricity fee",
           "price_extra": "Margin of the seller"
         },
         "data_description": {
+          "price_month": "The fixed monthly fee of the contract including tax, in euros, for example 5.99, or 0 if there is none. The receipt shows it on its own line, not in the price per kilowatt-hour.",
           "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none. If this already includes transfer or tax, take them off and enter them under Transfer and electricity tax."
         }
       },
       "price_fixed": {
         "title": "Fixed price",
         "data": {
+          "price_month": "Monthly electricity fee",
           "price_fixed": "Energy charge",
           "price_fixed_margin": "Margin of the seller",
           "price_fixed_other": "Other charge",
@@ -199,21 +202,24 @@
           "price_fixed_from": "New price begins"
         },
         "data_description": {
+          "price_month": "The fixed monthly fee of the contract including tax, in euros, for example 5.99, or 0 if there is none. The receipt shows it on its own line, not in the price per kilowatt-hour.",
           "price_fixed": "The price of electricity for a kilowatt-hour.",
           "price_fixed_margin": "0 if the energy charge already includes it.",
           "price_fixed_other": "For example the volume fee of the transmission grid. 0 if there is none.",
           "price_fixed_next": "If the price will change, you can enter the new one now. The margin and the other charge stay the same.",
           "price_fixed_from": "The price changes by itself at the start of this day."
         },
-        "description": "Enter the figures of your contract or bill in cents including VAT, without transfer and electricity tax. Sähkötaulu adds them up. If you know only one price, enter it as the energy charge."
+        "description": "Enter the figures of your contract or bill on this page. The monthly fee is in euros, the others in cents (c/kWh) including VAT, without transfer and electricity tax. You can type a comma or a point, for example 9,89. Sähkötaulu adds the parts up. If you know only one price, enter it as the energy charge."
       },
       "price_sensor": {
         "title": "Another price sensor",
         "data": {
+          "price_month": "Monthly electricity fee",
           "price_entity": "Price sensor",
           "price_extra": "Margin of the seller"
         },
         "data_description": {
+          "price_month": "The fixed monthly fee of the contract including tax, in euros, for example 5.99, or 0 if there is none. The receipt shows it on its own line, not in the price per kilowatt-hour.",
           "price_entity": "The unit can be for example c/kWh or €/kWh. The price must not include transfer or electricity tax, or they are counted twice. The price must include VAT. Home Assistant's own Nord Pool sensor shows it without VAT.",
           "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none. If this already includes transfer or tax, take them off and enter them under Transfer and electricity tax."
         }
@@ -224,14 +230,12 @@
         "data": {
           "at": "When does the new contract begin?",
           "price_seller": "Electricity company",
-          "price_source": "What kind of a price does the new contract have?",
-          "price_month": "Monthly electricity fee"
+          "price_source": "What kind of a price does the new contract have?"
         },
         "data_description": {
           "at": "If the old contract ends on 28 February, the new one begins on 1 March at 0:00.",
           "price_seller": "If the company changes, choose the new one from the list or type the name.",
-          "price_source": "The price is asked next.",
-          "price_month": "The fixed monthly fee of the new contract including tax, or 0 if there is none."
+          "price_source": "The prices and the monthly fee are asked next."
         }
       },
       "coming_check": {
@@ -514,7 +518,9 @@
       "early_day": "The day must be after the previous change. You can add an older one in Edit electricity & network contracts.",
       "same_day": "There is already a change on this day.",
       "past_moment": "Choose a moment that is still ahead. Give a contract that has already begun in Price of electricity & Electricity company.",
-      "no_price": "Enter the price of the new contract."
+      "no_price": "Enter the price of the new contract.",
+      "not_a_number": "Enter a number, for example 9,89 or 9.89.",
+      "out_of_range": "The number is too small or too big."
     }
   },
   "selector": {

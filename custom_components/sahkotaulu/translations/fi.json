@@ -157,23 +157,23 @@
         "title": "Sähkön hinta",
         "data": {
           "price_source": "Mistä sähkön hinta haetaan?",
-          "price_seller": "Sähköyhtiö",
-          "price_month": "Sähkön kuukausimaksu"
+          "price_seller": "Sähköyhtiö"
         },
         "data_description": {
-          "price_source": "Anna tässä vain sähkön hinta. Siirto ja sähkövero lisätään kohdassa Sähkön siirto ja vero.",
-          "price_seller": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se hae tai muuta hintaa. Voit jättää tyhjäksi.",
-          "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa."
+          "price_source": "Anna tässä vain sähkön hinnan lähde. Seuraavalla sivulla kysytään hinnat ja kuukausimaksu. Siirto ja sähkövero lisätään kohdassa Sähkön siirto ja vero.",
+          "price_seller": "Valitse luettelosta tai kirjoita nimi. Nimi näkyy korteissa, eikä se hae tai muuta hintaa. Voit jättää tyhjäksi."
         }
       },
       "price_spot": {
         "title": "Pörssihinta",
         "data": {
+          "price_month": "Sähkön kuukausimaksu",
           "spot_first": "Ensisijainen",
           "spot_backup": "Varalla",
           "price_extra": "Myyjän marginaali"
         },
         "data_description": {
+          "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen euroina, esimerkiksi 5,99, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
           "spot_first": "Hinnat haetaan täältä.",
           "spot_backup": "Käytetään, jos ensisijaisesta ei saada hintoja.",
           "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole."
@@ -183,15 +183,18 @@
         "title": "Hinta Cozify HANista",
         "description": "Käytössä on se hinta, jonka valitset lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Kiinteässä hinnassa ei saa olla siirtoa tai sähköveroa, jos annat ne täällä erikseen.",
         "data": {
+          "price_month": "Sähkön kuukausimaksu",
           "price_extra": "Myyjän marginaali"
         },
         "data_description": {
+          "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen euroina, esimerkiksi 5,99, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
           "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole. Jos tässä on ennestään mukana siirto tai vero, vähennä ne ja anna ne kohdassa Sähkön siirto ja vero."
         }
       },
       "price_fixed": {
         "title": "Kiinteä hinta",
         "data": {
+          "price_month": "Sähkön kuukausimaksu",
           "price_fixed": "Energiamaksu",
           "price_fixed_margin": "Myyjän marginaali",
           "price_fixed_other": "Muu maksu",
@@ -199,21 +202,24 @@
           "price_fixed_from": "Uusi hinta alkaa"
         },
         "data_description": {
+          "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen euroina, esimerkiksi 5,99, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
           "price_fixed": "Sähkön hinta kilowattitunnilta.",
           "price_fixed_margin": "0, jos marginaali on jo energiamaksussa.",
           "price_fixed_other": "Esimerkiksi Fingridin volyymimaksu. 0, jos sellaista ei ole.",
           "price_fixed_next": "Jos hinta muuttuu, voit antaa uuden hinnan jo nyt. Marginaali ja muu maksu pysyvät samoina.",
           "price_fixed_from": "Hinta vaihtuu itsestään tämän päivän alussa."
         },
-        "description": "Kirjoita luvut sopimuksesta tai laskulta sentteinä arvonlisäveroineen, ilman siirtoa ja sähköveroa. Sähkötaulu laskee ne yhteen. Jos tiedät vain yhden hinnan, anna se energiamaksuna."
+        "description": "Kirjoita sopimuksen tai laskun luvut tälle sivulle. Kuukausimaksu on euroina, muut sentteinä (c/kWh) arvonlisäveroineen, ilman siirtoa ja sähköveroa. Voit kirjoittaa pilkun tai pisteen, esimerkiksi 9,89. Sähkötaulu laskee osat yhteen. Jos tiedät vain yhden hinnan, anna se energiamaksuna."
       },
       "price_sensor": {
         "title": "Muu hintasensori",
         "data": {
+          "price_month": "Sähkön kuukausimaksu",
           "price_entity": "Hintasensori",
           "price_extra": "Myyjän marginaali"
         },
         "data_description": {
+          "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen euroina, esimerkiksi 5,99, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
           "price_entity": "Yksikkö voi olla esimerkiksi c/kWh tai €/kWh. Sensorin hinnassa ei saa olla siirtoa tai sähköveroa, muuten ne lasketaan kahdesti. Hinnassa pitää olla arvonlisävero mukana. Home Assistantin oma Nord Pool -sensori näyttää hinnan ilman sitä.",
           "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole. Jos tässä on ennestään mukana siirto tai vero, vähennä ne ja anna ne kohdassa Sähkön siirto ja vero."
         }
@@ -224,14 +230,12 @@
         "data": {
           "at": "Milloin uusi sopimus alkaa?",
           "price_seller": "Sähköyhtiö",
-          "price_source": "Millainen hinta uudessa sopimuksessa on?",
-          "price_month": "Sähkön kuukausimaksu"
+          "price_source": "Millainen hinta uudessa sopimuksessa on?"
         },
         "data_description": {
           "at": "Jos vanha sopimus päättyy 28.2., uusi alkaa 1.3. klo 0.00.",
           "price_seller": "Jos yhtiö vaihtuu, valitse uusi luettelosta tai kirjoita nimi.",
-          "price_source": "Hinta kysytään seuraavaksi.",
-          "price_month": "Uuden sopimuksen kiinteä maksu kuukaudessa veroineen, tai 0, jos sitä ei ole."
+          "price_source": "Hinnat ja kuukausimaksu kysytään seuraavaksi."
         }
       },
       "coming_check": {
@@ -514,7 +518,9 @@
       "early_day": "Päivän pitää olla edellisen vaihdon jälkeen. Vanhemman vaihdon voit lisätä kohdassa Muokkaa sähkö- ja siirtosopimuksia.",
       "same_day": "Tälle päivälle on jo vaihto.",
       "past_moment": "Valitse hetki, joka on vielä edessä. Jo alkaneen sopimuksen voit antaa kohdassa Sähkön hinta & sähköyhtiö.",
-      "no_price": "Anna uuden sopimuksen hinta."
+      "no_price": "Anna uuden sopimuksen hinta.",
+      "not_a_number": "Kirjoita luku, esimerkiksi 9,89 tai 9.89.",
+      "out_of_range": "Luku on liian pieni tai liian suuri."
     }
   },
   "selector": {

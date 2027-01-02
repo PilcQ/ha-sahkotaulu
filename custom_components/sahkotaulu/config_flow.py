@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -295,10 +296,44 @@ class SahkotauluConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
+TYPED = (CONF_SELLER_MONTH, CONF_PRICE_FIXED, CONF_FIXED_MARGIN, CONF_FIXED_OTHER, CONF_FIXED_NEXT)
+
+
+def _typed(unit: str) -> TextSelector:
+    """Ask a decimal as text, since the number box of a phone does not always have the comma or the point."""
+    return TextSelector(TextSelectorConfig(type=TextSelectorType.TEXT, suffix=unit))
+
+
 def _number(unit: str, most: float, step: float, least: float = 0) -> NumberSelector:
     return NumberSelector(
         NumberSelectorConfig(min=least, max=most, step=step, unit_of_measurement=unit, mode=NumberSelectorMode.BOX)
     )
+
+
+def _read(
+    values: dict[str, Any], most: dict[str, float], optional: tuple[str, ...] = (), zero: tuple[str, ...] = ()
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """Read typed decimals. Both the comma and the point work, as a phone cannot always type them in a number box."""
+    read, errors = dict(values), {}
+    for key, top in most.items():
+        given = values.get(key)
+        text = ("" if given is None else str(given)).strip().replace(" ", "").replace(",", ".")
+        if not text and key in optional:
+            read.pop(key, None)
+            continue
+        if not text and key in zero:
+            read[key] = 0.0
+            continue
+        try:
+            number = float(text)
+        except ValueError:
+            errors[key] = "not_a_number"
+            continue
+        if not math.isfinite(number) or not 0 <= number <= top:
+            errors[key] = "out_of_range"
+            continue
+        read[key] = round(number, 6)
+    return read, errors
 
 
 def _name(value: str | None) -> str:
@@ -476,7 +511,6 @@ class SahkotauluOptionsFlow(OptionsFlow):
                 probatio.Required("at"): DateTimeSelector(),
                 probatio.Optional(CONF_SELLER): self._names(FINNISH_SELLERS),
                 probatio.Required(CONF_PRICE_SOURCE): self._sources(source, reader, none=False),
-                probatio.Required(CONF_SELLER_MONTH, default=0): self._per_month(),
             }
         )
         values = {
@@ -633,10 +667,37 @@ class SahkotauluOptionsFlow(OptionsFlow):
             return TextSelector()
         return SelectSelector(SelectSelectorConfig(options=finnish, custom_value=True, mode=SelectSelectorMode.DROPDOWN))
 
-    def _per_month(self) -> NumberSelector:
-        """Ask a monthly fee."""
+    def _per_month(self, typed: bool = False) -> NumberSelector | TextSelector:
+        """Ask a monthly fee. The fee of the present price is typed as text."""
         currency = self.hass.config.currency
-        return _number("€" if currency == "EUR" else currency, 10000, 0.01)
+        unit = "€" if currency == "EUR" else currency
+        return _typed(unit) if typed else _number(unit, 10000, 0.01)
+
+    def _texts(self, values: Mapping[str, Any], keys: tuple[str, ...]) -> dict[str, Any]:
+        """Return the values with the numbers of the typed fields as text, with the comma in Finnish."""
+        shown = dict(values)
+        for key in keys:
+            given = shown.get(key)
+            if isinstance(given, (int, float)) and not isinstance(given, bool):
+                text = f"{given:.6f}".rstrip("0").rstrip(".")
+                shown[key] = text.replace(".", ",") if self.hass.config.language.startswith("fi") else text
+            elif given is None:
+                shown.pop(key, None)
+        return shown
+
+    def _month_field(self) -> dict[Any, Any]:
+        """Ask the monthly fee with the price it belongs to, on the same page."""
+        return {probatio.Optional(CONF_SELLER_MONTH): self._per_month(typed=True)}
+
+    def _page(
+        self, step: str, fields: dict[Any, Any], values: Mapping[str, Any], errors: dict[str, str] | None = None
+    ) -> ConfigFlowResult:
+        """Show the page of a price. The monthly fee is on it, so everything of the price is on one page."""
+        shown = {CONF_SELLER_MONTH: 0, **self._shown, **values}
+        schema = self.add_suggested_values_to_schema(
+            probatio.Schema({**self._month_field(), **fields}), self._texts(shown, TYPED)
+        )
+        return self.async_show_form(step_id=step, data_schema=schema, errors=errors or {})
 
     def _sources(self, source: str, reader: bool, none: bool) -> SelectSelector:
         """Ask where the price comes from."""
@@ -660,13 +721,12 @@ class SahkotauluOptionsFlow(OptionsFlow):
             self._choice = {**user_input, CONF_SELLER: _name(user_input.get(CONF_SELLER))}
             source = user_input[CONF_PRICE_SOURCE]
             if source == PRICE_NONE:
-                return await self._save(self._choice)
+                return await self._save(self._choice, {CONF_SELLER_MONTH: 0})
             return await getattr(self, f"async_step_price_{source}")()
         source = price_source(self.config_entry.options, reader)
         fields = {
             probatio.Required(CONF_PRICE_SOURCE): self._sources(source, reader, none=not reader),
             probatio.Optional(CONF_SELLER): self._names(FINNISH_SELLERS),
-            probatio.Required(CONF_SELLER_MONTH, default=0): self._per_month(),
         }
         # The first time nothing is chosen for the user, except the price of the reader
         return self._form("price", fields, {} if self._first and not reader else {CONF_PRICE_SOURCE: source})
@@ -675,76 +735,82 @@ class SahkotauluOptionsFlow(OptionsFlow):
         """Ask where the spot price is fetched first, and where if that fails."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[CONF_SPOT_FIRST] != user_input[CONF_SPOT_BACKUP]:
-                return await self._save(self._choice, user_input)
-            errors[CONF_SPOT_BACKUP] = "same_source"
+            read, errors = _read(user_input, {CONF_SELLER_MONTH: 10000}, zero=(CONF_SELLER_MONTH,))
+            if errors:
+                pass
+            elif user_input[CONF_SPOT_FIRST] != user_input[CONF_SPOT_BACKUP]:
+                return await self._save(self._choice, read)
+            else:
+                errors[CONF_SPOT_BACKUP] = "same_source"
         select = SelectSelector(
             SelectSelectorConfig(
                 options=spot_sources(self.hass), translation_key="spot_source", mode=SelectSelectorMode.DROPDOWN
             )
         )
         first, backup = chosen_sources(self.hass, self._shown)
-        schema = probatio.Schema(
-            {
-                probatio.Required(CONF_SPOT_FIRST): select,
-                probatio.Required(CONF_SPOT_BACKUP): select,
-                probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001),
-            }
-        )
+        fields = {
+            probatio.Required(CONF_SPOT_FIRST): select,
+            probatio.Required(CONF_SPOT_BACKUP): select,
+            probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001),
+        }
         extra = self._shown.get(CONF_PRICE_EXTRA, 0)
         now = user_input or {CONF_SPOT_FIRST: first, CONF_SPOT_BACKUP: backup, CONF_PRICE_EXTRA: extra}
-        return self.async_show_form(
-            step_id="price_spot", data_schema=self.add_suggested_values_to_schema(schema, now), errors=errors
-        )
+        return self._page("price_spot", fields, now, errors)
 
     async def async_step_price_cozify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the margin that the seller adds to the price of the reader."""
-        if user_input is not None:
-            return await self._save(self._choice, user_input)
-        fields = {probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001)}
-        return self._form("price_cozify", fields)
-
-    async def async_step_price_fixed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask a price that stays the same until the next one, in the parts of the bill."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            coming = {key: user_input.get(key) for key in (CONF_FIXED_NEXT, CONF_FIXED_FROM)}
-            if self._coming and not user_input[CONF_PRICE_FIXED]:
+            read, errors = _read(user_input, {CONF_SELLER_MONTH: 10000}, zero=(CONF_SELLER_MONTH,))
+            if not errors:
+                return await self._save(self._choice, read)
+        fields = {probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001)}
+        return self._page("price_cozify", fields, user_input or {}, errors)
+
+    async def async_step_price_fixed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask a price that stays the same until the next one, in the parts of the bill, with the monthly fee."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            most = {CONF_SELLER_MONTH: 10000, CONF_PRICE_FIXED: 1000, CONF_FIXED_MARGIN: 1000, CONF_FIXED_OTHER: 1000}
+            read, errors = _read(
+                user_input,
+                {**most, CONF_FIXED_NEXT: 1000},
+                optional=(CONF_FIXED_NEXT,),
+                zero=(CONF_SELLER_MONTH, CONF_FIXED_MARGIN, CONF_FIXED_OTHER),
+            )
+            coming = {key: read.get(key) for key in (CONF_FIXED_NEXT, CONF_FIXED_FROM)}
+            if errors:
+                pass
+            elif self._coming and not read[CONF_PRICE_FIXED]:
                 errors[CONF_PRICE_FIXED] = "no_price"
             elif (coming[CONF_FIXED_NEXT] is None) == (coming[CONF_FIXED_FROM] is None):
                 # Emptied fields are missing from the answer
-                return await self._save(self._choice, user_input, coming)
+                return await self._save(self._choice, read, coming)
             else:
                 errors["base"] = "next_price"
-        cents = _number("c/kWh", 1000, 0.001)
         now = FixedPrice.from_options(self._shown).form()
         # A next price from before coming.py can still be changed here
-        waiting = {probatio.Optional(CONF_FIXED_NEXT): cents, probatio.Optional(CONF_FIXED_FROM): DateSelector()}
-        schema = probatio.Schema(
-            {
-                probatio.Required(CONF_PRICE_FIXED): cents,
-                probatio.Required(CONF_FIXED_MARGIN, default=0): cents,
-                probatio.Required(CONF_FIXED_OTHER, default=0): cents,
-                **(waiting if CONF_FIXED_NEXT in now else {}),
-            }
-        )
-        return self.async_show_form(
-            step_id="price_fixed",
-            data_schema=self.add_suggested_values_to_schema(schema, user_input or now),
-            errors=errors,
-        )
+        waiting = {probatio.Optional(CONF_FIXED_NEXT): _typed("c/kWh"), probatio.Optional(CONF_FIXED_FROM): DateSelector()}
+        fields = {
+            probatio.Required(CONF_PRICE_FIXED): _typed("c/kWh"),
+            probatio.Optional(CONF_FIXED_MARGIN): _typed("c/kWh"),
+            probatio.Optional(CONF_FIXED_OTHER): _typed("c/kWh"),
+            **(waiting if CONF_FIXED_NEXT in now else {}),
+        }
+        return self._page("price_fixed", fields, user_input or now, errors)
 
     async def async_step_price_sensor(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the sensor that knows the price."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return await self._save(self._choice, user_input)
-        return self._form(
-            "price_sensor",
-            {
-                probatio.Required(CONF_PRICE_ENTITY): EntitySelector(EntitySelectorConfig(domain="sensor")),
-                probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001),
-            },
-        )
+            read, errors = _read(user_input, {CONF_SELLER_MONTH: 10000}, zero=(CONF_SELLER_MONTH,))
+            if not errors:
+                return await self._save(self._choice, read)
+        fields = {
+            probatio.Required(CONF_PRICE_ENTITY): EntitySelector(EntitySelectorConfig(domain="sensor")),
+            probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001),
+        }
+        return self._page("price_sensor", fields, user_input or {}, errors)
 
     async def async_step_transfer(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask the kind of the transfer. In Finland also the company and the fuse, because its prices may be known."""
