@@ -519,7 +519,7 @@
       "options": {
         "general": "General: always the same price",
         "night": "Night: different prices for day and night",
-        "season": "Seasonal: dearer on winter days",
+        "season": "Seasonal: costs more on winter days",
         "none": "I do not give a transfer price"
       }
     },
