@@ -34,6 +34,7 @@ from homeassistant.util import dt as dt_util
 from .appliances import can_learn
 from .coming import describe, moments, one_line
 from .const import (
+    CLIMATE_ZONES,
     CONF_COMPANY,
     CONF_COMPARISON,
     CONF_CURRENT_PHASES,
@@ -45,6 +46,7 @@ from .const import (
     CONF_FIXED_MARGIN,
     CONF_FIXED_NEXT,
     CONF_FIXED_OTHER,
+    CONF_FLOOR_AREA,
     CONF_FUSE,
     CONF_HEATING,
     CONF_HISTORY,
@@ -62,6 +64,7 @@ from .const import (
     CONF_PRICE_EXTRA,
     CONF_PRICE_FIXED,
     CONF_PRICE_SOURCE,
+    CONF_RENOVATION,
     CONF_ROLE,
     CONF_SELLER,
     CONF_SELLER_MONTH,
@@ -81,6 +84,8 @@ from .const import (
     CONF_TRANSFER_SEEN,
     CONF_TRANSFER_UPDATES,
     CONF_VOLTAGE_PHASES,
+    CONF_WATER,
+    CONF_ZONE,
     DEFAULT_FUSE,
     DEFAULT_HOUR_LIMIT,
     DEFAULT_SHADOW_PRICE,
@@ -102,6 +107,7 @@ from .const import (
     TRANSFER_GENERAL,
     TRANSFER_NONE,
     TRANSFERS,
+    WATERS,
 )
 from .contracts import ELECTRICITY, SIDES, TRANSFER, UNTIL, close, compare, history, in_force, present, settle
 from .coordinator import SahkotauluConfigEntry
@@ -964,15 +970,23 @@ class SahkotauluOptionsFlow(OptionsFlow):
     async def async_step_home(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask how the house is heated. Nothing is assumed before the user has answered."""
         if user_input is not None:
-            return await self._save(user_input)
+            # An emptied field is not sent, so the old area must not stay
+            return await self._save({CONF_FLOOR_AREA: None, CONF_ZONE: None, CONF_RENOVATION: None, **user_input})
         heating = SelectSelector(SelectSelectorConfig(options=HEATINGS, translation_key=CONF_HEATING))
         extra = SelectSelector(SelectSelectorConfig(options=EXTRA_HEATS, translation_key=CONF_EXTRA_HEAT))
+        water = SelectSelector(SelectSelectorConfig(options=WATERS, translation_key=CONF_WATER))
+        zone = SelectSelector(SelectSelectorConfig(options=CLIMATE_ZONES, translation_key=CONF_ZONE))
         return self._form(
             "home",
             {
                 probatio.Required(CONF_HEATING): heating,
                 probatio.Required(CONF_EXTRA_HEAT, default="none"): extra,
+                probatio.Optional(CONF_FLOOR_AREA): _number("m²", 2000, 1, 10),
+                probatio.Required(CONF_WATER, default="heating"): water,
+                probatio.Optional(CONF_ZONE): zone,
+                probatio.Optional(CONF_RENOVATION): DateSelector(),
             },
+            dict(self.config_entry.options),
         )
 
     async def async_step_limits(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

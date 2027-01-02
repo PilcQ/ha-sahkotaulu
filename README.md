@@ -217,9 +217,15 @@ Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yön
 
 **Paljonko pakkanen vie tai aurinko tuo** näyttää jokaisen päivän pisteenä. Mitä kylmempää on, sitä vasemmalla piste on, ja mitä enemmän sähköä kului, sitä ylempänä. Myös toisinpäin, lämpimänä kesäpäivänä kulutus on vähäisempää. Pitää muistaa, jotta jos kiintesitössä on aurinkopaneelit, se muuttaa käyrää myös pakkasella aurinkoisina päivinä. Toimii perusasetuksina parhaiten ei aurinkopaneelisille kiintesitöille. Viiva on talosi tavallinen kulutus, ja iso luku kertoo, paljonko yksi kylmempi aste lisää päivän kulutusta. Eilinen on oranssi: näet, kuluiko sähköä säähän nähden tavalliseen tapaan, vähemmän vai enemmän.
 
-**Talon tiedot:** valitse integraation asetuksista **Talon tiedot** päälämmitys ja lisälämpö. Sen jälkeen Paljonko pakkanen vie? -kortti näyttää, kuinka monta wattia lisää tarvitaan jokaista kylmempää astetta kohti (W/K). Suoralla ja varaavalla sähkölämmityksellä luku on arvio talon lämpöhäviöstä. Lämpöpumpulla se kertoo vain sähkön lisäyksen. Kaukolämmöllä, öljyllä ja puulla lukua ei näytetä, koska sähkömittari ei näe lämmitystä. Takka tai ilmalämpöpumppu pienentää lukua. Luku ei ole energiatodistuksen E-luku.
+**Talon tiedot:** valitse integraation asetuksista **Talon tiedot**: päälämmitys, lisälämpö ja käyttövesi sekä halutessasi lämmitetty pinta-ala, säävyöhyke ja remontin päivä. Paljonko pakkanen vie? -kortti näyttää niiden perusteella kolme lukua vierekkäin:
 
-*In English: choose the main heating under About the house in the settings, and the card shows the watts added for each colder degree (W/K).*
+- **Lämpöhäviö**: montako wattia lisää tarvitaan jokaista kylmempää astetta kohti (W/K), ja tilastollinen vaihteluväli (±). Luku lasketaan marras–helmikuun päivistä, joita tarvitaan vähintään 30, koska silloin aurinko lämmittää vähän. Lämpöpumpulla tai lisälämmöllä (takka, ilmalämpöpumppu) luku on nimeltään **Sähköä lisää**, koska se ei ole talon lämpöhäviö.
+- **Kun on −26 … −38°**: arvio vuorokauden keskitehosta valitsemasi säävyöhykkeen mitoituspakkasella. Hetkellinen huippu on suurempi, ja lämpöpumpulla todellinen tarve on todennäköisesti suurempi.
+- **Ostosähkö 12 kk**: ostosähkö neliötä kohti (kWh/m²), kun päiviä on vähintään 350. **Jätä pois vertailusta** -laitteita ei lasketa mukaan. Suomessa sähkölämmitteisen talon ruudussa on myös **säällä korjattu** luku: lämmityksen osuus muutetaan vastaamaan lähimmän vertailupaikkakunnan normaalivuotta 1991–2020 (lämmitystarveluku S17, Ilmatieteen laitos, CC BY 4.0).
+
+Kun annat remontin päivän, kortti vertaa talvipäiviä ennen ja jälkeen samassa säässä, kun niitä on vähintään 30 kummaltakin puolelta. Kaukolämmöllä, öljyllä ja puulla näytetään vain ostosähkö, koska sähkömittari ei näe lämmitystä. Selitykset löytyvät kohdasta **Mistä luvut tulevat?** Luvut eivät ole energiatodistuksen E-luku.
+
+*In English: fill in About the house in the settings, and the card shows the heat loss (W/K), the average power needed in hard frost and the bought electricity of 12 months per square metre. With the day of a renovation it also compares the winters before and after.*
 
 **Sää ja sähkö** näyttää lämpötilan ja päivien kulutuksen allekkain. Palkin sininen osa on arvio siitä, mikä meni kylmyyteen, ja harmaa on muu kulutus.
 

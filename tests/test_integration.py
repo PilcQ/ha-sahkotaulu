@@ -183,6 +183,22 @@ async def test_home_details_reach_the_cards(hass, reader, entry):
     attributes = state(hass, "power_import").attributes
     assert attributes["heating"] == "ground_source"
     assert attributes["extra_heat"] == "wood"
+    assert "floor_area" not in attributes
+    answer = {"heating": "direct", "extra_heat": "none", "floor_area": 140, "water": "other"}
+    answer |= {"climate_zone": "2", "renovation": "2026-06-15"}
+    await options(hass, entry, {"next_step_id": "home"}, answer)
+    attributes = state(hass, "power_import").attributes
+    assert attributes["floor_area"] == 140 and attributes["water"] == "other"
+    assert attributes["climate_zone"] == "2" and attributes["renovation"] == "2026-06-15"
+    # The answers are there to correct, and an emptied area is forgotten
+    r = await options(hass, entry, {"next_step_id": "home"})
+    suggested = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
+    assert suggested["heating"] == "direct" and suggested["floor_area"] == 140
+    hass.config_entries.options.async_abort(r["flow_id"])
+    await options(hass, entry, {"next_step_id": "home"}, {"heating": "direct", "extra_heat": "none"})
+    attributes = state(hass, "power_import").attributes
+    assert not {"floor_area", "climate_zone", "renovation"} & set(attributes)
+    assert attributes["water"] == "heating"
 
 
 async def add_other_meter(hass, role="main"):

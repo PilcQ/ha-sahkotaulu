@@ -206,8 +206,14 @@ FINNISH_COMPANIES = [
 # What the user tells about the house. The weather card names its numbers by these
 CONF_HEATING = "heating"
 CONF_EXTRA_HEAT = "extra_heat"
+CONF_FLOOR_AREA = "floor_area"  # square metres that are heated. None or missing: not told
+CONF_WATER = "water"  # how the tap water is heated, see WATERS
+CONF_ZONE = "climate_zone"  # of the four of Finland, for the coldest design temperature
+CONF_RENOVATION = "renovation"  # the day of a renovation, to compare the use before and after
 HEATINGS = ["direct", "storage", "air_water", "ground_source", "district", "other"]
 EXTRA_HEATS = ["none", "air_pump", "wood"]
+WATERS = ["heating", "electric", "other"]
+CLIMATE_ZONES = ["1", "2", "3", "4"]
 
 # Entity ids of a meter that is already in Home Assistant
 CONF_POWER = "power"

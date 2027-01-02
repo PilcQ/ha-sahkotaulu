@@ -26,11 +26,15 @@ from .const import (
     CONF_ENERGY_EXPORT,
     CONF_ENERGY_IMPORT,
     CONF_EXTRA_HEAT,
+    CONF_FLOOR_AREA,
     CONF_HEATING,
     CONF_POWER_PHASES,
+    CONF_RENOVATION,
     CONF_ROLE,
     CONF_SOURCE,
     CONF_VOLTAGE_PHASES,
+    CONF_WATER,
+    CONF_ZONE,
     ROLE_MAIN,
     ROLE_PRODUCTION,
     SOURCE_COZIFY,
@@ -287,16 +291,19 @@ class PowerFeeSensor(SahkotauluEntity, SensorEntity):
         return dict(fee.billing) if fee else {}
 
 
+HOME = (CONF_HEATING, CONF_EXTRA_HEAT, CONF_FLOOR_AREA, CONF_WATER, CONF_ZONE, CONF_RENOVATION)
+
+
 class ImportSensor(MeterSensor):
     """Power bought from the grid. It also carries what the user has told about the house to the cards."""
 
-    _unrecorded_attributes = frozenset({CONF_HEATING, CONF_EXTRA_HEAT})
+    _unrecorded_attributes = frozenset(HOME)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return how the house is heated, when the user has told it."""
+        """Return what the user has told about the house."""
         options = self.coordinator.config_entry.options
-        return {key: options[key] for key in (CONF_HEATING, CONF_EXTRA_HEAT) if key in options}
+        return {key: options[key] for key in HOME if options.get(key) is not None}
 
 
 SPECIAL: dict[str, type[MeterSensor]] = {
