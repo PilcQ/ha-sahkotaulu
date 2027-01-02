@@ -173,9 +173,9 @@ Kortin yläosassa on tämä tunti ja päivän tunnit, alaosassa kuukauden tehoma
 
 **Mahtuuko vielä? -kortti: voinko laittaa auton lataukseen nyt?**
 
-<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-kortti-mahtuuko.png" width="270" alt="Auton lataus mahtuu, mutta nostaisi tehomaksua 3,19 euroa. Klo 19 alkaen maksu ei nouse.">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-sahkotaulu/main/docs/tehomaksu-kortti-mahtuuko-siirto.png" width="248" alt="Auton lataus mahtuu, mutta nostaisi siirron tehomaksua 3,19 euroa. Klo 19 alkaen maksu ei nouse.">
 
-Kortti tarkistaa ensin pääsulakkeen ja sitten tehomaksun. Kuvassa auton lataus mahtuu sulakkeeseen, mutta nostaisi maksua 3,19 €. Kun odottaa kello 19:ään, maksu ei nouse. Neuvo odottaa näkyy, kun tuntia on jäljellä enintään puoli tuntia.
+Kortti tarkistaa ensin pääsulakkeen ja sitten tehomaksun. Kuvassa auton lataus mahtuu sulakkeeseen, mutta rivi **Siirron tehomaksu +3,19 €/kk** kertoo, että se nostaisi tämän kuukauden siirtolaskua 3,19 €. Summa ei ole sähkön hintaa. Jos mahtuvan laitteen rivillä ei ole summaa, se ei nosta maksua nyt. Kun odottaa kello 19:ään, maksu ei nouse. Neuvo odottaa näkyy, kun tuntia on jäljellä enintään puoli tuntia.
 
 **Sähkökuitti: paljonko tehomaksu on laskusta?**
 
