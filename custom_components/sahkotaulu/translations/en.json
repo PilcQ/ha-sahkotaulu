@@ -125,6 +125,8 @@
         "description": "What do you want to change?",
         "menu_options": {
           "price": "Price of electricity & Electricity company",
+          "coming": "Add a coming electricity contract",
+          "coming_edit": "Coming electricity contract",
           "transfer": "Transfer and electricity tax & Network company",
           "comparison": "Compare with another transfer product",
           "shadow": "Simulation of the coming power fee",
@@ -132,6 +134,10 @@
           "limits": "Main fuse and power limit",
           "fault_service": "Fault service number",
           "new_appliances": "New appliances"
+        },
+        "menu_option_descriptions": {
+          "coming": "A new price or a new company that begins later",
+          "coming_edit": "{coming}"
         }
       },
       "first": {
@@ -209,6 +215,37 @@
         "data_description": {
           "price_entity": "The unit can be for example c/kWh or €/kWh. The price must not include transfer or electricity tax, or they are counted twice. The price must include VAT. Home Assistant's own Nord Pool sensor shows it without VAT.",
           "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none. If this already includes transfer or tax, take them off and enter them under Transfer and electricity tax."
+        }
+      },
+      "coming": {
+        "title": "Coming electricity contract",
+        "description": "The present contract goes on until then, and the price changes by itself. Use this for a new company and for a new contract with the same one.",
+        "data": {
+          "at": "When does the new contract begin?",
+          "price_seller": "Electricity company",
+          "price_source": "What kind of a price does the new contract have?",
+          "price_month": "Monthly electricity fee"
+        },
+        "data_description": {
+          "at": "If the old contract ends on 28 February, the new one begins on 1 March at 0:00.",
+          "price_seller": "If the company changes, choose the new one from the list or type the name.",
+          "price_source": "The price is asked next.",
+          "price_month": "The fixed monthly fee of the new contract including tax, or 0 if there is none."
+        }
+      },
+      "coming_check": {
+        "title": "Is this right?",
+        "description": "| | Now | New |\n|:--|:--|:--|\n| Company | {company_now} | **{company_new}** |\n| Price | {price_now} | **{price_new}** |\n| Monthly fee | {month_now} | **{month_new}** |\n| | ends {ends} | **begins {begins}** |\n\nYou can change or remove the new contract in the settings until it begins."
+      },
+      "coming_edit": {
+        "title": "Coming electricity contract",
+        "description": "{coming}",
+        "menu_options": {
+          "coming": "Change",
+          "coming_remove": "Remove the coming contract"
+        },
+        "menu_option_descriptions": {
+          "coming_remove": "The present contract goes on."
         }
       },
       "transfer": {
@@ -454,9 +491,11 @@
       "next_price": "Enter both the energy charge and the first day of the new price, or leave both empty.",
       "phone": "Check the number. It has too few digits.",
       "same_source": "Choose a different service for the backup.",
-      "future_day": "The day cannot be in the future. You can give a coming fixed price in Price of electricity.",
+      "future_day": "The day cannot be in the future. Give a coming contract in Add a coming electricity contract.",
       "early_day": "The day must be after the previous change. You can add an older one in Edit electricity & network contracts.",
-      "same_day": "There is already a change on this day."
+      "same_day": "There is already a change on this day.",
+      "past_moment": "Choose a moment that is still ahead. Give a contract that has already begun in Price of electricity & Electricity company.",
+      "no_price": "Enter the price of the new contract."
     }
   },
   "selector": {

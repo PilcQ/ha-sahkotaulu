@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import date
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 import probatio
@@ -14,6 +14,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     BooleanSelector,
     DateSelector,
+    DateTimeSelector,
     EntitySelector,
     EntitySelectorConfig,
     NumberSelector,
@@ -31,6 +32,7 @@ from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.util import dt as dt_util
 
 from .appliances import can_learn
+from .coming import describe, moments, one_line
 from .const import (
     CONF_COMPANY,
     CONF_COMPARISON,
@@ -45,6 +47,7 @@ from .const import (
     CONF_FUSE,
     CONF_HISTORY,
     CONF_HOUR_LIMIT,
+    CONF_NEXT,
     CONF_POWER,
     CONF_POWER_EXPORT,
     CONF_POWER_FEE,
@@ -101,7 +104,7 @@ from .coordinator import SahkotauluConfigEntry
 from .fault_services import FAULT_SERVICES, digits, fault_number, has_voltages
 from .new_price import as_options, what_is_seen
 from .power_fee import Rule
-from .price import FixedPrice, price_source
+from .price import FixedPrice, NextContract, price_source
 from .sources import SourceError
 from .sources.cozify import CozifyHan
 from .spot import chosen_sources, spot_sources
@@ -298,6 +301,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
 
     _choice: dict[str, Any]
     _new: dict[str, Any]  # options that wait for an answer about a change of the contract
+    _coming = False  # the questions are about a contract that begins later
+    _next: dict[str, Any]  # that contract, until the user has checked it
     _first = False  # the price and the transfer are asked one after the other, right after the meter was added
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -314,8 +319,20 @@ class SahkotauluOptionsFlow(OptionsFlow):
             return await self.async_step_limits()
         new = ["new_appliances"] if can_learn(self.config_entry) else []
         fault = ["fault_service"] if has_voltages(self.config_entry) else []
+        later = NextContract.from_options(self.config_entry.options)
         return self.async_show_menu(
-            step_id="init", menu_options=["price", "transfer", *self._power_menu(), "contracts", "limits", *fault, *new]
+            step_id="init",
+            menu_options=[
+                "price",
+                "coming_edit" if later else "coming",
+                "transfer",
+                *self._power_menu(),
+                "contracts",
+                "limits",
+                *fault,
+                *new,
+            ],
+            description_placeholders={"coming": one_line(self.hass, later) if later else ""},
         )
 
     async def async_step_first(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -336,6 +353,11 @@ class SahkotauluOptionsFlow(OptionsFlow):
         return [*(["comparison"] if known else []), *(["shadow"] if shadow else [])]
 
     async def _save(self, *changes: dict[str, Any]) -> ConfigFlowResult:
+        if self._coming:
+            self._next["options"] = {CONF_FIXED_NEXT: None, CONF_FIXED_FROM: None}
+            for change in changes:
+                self._next["options"] |= change
+            return await self.async_step_coming_check()
         options = dict(self.config_entry.options)
         old = options.get(CONF_COMPANY) or ""
         for change in changes:
@@ -403,6 +425,92 @@ class SahkotauluOptionsFlow(OptionsFlow):
         if any(past and past[-1][UNTIL] >= day.isoformat() for past in (history(old, side) for side in sides)):
             return self._ask_change(user_input, "early_day")
         return self._keep({side: close(old, side, day) for side in sides})
+
+    @property
+    def _shown(self) -> Mapping[str, Any]:
+        """Return the options that the questions about the price begin from."""
+        now = self.config_entry.options
+        if not self._coming:
+            return now
+        later = NextContract.from_options(now)
+        # The old price is not offered for the new contract, because it could be saved by mistake
+        hidden = {CONF_PRICE_FIXED, CONF_FIXED_NEXT, CONF_FIXED_FROM}
+        shown = {key: value for key, value in now.items() if key not in hidden} | dict(later.options if later else {})
+        if "options" in self._next and (shown.get(CONF_SELLER) or "") != self._choice[CONF_SELLER]:
+            for key in (CONF_PRICE_EXTRA, CONF_FIXED_MARGIN, CONF_FIXED_OTHER):
+                shown.pop(key, None)  # those of another company
+        return shown
+
+    async def async_step_coming(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask when a new contract of electricity begins, with whom, and what kind of a price it has."""
+        self._coming = True
+        errors: dict[str, str] = {}
+        reader = self.config_entry.data[CONF_SOURCE] == SOURCE_COZIFY
+        if user_input is None:
+            self._next = {}
+        else:
+            self._choice = {**user_input, CONF_SELLER: _name(user_input.get(CONF_SELLER))}
+            self._next = {"at": self._choice.pop("at"), "options": {}}
+            begins = NextContract.from_options({CONF_NEXT: self._next})
+            if begins and begins.at > dt_util.now():
+                return await getattr(self, f"async_step_price_{user_input[CONF_PRICE_SOURCE]}")()
+            errors["at"] = "past_moment"
+        shown = {**self._shown, **(user_input or {})}
+        source = price_source(shown, reader)
+        later = NextContract.from_options(self.config_entry.options)
+        month = (dt_util.now().date().replace(day=1) + timedelta(days=32)).replace(day=1)
+        at = later.at if later else datetime.combine(month, time())
+        schema = probatio.Schema(
+            {
+                probatio.Required("at"): DateTimeSelector(),
+                probatio.Optional(CONF_SELLER): self._names(FINNISH_SELLERS),
+                probatio.Required(CONF_PRICE_SOURCE): self._sources(source, reader, none=False),
+                probatio.Required(CONF_SELLER_MONTH, default=0): self._per_month(),
+            }
+        )
+        values = {
+            "at": f"{at:%Y-%m-%d %H:%M:%S}",
+            **shown,
+            CONF_PRICE_SOURCE: PRICE_FIXED if source == PRICE_NONE else source,
+        }
+        return self.async_show_form(
+            step_id="coming", data_schema=self.add_suggested_values_to_schema(schema, values), errors=errors
+        )
+
+    async def async_step_coming_check(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Show the present and the new contract side by side before saving."""
+        options = self.config_entry.options
+        if user_input is not None:
+            return self.async_create_entry(data={**options, CONF_NEXT: self._next})
+        later = NextContract.from_options({CONF_NEXT: self._next})
+        assert later
+        now = describe(self.hass, options, self.config_entry.data[CONF_SOURCE] == SOURCE_COZIFY)
+        new = describe(self.hass, later.options)
+        return self.async_show_form(
+            step_id="coming_check",
+            data_schema=probatio.Schema({}),
+            description_placeholders={
+                **moments(self.hass, later),
+                **{f"{key}_now": value for key, value in now.items()},
+                **{f"{key}_new": value for key, value in new.items()},
+            },
+            last_step=True,
+        )
+
+    async def async_step_coming_edit(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Change or remove the contract that waits."""
+        later = NextContract.from_options(self.config_entry.options)
+        return self.async_show_menu(
+            step_id="coming_edit",
+            menu_options=["coming", "coming_remove"],
+            description_placeholders={"coming": one_line(self.hass, later) if later else ""},
+        )
+
+    async def async_step_coming_remove(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Forget the contract that waits. The present one goes on."""
+        return self.async_create_entry(
+            data={key: value for key, value in self.config_entry.options.items() if key != CONF_NEXT}
+        )
 
     async def async_step_contracts(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Add or remove earlier contracts."""
@@ -504,7 +612,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
         )
 
     def _form(self, step: str, fields: dict[Any, Any], suggested: dict[str, Any] | None = None) -> ConfigFlowResult:
-        values = {**(suggested or {}), **self.config_entry.options}
+        values = {**(suggested or {}), **self._shown}
         schema = self.add_suggested_values_to_schema(probatio.Schema(fields), values)
         return self.async_show_form(step_id=step, data_schema=schema)
 
@@ -519,6 +627,21 @@ class SahkotauluOptionsFlow(OptionsFlow):
         currency = self.hass.config.currency
         return _number("€" if currency == "EUR" else currency, 10000, 0.01)
 
+    def _sources(self, source: str, reader: bool, none: bool) -> SelectSelector:
+        """Ask where the price comes from."""
+        # The web services give the price of Finland
+        spot = self.hass.config.country in (None, "FI") or source == PRICE_SPOT
+        sources = [
+            *([PRICE_SPOT] if spot else []),
+            *([PRICE_READER] if reader else []),
+            PRICE_FIXED,
+            PRICE_SENSOR,
+            *([PRICE_NONE] if none else []),
+        ]
+        return SelectSelector(
+            SelectSelectorConfig(options=sources, translation_key=CONF_PRICE_SOURCE, mode=SelectSelectorMode.LIST)
+        )
+
     async def async_step_price(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask where the price comes from."""
         reader = self.config_entry.data[CONF_SOURCE] == SOURCE_COZIFY
@@ -529,20 +652,8 @@ class SahkotauluOptionsFlow(OptionsFlow):
                 return await self._save(self._choice)
             return await getattr(self, f"async_step_price_{source}")()
         source = price_source(self.config_entry.options, reader)
-        # The web services give the price of Finland
-        spot = self.hass.config.country in (None, "FI") or source == PRICE_SPOT
-        sources = [
-            *([PRICE_SPOT] if spot else []),
-            *([PRICE_READER] if reader else []),
-            PRICE_FIXED,
-            PRICE_SENSOR,
-            *([] if reader else [PRICE_NONE]),
-        ]
-        select = SelectSelector(
-            SelectSelectorConfig(options=sources, translation_key=CONF_PRICE_SOURCE, mode=SelectSelectorMode.LIST)
-        )
         fields = {
-            probatio.Required(CONF_PRICE_SOURCE): select,
+            probatio.Required(CONF_PRICE_SOURCE): self._sources(source, reader, none=not reader),
             probatio.Optional(CONF_SELLER): self._names(FINNISH_SELLERS),
             probatio.Required(CONF_SELLER_MONTH, default=0): self._per_month(),
         }
@@ -561,7 +672,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
                 options=spot_sources(self.hass), translation_key="spot_source", mode=SelectSelectorMode.DROPDOWN
             )
         )
-        first, backup = chosen_sources(self.hass, self.config_entry.options)
+        first, backup = chosen_sources(self.hass, self._shown)
         schema = probatio.Schema(
             {
                 probatio.Required(CONF_SPOT_FIRST): select,
@@ -569,7 +680,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
                 probatio.Required(CONF_PRICE_EXTRA, default=0): _number("c/kWh", 100, 0.001),
             }
         )
-        extra = self.config_entry.options.get(CONF_PRICE_EXTRA, 0)
+        extra = self._shown.get(CONF_PRICE_EXTRA, 0)
         now = user_input or {CONF_SPOT_FIRST: first, CONF_SPOT_BACKUP: backup, CONF_PRICE_EXTRA: extra}
         return self.async_show_form(
             step_id="price_spot", data_schema=self.add_suggested_values_to_schema(schema, now), errors=errors
@@ -587,23 +698,29 @@ class SahkotauluOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             coming = {key: user_input.get(key) for key in (CONF_FIXED_NEXT, CONF_FIXED_FROM)}
-            if (coming[CONF_FIXED_NEXT] is None) == (coming[CONF_FIXED_FROM] is None):
+            if self._coming and not user_input[CONF_PRICE_FIXED]:
+                errors[CONF_PRICE_FIXED] = "no_price"
+            elif (coming[CONF_FIXED_NEXT] is None) == (coming[CONF_FIXED_FROM] is None):
                 # Emptied fields are missing from the answer
                 return await self._save(self._choice, user_input, coming)
-            errors["base"] = "next_price"
+            else:
+                errors["base"] = "next_price"
         cents = _number("c/kWh", 1000, 0.001)
+        now = FixedPrice.from_options(self._shown).form()
+        # A next price from before coming.py can still be changed here
+        waiting = {probatio.Optional(CONF_FIXED_NEXT): cents, probatio.Optional(CONF_FIXED_FROM): DateSelector()}
         schema = probatio.Schema(
             {
                 probatio.Required(CONF_PRICE_FIXED): cents,
                 probatio.Required(CONF_FIXED_MARGIN, default=0): cents,
                 probatio.Required(CONF_FIXED_OTHER, default=0): cents,
-                probatio.Optional(CONF_FIXED_NEXT): cents,
-                probatio.Optional(CONF_FIXED_FROM): DateSelector(),
+                **(waiting if CONF_FIXED_NEXT in now else {}),
             }
         )
-        now = user_input or FixedPrice.from_options(self.config_entry.options).form()
         return self.async_show_form(
-            step_id="price_fixed", data_schema=self.add_suggested_values_to_schema(schema, now), errors=errors
+            step_id="price_fixed",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input or now),
+            errors=errors,
         )
 
     async def async_step_price_sensor(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

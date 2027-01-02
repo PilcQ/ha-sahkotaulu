@@ -541,7 +541,7 @@ async def test_device_links_to_the_pages_of_the_reader(hass, reader, entry):
 
 
 async def test_fixed_price_in_parts_and_the_next_one(hass, reader, entry, freezer):
-    """An old single price stays, the parts are added up and a new price begins by itself."""
+    """An old single price stays, the parts are added up and a next price from older settings begins by itself."""
     await hass.config.async_set_time_zone("Europe/Helsinki")
     freezer.move_to("2026-12-30 23:58:00+02:00")
     old = {**entry.options, "price_source": "fixed", "price_fixed": 9.0, "price_extra": 5}
@@ -551,6 +551,12 @@ async def test_fixed_price_in_parts_and_the_next_one(hass, reader, entry, freeze
     assert state(hass, "price").attributes["next_price"] is None
     steps = ({"next_step_id": "price"}, {"price_source": "fixed"})
     parts = {"price_fixed": 9.0, "price_fixed_margin": 1.5, "price_fixed_other": 0.05}
+    r = await options(hass, entry, *steps)
+    assert "price_fixed_next" not in r["data_schema"].schema  # a new one is given as a coming contract
+    hass.config_entries.options.async_abort(r["flow_id"])
+    waiting = {**entry.options, "price_fixed_next": 10.0, "price_fixed_from": "2026-12-31"}
+    hass.config_entries.async_update_entry(entry, options=waiting)
+    await hass.async_block_till_done()
     r = await options(hass, entry, *steps, {**parts, "price_fixed_next": 11.0})
     assert r["errors"] == {"base": "next_price"}
     hass.config_entries.options.async_abort(r["flow_id"])
@@ -568,7 +574,7 @@ async def test_fixed_price_in_parts_and_the_next_one(hass, reader, entry, freeze
     # The settings show the new price as the present one
     r = await options(hass, entry, *steps)
     shown = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
-    assert shown["price_fixed"] == 11.0 and shown["price_fixed_next"] is None and shown["price_fixed_margin"] == 1.5
+    assert shown["price_fixed"] == 11.0 and "price_fixed_next" not in shown and shown["price_fixed_margin"] == 1.5
     hass.config_entries.options.async_abort(r["flow_id"])
     await options(hass, entry, *steps, {**parts, "price_fixed": 11.0})
     assert entry.options["price_fixed_next"] is None and float(state(hass, "price").state) == pytest.approx(0.1255)

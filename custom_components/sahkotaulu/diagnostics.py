@@ -7,7 +7,16 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_COMPANY, CONF_FAULT_PHONE, CONF_HISTORY, CONF_ROLE, CONF_SELLER, CONF_SOURCE, CONF_TRANSFER_SEEN
+from .const import (
+    CONF_COMPANY,
+    CONF_FAULT_PHONE,
+    CONF_HISTORY,
+    CONF_NEXT,
+    CONF_ROLE,
+    CONF_SELLER,
+    CONF_SOURCE,
+    CONF_TRANSFER_SEEN,
+)
 from .coordinator import SahkotauluConfigEntry
 
 
@@ -20,7 +29,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Sahkota
         "options": {
             key: value
             for key, value in entry.options.items()
-            if key not in (CONF_COMPANY, CONF_SELLER, CONF_FAULT_PHONE, CONF_HISTORY, CONF_TRANSFER_SEEN)
+            if key not in (CONF_COMPANY, CONF_SELLER, CONF_FAULT_PHONE, CONF_HISTORY, CONF_NEXT, CONF_TRANSFER_SEEN)
         },
         "firmware": coordinator.source.sw_version,
         "available": coordinator.last_update_success,

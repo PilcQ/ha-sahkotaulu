@@ -67,13 +67,13 @@ Integraation asetuksista voi muuttaa hinnan, siirron, pääsulakkeen, tunnin teh
 
 ### Sähkön hinta
 
-Integraation asetuksissa ovat kohdat **Sähkön hinta & sähköyhtiö**, **Sähkön siirto ja vero & siirtoyhtiö**, [**Vertaa toiseen siirtotuotteeseen**](docs/tehomaksu.md#vertaa-toiseen-siirtotuotteeseen), [**Tulevan tehomaksun simulointi**](docs/tehomaksu.md#tai-kokeile-tulevaa-tehomaksua), **Muokkaa sähkö- ja siirtosopimuksia**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Näkyvissä ovat vain ne kohdat, joita sinun asetuksillasi voi käyttää. Milloin kannattaa -kortin rivi **Hinta nyt** näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
+Integraation asetuksissa ovat kohdat **Sähkön hinta & sähköyhtiö**, [**Lisää tuleva sähkösopimus**](#tuleva-sähkösopimus), **Sähkön siirto ja vero & siirtoyhtiö**, [**Vertaa toiseen siirtotuotteeseen**](docs/tehomaksu.md#vertaa-toiseen-siirtotuotteeseen), [**Tulevan tehomaksun simulointi**](docs/tehomaksu.md#tai-kokeile-tulevaa-tehomaksua), **Muokkaa sähkö- ja siirtosopimuksia**, **Pääsulake ja tehoraja**, [**Vikapalvelun numero**](#mahdollinen-nollavika) sekä **Uudet laitteet**. Näkyvissä ovat vain ne kohdat, joita sinun asetuksillasi voi käyttää. Milloin kannattaa -kortin rivi **Hinta nyt** näyttää, mistä hinta tulee, ja vie asetuksiin. Sähkökuitin alareunassa on linkki **Muuta hintoja ja maksuja**. Se avaa Sähkötaulun asetussivun: paina siellä ratasta ja valitse sähkön hinta tai siirto. Linkki näkyy vain ylläpitäjälle, koska muut käyttäjät eivät voi muuttaa asetuksia.
 
 **Mistä sähkön hinta haetaan?**
 
 - **Pörssihinta:** Suomen pörssisähkön varttihinnat arvonlisäveroineen. Toimii kaikilla mittareilla, eikä tunnuksia tarvita. Valitset, mistä hinnat haetaan **ensisijaisesti** ja mikä palvelu on **varalla**: [porssisahko.net](https://porssisahko.net/api), [spot-hinta.fi](https://spot-hinta.fi/) tai Cozify HAN, jos se on lisätty. Varalla olevaa käytetään, jos ensisijainen ei vastaa tai huomisen hinnat puuttuvat siitä vielä klo 15. Milloin kannattaa -kortin rivi **Hinta nyt** näyttää, mistä hinta tuli. Hinnat haetaan yleensä kerran tai kaksi päivässä, ja huomisen hinnat tulevat noin klo 14. Haetut hinnat säilyvät Home Assistantin uudelleenkäynnistyksen yli, joten palvelun katkos ei heti näy.
 - **Cozify HAN hinta:** käytössä heti. Hinta on se, jonka olet valinnut lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Lukijassa tehty muutos näkyy noin viiden minuutin kuluessa.
-- **Kiinteä hinta:** kirjoitat sopimuksen hinnan itse. Energiamaksulle, marginaalille ja muulle maksulle on omat kentät, ja Sähkötaulu laskee ne yhteen. Jos hinta muuttuu ajoittain, voit antaa uuden energiamaksun ja sen alkamispäivän etukäteen. Hinta vaihtuu silloin itsestään, ja aiemmat päivät säilyvät vanhalla hinnalla.
+- **Kiinteä hinta:** kirjoitat sopimuksen hinnan itse. Energiamaksulle, marginaalille ja muulle maksulle on omat kentät, ja Sähkötaulu laskee ne yhteen. Kun tiedät uuden hinnan etukäteen, anna se kohdassa [Lisää tuleva sähkösopimus](#tuleva-sähkösopimus).
 - **Muu hintasensori:** yksikkö voi olla esimerkiksi c/kWh, EUR/kWh tai EUR/MWh. Hinnassa pitää olla arvonlisävero mukana. Home Assistantin oma Nord Pool -sensori näyttää hinnan ilman arvonlisäveroa eikä kerro tulevia hintoja, joten valitse pörssisähkölle mieluummin **Pörssihinta**.
 
 Samalla voi antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita itse, jos yhtiötä ei ole listalla. Nimi näkyy korteissa sähkön hinnan vieressä, kun siirto on annettu, ja aina Milloin kannattaa -kortissa, kun painat riviä Hinta nyt. Se ei hae hintaa eikä muuta sitä.
@@ -81,6 +81,14 @@ Samalla voi antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita 
 Samaan paikkaan voi antaa **sähkön kuukausimaksun**, jos sopimuksessasi on sellainen. Kuitti näyttää sähkön ja siirron kuukausimaksut omassa kohdassaan. Ne ovat mukana kuukauden ja vuoden summassa, mutta eivät päivän ja viikon summassa eivätkä laitteiden hinnoissa.
 
 **Myyjän marginaali** kysytään seuraavassa ikkunassa, kun hinta on pörssihinta tai tulee Cozify HANista tai sensorista. Lukijan omissa asetuksissa ei ole marginaalia, joten anna se tässä, jos sinulla on pörssisähkö. Jos olet kirjoittanut marginaalin jo mukaan lukijan kiinteään hintaan, jätä kohta nollaksi.
+
+<a id="tuleva-sähkösopimus"></a>**Tuleva sähkösopimus:** kun olet tehnyt uuden sopimuksen, voit syöttää sen heti, vaikka se alkaisi vasta kuukausien päästä. Sama tapa käy uuteen yhtiöön ja saman yhtiön uuteen hintaan.
+
+1. Valitse asetuksista **Lisää tuleva sähkösopimus**.
+2. Anna päivä ja kellonaika, jolloin uusi sopimus alkaa, sekä yhtiö, hintatyyppi ja kuukausimaksu. Kellonaika on valmiina 0.00. Jos vanha sopimus päättyy 28.2., uusi alkaa 1.3. klo 0.00.
+3. Anna uusi hinta. Näet nykyisen ja uuden sopimuksen rinnakkain ennen tallennusta.
+
+Nykyinen hinta on voimassa siihen asti, ja Milloin kannattaa -kortti kertoo tulevasta sopimuksesta. Hinta vaihtuu itsestään annetulla hetkellä, myös pörssihinnasta kiinteään tai päinvastoin. Jos Home Assistant on silloin pois päältä, vaihto tehdään seuraavassa käynnistyksessä. Saat ilmoituksen, jossa pyydetään vertaamaan lukuja sopimukseen. Ennen alkua voit muuttaa sopimusta tai poistaa sen samasta kohdasta asetuksissa. Yksi sopimus kerrallaan voi odottaa.
 
 **Sähkön siirto ja vero:** valitse siirtotapa, siirtoyhtiö ja pääsulake. Jos yhtiön hinnat ovat mukana, ne näkyvät valmiina, ja voit ottaa ne käyttöön yhdellä painalluksella. Silloin myös tiedossa oleva uusi hinta vaihtuu alkamispäivänään. Muista aina tarkistaa oman sähköverkkoyhtiösi oikea hinta.
 
@@ -256,6 +264,7 @@ Kuitti näyttää **päivän, viikon, kuukauden tai vuoden** sähkön laitteitta
 - **Opetetut laitteet:** laite on mukana siitä päivästä, jona se opetettiin. Sitä ennen sen sähkö on kohdassa *Muu kulutus*.
 - **Hinnan muutokset:** jokainen tunti lasketaan sillä hinnalla, joka oli silloin voimassa. Myös yhtiö, kuukausimaksut ja sähkövero ovat silloisia. Jos sopimus vaihtuu kesken kuukauden, kuukausimaksu lasketaan päivien mukaan molemmista.
 - **Sopimuksen vaihtuminen:** kun muutat hintaa, yhtiötä, siirtotapaa tai pääsulaketta, asetukset kysyvät, vaihtuiko sopimus ja mistä päivästä alkaen, vai korjasitko vain tietoja. Vaihtuminen näkyy sen päivän, viikon, kuukauden ja vuoden kuitissa: piste on pylvään päällä, ja rivin napautus kertoo, mikä vaihtui. Kortin asetuksista listan saa näkymään aina avattuna.
+- **Etukäteen annettu sopimus:** vaihdosta tulee sama merkintä itsestään, eikä asetuksissa tarvitse vastata mitään.
 - **Vanhat vaihdot:** ennen tätä toimintoa tapahtuneen vaihdon voit lisätä itse kohdassa *Asetukset → Muokkaa sähkö- ja siirtosopimuksia*. Samasta paikasta poistat väärän. Jo mitattujen tuntien kilowattituntihinnat eivät muutu.
 - **Pörssisähkö:** viikko, kuukausi ja vuosi lasketaan tunnin keskihinnalla, joten summa voi poiketa laskusta hieman.
 

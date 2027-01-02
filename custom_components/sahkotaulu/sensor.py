@@ -335,6 +335,7 @@ class PriceSensor(SahkotauluEntity, SensorEntity):
             "backup": prices.backup,
             "margin": round(prices.fixed.margin / 100 if prices.fixed else prices.extra, 6),
             "next_price": prices.coming,
+            "next_contract": prices.next_contract,
             "company": prices.seller,
             "month_fee": prices.month,
             "contract_changes": prices.changes,

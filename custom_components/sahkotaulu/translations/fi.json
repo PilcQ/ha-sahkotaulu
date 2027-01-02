@@ -125,6 +125,8 @@
         "description": "Mitä haluat muuttaa?",
         "menu_options": {
           "price": "Sähkön hinta & sähköyhtiö",
+          "coming": "Lisää tuleva sähkösopimus",
+          "coming_edit": "Tuleva sähkösopimus",
           "transfer": "Sähkön siirto ja vero & siirtoyhtiö",
           "comparison": "Vertaa toiseen siirtotuotteeseen",
           "shadow": "Tulevan tehomaksun simulointi",
@@ -132,6 +134,10 @@
           "limits": "Pääsulake ja tehoraja",
           "fault_service": "Vikapalvelun numero",
           "new_appliances": "Uudet laitteet"
+        },
+        "menu_option_descriptions": {
+          "coming": "Uusi hinta tai uusi yhtiö, joka alkaa myöhemmin",
+          "coming_edit": "{coming}"
         }
       },
       "first": {
@@ -209,6 +215,37 @@
         "data_description": {
           "price_entity": "Yksikkö voi olla esimerkiksi c/kWh tai €/kWh. Sensorin hinnassa ei saa olla siirtoa tai sähköveroa, muuten ne lasketaan kahdesti. Hinnassa pitää olla arvonlisävero mukana. Home Assistantin oma Nord Pool -sensori näyttää hinnan ilman sitä.",
           "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole. Jos tässä on ennestään mukana siirto tai vero, vähennä ne ja anna ne kohdassa Sähkön siirto ja vero."
+        }
+      },
+      "coming": {
+        "title": "Tuleva sähkösopimus",
+        "description": "Nykyinen sopimus jatkuu siihen asti, ja uusi hinta vaihtuu itsestään. Sama lomake käy uuteen yhtiöön ja saman yhtiön uuteen sopimukseen.",
+        "data": {
+          "at": "Milloin uusi sopimus alkaa?",
+          "price_seller": "Sähköyhtiö",
+          "price_source": "Millainen hinta uudessa sopimuksessa on?",
+          "price_month": "Sähkön kuukausimaksu"
+        },
+        "data_description": {
+          "at": "Jos vanha sopimus päättyy 28.2., uusi alkaa 1.3. klo 0.00.",
+          "price_seller": "Jos yhtiö vaihtuu, valitse uusi luettelosta tai kirjoita nimi.",
+          "price_source": "Hinta kysytään seuraavaksi.",
+          "price_month": "Uuden sopimuksen kiinteä maksu kuukaudessa veroineen, tai 0, jos sitä ei ole."
+        }
+      },
+      "coming_check": {
+        "title": "Onko tämä oikein?",
+        "description": "| | Nyt | Uusi |\n|:--|:--|:--|\n| Yhtiö | {company_now} | **{company_new}** |\n| Hinta | {price_now} | **{price_new}** |\n| Kuukausimaksu | {month_now} | **{month_new}** |\n| | päättyy {ends} | **alkaa {begins}** |\n\nVoit muuttaa uutta sopimusta tai poistaa sen asetuksista, kunnes se alkaa."
+      },
+      "coming_edit": {
+        "title": "Tuleva sähkösopimus",
+        "description": "{coming}",
+        "menu_options": {
+          "coming": "Muuta",
+          "coming_remove": "Poista tuleva sopimus"
+        },
+        "menu_option_descriptions": {
+          "coming_remove": "Nykyinen sopimus jatkuu."
         }
       },
       "transfer": {
@@ -454,9 +491,11 @@
       "next_price": "Anna uudelle hinnalle sekä energiamaksu että alkamispäivä, tai jätä molemmat tyhjiksi.",
       "phone": "Tarkista numero. Siinä on liian vähän numeroita.",
       "same_source": "Valitse varalle eri palvelu kuin ensisijaiseksi.",
-      "future_day": "Päivä ei voi olla tulevaisuudessa. Tulevan kiinteän hinnan voit antaa kohdassa Sähkön hinta.",
+      "future_day": "Päivä ei voi olla tulevaisuudessa. Tulevan sopimuksen voit antaa kohdassa Lisää tuleva sähkösopimus.",
       "early_day": "Päivän pitää olla edellisen vaihdon jälkeen. Vanhemman vaihdon voit lisätä kohdassa Muokkaa sähkö- ja siirtosopimuksia.",
-      "same_day": "Tälle päivälle on jo vaihto."
+      "same_day": "Tälle päivälle on jo vaihto.",
+      "past_moment": "Valitse hetki, joka on vielä edessä. Jo alkaneen sopimuksen voit antaa kohdassa Sähkön hinta & sähköyhtiö.",
+      "no_price": "Anna uuden sopimuksen hinta."
     }
   },
   "selector": {
