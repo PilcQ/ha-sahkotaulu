@@ -43,6 +43,7 @@ CONF_NEXT = "next_contract"  # a contract of electricity that begins later: "at"
 CONF_PRICE_EXTRA = "price_extra"
 CONF_SELLER = "price_seller"
 CONF_SELLER_MONTH = "price_month"
+CONF_CONTRACT_END = "contract_end"  # the last day of the electricity contract, as a date
 
 # Companies that sell electricity to homes in Finland, from the open data of eSett and price comparisons, December 2026.
 # Any other name can be typed.

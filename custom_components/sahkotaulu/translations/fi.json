@@ -171,13 +171,15 @@
           "price_month": "Sähkön kuukausimaksu",
           "spot_first": "Ensisijainen",
           "spot_backup": "Varalla",
-          "price_extra": "Myyjän marginaali"
+          "price_extra": "Myyjän marginaali",
+          "contract_end": "Sopimus päättyy"
         },
         "data_description": {
           "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen euroina, esimerkiksi 5,99, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
           "spot_first": "Hinnat haetaan täältä.",
           "spot_backup": "Käytetään, jos ensisijaisesta ei saada hintoja.",
-          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole."
+          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole.",
+          "contract_end": "Sopimuksen viimeinen päivä, jos se on määräaikainen. Jätä tyhjäksi, jos sopimus on voimassa toistaiseksi. Home Assistant muistuttaa 30 päivää etukäteen."
         }
       },
       "price_cozify": {
@@ -185,11 +187,13 @@
         "description": "Käytössä on se hinta, jonka valitset lukijan omalla sivulla: pörssihinta tai kiinteä hinta. Kiinteässä hinnassa ei saa olla siirtoa tai sähköveroa, jos annat ne täällä erikseen.",
         "data": {
           "price_month": "Sähkön kuukausimaksu",
-          "price_extra": "Myyjän marginaali"
+          "price_extra": "Myyjän marginaali",
+          "contract_end": "Sopimus päättyy"
         },
         "data_description": {
           "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen euroina, esimerkiksi 5,99, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
-          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole. Jos tässä on ennestään mukana siirto tai vero, vähennä ne ja anna ne kohdassa Sähkön siirto ja vero."
+          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole. Jos tässä on ennestään mukana siirto tai vero, vähennä ne ja anna ne kohdassa Sähkön siirto ja vero.",
+          "contract_end": "Sopimuksen viimeinen päivä, jos se on määräaikainen. Jätä tyhjäksi, jos sopimus on voimassa toistaiseksi. Home Assistant muistuttaa 30 päivää etukäteen."
         }
       },
       "price_fixed": {
@@ -200,7 +204,8 @@
           "price_fixed_margin": "Myyjän marginaali",
           "price_fixed_other": "Muu maksu",
           "price_fixed_next": "Uusi energiamaksu",
-          "price_fixed_from": "Uusi hinta alkaa"
+          "price_fixed_from": "Uusi hinta alkaa",
+          "contract_end": "Sopimus päättyy"
         },
         "data_description": {
           "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen euroina, esimerkiksi 5,99, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
@@ -208,7 +213,8 @@
           "price_fixed_margin": "0, jos marginaali on jo energiamaksussa.",
           "price_fixed_other": "Esimerkiksi Fingridin volyymimaksu. 0, jos sellaista ei ole.",
           "price_fixed_next": "Jos hinta muuttuu, voit antaa uuden hinnan jo nyt. Marginaali ja muu maksu pysyvät samoina.",
-          "price_fixed_from": "Hinta vaihtuu itsestään tämän päivän alussa."
+          "price_fixed_from": "Hinta vaihtuu itsestään tämän päivän alussa.",
+          "contract_end": "Sopimuksen viimeinen päivä, jos se on määräaikainen. Jätä tyhjäksi, jos sopimus on voimassa toistaiseksi. Home Assistant muistuttaa 30 päivää etukäteen."
         },
         "description": "Kirjoita sopimuksen tai laskun luvut tälle sivulle. Kuukausimaksu on euroina, muut sentteinä (c/kWh) arvonlisäveroineen, ilman siirtoa ja sähköveroa. Voit kirjoittaa pilkun tai pisteen, esimerkiksi 9,89. Sähkötaulu laskee osat yhteen. Jos tiedät vain yhden hinnan, anna se energiamaksuna."
       },
@@ -217,12 +223,14 @@
         "data": {
           "price_month": "Sähkön kuukausimaksu",
           "price_entity": "Hintasensori",
-          "price_extra": "Myyjän marginaali"
+          "price_extra": "Myyjän marginaali",
+          "contract_end": "Sopimus päättyy"
         },
         "data_description": {
           "price_month": "Sähkösopimuksen kiinteä maksu kuukaudessa veroineen euroina, esimerkiksi 5,99, tai 0, jos sitä ei ole. Näkyy kuitissa omana rivinään, ei kilowattitunnin hinnassa.",
           "price_entity": "Yksikkö voi olla esimerkiksi c/kWh tai €/kWh. Sensorin hinnassa ei saa olla siirtoa tai sähköveroa, muuten ne lasketaan kahdesti. Hinnassa pitää olla arvonlisävero mukana. Home Assistantin oma Nord Pool -sensori näyttää hinnan ilman sitä.",
-          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole. Jos tässä on ennestään mukana siirto tai vero, vähennä ne ja anna ne kohdassa Sähkön siirto ja vero."
+          "price_extra": "Lisätään jokaiseen hintaan. Anna sentteinä veroineen, tai 0, jos sitä ei ole. Jos tässä on ennestään mukana siirto tai vero, vähennä ne ja anna ne kohdassa Sähkön siirto ja vero.",
+          "contract_end": "Sopimuksen viimeinen päivä, jos se on määräaikainen. Jätä tyhjäksi, jos sopimus on voimassa toistaiseksi. Home Assistant muistuttaa 30 päivää etukäteen."
         }
       },
       "coming": {
@@ -782,6 +790,14 @@
           "later": "Mikään ei muuttunut. Ilmoitus odottaa, kunnes valitset."
         }
       }
+    },
+    "contract_ending": {
+      "title": "{company}: sopimus päättyy {date}",
+      "description": "Sähkösopimus päättyy {days} päivän päästä, {date}. Etsi uusi sopimus ja anna se Sähkötaulun asetuksissa kohdassa **Lisää tai muuta tulevaa sähkösopimusta**. Muistutus poistuu, kun olet antanut sen."
+    },
+    "contract_ended": {
+      "title": "{company}: sopimus on päättynyt",
+      "description": "Sähkösopimus päättyi {date}. Tarkista sopimuksesi ja anna uusi Sähkötaulun asetuksissa kohdassa **Lisää tai muuta tulevaa sähkösopimusta**, tai muuta päättymispäivää kohdassa **Sähkön hinta & sähköyhtiö**."
     }
   }
 }

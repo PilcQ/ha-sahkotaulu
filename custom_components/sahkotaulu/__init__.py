@@ -16,7 +16,7 @@ from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from . import coming, fmi, new_price, peaks, price_list, receipt, spot
+from . import coming, contract_end, fmi, new_price, peaks, price_list, receipt, spot
 from .appliances import ApplianceBook, async_forget_all, async_notify, async_register, can_learn
 from .const import CONF_ROLE, CONF_SOURCE, DOMAIN, PRICE_NONE, ROLE_MAIN, SOURCE_COZIFY
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator
@@ -91,6 +91,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) -
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     price_list.async_start(hass, entry)
     coming.async_start(hass, entry)
+    contract_end.async_start(hass, entry)
     return True
 
 
@@ -112,6 +113,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SahkotauluConfigEntry) 
     await async_forget_all(hass, entry.entry_id)
     await peaks.async_forget(hass, entry.entry_id)
     new_price.async_forget(hass, entry)
+    contract_end.async_forget(hass, entry)
     await spot.async_forget(hass, entry.entry_id)
     await fmi.async_forget(hass)
     await price_list.async_forget(hass)

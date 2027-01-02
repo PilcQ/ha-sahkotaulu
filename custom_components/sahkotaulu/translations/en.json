@@ -171,13 +171,15 @@
           "price_month": "Monthly electricity fee",
           "spot_first": "Primary",
           "spot_backup": "Backup",
-          "price_extra": "Margin of the seller"
+          "price_extra": "Margin of the seller",
+          "contract_end": "Contract ends"
         },
         "data_description": {
           "price_month": "The fixed monthly fee of the contract including tax, in euros, for example 5.99, or 0 if there is none. The receipt shows it on its own line, not in the price per kilowatt-hour.",
           "spot_first": "The prices are fetched from here.",
           "spot_backup": "Used if the primary gives no prices.",
-          "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none."
+          "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none.",
+          "contract_end": "The last day of the contract, if it has a fixed length. Leave empty if it lasts until further notice. Home Assistant reminds you 30 days before."
         }
       },
       "price_cozify": {
@@ -185,11 +187,13 @@
         "description": "The price you choose on the reader's own page is used: the spot price or a fixed price. A fixed price must not include transfer or electricity tax if you give them here separately.",
         "data": {
           "price_month": "Monthly electricity fee",
-          "price_extra": "Margin of the seller"
+          "price_extra": "Margin of the seller",
+          "contract_end": "Contract ends"
         },
         "data_description": {
           "price_month": "The fixed monthly fee of the contract including tax, in euros, for example 5.99, or 0 if there is none. The receipt shows it on its own line, not in the price per kilowatt-hour.",
-          "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none. If this already includes transfer or tax, take them off and enter them under Transfer and electricity tax."
+          "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none. If this already includes transfer or tax, take them off and enter them under Transfer and electricity tax.",
+          "contract_end": "The last day of the contract, if it has a fixed length. Leave empty if it lasts until further notice. Home Assistant reminds you 30 days before."
         }
       },
       "price_fixed": {
@@ -200,7 +204,8 @@
           "price_fixed_margin": "Margin of the seller",
           "price_fixed_other": "Other charge",
           "price_fixed_next": "New energy charge",
-          "price_fixed_from": "New price begins"
+          "price_fixed_from": "New price begins",
+          "contract_end": "Contract ends"
         },
         "data_description": {
           "price_month": "The fixed monthly fee of the contract including tax, in euros, for example 5.99, or 0 if there is none. The receipt shows it on its own line, not in the price per kilowatt-hour.",
@@ -208,7 +213,8 @@
           "price_fixed_margin": "0 if the energy charge already includes it.",
           "price_fixed_other": "For example the volume fee of the transmission grid. 0 if there is none.",
           "price_fixed_next": "If the price will change, you can enter the new one now. The margin and the other charge stay the same.",
-          "price_fixed_from": "The price changes by itself at the start of this day."
+          "price_fixed_from": "The price changes by itself at the start of this day.",
+          "contract_end": "The last day of the contract, if it has a fixed length. Leave empty if it lasts until further notice. Home Assistant reminds you 30 days before."
         },
         "description": "Enter the figures of your contract or bill on this page. The monthly fee is in euros, the others in cents (c/kWh) including VAT, without transfer and electricity tax. You can type a comma or a point, for example 9,89. Sähkötaulu adds the parts up. If you know only one price, enter it as the energy charge."
       },
@@ -217,12 +223,14 @@
         "data": {
           "price_month": "Monthly electricity fee",
           "price_entity": "Price sensor",
-          "price_extra": "Margin of the seller"
+          "price_extra": "Margin of the seller",
+          "contract_end": "Contract ends"
         },
         "data_description": {
           "price_month": "The fixed monthly fee of the contract including tax, in euros, for example 5.99, or 0 if there is none. The receipt shows it on its own line, not in the price per kilowatt-hour.",
           "price_entity": "The unit can be for example c/kWh or €/kWh. The price must not include transfer or electricity tax, or they are counted twice. The price must include VAT. Home Assistant's own Nord Pool sensor shows it without VAT.",
-          "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none. If this already includes transfer or tax, take them off and enter them under Transfer and electricity tax."
+          "price_extra": "Added to every price. Enter cents including tax, or 0 if there is none. If this already includes transfer or tax, take them off and enter them under Transfer and electricity tax.",
+          "contract_end": "The last day of the contract, if it has a fixed length. Leave empty if it lasts until further notice. Home Assistant reminds you 30 days before."
         }
       },
       "coming": {
@@ -782,6 +790,14 @@
           "later": "Nothing was changed. The notice stays until you choose."
         }
       }
+    },
+    "contract_ending": {
+      "title": "{company}: the contract ends {date}",
+      "description": "The electricity contract ends in {days} days, on {date}. Look for a new contract and give it in the settings of Sähkötaulu under **Add or change a coming electricity contract**. The reminder goes away when you have given it."
+    },
+    "contract_ended": {
+      "title": "{company}: the contract has ended",
+      "description": "The electricity contract ended on {date}. Check your contract and give the new one in the settings of Sähkötaulu under **Add or change a coming electricity contract**, or change the end date under **Price of electricity & Electricity company**."
     }
   }
 }

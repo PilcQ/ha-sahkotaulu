@@ -126,7 +126,13 @@ async def test_change_and_remove(hass, reader, entry):
     hass.config_entries.options.async_abort(r["flow_id"])
     # The margin of the old company is not offered for the new one, and the old price never
     r = await options(hass, entry, *START)
-    assert suggested(r) == {"price_month": "3", "price_fixed": None, "price_fixed_margin": "0", "price_fixed_other": "0"}
+    assert suggested(r) == {
+        "price_month": "3",
+        "price_fixed": None,
+        "price_fixed_margin": "0",
+        "price_fixed_other": "0",
+        "contract_end": None,
+    }
     r = await hass.config_entries.options.async_configure(r["flow_id"], {**PRICE, "price_fixed": "0"})
     assert r["errors"] == {"price_fixed": "no_price"}
     r = await hass.config_entries.options.async_configure(r["flow_id"], PRICE)
