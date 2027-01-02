@@ -80,6 +80,8 @@ Samalla voi antaa **sähköyhtiön** nimen: valitse se luettelosta tai kirjoita 
 
 Hinnan sivulla voi antaa myös **sähkön kuukausimaksun** euroina, esimerkiksi 5,99, jos sopimuksessasi on sellainen. Kuitti näyttää sähkön ja siirron kuukausimaksut omassa kohdassaan. Ne ovat mukana kuukauden ja vuoden summassa, mutta eivät päivän ja viikon summassa eivätkä laitteiden hinnoissa.
 
+Määräaikaisen sopimuksen viimeisen päivän voi antaa kenttään **Sopimus päättyy**. Päivä näkyy hinnan asetusrivillä kortilla, ja hinta-sensorin attribuutit `contract_end` ja `contract_days_left` kertovat päivän ja jäljellä olevat päivät. Home Assistantin **Korjaukset**-sivulle tulee muistutus 30 päivää ennen päättymistä, ja se pysyy siellä päättymisen jälkeenkin. Muistutus poistuu, kun annat tulevan sähkösopimuksen tai poistat päivän. Jos sopimus on voimassa toistaiseksi, jätä kenttä tyhjäksi.
+
 **Myyjän marginaali** kysytään seuraavassa ikkunassa, kun hinta on pörssihinta tai tulee Cozify HANista tai sensorista. Lukijan omissa asetuksissa ei ole marginaalia, joten anna se tässä, jos sinulla on pörssisähkö. Jos olet kirjoittanut marginaalin jo mukaan lukijan kiinteään hintaan, jätä kohta nollaksi.
 
 <a id="tuleva-sähkösopimus"></a>**Tuleva sähkösopimus:** kun olet tehnyt uuden sopimuksen, voit syöttää sen heti, vaikka se alkaisi vasta kuukausien päästä. Sama tapa käy uuteen yhtiöön ja saman yhtiön uuteen hintaan.

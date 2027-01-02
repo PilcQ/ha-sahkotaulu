@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from .appliances import ApplianceBook, icon_of, unique_id
 from .const import (
+    CONF_CONTRACT_END,
     CONF_CURRENT_PHASES,
     CONF_ENERGY_EXPORT,
     CONF_ENERGY_IMPORT,
@@ -39,6 +40,7 @@ from .const import (
     ROLE_PRODUCTION,
     SOURCE_COZIFY,
 )
+from .contract_end import days_left
 from .coordinator import SahkotauluConfigEntry, SahkotauluCoordinator, Snapshot
 from .entity import SahkotauluEntity
 from .learn import Load
@@ -363,6 +365,8 @@ class PriceSensor(SahkotauluEntity, SensorEntity):
             "next_contract": prices.next_contract,
             "company": prices.seller,
             "month_fee": prices.month,
+            "contract_end": prices.ends or None,
+            "contract_days_left": days_left({CONF_CONTRACT_END: prices.ends}, dt_util.now().date()),
             "contract_changes": prices.changes,
         }
 

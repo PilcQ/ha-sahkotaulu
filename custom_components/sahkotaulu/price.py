@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_COMPANY,
+    CONF_CONTRACT_END,
     CONF_FIXED_FROM,
     CONF_FIXED_MARGIN,
     CONF_FIXED_NEXT,
@@ -252,6 +253,7 @@ class PriceCoordinator(DataUpdateCoordinator[Prices]):
         self.typed: str = "" if self.listed else entry.options.get(CONF_TRANSFER_CHECKED, "")
         self.seller: str = entry.options.get(CONF_SELLER, "")
         self.month = float(entry.options.get(CONF_SELLER_MONTH, 0))  # the fee of the seller
+        self.ends: str = entry.options.get(CONF_CONTRACT_END) or ""  # the last day of the contract
         # The card asks for its receipt again when this changes
         self.changes = sum(len(old) for old in (entry.options.get(CONF_HISTORY) or {}).values())
         self._reader = reader

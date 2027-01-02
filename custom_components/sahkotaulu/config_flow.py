@@ -38,6 +38,7 @@ from .const import (
     CLIMATE_ZONES,
     CONF_COMPANY,
     CONF_COMPARISON,
+    CONF_CONTRACT_END,
     CONF_CURRENT_PHASES,
     CONF_ENERGY_EXPORT,
     CONF_ENERGY_IMPORT,
@@ -333,6 +334,7 @@ def _read(
             errors[key] = "out_of_range"
             continue
         read[key] = round(number, 6)
+    read[CONF_CONTRACT_END] = values.get(CONF_CONTRACT_END) or None  # an emptied date is missing from the answer
     return read, errors
 
 
@@ -694,8 +696,11 @@ class SahkotauluOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         """Show the page of a price. The monthly fee is on it, so everything of the price is on one page."""
         shown = {CONF_SELLER_MONTH: 0, **self._shown, **values}
+        if not shown.get(CONF_CONTRACT_END):
+            shown.pop(CONF_CONTRACT_END, None)
         schema = self.add_suggested_values_to_schema(
-            probatio.Schema({**self._month_field(), **fields}), self._texts(shown, TYPED)
+            probatio.Schema({**self._month_field(), **fields, probatio.Optional(CONF_CONTRACT_END): DateSelector()}),
+            self._texts(shown, TYPED),
         )
         return self.async_show_form(step_id=step, data_schema=schema, errors=errors or {})
 
@@ -721,7 +726,7 @@ class SahkotauluOptionsFlow(OptionsFlow):
             self._choice = {**user_input, CONF_SELLER: _name(user_input.get(CONF_SELLER))}
             source = user_input[CONF_PRICE_SOURCE]
             if source == PRICE_NONE:
-                return await self._save(self._choice, {CONF_SELLER_MONTH: 0})
+                return await self._save(self._choice, {CONF_SELLER_MONTH: 0, CONF_CONTRACT_END: None})
             return await getattr(self, f"async_step_price_{source}")()
         source = price_source(self.config_entry.options, reader)
         fields = {
