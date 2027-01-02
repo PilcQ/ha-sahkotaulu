@@ -217,6 +217,10 @@ Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yön
 
 **Paljonko pakkanen vie tai aurinko tuo** näyttää jokaisen päivän pisteenä. Mitä kylmempää on, sitä vasemmalla piste on, ja mitä enemmän sähköä kului, sitä ylempänä. Myös toisinpäin, lämpimänä kesäpäivänä kulutus on vähäisempää. Pitää muistaa, jotta jos kiintesitössä on aurinkopaneelit, se muuttaa käyrää myös pakkasella aurinkoisina päivinä. Toimii perusasetuksina parhaiten ei aurinkopaneelisille kiintesitöille. Viiva on talosi tavallinen kulutus, ja iso luku kertoo, paljonko yksi kylmempi aste lisää päivän kulutusta. Eilinen on oranssi: näet, kuluiko sähköä säähän nähden tavalliseen tapaan, vähemmän vai enemmän.
 
+**Talon tiedot:** valitse integraation asetuksista **Talon tiedot** päälämmitys ja lisälämpö. Sen jälkeen Paljonko pakkanen vie? -kortti näyttää, kuinka monta wattia lisää tarvitaan jokaista kylmempää astetta kohti (W/K). Suoralla ja varaavalla sähkölämmityksellä luku on arvio talon lämpöhäviöstä. Lämpöpumpulla se kertoo vain sähkön lisäyksen. Kaukolämmöllä, öljyllä ja puulla lukua ei näytetä, koska sähkömittari ei näe lämmitystä. Takka tai ilmalämpöpumppu pienentää lukua. Luku ei ole energiatodistuksen E-luku.
+
+*In English: choose the main heating under About the house in the settings, and the card shows the watts added for each colder degree (W/K).*
+
 **Sää ja sähkö** näyttää lämpötilan ja päivien kulutuksen allekkain. Palkin sininen osa on arvio siitä, mikä meni kylmyyteen, ja harmaa on muu kulutus.
 
 Korttien asetukset:
