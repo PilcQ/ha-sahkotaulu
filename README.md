@@ -223,7 +223,7 @@ Korttien asetukset:
 
 - **Ulkolämpötila haetaan** (`weatherFrom`): omasta sensorista (`own`) tai Ilmatieteen laitoksen lähimmältä mittauspisteeltä (`fmi`). Piste valitaan Home Assistantin sijainnin mukaan, ja kortti näyttää sen nimen ja etäisyyden. Kodin sijaintia ei lähetetä. Mittauspisteen saa vain, jos se on enintään 100 km päässä.
 - **Oma ulkolämpötilan sensori** (`temperature`): kenttä näkyy lähteen alla, kun lämpötila haetaan omasta sensorista. Sensorilla pitää olla tilastot, joten sää-entiteetti ei käy.
-- **Vanhempi mittari** (`older`) täyttää päivät ennen Sähkötaulun asennusta, jos talon energiaa tai tehoa on mitattu jo aiemmin.
+- **Vanhempi mittari** (`older`) täyttää päivät ennen Sähkötaulun asennusta, jos talon energiaa tai tehoa on mitattu jo aiemmin. Valinta tehdään kummallekin kortille erikseen. Kortti vihjaa siitä, kunnes päiviä on 10.
 - **Jätä pois vertailusta** (`leave`): laitteet, joiden käyttö ei riipu säästä, esimerkiksi kiuas. Niiden energia vähennetään päivän kulutuksesta. Kortin alaosan rivi kertoo, mitä on jätetty pois ja paljonko sähköä ne veivät. Napautus avaa listan laitteista.
 - **Vertailun päivät** (`compare`): monelta viime päivältä tavallinen kulutus lasketaan. Oletus on 365.
 - **Päivien määrä** (`bars`, vain Sää ja sähkö): 7–31 palkkia, oletus 14.
