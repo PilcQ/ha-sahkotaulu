@@ -275,7 +275,16 @@ Kortti näyttää myös kuvakkeina opetetut laitteet, jotka kävivät viime yön
 
 Kun annat remontin päivän, kortti vertaa talvipäiviä ennen ja jälkeen samassa säässä, kun niitä on vähintään 30 kummaltakin puolelta. Kaukolämmöllä, öljyllä ja puulla näytetään vain ostosähkö, koska sähkömittari ei näe lämmitystä. Selitykset löytyvät kohdasta **Mistä luvut tulevat?** Luvut eivät ole energiatodistuksen E-luku.
 
-*In English: fill in About the house in the settings, and the card shows the heat loss (W/K), the average power needed in hard frost and the bought electricity of 12 months per square metre. With the day of a renovation it also compares the winters before and after.*
+Kohta **Mistä luvut tulevat?** kertoo heti ensimmäisestä päivästä alkaen, mitä lämpöhäviö ja ostosähkö tarkoittavat ja mitä pieni, tavallinen ja suuri luku kertovat. Lämpöhäviön rajat lasketaan talosi pinta-alasta, ja oma lukusi korostuu, kun se on tiedossa. Rajat ovat suuntaa antavia arvioita:
+
+| Luku | Pieni | Tavallinen | Suuri |
+|---|---|---|---|
+| **Lämpöhäviö**, 150 m²:n talo | alle 120 W/K | 120–225 W/K | yli 225 W/K |
+| **Ostosähkö**, suora sähkölämmitys | alle 80 kWh/m² | 80–150 kWh/m² | yli 150 kWh/m² |
+
+Lämpöpumpulla ja lisälämmöllä W/K-luvulle ei näytetä rajoja, koska se ei silloin ole talon lämpöhäviö. Lämpöpumpulla ostosähkö on yleensä selvästi pienempi kuin taulukossa.
+
+*In English: fill in About the house in the settings, and the card shows the heat loss (W/K), the average power needed in hard frost and the bought electricity of 12 months per square metre. With the day of a renovation it also compares the winters before and after. Where do the numbers come from? explains what a small, a usual and a large number mean.*
 
 **Sää ja sähkö** näyttää lämpötilan ja päivien kulutuksen allekkain. Palkin sininen osa on arvio siitä, mikä meni kylmyyteen, ja harmaa on muu kulutus.
 
