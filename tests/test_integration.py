@@ -220,8 +220,10 @@ async def test_first_time_asks_price_and_transfer(hass):
     r = await options.async_configure(flow, {"next_step_id": "price"})
     source = next(key for key in r["data_schema"].schema if key == "price_source")
     assert not (source.description or {}).get("suggested_value")  # the user chooses
-    await options.async_configure(flow, {"price_source": "fixed", "price_month": 4})
-    r = await options.async_configure(flow, {"price_fixed": 8, "price_fixed_margin": 0, "price_fixed_other": 0})
+    await options.async_configure(flow, {"price_source": "fixed"})
+    r = await options.async_configure(
+        flow, {"price_month": "4", "price_fixed": "8", "price_fixed_margin": "0", "price_fixed_other": "0"}
+    )
     assert r["step_id"] == "transfer" and entry.options["price_fixed"] == 8  # kept, also if the window is closed now
     await hass.async_block_till_done()
     await options.async_configure(flow, {"transfer_type": "general", "main_fuse": 20, "power_fee_enabled": False})
@@ -453,8 +455,8 @@ async def test_lost_price_list(hass, reader, entry):
 async def test_price_source_in_settings(hass, reader, entry):
     await setup(hass, entry)
     hass.config.country = "FI"
-    source = {"price_source": "fixed", "price_seller": " Oma Sähkö Oy ", "price_month": 3.5}
-    await options(hass, entry, {"next_step_id": "price"}, source, {"price_fixed": 8.5})
+    source = {"price_source": "fixed", "price_seller": " Oma Sähkö Oy "}
+    await options(hass, entry, {"next_step_id": "price"}, source, {"price_month": "3,5", "price_fixed": "8,5"})
     assert state(hass, "price").attributes["company"] == "Oma Sähkö Oy"
     assert state(hass, "price").attributes["month_fee"] == 3.5
     assert "Oma Sähkö" not in str(await async_get_config_entry_diagnostics(hass, entry))
@@ -565,6 +567,29 @@ async def test_device_links_to_the_pages_of_the_reader(hass, reader, entry):
     assert device.configuration_url == f"http://{HOST}/ui"
 
 
+async def test_fixed_price_page_has_all_the_figures_typed_with_a_comma_or_a_point(hass, reader, entry):
+    """The monthly fee and the parts are on one page, and a phone can type them."""
+    await setup(hass, entry)
+    r = await options(hass, entry, {"next_step_id": "price"}, {"price_source": "fixed"})
+    assert r["step_id"] == "price_fixed"
+    assert [str(k) for k in r["data_schema"].schema][:4] == [
+        "price_month",
+        "price_fixed",
+        "price_fixed_margin",
+        "price_fixed_other",
+    ]
+    flow = r["flow_id"]
+    page = {"price_month": "5,99", "price_fixed": "9,89", "price_fixed_margin": "", "price_fixed_other": "0.3"}
+    r = await hass.config_entries.options.async_configure(flow, {**page, "price_fixed": "abc", "price_month": "-1"})
+    assert r["errors"] == {"price_fixed": "not_a_number", "price_month": "out_of_range"}
+    r = await hass.config_entries.options.async_configure(flow, page)
+    assert r["type"] == "create_entry"
+    assert entry.options["price_month"] == 5.99 and entry.options["price_fixed"] == 9.89
+    assert entry.options["price_fixed_margin"] == 0 and entry.options["price_fixed_other"] == 0.3
+    await hass.async_block_till_done()
+    assert state(hass, "price").attributes["month_fee"] == 5.99
+
+
 async def test_fixed_price_in_parts_and_the_next_one(hass, reader, entry, freezer):
     """An old single price stays, the parts are added up and a next price from older settings begins by itself."""
     await hass.config.async_set_time_zone("Europe/Helsinki")
@@ -575,17 +600,17 @@ async def test_fixed_price_in_parts_and_the_next_one(hass, reader, entry, freeze
     assert float(state(hass, "price").state) == pytest.approx(0.09)
     assert state(hass, "price").attributes["next_price"] is None
     steps = ({"next_step_id": "price"}, {"price_source": "fixed"})
-    parts = {"price_fixed": 9.0, "price_fixed_margin": 1.5, "price_fixed_other": 0.05}
+    parts = {"price_fixed": "9", "price_fixed_margin": "1.5", "price_fixed_other": "0.05"}
     r = await options(hass, entry, *steps)
     assert "price_fixed_next" not in r["data_schema"].schema  # a new one is given as a coming contract
     hass.config_entries.options.async_abort(r["flow_id"])
     waiting = {**entry.options, "price_fixed_next": 10.0, "price_fixed_from": "2026-12-31"}
     hass.config_entries.async_update_entry(entry, options=waiting)
     await hass.async_block_till_done()
-    r = await options(hass, entry, *steps, {**parts, "price_fixed_next": 11.0})
+    r = await options(hass, entry, *steps, {**parts, "price_fixed_next": "11"})
     assert r["errors"] == {"base": "next_price"}
     hass.config_entries.options.async_abort(r["flow_id"])
-    await options(hass, entry, *steps, {**parts, "price_fixed_next": 11.0, "price_fixed_from": "2026-12-31"})
+    await options(hass, entry, *steps, {**parts, "price_fixed_next": "11", "price_fixed_from": "2026-12-31"})
     price = state(hass, "price")
     assert float(price.state) == pytest.approx(0.1055)
     begins = dt_util.parse_datetime("2026-12-31T00:00:00+02:00").timestamp() * 1000
@@ -599,9 +624,9 @@ async def test_fixed_price_in_parts_and_the_next_one(hass, reader, entry, freeze
     # The settings show the new price as the present one
     r = await options(hass, entry, *steps)
     shown = {str(k): (k.description or {}).get("suggested_value") for k in r["data_schema"].schema}
-    assert shown["price_fixed"] == 11.0 and "price_fixed_next" not in shown and shown["price_fixed_margin"] == 1.5
+    assert shown["price_fixed"] == "11" and "price_fixed_next" not in shown and shown["price_fixed_margin"] == "1.5"
     hass.config_entries.options.async_abort(r["flow_id"])
-    await options(hass, entry, *steps, {**parts, "price_fixed": 11.0})
+    await options(hass, entry, *steps, {**parts, "price_fixed": "11"})
     assert entry.options["price_fixed_next"] is None and float(state(hass, "price").state) == pytest.approx(0.1255)
 
 

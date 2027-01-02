@@ -18,8 +18,8 @@ MOVE = {
     "electricity_tax": 2.0,
     "main_fuse": 25,
 }
-PRICE = ({"next_step_id": "price"}, {"price_source": "fixed", "price_seller": "Uusi", "price_month": 4.0})
-NEW = {"price_fixed": 7.0, "price_fixed_margin": 0.5, "price_fixed_other": 0}
+PRICE = ({"next_step_id": "price"}, {"price_source": "fixed", "price_seller": "Uusi"})
+NEW = {"price_month": "4", "price_fixed": "7", "price_fixed_margin": "0.5", "price_fixed_other": "0"}
 
 
 @pytest.fixture(autouse=True)
@@ -70,7 +70,7 @@ async def test_a_change_stays_on_the_receipt(hass, reader, entry):
     # The day of the change itself
     assert len(receipt(entry, "2026-12-10", "2026-12-11")["changes"]) == 1
 
-    r = await options(hass, entry, *PRICE, {**NEW, "price_fixed": 6.0}, {"change": "changed", "day": "2026-12-10"})
+    r = await options(hass, entry, *PRICE, {**NEW, "price_fixed": "6"}, {"change": "changed", "day": "2026-12-10"})
     assert r["errors"] == {"day": "early_day"}
 
 
@@ -79,11 +79,11 @@ async def test_a_correction_and_a_first_contract_leave_no_mark(hass, reader, ent
     await setup(hass, entry)
     r = await options(hass, entry, *PRICE, NEW)
     assert r["type"] == "create_entry" and "contract_history" not in entry.options
-    r = await options(hass, entry, *PRICE, {**NEW, "price_fixed": 7.1}, {"change": "corrected", "day": "2026-12-20"})
+    r = await options(hass, entry, *PRICE, {**NEW, "price_fixed": "7.1"}, {"change": "corrected", "day": "2026-12-20"})
     assert r["type"] == "create_entry" and entry.options["price_fixed"] == 7.1
     assert not receipt(entry, "2026-01-01", "2027-01-01")["changes"]
     # The same answers again ask nothing
-    r = await options(hass, entry, *PRICE, {**NEW, "price_fixed": 7.1})
+    r = await options(hass, entry, *PRICE, {**NEW, "price_fixed": "7.1"})
     assert r["type"] == "create_entry"
 
 
@@ -110,7 +110,7 @@ async def test_old_changes_by_hand(hass, reader, entry):
     r = await options(hass, entry, menu)
     assert r["menu_options"] == ["past_price", "past_transfer"]
     hass.config_entries.options.async_abort(r["flow_id"])
-    spot = {"day": "2026-06-01", "price_seller": "Vanha", "price_source": "spot", "price_month": 5}
+    spot = {"day": "2026-06-01", "price_seller": "Vanha", "price_source": "spot"}
     await options(hass, entry, menu, {"next_step_id": "past_price"}, spot)
     first = {**spot, "day": "2026-03-15", "price_seller": "Ensimmäinen"}
     r = await options(hass, entry, menu, {"next_step_id": "past_price"}, {**first, "day": "2026-06-01"})
