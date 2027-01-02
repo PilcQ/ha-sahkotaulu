@@ -494,11 +494,15 @@
           "heating": "Päälämmitys",
           "extra_heat": "Lisälämpö",
           "floor_area": "Lämmitetty pinta-ala",
-          "water_electric": "Käyttövesi lämpiää sähköllä"
+          "water": "Lämmin käyttövesi",
+          "climate_zone": "Säävyöhyke",
+          "renovation": "Remontin päivä"
         },
         "data_description": {
           "extra_heat": "Takka tai ilmalämpöpumppu pienentää sähkömittarista laskettua lukua.",
-          "floor_area": "Vapaaehtoinen. Kortti laskee sillä vuoden sähkönkulutuksen neliötä kohti."
+          "floor_area": "Vapaaehtoinen. Kortti laskee sillä vuoden sähkönkulutuksen neliötä kohti.",
+          "climate_zone": "Vapaaehtoinen. Kortti arvioi sillä sähkön tarpeen vyöhykkeen kovimmalla mitoituspakkasella.",
+          "renovation": "Vapaaehtoinen, esimerkiksi ikkunoiden vaihto. Kortti vertaa talvipäiviä ennen ja jälkeen."
         }
       }
     },
@@ -597,6 +601,21 @@
         "none": "Ei ole",
         "air_pump": "Ilmalämpöpumppu",
         "wood": "Takka tai puu-uuni"
+      }
+    },
+    "water": {
+      "options": {
+        "heating": "Samalla kuin talo",
+        "electric": "Sähkövaraajalla",
+        "other": "Muulla tavalla"
+      }
+    },
+    "climate_zone": {
+      "options": {
+        "1": "I, etelärannikko (−26 °C)",
+        "2": "II, muu Etelä-Suomi (−29 °C)",
+        "3": "III, Keski-Suomi (−32 °C)",
+        "4": "IV, Pohjois-Suomi (−38 °C)"
       }
     }
   },

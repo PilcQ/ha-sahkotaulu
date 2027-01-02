@@ -494,11 +494,15 @@
           "heating": "Main heating",
           "extra_heat": "Additional heat",
           "floor_area": "Heated floor area",
-          "water_electric": "Tap water is heated with electricity"
+          "water": "Hot tap water",
+          "climate_zone": "Climate zone",
+          "renovation": "Day of a renovation"
         },
         "data_description": {
           "extra_heat": "A fireplace or an air source heat pump makes the number from the electricity meter smaller.",
-          "floor_area": "Optional. The card uses it for the electricity of a year per square metre."
+          "floor_area": "Optional. The card uses it for the electricity of a year per square metre.",
+          "climate_zone": "Optional. The card estimates the electricity needed at the design temperature of the zone.",
+          "renovation": "Optional, for example new windows. The card compares winter days before and after."
         }
       }
     },
@@ -597,6 +601,21 @@
         "none": "None",
         "air_pump": "Air source heat pump",
         "wood": "Fireplace or wood stove"
+      }
+    },
+    "water": {
+      "options": {
+        "heating": "Same as the house",
+        "electric": "With an electric water heater",
+        "other": "In another way"
+      }
+    },
+    "climate_zone": {
+      "options": {
+        "1": "I, south coast (−26 °C)",
+        "2": "II, rest of southern Finland (−29 °C)",
+        "3": "III, central Finland (−32 °C)",
+        "4": "IV, northern Finland (−38 °C)"
       }
     }
   },
