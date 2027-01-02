@@ -500,7 +500,7 @@
         },
         "data_description": {
           "extra_heat": "A fireplace or an air source heat pump makes the number from the electricity meter smaller.",
-          "floor_area": "Optional. The card uses it for the electricity of a year per square metre.",
+          "floor_area": "Optional. The heated net area from the energy certificate. If you do not know it, use the living area, not the total area.",
           "climate_zone": "Optional. The card estimates the electricity needed at the design temperature of the zone.",
           "renovation": "Optional, for example new windows. The card compares winter days before and after."
         }
